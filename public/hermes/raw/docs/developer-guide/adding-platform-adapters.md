@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: e9a73c511f26beb23387e1763d9643d38636fb0e
+upstream_blob: a6efaa321fd8a7fbf853071662ebd97de2fa6f5e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -981,6 +981,6 @@ async def disconnect(self):
 | アダプター | 型 | 込み入り具合 | 参考になるところ |
 |---------|---------|------------|-------------------|
 | `plugins/platforms/bluebubbles/adapter.py` | REST + Webhook | 中 | 単純な REST API との連携 |
-| `plugins/platforms/weixin/adapter.py` | 長めのポーリング + CDN | 高 | メディアの扱い、暗号化 |
-| `plugins/platforms/wecom/callback_adapter.py` | コールバック / Webhook | 中 | HTTP サーバー、AES の暗号、複数アプリ |
+| [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) の `weixin/adapter.py` | 長めのポーリング + CDN | 高 | メディアの扱い、暗号化 |
+| [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom) の `wecom/callback_adapter.py` | コールバック / Webhook | 中 | HTTP サーバー、AES の暗号、複数アプリ |
 | `plugins/platforms/irc/adapter.py` | 長めのポーリング + IRC の規約 | 高 | 範囲を区切ったトークンの錠を持つ、機能の揃ったプラグインのアダプター |

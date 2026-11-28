@@ -5,7 +5,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
   - https://github.com/NousResearch/hermes-agent/tree/main/website/docs/user-guide/skills
-hermes_version: "0.23.4"
+hermes_version: "0.23.5"
 confidence: high
 raw: /hermes/raw/skills.md
 ---
@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `646c982`（2026-11-27）時点。この一覧は上流の docs から機械生成しています。
+上流 `fcb3b9a`（2026-11-28）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（44）
 
@@ -51,7 +51,7 @@ raw: /hermes/raw/skills.md
 | [Microsoft Office](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Create, read, and edit Word, PowerPoint, and Excel files | 2026-11-03 |
 | [Pdf](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF files: create, read, merge, fill, OCR, edit text | 2026-11-03 |
 | [Product Price Monitor](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/) | Watch product, flight, or listing prices; alert on target | 2026-10-23 |
-| [Teams Meeting Pipeline](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) | Teams meeting summaries, job replay, Graph subscriptions | 2026-09-20 |
+| [Teams Meeting Pipeline](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) | Teams meeting summaries, job replay, Graph subscriptions | 2026-11-28 |
 | [Weekly Review Planning](/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/) | Weekly reset: commitments, stalled work, next-week plan | 2026-11-03 |
 | [Arxiv](/hermes/docs/user-guide/skills/bundled/research/research-arxiv/) | Search arXiv papers by keyword, author, category, or ID | 2026-09-20 |
 | [Competitor News Monitor](/hermes/docs/user-guide/skills/bundled/research/research-competitor-news-monitor/) | Watch named companies for material news; cited digests | 2026-09-18 |
@@ -76,7 +76,7 @@ raw: /hermes/raw/skills.md
 | [Agent Merge Conflict Arbiter](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter/) | Neutral arbiter for merge conflicts between two agents | 2026-09-20 |
 | [Antigravity Cli](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-antigravity-cli/) | Operate the Antigravity CLI (agy): plugins, auth, sandbox | 2026-09-20 |
 | [Blackbox](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-blackbox/) | Delegate coding tasks to the Blackbox AI multi-model CLI | 2026-09-20 |
-| [Dynamic Workflow](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow/) | Plan-in-code fan-outs, adversarial verification, waves | 2026-09-19 |
+| [Dynamic Workflow](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow/) | Plan-in-code fan-outs, adversarial verification, waves | 2026-11-28 |
 | [Grok](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok/) | Delegate coding to xAI Grok Build CLI (features, PRs) | 2026-09-20 |
 | [Opencode](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode/) | Delegate coding to OpenCode CLI (features, PR review) | 2026-11-12 |
 | [Openhands](/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-openhands/) | Delegate coding to OpenHands CLI (model-agnostic, LiteLLM) | 2026-10-28 |
@@ -184,7 +184,7 @@ raw: /hermes/raw/skills.md
 | [Domain Intel](/hermes/docs/user-guide/skills/optional/research/research-domain-intel/) | Passive recon of subdomains, SSL certs, WHOIS, and DNS | 2026-09-20 |
 | [Drug Discovery](/hermes/docs/user-guide/skills/optional/research/research-drug-discovery/) | Drug discovery: ChEMBL search, drug-likeness, interactions | 2026-09-20 |
 | [Gitnexus Explorer](/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/) | Serve an interactive codebase knowledge graph web UI | 2026-09-20 |
-| [Llm Wiki](/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/) | Karpathy's LLM Wiki: build/query interlinked markdown KB | 2026-10-28 |
+| [Llm Wiki](/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/) | Karpathy's LLM Wiki: build/query interlinked markdown KB | 2026-11-28 |
 | [Osint Investigation](/hermes/docs/user-guide/skills/optional/research/research-osint-investigation/) | Follow the money via public records and sanctions data | 2026-11-18 |
 | [Parallel Cli](/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/) | Agent-native web search, deep research, and enrichment | 2026-11-03 |
 | [Qmd](/hermes/docs/user-guide/skills/optional/research/research-qmd/) | Hybrid local search over notes, docs, and transcripts | 2026-11-18 |

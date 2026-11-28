@@ -1,6 +1,6 @@
 {
-  "sha": "646c982",
-  "date": "2026-11-27",
+  "sha": "fcb3b9a",
+  "date": "2026-11-28",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -239,7 +239,7 @@
       "name": "Teams Meeting Pipeline",
       "description": "Teams meeting summaries, job replay, Graph subscriptions",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/",
-      "date": "2026-09-20",
+      "date": "2026-11-28",
       "source": "bundled"
     },
     {
@@ -391,7 +391,7 @@
       "name": "Dynamic Workflow",
       "description": "Plan-in-code fan-outs, adversarial verification, waves",
       "url": "/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow/",
-      "date": "2026-09-19",
+      "date": "2026-11-28",
       "source": "optional"
     },
     {
@@ -1255,7 +1255,7 @@
       "name": "Llm Wiki",
       "description": "Karpathy's LLM Wiki: build/query interlinked markdown KB",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/",
-      "date": "2026-10-28",
+      "date": "2026-11-28",
       "source": "optional"
     },
     {

@@ -7,9 +7,9 @@
       "translatedAt": "2026-11-17T23:02:10.577Z"
     },
     "developer-guide/adding-platform-adapters.md": {
-      "blob": "e9a73c511f26beb23387e1763d9643d38636fb0e",
+      "blob": "a6efaa321fd8a7fbf853071662ebd97de2fa6f5e",
       "status": "translated",
-      "translatedAt": "2026-11-24T22:44:43.619Z"
+      "translatedAt": "2026-11-28T22:44:23.454Z"
     },
     "developer-guide/adding-providers.md": {
       "blob": "542f8ff34de36680dacbc127b649603b3320621a",
@@ -27,8 +27,8 @@
       "translatedAt": "2026-11-26T22:46:23.602Z"
     },
     "developer-guide/architecture.md": {
-      "blob": "4c3f7f393ffcec54a6ce14b255ccbbbc28d808eb",
-      "status": "translated",
+      "blob": "1ce6e07994b87c5e86bed29fe5c3ea4b603d032b",
+      "status": "stale",
       "translatedAt": "2026-11-17T23:02:10.557Z"
     },
     "developer-guide/browser-provider-plugin.md": {
@@ -87,9 +87,9 @@
       "translatedAt": "2026-09-25T22:58:06.482Z"
     },
     "developer-guide/gateway-internals.md": {
-      "blob": "a2dd80c0e3b84929607816ca9917c5771c7d924f",
+      "blob": "bc2654efe63c5261950cd6899668d59c27e642d3",
       "status": "translated",
-      "translatedAt": "2026-11-24T22:44:43.617Z"
+      "translatedAt": "2026-11-28T22:44:23.449Z"
     },
     "developer-guide/image-gen-provider-plugin.md": {
       "blob": "411f9f9f7f7545b18b8d6479061f7c717ddc5090",
@@ -102,8 +102,8 @@
       "translatedAt": "2026-11-22T22:44:01.430Z"
     },
     "developer-guide/model-provider-plugin.md": {
-      "blob": "e52e824e0fd37a4f0daa4bc5128ffd99b8b2dd96",
-      "status": "translated",
+      "blob": "f24419f2678fbcc117f62232f4d77980145addf4",
+      "status": "stale",
       "translatedAt": "2026-11-26T01:39:02.070Z"
     },
     "developer-guide/plugin-llm-access.md": {
@@ -112,7 +112,7 @@
       "translatedAt": "2026-11-14T23:10:16.607Z"
     },
     "developer-guide/plugins/index.md": {
-      "blob": "1464bfa6f0961d4453f84e4a79bf10614a0f7b2c",
+      "blob": "9ec47ced58608a6ebc157eb240f5d2f67e503834",
       "status": "stale",
       "translatedAt": "2026-11-24T22:48:15.892Z"
     },
@@ -182,7 +182,7 @@
       "translatedAt": "2026-09-18T22:41:13.106Z"
     },
     "getting-started/nix-setup.md": {
-      "blob": "d0265aa4b9933828cbb928c2ea88445e8f5c5869",
+      "blob": "291662b2bd8e72b2abc74e1daeae7607ce7ddc2c",
       "status": "stale"
     },
     "getting-started/platform-support.md": {
@@ -191,8 +191,8 @@
       "translatedAt": "2026-11-25T22:51:26.539Z"
     },
     "getting-started/quickstart.md": {
-      "blob": "18d454ef20cdbe9f1a24faa68ca2d74f8c54ed27",
-      "status": "translated",
+      "blob": "e4722804275165893f7dc464fbfb316f249849d9",
+      "status": "stale",
       "translatedAt": "2026-11-19T22:46:40.663Z"
     },
     "getting-started/termux.md": {
@@ -280,8 +280,8 @@
       "translatedAt": "2026-09-19T22:55:07.799Z"
     },
     "guides/microsoft-graph-app-registration.md": {
-      "blob": "0edcd914902ce5611707e6c5fbcd2f8a562e95e3",
-      "status": "translated",
+      "blob": "b11b6d8cb7ff1c7e0b19e62e93824668217d3c33",
+      "status": "stale",
       "translatedAt": "2026-11-17T23:02:10.556Z"
     },
     "guides/migrate-from-openclaw.md": {
@@ -300,8 +300,8 @@
       "translatedAt": "2026-10-09T22:47:46.671Z"
     },
     "guides/operate-teams-meeting-pipeline.md": {
-      "blob": "674a3c1c77bf6d0db0133c17da44d651eae0063e",
-      "status": "translated",
+      "blob": "ca6f626178674b5ba97b7203c0f3909640ff0fa3",
+      "status": "stale",
       "translatedAt": "2026-09-18T22:41:13.113Z"
     },
     "guides/pipe-script-output.md": {
@@ -380,8 +380,8 @@
       "translatedAt": "2026-09-18T22:41:13.167Z"
     },
     "integrations/index.md": {
-      "blob": "7af3a5cd685365e4508919e4447a2a6540dab600",
-      "status": "translated",
+      "blob": "f3567dc7ce81c3a4e54ffa709573489030fc9648",
+      "status": "stale",
       "translatedAt": "2026-11-17T23:02:10.554Z"
     },
     "integrations/nous-portal.md": {
@@ -390,12 +390,12 @@
       "translatedAt": "2026-11-13T23:04:55.121Z"
     },
     "integrations/providers.md": {
-      "blob": "c3c88b9f6ca02369fdd1c320537b07e83899719a",
-      "status": "translated",
+      "blob": "c361260126c0478be2d1619f993132d8a58af549",
+      "status": "stale",
       "translatedAt": "2026-11-18T23:58:35.480Z"
     },
     "reference/cli-commands.md": {
-      "blob": "0d18c4454d701ae55c9aa70b3380e2b3c84f1a44",
+      "blob": "ae42bbf8a1a8ce3623cd31919e75fcdb430cb66a",
       "status": "stale"
     },
     "reference/cli-symbols.md": {
@@ -404,7 +404,7 @@
       "translatedAt": "2026-09-12T22:39:58.861Z"
     },
     "reference/environment-variables.md": {
-      "blob": "195fb6574b54489690e2169f0725abe4b4cd2221",
+      "blob": "80b99640c271838fc4822af8327bacc65e66e29f",
       "status": "stale"
     },
     "reference/faq.md": {
@@ -438,8 +438,8 @@
       "translatedAt": "2026-10-29T23:06:10.719Z"
     },
     "reference/slash-commands.md": {
-      "blob": "6637b5caf2553d32603a0dad3ad4ffc6f2b2d49a",
-      "status": "translated",
+      "blob": "8468326c69a09496d72276e918235063910b8db8",
+      "status": "stale",
       "translatedAt": "2026-11-15T22:52:37.855Z"
     },
     "reference/tools-reference.md": {
@@ -447,8 +447,8 @@
       "status": "stale"
     },
     "reference/toolsets-reference.md": {
-      "blob": "e139fde28b0c3ed3994a45e91a3cb4a5c8dee325",
-      "status": "translated",
+      "blob": "22026206d5d99bc00da53d1a8aeed1410ee38fc1",
+      "status": "stale",
       "translatedAt": "2026-11-13T23:04:55.144Z"
     },
     "user-guide/bot-mode.md": {
@@ -467,7 +467,7 @@
       "translatedAt": "2026-11-12T22:59:44.755Z"
     },
     "user-guide/configuration.md": {
-      "blob": "0170f1b23f445821d2abf328216eb563288d5988",
+      "blob": "4b2712856bb4e7020b0ae0c09ceee0a634c2f5d0",
       "status": "stale"
     },
     "user-guide/configuring-models.md": {
@@ -516,8 +516,8 @@
       "translatedAt": "2026-11-13T23:04:55.155Z"
     },
     "user-guide/features/built-in-plugins.md": {
-      "blob": "eaecd518f9165671271a514ceea757bebfd3e27e",
-      "status": "translated",
+      "blob": "e8736ad9104dc283a74976512c67b67c60affcc9",
+      "status": "stale",
       "translatedAt": "2026-11-17T23:02:10.541Z"
     },
     "user-guide/features/code-execution.md": {
@@ -580,9 +580,8 @@
       "translatedAt": "2026-11-23T22:43:52.885Z"
     },
     "user-guide/features/fallback-providers.md": {
-      "blob": "f1678b20db2d6b45d39e3888e28ad434a3c2bf03",
-      "status": "translated",
-      "translatedAt": "2026-11-17T23:02:10.555Z"
+      "blob": "27c19fc6a50d515036c3725a24d61574d0269840",
+      "status": "stale"
     },
     "user-guide/features/goals.md": {
       "blob": "6f5626ae68f9512b8edf6838b704f1e562c33447",
@@ -639,13 +638,13 @@
       "translatedAt": "2026-11-21T22:57:12.520Z"
     },
     "user-guide/features/memory-providers.md": {
-      "blob": "a7827a17909641403c3c5edf4ba665db4d7a3606",
-      "status": "translated",
+      "blob": "dad9f13df0a18d6b6fa6e2cd5b6a996d3c5b0338",
+      "status": "stale",
       "translatedAt": "2026-11-14T23:10:16.657Z"
     },
     "user-guide/features/memory.md": {
-      "blob": "3d0291dc247d51bd5932745749685577ed28bb6d",
-      "status": "translated",
+      "blob": "1f46357a35a82af1fdf177c7e65dd7dccc26b940",
+      "status": "stale",
       "translatedAt": "2026-11-14T23:10:16.658Z"
     },
     "user-guide/features/mixture-of-agents.md": {
@@ -654,8 +653,8 @@
       "translatedAt": "2026-09-19T22:58:57.335Z"
     },
     "user-guide/features/overview.md": {
-      "blob": "8a51fb6348d66e78f2808c698aa1d52c932a41b2",
-      "status": "translated",
+      "blob": "e1a4b3564d0f6370268562a8e35e9da12ac1ba17",
+      "status": "stale",
       "translatedAt": "2026-11-27T22:43:31.668Z"
     },
     "user-guide/features/personality.md": {
@@ -734,7 +733,7 @@
       "translatedAt": "2026-09-25T22:58:06.429Z"
     },
     "user-guide/features/web-dashboard.md": {
-      "blob": "d14939434789e4bd6a4e6bc2e8a1731593f69aca",
+      "blob": "e12ef194831966134a47515e0a059f2c91b260ee",
       "status": "stale"
     },
     "user-guide/features/web-search.md": {
@@ -778,8 +777,8 @@
       "translatedAt": "2026-09-16T22:39:41.188Z"
     },
     "user-guide/messaging/dingtalk.md": {
-      "blob": "571b7464443b70ca757080a33de76316d850fce5",
-      "status": "translated",
+      "blob": "c6058d8b6d897855ff9b72bb6be2ea1b408044bc",
+      "status": "stale",
       "translatedAt": "2026-09-25T22:58:06.465Z"
     },
     "user-guide/messaging/discord.md": {
@@ -808,7 +807,7 @@
       "translatedAt": "2026-10-11T22:45:07.855Z"
     },
     "user-guide/messaging/index.md": {
-      "blob": "a03443389e69d818483fbae7a57500a27ec164ad",
+      "blob": "16c1fe009b2ba682fd0395a2fb660e4bbbdfe9d1",
       "status": "stale"
     },
     "user-guide/messaging/irc.md": {
@@ -832,8 +831,8 @@
       "translatedAt": "2026-11-13T23:04:55.193Z"
     },
     "user-guide/messaging/msgraph-webhook.md": {
-      "blob": "25b359690d525db1f211b573ad56e18e944597fb",
-      "status": "translated",
+      "blob": "46f98d04474c0f9a6d4b888cc25934f2aee7a869",
+      "status": "stale",
       "translatedAt": "2026-09-18T22:41:13.192Z"
     },
     "user-guide/messaging/ntfy.md": {
@@ -887,13 +886,13 @@
       "translatedAt": "2026-09-25T22:58:06.485Z"
     },
     "user-guide/messaging/teams-meetings.md": {
-      "blob": "52e022333579478777e2717a9728e0b2bcdb57a9",
-      "status": "translated",
+      "blob": "19cc8ef61fc9dbc7fe4de664b1a825620a779b82",
+      "status": "stale",
       "translatedAt": "2026-09-18T22:41:13.194Z"
     },
     "user-guide/messaging/teams.md": {
-      "blob": "f92366fc7a5b43c7c609a34c420d6f1a3c057dde",
-      "status": "translated",
+      "blob": "5ac813581a4cf9e25c4e603b9ecd5f29ef7d261c",
+      "status": "stale",
       "translatedAt": "2026-09-25T22:58:06.460Z"
     },
     "user-guide/messaging/telegram.md": {
@@ -907,18 +906,18 @@
       "translatedAt": "2026-11-14T23:10:16.673Z"
     },
     "user-guide/messaging/wecom-callback.md": {
-      "blob": "b169ab08bbc68119113119c8b26eb030f4da5df3",
-      "status": "translated",
+      "blob": "56ff02cdd6677fedac1bdc3dfb97b6c74d45ec88",
+      "status": "stale",
       "translatedAt": "2026-11-14T23:10:16.676Z"
     },
     "user-guide/messaging/wecom.md": {
-      "blob": "83feb7509809777e052135e0f9d72e4579a64abf",
-      "status": "translated",
+      "blob": "94a439b98734919ddb356507e27bc70c2536301d",
+      "status": "stale",
       "translatedAt": "2026-10-02T22:46:55.513Z"
     },
     "user-guide/messaging/weixin.md": {
-      "blob": "8216be13c790e0def59142de7bd4a2b5c46be81b",
-      "status": "translated",
+      "blob": "f2389fab2fbb76152019b89a765eb1305082f2e9",
+      "status": "stale",
       "translatedAt": "2026-09-25T22:58:06.468Z"
     },
     "user-guide/messaging/whatsapp-cloud.md": {
@@ -942,8 +941,8 @@
       "translatedAt": "2026-11-08T22:48:26.396Z"
     },
     "user-guide/multi-profile-gateways.md": {
-      "blob": "c143143fbebbef9865ffbe6f7b1f12f2087d2802",
-      "status": "translated",
+      "blob": "cd16e9b8caa312511afb96e2d06b11a207f691a5",
+      "status": "stale",
       "translatedAt": "2026-11-24T22:48:15.871Z"
     },
     "user-guide/profile-distributions.md": {
@@ -1271,8 +1270,8 @@
       "translatedAt": "2026-09-18T22:41:13.299Z"
     },
     "user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md": {
-      "blob": "60eb2d6a3cdc14e8fdaa567f3e285969c47a49f1",
-      "status": "translated",
+      "blob": "f42f84fef7dd3b75259a77e0286dcffb89a6d1d8",
+      "status": "stale",
       "translatedAt": "2026-09-20T22:40:21.490Z"
     },
     "user-guide/skills/bundled/productivity/productivity-weekly-review-planning.md": {
@@ -2184,8 +2183,8 @@
       "translatedAt": "2026-09-20T23:06:07.284Z"
     },
     "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow.md": {
-      "blob": "221feca5b944e8417a4335ac55b0f475e65e6862",
-      "status": "translated",
+      "blob": "9ce5efb37d61fce452acc796d5ac4c027acb6e48",
+      "status": "stale",
       "translatedAt": "2026-09-19T22:46:39.537Z"
     },
     "developer-guide/billing-lifecycle.md": {
@@ -2404,8 +2403,8 @@
       "translatedAt": "2026-11-17T23:02:10.565Z"
     },
     "developer-guide/gateway-command-parity.md": {
-      "blob": "3c8a7442135f6b24ff4db20a92d96141725033a9",
-      "status": "translated",
+      "blob": "8227e8b2c854e7e1a568c304cb9d8f44e3b1dc46",
+      "status": "stale",
       "translatedAt": "2026-11-13T23:04:55.224Z"
     },
     "developer-guide/gateway-local-sessions.md": {
@@ -2479,8 +2478,8 @@
       "translatedAt": "2026-10-29T23:07:10.240Z"
     },
     "user-guide/skills/optional/research/research-llm-wiki.md": {
-      "blob": "8f79702f7ae4bc2776da6d39b67dd4d3269b753c",
-      "status": "translated",
+      "blob": "d3995d76eb9b87d613b0cf834f7b0cb316e2dec0",
+      "status": "stale",
       "translatedAt": "2026-10-29T23:07:10.243Z"
     },
     "user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring.md": {
@@ -2529,5 +2528,5 @@
       "translatedAt": "2026-11-17T23:02:10.590Z"
     }
   },
-  "snapshotCommit": "646c982ea7354261b355874781999b8a292a6013"
+  "snapshotCommit": "fcb3b9a89cb37fd20febc15b9db5c0fc4a473f98"
 }

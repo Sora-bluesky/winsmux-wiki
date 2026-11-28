@@ -1,6 +1,23 @@
 {
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-11-29",
   "entries": [
+    {
+      "date": "2026-11-28",
+      "sha": "5192600",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/subagent-lifecycle-api",
+          "title": "公開されたサブエージェントのライフサイクル API",
+          "url": "/hermes/docs/developer-guide/subagent-lifecycle-api/"
+        },
+        {
+          "id": "user-guide/features/overview",
+          "title": "機能の概要",
+          "url": "/hermes/docs/user-guide/features/overview/"
+        }
+      ]
+    },
     {
       "date": "2026-11-27",
       "sha": "9fcb0e0",
