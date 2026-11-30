@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ストリーミング TTS の内部"
 description: "文分割チャンカー、ストリーミングプロバイダーの ABC、対応状況の表、ストリーミング TTS プロバイダーの追加方法"
 upstream_path: developer-guide/streaming-tts.md
-upstream_blob: dd8280b94a8694f6fac5328e0540e53401bf57b6
+upstream_blob: 1d0ad732792b144c9dfc9d49abaadfaabe6c0878
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/streaming-tts
 ---
@@ -22,19 +22,19 @@ speak-stream WebSocket、そしてゲートウェイの `StreamingTTSConsumer` �
 ストリーミングの流れは、4 つの部分でできています。
 
 1. **生成側** — LLM が返事を作りながら、テキストの差分を送り出します
-2. **文分割チャンカー** — `tools.tts_streaming.SentenceChunker` が差分をためこみ、
+2. **文分割チャンカー** — `speech.synthesis.streaming.SentenceChunker` が差分をためこみ、
    `<think>` ブロックを（差分をまたいで分かれていても）取り除き、
    文として完成した分から送り出します
 3. **TTS プロバイダー** — 登録された `StreamingTTSProvider` が、各文を生の PCM
    チャンク（プロバイダーが宣言した `sample_rate` の int16 モノラル）に変えます
 4. **音声の出口** — 手元で再生するなら `sounddevice.OutputStream`
-   （`tools.tts_tool_speaker.stream_tts_to_speaker`）、ゲートウェイのプラットフォーム
+   （`speech.synthesis.speaker.stream_tts_to_speaker`）、ゲートウェイのプラットフォーム
    アダプターなら `write_streaming_tts` の接続点（`gateway/streaming_tts_consumer.py`）
 
 チャンク対応の API を持たないプロバイダーでも、実績のある同期版
 `text_to_speech_tool` の経路を通って *文* 単位で再生されるので、
 既定の edge でも会話らしいテンポになります。
-読み上げるテキストはすべて `tools.tts_text_normalize.prepare_spoken_text` で
+読み上げるテキストはすべて `speech.synthesis.text_normalize.prepare_spoken_text` で
 整えられます（整形役はひとつ、経路は全部これを通ります）。
 
 ## プロバイダーの選び方 {#how-to-pick-a-provider}
@@ -79,12 +79,12 @@ tts:
 
 ## ストリーミングプロバイダーを新しく足す {#adding-a-new-streaming-provider}
 
-1. `tools/tts_streaming.py` で `StreamingTTSProvider` を継承します
+1. `speech/synthesis/streaming.py` で `StreamingTTSProvider` を継承します
 2. `sample_rate` を設定します（int16 モノラルでなければ `channels` と `sample_width` も）
 3. `available()`（何もインストールしない、純粋な判定だけの処理）と、
    生の PCM チャンクを返す `stream(self, text) -> Iterator[bytes]` を実装します
 4. `@register("yourname")` を付けます
-5. `tests/tools/test_tts_streaming.py` にテストを足します
+5. `tests/speech/test_tts_streaming.py` にテストを足します
 
 契約は ABC が守らせ、プロバイダーは登録先から見つけられるようになります。
 文のバッファ、停止イベント、音声の出口は、振り分け役（`stream_tts_to_speaker`）と
@@ -95,8 +95,8 @@ tts:
 プラグインの `TTSProvider`（`ctx.register_tts_provider()` で登録したもの）は、本体に手を入れずにこの経路へ加われます。
 `streams_pcm = True` と正の値の `stream_sample_rate` を設定し、
 `stream(text, format="pcm", voice=, model=, speed=)` が int16 モノラルの PCM を順に返すようにします。
-`resolve_streaming_provider` はこれを（`tools.tts_streaming._PluginPCMStreamer` で）包み、
-同期処理の振り分け役（`tools.tts_tool_plugins`）と同じ規則で振り分けます。組み込みの名前は登録先まで届かず、
+`resolve_streaming_provider` はこれを（`speech.synthesis.streaming._PluginPCMStreamer` で）包み、
+同期処理の振り分け役（`speech.synthesis.plugins`）と同じ規則で振り分けます。組み込みの名前は登録先まで届かず、
 同じ名前の `type: command` プロバイダーがあればそちらが優先され、プラグインには
 `synthesize()` と同じ `tts.voice` / `tts.model` / `tts.speed` が渡ります。設定でプラグインを指定していれば、
 まずそのプラグインでストリーミングします。`tts.streaming.provider: auto` のときは、組み込みの優先順位の一覧をすべて試したあとでだけ使われます。

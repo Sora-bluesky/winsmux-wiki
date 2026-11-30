@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 description: "画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 upstream_path: user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-upstream_blob: cd910527bad2b938b579f5af68efd35a605bd171
+upstream_blob: 7886d6ec9b1f2e842f75718681510d97e08c1664
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway
 ---
@@ -62,7 +62,7 @@ Hermes に組み込まれている MCP の OAuth クライアントは、Hermes 
 
 ## リモートのゲートウェイで組み込みの OAuth がうまくいかない理由 {#why-the-built-in-oauth-flow-fails-on-a-remote-gateway}
 
-Hermes に組み込まれている MCP の OAuth クライアント（`tools/mcp_oauth.py`）はこう動きます。
+Hermes に組み込まれている MCP の OAuth クライアント（`tools/mcp/oauth.py`）はこう動きます。
 
 1. 空いているローカルのポート `P` を選びます。
 2. 認可サーバーに動的な OAuth クライアントを登録し、`redirect_uri = http://127.0.0.1:P/callback` を送ります。
@@ -83,7 +83,7 @@ Hermes がリモートで動いていると、`redirect_uri` の `127.0.0.1` は
 
 トークンのファイルを手で書き換える前に、組み込みの流れが用意している逃げ道でこの環境を
 まかなえないか確かめてください。Hermes はリモートのセッションだと判断すると、認可用の URL と
-一緒に 2 つの選択肢を表示します（`tools/mcp_oauth.py`）。
+一緒に 2 つの選択肢を表示します（`tools/mcp/oauth.py`）。
 
 1. **URL を貼り戻す** — 対話的な TTY があれば、標準入力からの読み取りが HTTP の受け口と並んで
    走ります。利用者が認可すると、ブラウザは `127.0.0.1:<port>` につながらずに失敗するので、
@@ -153,7 +153,7 @@ echo "$DISPLAY $WAYLAND_DISPLAY $SSH_CLIENT"
 ```
 
 ディスプレイがなく、リモートを示す手がかりがあれば、リモートのゲートウェイです。
-`tools/mcp_oauth.py::_can_open_browser()` も同じ環境変数を見ているので、Hermes 自身の判定が
+`tools/mcp/oauth.py::_can_open_browser()` も同じ環境変数を見ているので、Hermes 自身の判定が
 「画面なし」と言うなら、組み込みの流れは動きません。
 
 ### 2. HERMES_HOME と設定ファイルの場所を調べる {#2-find-hermeshome-and-the-config-path}
@@ -264,7 +264,7 @@ address bar (it will contain ?code=...&state=...) and paste it back here.
 
 ### 8. Hermes が期待する形でトークンを書き込む {#8-write-tokens-in-hermes-exact-schema}
 
-`tools/mcp_oauth.py::HermesTokenStorage` は `$HERMES_HOME/mcp-tokens/` の下に 2 つのファイルが
+`tools/mcp/oauth.py::HermesTokenStorage` は `$HERMES_HOME/mcp-tokens/` の下に 2 つのファイルが
 あることを前提にしています（ディレクトリは `0o700`、ファイルは `0o600` で作ります）。
 
 **`<server_name>.json`** — `OAuthToken` の pydantic モデルです。
@@ -344,7 +344,7 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 
 1. **「画面がない = OAuth は無理」と決めつけないでください。** 手元の CLI なら組み込みの流れで問題なく動きます。問題になるのは、利用者のブラウザと Hermes のプロセスが別の端末にあるリモートの構成だけです。OAuth は使えないと言い切る前に、動いている環境を確かめてください。
 
-2. **skill の説明だけでなく、ソースを読んでください。** `tools/mcp_oauth.py` と `website/docs/` にある MCP の設定資料が拠りどころです。「その機能はありません」と伝える前に、`search_files` でソースツリーを検索してください。
+2. **skill の説明だけでなく、ソースを読んでください。** `tools/mcp/oauth.py` と `website/docs/` にある MCP の設定資料が拠りどころです。「その機能はありません」と伝える前に、`search_files` でソースツリーを検索してください。
 
 3. **Cloudflare がユーザーエージェントで弾きます。** MCP や OAuth の提供元の多くは Cloudflare を前に置いていて、公開されているはずの情報用エンドポイントでも `python-urllib/*` のユーザーエージェントを 403 で弾きます。この流れのすべてのリクエストに `User-Agent: python-httpx/0.27`（かブラウザらしい文字列）を付けてください。Hermes 自体は httpx を使うので、実際の接続では問題になりません。
 
@@ -354,7 +354,7 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 
 6. **`/reload mcp` は失敗を教えてくれません。** リロードが `change_detail` の行なしに「No MCP tools available」と出たら、設定にはあるのに接続できなかったサーバーがあって、エラーが表に出ていない状態です。エラーログを追い、`initialize` を手で POST してトークンを直接試し、それでも問題がなさそうならプロセスをまるごと再起動してもらってください。
 
-7. **サーキットブレーカーは `/reload mcp` をまたいで残ることがあります。** `tools/mcp_tool.py` はモジュールの階層でエラーの回数を数えていて、しきい値は小さめです。いったん作動すると（たとえばトークンが切れて連続で失敗したあとなど）、サーバーを呼ぶ前にツールの処理が打ち切られるので、成功した呼び出しでカウンタが戻ることもありません。症状としては、リロードは「Reconnected: X」と言うのに、同じ会話の中で呼び出すと「server unreachable」で失敗し続けます。まずは `/reload mcp` を試してください（安上がりで、チャットのプロセスも途切れません）。最近のビルドならこれでカウンタが消えます。リロード後に実際に呼び出してもまだ打ち切られるときにだけ、ゲートウェイのプロセスの再起動に進みます。いきなり「再起動が必要です」と言わないでください。
+7. **サーキットブレーカーは `/reload mcp` をまたいで残ることがあります。** `tools/mcp/client.py` はモジュールの階層でエラーの回数を数えていて、しきい値は小さめです。いったん作動すると（たとえばトークンが切れて連続で失敗したあとなど）、サーバーを呼ぶ前にツールの処理が打ち切られるので、成功した呼び出しでカウンタが戻ることもありません。症状としては、リロードは「Reconnected: X」と言うのに、同じ会話の中で呼び出すと「server unreachable」で失敗し続けます。まずは `/reload mcp` を試してください（安上がりで、チャットのプロセスも途切れません）。最近のビルドならこれでカウンタが消えます。リロード後に実際に呼び出してもまだ打ち切られるときにだけ、ゲートウェイのプロセスの再起動に進みます。いきなり「再起動が必要です」と言わないでください。
 
 8. **access_token が切れていて、なおかつブレーカーが作動していると、身動きが取れなくなります。** 自動更新の処理は MCP の呼び出し経路の中にあり、ブレーカーが作動しているとその経路ごと打ち切られます。ディスク上のトークンを手で更新するだけでは足りません。手作業での更新と、`/reload mcp` ではなくプロセスのまるごと再起動を組み合わせてください。
 

@@ -2,14 +2,14 @@
 title: "公開されたサブエージェントのライフサイクル API"
 description: ""
 upstream_path: developer-guide/subagent-lifecycle-api.md
-upstream_blob: 402033acad96030f1def6a713cca43fe2af1eb6d
+upstream_blob: 634cf179c2981ca38f531020c54ab80ad3458d1e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/subagent-lifecycle-api
 ---
 
 # 公開されたサブエージェントのライフサイクル API {#public-subagent-lifecycle-api}
 
-プラグインは、`tools.delegate_tool` やゲートウェイの内部、TUI の状態、`AIAgent` の
+プラグインは、`agent.subagents.spawn` やゲートウェイの内部、TUI の状態、`AIAgent` の
 フィールドを持ち込まなくても、新しい Hermes の子セッションを立ち上げて見守れます。
 このサービスは、いま動いているエージェントのターンから親をたどるので、
 CLI でも、ゲートウェイでも、対話なしの実行でも、kanban のワーカーのセッションでも動きます。

@@ -8,6 +8,21 @@ raw: /hermes/raw/updates.md
 
 公式 docs への追随記録。
 
+## 2026-11-30
+
+- [設定バックエンドの境界層](https://wiki.winsmux.dev/hermes/docs/developer-guide/config-backend/)
+- [MCP で Hermes Cloud を管理する](https://wiki.winsmux.dev/hermes/docs/guides/manage-hermes-cloud-with-mcp/)
+- [トラブル対処: エージェントが前より賢くなくなった気がするとき](https://wiki.winsmux.dev/hermes/docs/guides/troubleshooting-agent-quality/)
+- [Hermes で MCP を使う](https://wiki.winsmux.dev/hermes/docs/guides/use-mcp-with-hermes/)
+- [CLI の記号集](https://wiki.winsmux.dev/hermes/docs/reference/cli-symbols/)
+- [よくある質問とトラブル対処](https://wiki.winsmux.dev/hermes/docs/reference/faq/)
+- [MCP 設定の早見表](https://wiki.winsmux.dev/hermes/docs/reference/mcp-config-reference/)
+- [イベントフック](https://wiki.winsmux.dev/hermes/docs/user-guide/features/hooks/)
+- [MCP（Model Context Protocol）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/mcp/)
+- [スキルの仕組み](https://wiki.winsmux.dev/hermes/docs/user-guide/features/skills/)
+- [WhatsApp Business（Cloud API）](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/whatsapp-cloud/)
+- [Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/)
+
 ## 2026-11-29
 
 - [プラットフォームアダプターを追加する](https://wiki.winsmux.dev/hermes/docs/developer-guide/adding-platform-adapters/)

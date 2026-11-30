@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザプロバイダプラグイン"
 description: "Hermes Agent 向けのクラウドブラウザバックエンドプラグインを作る方法"
 upstream_path: developer-guide/browser-provider-plugin.md
-upstream_blob: 72a1a342ca0db2f505a9cbadb552a235a4375f35
+upstream_blob: a3b456a06bf3cab8e22c61873ad3e934b21d4eff
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-provider-plugin
 ---
@@ -20,7 +20,7 @@ sources:
 
 ブラウザプロバイダは、ブラウザの操作そのものを実装するわけでは**ありません**。実装するのは**セッションの出し入れ**です。遠隔のブラウザセッションを作り、CDP の websocket URL を返し、終わったらセッションを片付けます。Hermes は返ってきた CDP の URL を `browser_exec` に渡し、ページはそこから操作されます。そのため、どのプロバイダでもブラウザのツール一式（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）がそのまま使えます。
 
-どのプロバイダを使うかは `config.yaml` の `browser.cloud_provider` で決まります。`tools/browser_session_cloud.py` の解決処理は登録簿を引くだけで、プロバイダごとの分岐は入っていません。
+どのプロバイダを使うかは `config.yaml` の `browser.cloud_provider` で決まります。`browser/session_cloud.py` の解決処理は登録簿を引くだけで、プロバイダごとの分岐は入っていません。
 
 ## 見つけ方 {#discovery}
 

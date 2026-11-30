@@ -2,7 +2,7 @@
 title: "ウェブ検索プロバイダのプラグイン"
 description: "Hermes Agent 向けに、ウェブ検索・本文抽出・巡回のバックエンドとなるプラグインを作る方法"
 upstream_path: developer-guide/web-search-provider-plugin.md
-upstream_blob: a254b8561cec8af7e535e28d7bee3b369608cd60
+upstream_blob: 4a94e0f72b9e0c925178f66d57919420dc0e6035
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/web-search-provider-plugin
 ---
@@ -249,7 +249,7 @@ web:
 - **`plugins/web/ddgs/`** — キー不要で、SDK を必要になってから入れるプロバイダ。Python のパッケージを包むバックエンドの型として役立ちます。
 - **`plugins/web/firecrawl/`** — 検索・抽出・巡回のすべてに対応し、出力形式のモードも複数持つプロバイダ。
 - **`plugins/web/searxng/`** — 自分で立てたサーバーを URL で指す、認証なしのバックエンド。
-- **`plugins/web/xai/`** — Grok のサーバー側 `web_search` ツールを使う、LLM 由来の検索。新しい環境変数を増やさずに既存の OAuth や環境変数の口（`tools/xai_http.py`）を使い回す書き方と、ネットワークに出ない約束を守る軽い `is_available()` の書き方が分かります。
+- **`plugins/web/xai/`** — Grok のサーバー側 `web_search` ツールを使う、LLM 由来の検索。新しい環境変数を増やさずに既存の OAuth や環境変数の口（`hermes_cli/auth_xai.py`）を使い回す書き方と、ネットワークに出ない約束を守る軽い `is_available()` の書き方が分かります。
 
 ## pip で配布する {#distribute-via-pip}
 

@@ -2,7 +2,7 @@
 title: "アプリケーション宣言"
 description: ""
 upstream_path: developer-guide/plugins/application-declarations.md
-upstream_blob: 6d7907d741edb177f74a9eed0a1eaa227e4d117e
+upstream_blob: 672d6deee04e34dc3c1a479c2a618fad22f413e7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/application-declarations
 ---
@@ -141,5 +141,5 @@ Availability(
 
 ## 2つの関門 {#the-two-gates}
 
-- **MCP の `check_fn`**（`tools/mcp_tool_handlers.py::_make_check_fn`）: 接続が生きていること、そしてそのサーバーに `requires.app` 付きの宣言が登録されている場合は `availability(decl).offerable` であること。レジストリは `bool(fn())` をキャッシュするので、戻り値はただの `bool` です。
+- **MCP の `check_fn`**（`tools/mcp/handlers.py::_make_check_fn`）: 接続が生きていること、そしてそのサーバーに `requires.app` 付きの宣言が登録されている場合は `availability(decl).offerable` であること。レジストリは `bool(fn())` をキャッシュするので、戻り値はただの `bool` です。
 - **スキルのフロントマターの `requires_apps:`**（`agent/skill_utils.py::skill_matches_apps`）: 各名前は `declaration.lookup` で解決されます。未知の名前があるとスキルは表示されません（安全側に閉じます）。`environments:` と同じく、提示する時点で絞り込むフィルターです。

@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: 380fc894b4b063521921c3ea0df59818afbf3f95
+upstream_blob: 5e34cacc260a81747f2ca3c916a84f47459e4e6e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -1286,7 +1286,7 @@ def my_callback(parent_session_id: str | None,
 | `child_role` | `str` | 委任の方針が適用されたあとの、実際の子の役割。たとえば `"leaf"` や `"orchestrator"`。 |
 | `child_goal` | `str` | 子のエージェントが実行する、委ねられた目的 / 指示。 |
 
-**発火する場所:** `tools/delegate_tool.py` の `_build_child_agent()` の中、子の `AIAgent` が組み立てられてサブエージェントの身元の情報が付いたあと、`_run_single_child()` が子を動かす前です。
+**発火する場所:** `agent/subagents/spawn.py` の `_build_child_agent()` の中、子の `AIAgent` が組み立てられてサブエージェントの身元の情報が付いたあと、`_run_single_child()` が子を動かす前です。
 
 **戻り値:** 無視されます。これは観測だけのフックで、値を返しても子のエージェントの実行を遮ったり変えたりはしません。
 
@@ -1349,7 +1349,7 @@ def my_callback(parent_session_id: str, child_role: str | None,
 | `tool_call_history` | `list[dict]` | 情報だけの、順に並んだツールの呼び出し。`tool_name`、上限のある `tool_input`、`input_bytes`、`output_bytes`、`status` です。素の入力と出力は含まれません |
 | `duration_ms` | `int` | 子を動かすのにかかった実際の時間（ミリ秒） |
 
-**発火する場所:** `tools/delegate_tool.py` の中、`ThreadPoolExecutor.as_completed()` がすべての子の処理を出し切ったあとです。`invoke_hook("subagent_stop", ...)` は親のスレッドへ渡されるので、書く人が子の処理の取り合いを気にせずに済みますし、コールバックはその呼び出し元のスレッドに留まります。
+**発火する場所:** `agent/subagents/spawn.py` の中、`ThreadPoolExecutor.as_completed()` がすべての子の処理を出し切ったあとです。`invoke_hook("subagent_stop", ...)` は親のスレッドへ渡されるので、書く人が子の処理の取り合いを気にせずに済みますし、コールバックはその呼び出し元のスレッドに留まります。
 
 **戻り値:** 無視されます。
 
@@ -1765,7 +1765,7 @@ def register(ctx):
 
 ### `pre_transcription` {#pretranscription}
 
-音声認識の振り分け役（`tools.transcription_tools.transcribe_audio`）の中で、プロバイダーが決まった**あと**、どのバックエンドが呼ばれるより**前**に発火します。そのバックエンドが組み込みでも、`type: command` のプロバイダーでも、プラグインが登録したものでも同じです。あとから文字起こしを見るだけでなく、文字起こしの要求そのものをプラグインが導けます。
+音声認識の振り分け役（`speech.transcription.transcriber.transcribe_audio`）の中で、プロバイダーが決まった**あと**、どのバックエンドが呼ばれるより**前**に発火します。そのバックエンドが組み込みでも、`type: command` のプロバイダーでも、プラグインが登録したものでも同じです。あとから文字起こしを見るだけでなく、文字起こしの要求そのものをプラグインが導けます。
 
 **コールバックの形:**
 

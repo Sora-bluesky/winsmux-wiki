@@ -2,7 +2,7 @@
 title: "ブラウザの CDP スーパーバイザ"
 description: "Hermes が JavaScript のネイティブなダイアログを見つけて応答するしくみと、常時つないだ CDP 経由で別オリジンの iframe を操作するしくみ。"
 upstream_path: developer-guide/browser-supervisor.md
-upstream_blob: 198ebe66cc6faeb2aa988f89a57e4dec81b18af8
+upstream_blob: 0ca2be0ae81b9557dd29ba582264889dd1c6dccd
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-supervisor
 ---
@@ -224,11 +224,11 @@ Browserbase では、iframe を操作する確実な方法はこれだけです�
 
 ## ファイルの配置 {#file-layout}
 
-- `tools/browser_supervisor.py` — `CDPSupervisor`、`SupervisorRegistry`、`PendingDialog`、`FrameInfo`
-- `tools/browser_supervisor_capture.py` — `CapturedCDP` / `CapturedCDPInvalid`。`SUPERVISOR_REGISTRY.capture` の裏にある、信頼済みプラグイン向けの CDP の継ぎ目
+- `browser/supervisor.py` — `CDPSupervisor`、`SupervisorRegistry`、`PendingDialog`、`FrameInfo`
+- `browser/supervisor_capture.py` — `CapturedCDP` / `CapturedCDPInvalid`。`SUPERVISOR_REGISTRY.capture` の裏にある、信頼済みプラグイン向けの CDP の継ぎ目
 - `tools/browser_dialog_tool.py` — `browser_dialog` ツールのハンドラ
-- `tools/browser_session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`、`/browser connect` でのつなぎ直し、ダイアログの扱い方の設定
-- `tools/browser_session_lifecycle.py` — セッションごとの片づけ（スーパーバイザを最初に止めます）
+- `browser/session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`、`/browser connect` でのつなぎ直し、ダイアログの扱い方の設定
+- `browser/session_lifecycle.py` — セッションごとの片づけ（スーパーバイザを最初に止めます）
 - `toolsets.py` — `browser_dialog` を `browser`、`hermes-acp`、`hermes-api-server`、およびコアのツールセットに登録（CDP に届くかどうかで切り分け）
 - `hermes_cli/config.py` — `browser.dialog_policy` と `browser.dialog_timeout_s` の既定値
 
@@ -241,7 +241,7 @@ Browserbase では、iframe を操作する確実な方法はこれだけです�
 
 ## テスト {#testing}
 
-単体テスト（`tests/tools/test_browser_supervisor.py`）では、プロトコルを必要な範囲で話す
+単体テスト（`tests/browser/test_browser_supervisor.py`）では、プロトコルを必要な範囲で話す
 asyncio のモック CDP サーバーを使い、状態の移り変わりをひととおり動かします。接続、有効化、
 ページ移動、ダイアログの発生と却下、フレームの追加と切り離し、子ターゲットの接続、
 セッションの片づけです。実際の実行基盤での E2E（Browserbase とローカルの

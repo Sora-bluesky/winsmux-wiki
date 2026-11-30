@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "PM 監査の修正状況"
 description: ""
 upstream_path: developer-guide/pm-audit-status.md
-upstream_blob: d91cc20f151850173b68225fe1bdf4aed5c78186
+upstream_blob: 7fb1ce0ad28d419fad6fa1b79d8096d4af850f2b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/pm-audit-status
 ---
@@ -134,7 +134,7 @@ cryptography の要件の矛盾、クリーンな Windows でのセットアッ�
 - コンテキストだけのホームは、ジャーナルからの回復、選ばれたランタイムの状態、
   プラグインの和集合で、1つの依存関係のルートを共有します。回帰テストのまとまりは、
   71 件のテストに通り、ホストによるスキップが 8 件でした。
-- `tests/tools/test_subagent_steer.py` が、相対パスの `MagicMock` の
+- `tests/agent/subagents/test_subagent_steer.py` が、相対パスの `MagicMock` の
   データベースを作っていました。そのモックの親は、データベースを持たないと明示するようにしました。委任の
   検証のまとまりは、新しいゴミを残さずに通りました。以前のゴミは、
   リポジトリの外にアーカイブしてあります。

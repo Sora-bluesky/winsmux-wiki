@@ -1,6 +1,73 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-01",
   "entries": [
+    {
+      "date": "2026-11-30",
+      "sha": "fb9816f",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/config-backend",
+          "title": "設定バックエンドの境界層",
+          "url": "/hermes/docs/developer-guide/config-backend/"
+        },
+        {
+          "id": "guides/manage-hermes-cloud-with-mcp",
+          "title": "MCP で Hermes Cloud を管理する",
+          "url": "/hermes/docs/guides/manage-hermes-cloud-with-mcp/"
+        },
+        {
+          "id": "guides/troubleshooting-agent-quality",
+          "title": "トラブル対処: エージェントが前より賢くなくなった気がするとき",
+          "url": "/hermes/docs/guides/troubleshooting-agent-quality/"
+        },
+        {
+          "id": "guides/use-mcp-with-hermes",
+          "title": "Hermes で MCP を使う",
+          "url": "/hermes/docs/guides/use-mcp-with-hermes/"
+        },
+        {
+          "id": "reference/cli-symbols",
+          "title": "CLI の記号集",
+          "url": "/hermes/docs/reference/cli-symbols/"
+        },
+        {
+          "id": "reference/faq",
+          "title": "よくある質問とトラブル対処",
+          "url": "/hermes/docs/reference/faq/"
+        },
+        {
+          "id": "reference/mcp-config-reference",
+          "title": "MCP 設定の早見表",
+          "url": "/hermes/docs/reference/mcp-config-reference/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/mcp",
+          "title": "MCP（Model Context Protocol）",
+          "url": "/hermes/docs/user-guide/features/mcp/"
+        },
+        {
+          "id": "user-guide/features/skills",
+          "title": "スキルの仕組み",
+          "url": "/hermes/docs/user-guide/features/skills/"
+        },
+        {
+          "id": "user-guide/messaging/whatsapp-cloud",
+          "title": "WhatsApp Business（Cloud API）",
+          "url": "/hermes/docs/user-guide/messaging/whatsapp-cloud/"
+        },
+        {
+          "id": "user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway",
+          "title": "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す",
+          "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/"
+        }
+      ]
+    },
     {
       "date": "2026-11-29",
       "sha": "8a82fa5",

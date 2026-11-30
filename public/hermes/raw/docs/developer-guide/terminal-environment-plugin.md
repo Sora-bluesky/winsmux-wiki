@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ターミナル環境プロバイダプラグイン"
 description: ""
 upstream_path: developer-guide/terminal-environment-plugin.md
-upstream_blob: 27696709dc4ccff254fefee60457b1a2586ca591
+upstream_blob: 85194a5f2f6dc284321c782fff5496b4c8f66099
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/terminal-environment-plugin
 ---
@@ -316,7 +316,7 @@ Bot Desktop も `supports_streams` のバックエンドを同じように拒否
 別のエージェントのプロセスは存在しないプロセスと見分けがつかず、そのイベントは持ち主のためにキューに残ります。
 
 **ホスト型スコープで拒否されるもの。** サンドボックスへの経路がまだないツールは、準備処理やファイル、プロセスに触れる前に
-安全側に倒して失敗します（`tools/hosted_tool_policy.py`）。対象は、ブラウザツール、コンピューター操作とデスクトップ UI、
+安全側に倒して失敗します（`tools/context.py`）。対象は、ブラウザツール、コンピューター操作とデスクトップ UI、
 画像・動画生成、音声読み上げ、スキル、cron ジョブとそのスクリプト、委任、カンバン、カタログと接続の管理、
 オンボーディング、そしてプロファイルの設定にあるすべての MCP サーバー（stdio サーバーは起動されません）です。
 ツールの登録の外にあって、ホスト上で動いてしまう経路も同じく拒否されます。チェックポイントとロールバック、

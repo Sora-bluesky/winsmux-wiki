@@ -2,7 +2,7 @@
 title: "たまったバックグラウンド完了通知"
 description: ""
 upstream_path: developer-guide/completion-backlog-delivery.md
-upstream_blob: 8a516ce4769b3f4a0c9dd3e89993259c7d9c75bd
+upstream_blob: f52a6c95b489cc8e6af2e332db635eff548b754b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/completion-backlog-delivery
 ---
@@ -36,7 +36,7 @@ CLI に出なくなります。まとまりの中身がすべて受け取り済�
 - **対話しない使い方（ヘッドレス）:** この変更で、API リクエストや ACP クライアント、
   一度きりの CLI 実行のために新しい自動通知ループができるわけではありません。
 
-共通の描画部分は `tools/process_registry_notifications.py::ProcessNotificationBatch` です。
+共通の描画部分は `agent/completion_notices/rendering.py::ProcessNotificationBatch` です。
 まとまり自体も、その配信状況も、システムプロンプトには残しません。宛先の決まったイベントには
 証明できる持ち主が必要で、別の動いているセッションが横から引き取ることはできません。
 委任の配信は、これまでどおり永続的な claim / complete の台帳を通り、処理のまとまりごとではなく

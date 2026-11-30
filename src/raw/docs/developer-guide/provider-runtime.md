@@ -2,7 +2,7 @@
 title: "実行時のプロバイダー解決"
 description: "Hermes が実行時にプロバイダー・資格情報・API モード・補助モデルをどう決めているか"
 upstream_path: developer-guide/provider-runtime.md
-upstream_blob: 045f887b832eaac2e0f856f2bb931244a24f982a
+upstream_blob: 57d981b75bcb118b2b072e22ca26ba0356fc09ce
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/provider-runtime
 ---
@@ -210,7 +210,7 @@ Hermes では、予備のプロバイダーの連なりを設定できます。`
 
 ### 予備が働かないもの {#what-does-not-support-fallback}
 
-- **サブエージェントへの委任** (`tools/delegate_tool.py`): サブエージェントは親のプロバイダーは受け継ぎますが、予備の設定は受け継ぎません
+- **サブエージェントへの委任** (`agent/subagents/spawn.py`): サブエージェントは親のプロバイダーは受け継ぎますが、予備の設定は受け継ぎません
 - **補助的な仕事**: 自前のプロバイダー自動判定の連なりを使います (上の「補助モデルの振り分け」を参照)
 
 プロバイダーやモデルを固定していない cron のジョブでは予備が **働きます**。`run_job()` が `config.yaml` から `fallback_providers` (または古い `fallback_model`) を読み、`AIAgent(fallback_model=...)` に渡します。ゲートウェイの `_load_fallback_model()` と同じやり方です。自前の `provider` / `model` / `base_url` を持つジョブには予備の連なりが付きません。固定した委任先の子エージェントと同じ決まりです。[cron の内部](/hermes/docs/developer-guide/cron-internals/) も参照してください。

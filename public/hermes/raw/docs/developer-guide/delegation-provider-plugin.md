@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "委任プロバイダーのプラグイン"
 description: ""
 upstream_path: developer-guide/delegation-provider-plugin.md
-upstream_blob: d6095adc21fbdd32306f6fb026f1200677992236
+upstream_blob: c45f66de3b7da896f4a7dedaf0b811441ee0c167
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin
 ---
@@ -202,5 +202,5 @@ session with /new.
 一時的な `HERMES_HOME` を用意し、その
 `config.yaml` で `plugins.enabled`、`delegation.backend`、`delegation.backends.<name>` を設定したうえで、本物の検出経路からプラグインを読み込みます。そのうえで動きを検査します。
 `tools.registry.registry.get_definitions({"delegate_task"})` から得た `delegate_task` の定義にあなたのパラメーターが含まれていること、
-そして `tools.delegate_tool.delegate_task(...)` が各子に、あなたの選んだ経路を渡していることです。
+そして `agent.subagents.spawn.delegate_task(...)` が各子に、あなたの選んだ経路を渡していることです。
 Hermes のリポジトリにある `tests/tools/test_delegation_backends.py` が完全な例です。
