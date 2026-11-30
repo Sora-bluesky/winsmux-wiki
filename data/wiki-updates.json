@@ -1,6 +1,23 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-30",
   "entries": [
+    {
+      "date": "2026-11-29",
+      "sha": "8a82fa5",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/adding-platform-adapters",
+          "title": "プラットフォームアダプターを追加する",
+          "url": "/hermes/docs/developer-guide/adding-platform-adapters/"
+        },
+        {
+          "id": "developer-guide/gateway-internals",
+          "title": "ゲートウェイの内部",
+          "url": "/hermes/docs/developer-guide/gateway-internals/"
+        }
+      ]
+    },
     {
       "date": "2026-11-28",
       "sha": "5192600",

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "設定バックエンドの境界層"
 description: "プロファイルのユーザー config.yaml がどこで読み書きされるかを解説します。ConfigBackend という境界層、file と remote の各バックエンド、そしてすべての呼び出し元にこの境界層を使わせる CI の lint について説明します"
 upstream_path: developer-guide/config-backend.md
-upstream_blob: 4a921560f6945a42644901c9ba164abc53751da1
+upstream_blob: 3bbe90c8e8aeb66b8bdaff387eb02b426e342501
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/config-backend
 ---
@@ -32,7 +32,7 @@ sources:
 ユーザーレイヤーとして扱われるのは `<home>/config.yaml` だけです。これらのヘルパーに渡されたそれ以外のファイル（インポート元やフィクスチャなど）は、どのバックエンドが選ばれていても、その場所でそのまま読み書きされます。パース結果のキャッシュは `config_version` ではなく `config_cache_version` をキーにします。マルチグレインのタイムスタンプを持たないカーネルでは、読み込みと同じティック内でサイズの変わらないインプレース書き換えが起きると、mtime、ctime、サイズ、inode がすべて変わりません。そのため stat タプルだけでは、プロセスが動いている間ずっと古いパース結果が固定されてしまいます（よく被害を受けるのは、ローテーションされた `api_key` です）。
 キャッシュの元になるそれ以外のファイル（`auth.json`、ペアリング一覧、`.env`、トークンファイル、管理用オーバーレイ）は `utils.file_cache_version(path)` をキーにします。保存しておいて、かなり後で比較するシグネチャ（誤検知すると何かを再接続してしまう変更検知や、パース失敗の記録など）では `always_digest=True` を渡します。ファイルが落ち着くと、競合対策のダイジェストは空になってしまうからです（skills のマニフェスト、フックの同意、無料枠、オンボーディングの各スタンプがこれに当たります）。「最近かどうか」は mtime だけでなく ctime でも判定します。`cp -p` や `rsync --inplace -t` は書き込み後に古い mtime を復元するためです。凍結された設定スナップショットに結び付いたワーカーは、`config.yaml` のハッシュを取りません。そこではキーが stat のみのままなので、内容チェックのためにそうしたワーカーがプロファイルのファイルを開くことはありません。`config_cache_version` をキーにしたキャッシュは、リモートのポーリングで新しいレイヤーが反映されたときにもミスします。ローカルのファイルを編集した後とまったく同じです。file バックエンドでは、管理スコープ（`/etc/hermes`）はユーザーレイヤーの上に重なるオーバーレイのままです。remote バックエンドは管理用の `config.yaml` を無視します。設定とロックはリモート設定からのみ取得され、このファイルが存在すると `hermes doctor` が警告します。管理用の `.env` は、どちらのモードでも引き続き適用されます。
 
-一緒に変更しなければならない関連キー（モデル切り替え時の `model.*` キーや、TUI の `/focus` の切り替えなど）は、`write_config_keys(path, {key: value, ...})` を通します。remote バックエンドはこれらを 1 回の CAS 書き込みとして送るため、どれか 1 つにロックがかかっていれば、すべての書き込みが拒否されます。
+一緒に変更しなければならない関連キー（モデル切り替え時の `model.*` キーや、TUI の `/verbose focus` の切り替えなど）は、`write_config_keys(path, {key: value, ...})` を通します。remote バックエンドはこれらを 1 回の CAS 書き込みとして送るため、どれか 1 つにロックがかかっていれば、すべての書き込みが拒否されます。
 
 ## lint {#lints}
 

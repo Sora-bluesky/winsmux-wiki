@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP で Hermes Cloud を管理する"
 description: "Hermes Agent を Nous Portal の MCP サーバーにつなぎ、手元のエージェントとの会話だけで Hermes Cloud のインスタンスを一覧・起動・停止・管理できるようにする"
 upstream_path: guides/manage-hermes-cloud-with-mcp.md
-upstream_blob: 780072d778a0b2e3846ace953f31dd1646dc90a2
+upstream_blob: 8b9ce02efa377df8ac366b331f54f20f98ed0be4
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/manage-hermes-cloud-with-mcp
 ---
@@ -78,7 +78,7 @@ hermes chat
 ```
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 読み取りだけの質問を投げて、ツールが生きていることを確かめます。
@@ -135,7 +135,7 @@ mcp_servers:
       include: [agents]
 ```
 
-設定を変えたら `/reload-mcp` を実行してください。絞り込みの仕組み全体（`include` と `exclude`、`prompts`、`resources`）については [Hermes で MCP を使う](/hermes/docs/guides/use-mcp-with-hermes/) を参照してください。
+設定を変えたら `/reload mcp` を実行してください。絞り込みの仕組み全体（`include` と `exclude`、`prompts`、`resources`）については [Hermes で MCP を使う](/hermes/docs/guides/use-mcp-with-hermes/) を参照してください。
 
 ## うまくいかないとき {#troubleshooting}
 
@@ -158,7 +158,7 @@ hermes mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-clo
 セッションの中で MCP を読み込み直して、もう一度確かめます。
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ```text

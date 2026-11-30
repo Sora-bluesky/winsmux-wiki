@@ -2,7 +2,7 @@
 title: "Hermes で MCP を使う"
 description: "MCP サーバーを Hermes Agent につなぎ、公開するツールを絞り込み、実際の作業で安全に使うための実践ガイド"
 upstream_path: guides/use-mcp-with-hermes.md
-upstream_blob: bbcb119c8454ddbdecb9f32f46f23b5a9e052a3a
+upstream_blob: 539b7985f65e5efe62caea10c67df02e5718ec2e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes
 ---
@@ -90,7 +90,7 @@ Inspect this project and summarize the repo layout.
 
 - 設定が済んでいれば、Hermes のバナーやステータスに MCP の連携が表示されます
 - どんなツールが使えるか Hermes に尋ねる
-- 設定を変えたあとは `/reload-mcp` を使う
+- 設定を変えたあとは `/reload mcp` を使う
 - サーバーへの接続に失敗した場合はログを確認する
 - シェルから `hermes mcp test <server>` を実行する。接続して、見つかったツールを並べ、
   接続まで進めたら `0`、接続に失敗したら `1`、そのサーバーが設定に無ければ `3` で終わる
@@ -168,7 +168,7 @@ hermes mcp test chrome-devtools-win
 そのあと Hermes のセッションを新しく開始するか、次を実行します。
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### よくあるプロンプト {#typical-prompt}
@@ -435,7 +435,7 @@ tools:
 そして再読み込みします。
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### 第 3 段階: 方針の違う 2 台目を追加する {#phase-3-add-a-second-server-with-different-policy}
@@ -493,7 +493,7 @@ tools:
 ### 設定を変えたら再読み込みする {#reload-after-config-changes}
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 次のものを変えたあとに実行してください。

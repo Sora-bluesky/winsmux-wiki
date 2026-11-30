@@ -2,7 +2,7 @@
 title: "スキルの仕組み"
 description: "必要なときだけ読み込む知識の文書 — 段階的な開示、エージェント管理のスキル、スキルのハブ"
 upstream_path: user-guide/features/skills.md
-upstream_blob: 79aef55a9ce464355e5c4f1a242a08ac665ed4b0
+upstream_blob: f6074fcba8f1a010ab024c504c311d09f2e90a54
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skills
 ---
@@ -188,7 +188,7 @@ Level 2: skill_view(name, path)  → Specific reference file       (varies)
 （スキルのハブ、別のターミナルでの `hermes skills install`、プラグイン、キュレーター、エージェント自身のいずれによるものでも）、
 次にエージェントへ送るメッセージに、新しいスキルの名前と説明、削除されたスキルの名前を記した短いメモが添えられます。
 このメモは変更ごとに 1 回だけ送られます。システムプロンプトそのものに変更が反映されるのは、次の圧縮のときです。
-このために `/reload-skills` を実行する必要はありません。このコマンドは引き続き `/skill-name` のスラッシュコマンドを更新します。
+このために `/reload skills` を実行する必要はありません。このコマンドは引き続き `/skill-name` のスラッシュコマンドを更新します。
 
 ## SKILL.md の書き方 {#skillmd-format}
 

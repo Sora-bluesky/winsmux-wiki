@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `fcb3b9a`（2026-11-28）時点。この一覧は上流の docs から機械生成しています。
+上流 `64a0dbb`（2026-11-29）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（44）
 
@@ -139,7 +139,7 @@ raw: /hermes/raw/skills.md
 | [Fitness Nutrition](/hermes/docs/user-guide/skills/optional/health/health-fitness-nutrition/) | Workout planning, macros, and body metrics via wger/USDA | 2026-09-20 |
 | [Neuroskill Bci](/hermes/docs/user-guide/skills/optional/health/health-neuroskill-bci/) | Use live BCI cognitive and mood state from NeuroSkill | 2026-09-20 |
 | [Fastmcp](/hermes/docs/user-guide/skills/optional/mcp/mcp-fastmcp/) | Build, test, and deploy Python MCP servers | 2026-09-20 |
-| [Mcp Oauth Remote Gateway](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/) | Manual OAuth for remote MCP servers on headless gateways | 2026-11-18 |
+| [Mcp Oauth Remote Gateway](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/) | Manual OAuth for remote MCP servers on headless gateways | 2026-11-28 |
 | [Mcporter](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcporter/) | List, auth, and call MCP servers/tools from the terminal | 2026-09-20 |
 | [Gif Search](/hermes/docs/user-guide/skills/optional/media/media-gif-search/) | Search/download GIFs from Tenor via curl + jq | 2026-10-28 |
 | [Songsee](/hermes/docs/user-guide/skills/optional/media/media-songsee/) | Audio spectrograms/features (mel, chroma, MFCC) via CLI | 2026-10-28 |

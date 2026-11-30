@@ -2,7 +2,7 @@
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: 8a5eda27f38a520e4d7a6a46421dc15705328916
+upstream_blob: 89f34115235d2f67322bae40ee6fda85b4fd16a5
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -307,7 +307,7 @@ mcp_servers:
 MCP の設定を変えたあとは、次のコマンドでサーバーを読み直します。
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ## ツールの名前の付き方 {#tool-naming}

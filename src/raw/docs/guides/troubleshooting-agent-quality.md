@@ -2,7 +2,7 @@
 title: "トラブル対処: エージェントが前より賢くなくなった気がするとき"
 description: "Hermes の調子が以前より落ちて見えたり、セッションの途中で物忘れをしたりするときの診断手順。モデルの切り替わり、コンテキストの逼迫、コンテキスト長の誤検出、固定されたメモリのスナップショットを順に確認します"
 upstream_path: guides/troubleshooting-agent-quality.md
-upstream_blob: c102a49d96db5ab9829f250c4a1553d49ad9c5aa
+upstream_blob: 80ec70f45e74bd1eb2ccf1bf939976730e1df71e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/troubleshooting-agent-quality
 ---
@@ -110,7 +110,7 @@ Ollama を使っている場合、`num_ctx` を独自に設定しているなら
 **確認:**
 
 - `/skills` — 入っているスキルを見ます（エージェントが頼りにしていたスキルが消えている場合があります）。
-- `/reload-skills` — `~/.hermes/skills/` を読み直して、追加や削除を反映します。
+- `/reload skills` — `~/.hermes/skills/` を読み直して、追加や削除を反映します。
 - `/tools list` — 使えるツールを見ます。以前 `/tools disable` で無効にしたツールは、そのセッションのあいだ外れたままです。
 - `/context all` — スキルごと・ツールセットごとの消費量の一覧で、実際に何が読み込まれているかの目録も兼ねます。
 

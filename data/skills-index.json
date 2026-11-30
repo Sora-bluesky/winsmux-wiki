@@ -1,6 +1,6 @@
 {
-  "sha": "fcb3b9a",
-  "date": "2026-11-28",
+  "sha": "64a0dbb",
+  "date": "2026-11-29",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -895,7 +895,7 @@
       "name": "Mcp Oauth Remote Gateway",
       "description": "Manual OAuth for remote MCP servers on headless gateways",
       "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/",
-      "date": "2026-11-18",
+      "date": "2026-11-28",
       "source": "optional"
     },
     {

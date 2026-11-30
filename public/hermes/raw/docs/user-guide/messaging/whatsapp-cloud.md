@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp Business（Cloud API）"
 description: "Meta 公式の Business Cloud API を使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp-cloud.md
-upstream_blob: 51aa19f9188fcda02a6d2e97e100e052e5098f3b
+upstream_blob: 2507ea46250b93a3ea71c79168a0469aa3124cfd
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp-cloud
 ---
@@ -267,7 +267,7 @@ Baileys（`whatsapp`）と Cloud（`whatsapp_cloud`）のアダプターは、�
 
 - **`clarify` ツール** — 選択肢のある質問は、クイック返信のボタン（選択肢が 1〜3 個）か、タップで開く一覧（4 個以上）として表示されます。「✏️ Other」を選ぶと自由に入力でき、その内容が答えとしてエージェントに渡ります。
 - **危険なコマンドの承認** — エージェントの端末操作やコード実行が制限のかかったコマンドに当たると、`/approve` や `/deny` と入力する代わりに `✅ Approve` / `❌ Deny` のボタンが出ます。
-- **スラッシュコマンドの確認** — `/reload-mcp` のような特別なコマンドでは、`✅ Approve Once` / `🔒 Always` / `❌ Cancel` のボタンが出ます。
+- **スラッシュコマンドの確認** — `/reload mcp` のような特別なコマンドでは、`✅ Approve Once` / `🔒 Always` / `❌ Cancel` のボタンが出ます。
 
 ボタンをうまく表示できないとき（古い WhatsApp のクライアントなど）は、どの場面でもふつうの文章に切り替わります。
 

@@ -2,7 +2,7 @@
 title: "よくある質問とトラブル対処"
 description: "Hermes Agent でよくある質問と、つまずきやすい箇所の対処法"
 upstream_path: reference/faq.md
-upstream_blob: 9534a4306bfc92bdebaf3ff883464743dd0e1836
+upstream_blob: 9561066de46934b79211aec81089375815aaa79d
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/faq
 ---
@@ -621,7 +621,7 @@ mcp_servers:
 - サーバーが `tools/list` の RPC に応答するか確かめる
 - そのサーバーの下にある `tools.include`、`tools.exclude`、`tools.resources`、`tools.prompts`、`enabled` の設定を見直す
 - リソースやプロンプトを扱う補助ツールは、セッションがその機能に対応しているときだけ登録されることを覚えておく
-- 設定を変えたら `/reload-mcp` を実行する
+- 設定を変えたら `/reload mcp` を実行する
 
 ```bash
 # Verify MCP servers are configured

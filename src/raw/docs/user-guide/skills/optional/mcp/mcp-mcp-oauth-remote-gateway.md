@@ -2,7 +2,7 @@
 title: "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 description: "画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 upstream_path: user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-upstream_blob: 65bed14830935d45739074340584727a3e344bb4
+upstream_blob: cd910527bad2b938b579f5af68efd35a605bd171
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway
 ---
@@ -42,7 +42,7 @@ Hermes に組み込まれている MCP の OAuth クライアントは、Hermes 
 コンテナではなく自分のノートパソコンを指すので、認可コードが Hermes まで届かないのです。
 
 この skill では OAuth のやりとりを手作業でこなし、得られたトークンを Hermes のトークン保存先が
-期待するとおりのファイルに書き込みます。こうしておけば、あとで `/reload-mcp` を実行したときに
+期待するとおりのファイルに書き込みます。こうしておけば、あとで `/reload mcp` を実行したときに
 保存済みのトークンが見つかり、ブラウザを使う手順をまるごと飛ばせます。
 
 ## いつ使うか {#when-to-use}
@@ -55,7 +55,7 @@ Hermes に組み込まれている MCP の OAuth クライアントは、Hermes 
 
 次の場合には使わないでください。
 
-- **手元の CLI で動かしている Hermes** — `mcp_servers.<name>` に `auth: oauth` を書いて `/reload-mcp` するだけです。組み込みの流れがブラウザを開き、localhost でコールバックを受け取ります。何の問題もなく動きます。
+- **手元の CLI で動かしている Hermes** — `mcp_servers.<name>` に `auth: oauth` を書いて `/reload mcp` するだけです。組み込みの流れがブラウザを開き、localhost でコールバックを受け取ります。何の問題もなく動きます。
 - **固定の Bearer トークン（API キー）を受け付けるサーバー** — 利用者が構わないなら、いつでも `headers.Authorization: "Bearer <token>"` を選んでください。単純で、更新のやりとりも要りません。
 - **GitHub Copilot MCP**（`api.githubcopilot.com/mcp/`） — GitHub は DCR を公開していません。PAT か、あらかじめ登録した OAuth アプリを使ってください（つまずきやすいところの 12 番を参照）。
 
@@ -71,7 +71,7 @@ Hermes に組み込まれている MCP の OAuth クライアント（`tools/mcp
 Hermes がリモートで動いていると、`redirect_uri` の `127.0.0.1` はリモートのコンテナのループバックを
 指していて、利用者の端末ではありません。認可を終えると利用者のブラウザは
 `http://127.0.0.1:P/callback?code=...` へ 302 で飛ばされますが、これは自分のノートパソコンを指すので
-つながりません。コールバックが Hermes のプロセスに届かないまま時間切れになり、`/reload-mcp` は
+つながりません。コールバックが Hermes のプロセスに届かないまま時間切れになり、`/reload mcp` は
 理由を示さないまま「No MCP tools available」と返します。
 
 見分けるための兆候はこうです。hermes ユーザーの下に `[xdg-open] <defunct>` のプロセスが残る、
@@ -93,7 +93,7 @@ Hermes がリモートで動いていると、`redirect_uri` の `127.0.0.1` は
 
 どちらも Hermes が動いているホストへの対話的な端末が要ります。この skill の残りは、対話的な
 TTY が**まったくない**場合のためのものです。つまり Hermes がチャットのゲートウェイやボットとして
-だけ動いていて、`/reload-mcp` を叩いても誰もプロンプトの前にいない、という状況です。
+だけ動いていて、`/reload mcp` を叩いても誰もプロンプトの前にいない、という状況です。
 
 ## まず開けたい正面玄関: Hermes のダッシュボード（トークンを手で書く前にこちらを試してください） {#preferred-front-door-the-hermes-dashboard-try-this-before-manual-token-surgery}
 
@@ -136,7 +136,7 @@ env | grep -iE "HERMES_DASHBOARD_PUBLIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_STATIC
 ## 回避のしかた {#the-workaround}
 
 OAuth のやりとりを手作業でこなし、得られたトークンを Hermes の `HermesTokenStorage` が
-書いたはずのファイルにそのまま書き込みます。そうすれば `/reload-mcp` のときに保存済みの
+書いたはずのファイルにそのまま書き込みます。そうすれば `/reload mcp` のときに保存済みの
 トークンが見つかり、ブラウザを使う手順をまるごと飛ばせます。
 
 以下のシェルのコマンドはゲートウェイのホスト上で `terminal` ツールから実行し、Python の手順
@@ -333,7 +333,7 @@ JSON-RPC の結果が来るはずです。**`urllib` を既定のユーザーエ
 Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 403 で弾かれます。
 `scripts/diagnose-oauth-mcp.py` がこの確認を自動でやってくれます。
 
-### 11. 利用者に `/reload-mcp` を実行してもらう {#11-tell-the-user-to-run-reload-mcp}
+### 11. 利用者に `/reload mcp` を実行してもらう {#11-tell-the-user-to-run-reload-mcp}
 
 リロードすると Hermes は `auth: oauth` を見て `HermesTokenStorage.get_tokens()` を呼び、
 書き込んでおいたトークンを見つけ、ブラウザを使う手順を飛ばして `mcp_<name>_*` のツールを
@@ -351,11 +351,11 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 
 5. **末尾のスラッシュが効きます。** リソースを `https://mcp.example.com/` と末尾のスラッシュ付きで公開していて、スラッシュなしで発行されたトークンを拒むサーバーがあります。`resource` の値は `.well-known/oauth-protected-resource` の返答からそのまま写してください。
 
-6. **`/reload-mcp` は失敗を教えてくれません。** リロードが `change_detail` の行なしに「No MCP tools available」と出たら、設定にはあるのに接続できなかったサーバーがあって、エラーが表に出ていない状態です。エラーログを追い、`initialize` を手で POST してトークンを直接試し、それでも問題がなさそうならプロセスをまるごと再起動してもらってください。
+6. **`/reload mcp` は失敗を教えてくれません。** リロードが `change_detail` の行なしに「No MCP tools available」と出たら、設定にはあるのに接続できなかったサーバーがあって、エラーが表に出ていない状態です。エラーログを追い、`initialize` を手で POST してトークンを直接試し、それでも問題がなさそうならプロセスをまるごと再起動してもらってください。
 
-7. **サーキットブレーカーは `/reload-mcp` をまたいで残ることがあります。** `tools/mcp_tool.py` はモジュールの階層でエラーの回数を数えていて、しきい値は小さめです。いったん作動すると（たとえばトークンが切れて連続で失敗したあとなど）、サーバーを呼ぶ前にツールの処理が打ち切られるので、成功した呼び出しでカウンタが戻ることもありません。症状としては、リロードは「Reconnected: X」と言うのに、同じ会話の中で呼び出すと「server unreachable」で失敗し続けます。まずは `/reload-mcp` を試してください（安上がりで、チャットのプロセスも途切れません）。最近のビルドならこれでカウンタが消えます。リロード後に実際に呼び出してもまだ打ち切られるときにだけ、ゲートウェイのプロセスの再起動に進みます。いきなり「再起動が必要です」と言わないでください。
+7. **サーキットブレーカーは `/reload mcp` をまたいで残ることがあります。** `tools/mcp_tool.py` はモジュールの階層でエラーの回数を数えていて、しきい値は小さめです。いったん作動すると（たとえばトークンが切れて連続で失敗したあとなど）、サーバーを呼ぶ前にツールの処理が打ち切られるので、成功した呼び出しでカウンタが戻ることもありません。症状としては、リロードは「Reconnected: X」と言うのに、同じ会話の中で呼び出すと「server unreachable」で失敗し続けます。まずは `/reload mcp` を試してください（安上がりで、チャットのプロセスも途切れません）。最近のビルドならこれでカウンタが消えます。リロード後に実際に呼び出してもまだ打ち切られるときにだけ、ゲートウェイのプロセスの再起動に進みます。いきなり「再起動が必要です」と言わないでください。
 
-8. **access_token が切れていて、なおかつブレーカーが作動していると、身動きが取れなくなります。** 自動更新の処理は MCP の呼び出し経路の中にあり、ブレーカーが作動しているとその経路ごと打ち切られます。ディスク上のトークンを手で更新するだけでは足りません。手作業での更新と、`/reload-mcp` ではなくプロセスのまるごと再起動を組み合わせてください。
+8. **access_token が切れていて、なおかつブレーカーが作動していると、身動きが取れなくなります。** 自動更新の処理は MCP の呼び出し経路の中にあり、ブレーカーが作動しているとその経路ごと打ち切られます。ディスク上のトークンを手で更新するだけでは足りません。手作業での更新と、`/reload mcp` ではなくプロセスのまるごと再起動を組み合わせてください。
 
 9. **手作業の更新で `invalid_grant` が返ったら、リフレッシュトークンは死んでいます。認証をやり直すしかないので、繰り返さないでください。** access_token が切れてから時間が経つと、refresh_token のほうもサーバー側で失効・破棄されていることがあります。その状態で `grant_type=refresh_token` を POST すると、HTTP 400 で `{"error":"invalid_grant",...}` が返ります（文言は「Grant not found」「Token expired」「refresh token is invalid」などまちまちです）。ゲートウェイ側でできることは何もありません。利用者に 2 つの選択肢を渡してください。(a) 手順 3〜10 の手作業の OAuth をやり直す、(b) その提供元が固定のパーソナル API キーを出しているなら、そちらに切り替える（更新や期限の周期がなくなるので、人の手が入らないリモートのゲートウェイには向いています）。早めに見つけるには、OAuth の MCP に対して作成や更新の操作をする前に `expires_at` を `time.time()` と比べ、すでに切れていれば先に更新を試み、`invalid_grant` ならその場で伝えてください。作業の途中で失敗するより親切です。
 
