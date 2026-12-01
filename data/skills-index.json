@@ -1,6 +1,6 @@
 {
-  "sha": "3393efb",
-  "date": "2026-11-30",
+  "sha": "d524281",
+  "date": "2026-12-01",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -63,7 +63,7 @@
       "name": "Hermes Agent",
       "description": "Use, configure, theme, extend, and orchestrate Hermes Agent",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/",
-      "date": "2026-11-02",
+      "date": "2026-12-01",
       "source": "bundled"
     },
     {

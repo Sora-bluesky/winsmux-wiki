@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: 5e34cacc260a81747f2ca3c916a84f47459e4e6e
+upstream_blob: 3f705ddb35c3951d60dc394f0f960dfe08b2df18
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -570,7 +570,7 @@ def my_callback(tool_name: str, args: dict, task_id: str, **kwargs):
 | `args` | `dict` | モデルがツールに渡した引数 |
 | `task_id` | `str` | セッション / タスクの識別子。設定されていなければ空文字列です。 |
 
-**発火する場所:** `model_tools.py` の `handle_function_call()` の中、ツールの処理が動く前です。ツールの呼び出しごとに 1 回発火します。モデルが 3 つのツールを並列に呼べば、3 回発火します。
+**発火する場所:** `tools/calls.py` の `handle_function_call()` の中、ツールの処理が動く前です。ツールの呼び出しごとに 1 回発火します。モデルが 3 つのツールを並列に呼べば、3 回発火します。
 
 **戻り値 — 遮断するか、承認を求める:**
 
@@ -652,7 +652,7 @@ def my_callback(tool_name: str, args: dict, result: str, task_id: str,
 | `task_id` | `str` | セッション / タスクの識別子。設定されていなければ空文字列です。 |
 | `duration_ms` | `int` | ツールの振り分けにかかった時間（ミリ秒。`registry.dispatch()` の前後を `time.monotonic()` で測ります）。 |
 
-**発火する場所:** `model_tools.py` の `handle_function_call()` の中、ツールの処理が返ったあとです。ツールの呼び出しごとに 1 回発火します。ツールが捕まえられていない例外を投げた場合は発火**しません**（そのエラーは捕まえられてエラーの JSON の文字列として返され、`post_tool_call` はそのエラーの文字列を `result` として発火します）。
+**発火する場所:** `tools/calls.py` の `handle_function_call()` の中、ツールの処理が返ったあとです。ツールの呼び出しごとに 1 回発火します。ツールが捕まえられていない例外を投げた場合は発火**しません**（そのエラーは捕まえられてエラーの JSON の文字列として返され、`post_tool_call` はそのエラーの文字列を `result` として発火します）。
 
 **戻り値:** 無視されます。
 

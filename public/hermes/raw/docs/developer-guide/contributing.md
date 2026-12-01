@@ -1,9 +1,8 @@
 ---
-license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: 39f31d0e4832447e8a9f7bcddcee2af7a1ea0d5b
+upstream_blob: 21db9dd6cce94e96180c96f8f324fe3d2a545780
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -370,7 +369,7 @@ Hermes はターミナルにアクセスできます。セキュリティは重�
 | 層                           | 実装                                                              |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | **sudo パスワードの受け渡し**        | `shlex.quote()` でシェルインジェクションを防ぎます                             |
-| **危険なコマンドの検出** | `tools/approval.py` の正規表現パターンと、ユーザーによる承認の流れ               |
+| **危険なコマンドの検出** | `approval/gate.py` の正規表現パターンと、ユーザーによる承認の流れ               |
 | **cron のプロンプトインジェクション**       | 指示の上書きを狙うパターンをスキャナーがブロックします                                |
 | **書き込み拒否リスト**             | 保護対象のパスを `os.path.realpath()` で解決し、シンボリックリンクによる回避を防ぎます |
 | **スキルのガード**                | Hub からインストールしたスキル向けのセキュリティスキャナー                                   |

@@ -1,9 +1,8 @@
 ---
-license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "エージェントループの内部"
 description: "AIAgent の実行、API モード、ツール、コールバック、フォールバックの挙動を詳しくたどる"
 upstream_path: developer-guide/agent-loop.md
-upstream_blob: be7646123ad6fefc3e6be9aedd5e73c2b53b614b
+upstream_blob: 85283bf787748f6257a29fb46a6b5846412e9ee9
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/agent-loop
 ---
@@ -145,7 +144,7 @@ API へのリクエストは `_interruptible_api_call()` に包まれていま�
 for each tool_call in response.tool_calls:
     1. Resolve handler from tools/registry.py
     2. Fire pre_tool_call plugin hook
-    3. Check if dangerous command (tools/approval.py)
+    3. Check if dangerous command (approval/gate.py)
        - If dangerous: invoke approval_callback, wait for user
     4. Execute handler with args + task_id
     5. Fire post_tool_call plugin hook
@@ -238,7 +237,7 @@ for each tool_call in response.tool_calls:
 | `agent/context_compressor.py` | 既定のエンジン。情報を削りながらまとめる方式 |
 | `agent/prompt_caching.py` | Anthropic のプロンプトキャッシュの印付けと、キャッシュの計測値 |
 | `agent/auxiliary_client.py` | 脇の処理（画像の解析、要約）に使う補助の LLM クライアント |
-| `model_tools.py` | ツールスキーマの収集と、`handle_function_call()` による振り分け |
+| `tools/schemas.py`, `tools/calls.py` | ツールスキーマの収集と、`handle_function_call()` による振り分け |
 
 ## 関連するドキュメント {#related-docs}
 

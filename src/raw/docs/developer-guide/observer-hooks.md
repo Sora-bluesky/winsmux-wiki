@@ -2,7 +2,7 @@
 title: "オブザーバーフック"
 description: "プラグイン向けの読み取り専用テレメトリ契約。イベントの系統、相関 ID、ペイロードの安全性"
 upstream_path: developer-guide/observer-hooks.md
-upstream_blob: 3f63cf26d69e78834ccf16581d0054d0b6e6df15
+upstream_blob: 382894db4a1a7ee78d076ae47cf0ae874160a01b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/observer-hooks
 ---
@@ -211,7 +211,7 @@ API 系のフックは、エージェントループ内でのプロバイダー�
 `kind`、`request_id`（対になる 2 つのフックで共通）、`session_id`、`session_key`、
 `platform`、そして必ず伏せ字にされる `prompt` です。解決時のフックには `outcome` が加わります。
 入力されたパスワードや回答そのものは決して含まれません。スマート（補助 LLM による）承認では
-発火しません。実装は `tools/human_input_hooks.py` です。
+発火しません。実装は `approval/human_input_hooks.py` です。
 
 ### セッションの問い合わせのライフサイクル {#session-prompt-lifecycle}
 

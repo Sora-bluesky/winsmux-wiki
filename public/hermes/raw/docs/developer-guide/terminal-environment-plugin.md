@@ -1,9 +1,8 @@
 ---
-license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "ターミナル環境プロバイダプラグイン"
 description: ""
 upstream_path: developer-guide/terminal-environment-plugin.md
-upstream_blob: 85194a5f2f6dc284321c782fff5496b4c8f66099
+upstream_blob: cbb570d926b81a5351057cdd37a54be896247d57
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/terminal-environment-plugin
 ---
@@ -12,7 +11,7 @@ sources:
 
 Hermes は、差し替えのきく**ターミナルバックエンド**の集まりを通してシェルコマンドを実行します。
 組み込みのバックエンド（local、Docker、Modal、Daytona、Vercel Sandbox、SSH）は
-本体リポジトリの `tools/environments/` にあります。公式の
+本体リポジトリの `terminal_backends/` にあります。公式の
 [Singularity/Apptainer プラグイン](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)
 は、このページの内容をひととおり実装した例です。一方、社外の
 サンドボックス事業者は**プラグイン**として組み込みます。`~/.hermes/plugins/` に置いた
@@ -286,7 +285,7 @@ Bot Desktop も `supports_streams` のバックエンドを同じように拒否
 そのため、ホスト型のエージェントが実行するものが Hermes のホスト上で動くことは決してありません。
 
 **識別。** サンドボックスはエージェントのものであり、タスクやセッションのものではありません。
-識別には `tools/environments/sandbox_scope.py` の `SandboxIdentity(scope.tenant, scope.agent)` を使い、
+識別には `terminal_backends/hosted_scope.py` の `SandboxIdentity(scope.tenant, scope.agent)` を使い、
 ツールの引数、タスク ID、プロファイルのパスは決して使いません。1 つのエージェントのセッションはすべて
 1 つのサンドボックスを共有しますが、2 つのエージェントが共有することはありません。テナントが違えば、
 エージェント名が同じでも別々です。`create_environment` には、さらに `scope=`（結び付いているスコープ）と
@@ -336,14 +335,14 @@ def stop_process(self, name, *, scope): ...                          # -> bool
 パイプの操作と `poll()` はどれも結び付いているスコープを確かめるので、あるエージェントが取得したストリームを、
 ほかの持ち主が使うことはできません。同じセッションの後続の呼び出しは、最初のストリームの `ProcessRef` を使って接続し直します。
 別のエージェントのサンドボックスを指す参照は、メソッドが実行される前に拒否されます。組み込みのバックエンドもこれらを実装しています
-（`tools/environments/base_processes.py`。local バックエンドはこのホスト上で、docker/ssh と `supports_streams` のプラグインは
+（`terminal_backends/environment_processes.py`。local バックエンドはこのホスト上で、docker/ssh と `supports_streams` のプラグインは
 exec プレフィックスを通して動きます）。プロセスがアイドル停止したあとにサンドボックスを一時停止することと、
 サンドボックス同士のネットワーク分離は、プロバイダ側の受け持ちです。
 
 **認証情報**について、シークレットストアの値がホスト型サンドボックスにそのまま渡ることは決してありません。
 認証情報のブローカーはまだ存在しないため、Hermes は何も渡しません。
 
-**適合性の確認。** `tools/environments/sandbox_conformance.py` には、Hermes が記録用のスタブバックエンドに対して実行する
+**適合性の確認。** `terminal_backends/conformance.py` には、Hermes が記録用のスタブバックエンドに対して実行する
 分離チェックがまとめられています（`tests/tools/test_sandbox_scope_conformance.py`）。確かめる内容は次のとおりです。
 A のツールは A のサンドボックスにしか届かないこと。別のエージェントを指すハンドルは拒否されること。
 ファイルツールやメディアの読み込みがホストのファイルシステムに触れないこと（ホストに仕込んだファイルとシンボリックリンク、

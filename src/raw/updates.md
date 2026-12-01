@@ -8,6 +8,23 @@ raw: /hermes/raw/updates.md
 
 公式 docs への追随記録。
 
+## 2026-12-01
+
+- [ブラウザプロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-provider-plugin/)
+- [ブラウザの CDP スーパーバイザ](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-supervisor/)
+- [コードベース所有マップ](https://wiki.winsmux.dev/hermes/docs/developer-guide/codebase-ownership/)
+- [たまったバックグラウンド完了通知](https://wiki.winsmux.dev/hermes/docs/developer-guide/completion-backlog-delivery/)
+- [委任プロバイダーのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/delegation-provider-plugin/)
+- [アプリケーション宣言](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/application-declarations/)
+- [PM 監査の修正状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/pm-audit-status/)
+- [実行時のプロバイダー解決](https://wiki.winsmux.dev/hermes/docs/developer-guide/provider-runtime/)
+- [ストリーミング TTS の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/streaming-tts/)
+- [公開されたサブエージェントのライフサイクル API](https://wiki.winsmux.dev/hermes/docs/developer-guide/subagent-lifecycle-api/)
+- [ターミナル環境プロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/terminal-environment-plugin/)
+- [ウェブ検索プロバイダのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/web-search-provider-plugin/)
+- [イベントフック](https://wiki.winsmux.dev/hermes/docs/user-guide/features/hooks/)
+- [Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/)
+
 ## 2026-11-30
 
 - [設定バックエンドの境界層](https://wiki.winsmux.dev/hermes/docs/developer-guide/config-backend/)

@@ -1,9 +1,8 @@
 ---
-license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "ACP の内部"
 description: "ACP アダプタのしくみ — 起動から終了まで、セッション、イベントの橋渡し、承認、ツールの表示"
 upstream_path: developer-guide/acp-internals.md
-upstream_blob: 4e2d50f22db907a1c66104714687213643dd3144
+upstream_blob: e665b9f45eb301bfb677cc979da33e1860a65a24
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/acp-internals
 ---
@@ -206,6 +205,6 @@ ACP は、プロンプトの実行中だけターミナルのツールに承認�
 ## 関連するファイル {#related-files}
 
 - `tests/acp_adapter/` — ACP のテスト一式
-- `toolsets.py` — `hermes-acp` ツールセットの定義
+- `tools/toolsets.py` — `hermes-acp` ツールセットの定義
 - `hermes_cli/main.py` — `hermes acp` のサブコマンド
 - `pyproject.toml` — `[acp]` の追加依存と `hermes-acp` のスクリプト

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "sources": {
     "nous": {
       "ok": true,
-      "fetchedAt": "2026-12-01",
-      "attemptedAt": "2026-12-01",
+      "fetchedAt": "2026-12-02",
+      "attemptedAt": "2026-12-02",
       "errorCode": null,
       "url": "https://inference-api.nousresearch.com/v1/models",
       "models": [
@@ -12,16 +12,6 @@
           "id": "stepfun/step-3.7-flash:free",
           "name": "StepFun: Step 3.7 Flash (free)",
           "ctx": 256000,
-          "tools": true,
-          "expires": null,
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
-        },
-        {
-          "id": "tencent/hy4-flash:free",
-          "name": "Tencent: Hy4 flash (free)",
-          "ctx": 1048576,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",
@@ -43,8 +33,8 @@
     },
     "openrouter": {
       "ok": true,
-      "fetchedAt": "2026-12-01",
-      "attemptedAt": "2026-12-01",
+      "fetchedAt": "2026-12-02",
+      "attemptedAt": "2026-12-02",
       "errorCode": null,
       "url": "https://openrouter.ai/api/v1/models",
       "models": [
@@ -159,9 +149,9 @@
           "criteriaReason": null
         },
         {
-          "id": "particle-ai/particle-1:free",
-          "name": "Particle AI: Particle-1 (free)",
-          "ctx": 1048576,
+          "id": "recursive/flint-v1.0:free",
+          "name": "Recursive: Flint (free)",
+          "ctx": 262144,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",
@@ -169,9 +159,9 @@
           "criteriaReason": null
         },
         {
-          "id": "recursive/flint-v1.0:free",
-          "name": "Recursive: Flint (free)",
-          "ctx": 262144,
+          "id": "scaledown/toolcall:free",
+          "name": "ScaleDown: Toolcall (free)",
+          "ctx": 1000000,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",

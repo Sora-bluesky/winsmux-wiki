@@ -2,7 +2,7 @@
 title: "ブラウザの CDP スーパーバイザ"
 description: "Hermes が JavaScript のネイティブなダイアログを見つけて応答するしくみと、常時つないだ CDP 経由で別オリジンの iframe を操作するしくみ。"
 upstream_path: developer-guide/browser-supervisor.md
-upstream_blob: 0ca2be0ae81b9557dd29ba582264889dd1c6dccd
+upstream_blob: 3f08cf842bb48b42d4ed448f92d49d3bc76b01e5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-supervisor
 ---
@@ -229,7 +229,7 @@ Browserbase では、iframe を操作する確実な方法はこれだけです�
 - `tools/browser_dialog_tool.py` — `browser_dialog` ツールのハンドラ
 - `browser/session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`、`/browser connect` でのつなぎ直し、ダイアログの扱い方の設定
 - `browser/session_lifecycle.py` — セッションごとの片づけ（スーパーバイザを最初に止めます）
-- `toolsets.py` — `browser_dialog` を `browser`、`hermes-acp`、`hermes-api-server`、およびコアのツールセットに登録（CDP に届くかどうかで切り分け）
+- `tools/toolsets.py` — `browser_dialog` を `browser`、`hermes-acp`、`hermes-api-server`、およびコアのツールセットに登録（CDP に届くかどうかで切り分け）
 - `hermes_cli/config.py` — `browser.dialog_policy` と `browser.dialog_timeout_s` の既定値
 
 ## やらないこと {#non-goals}

@@ -1,6 +1,83 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "entries": [
+    {
+      "date": "2026-12-01",
+      "sha": "06e9c9e",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/browser-provider-plugin",
+          "title": "ブラウザプロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/browser-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/browser-supervisor",
+          "title": "ブラウザの CDP スーパーバイザ",
+          "url": "/hermes/docs/developer-guide/browser-supervisor/"
+        },
+        {
+          "id": "developer-guide/codebase-ownership",
+          "title": "コードベース所有マップ",
+          "url": "/hermes/docs/developer-guide/codebase-ownership/"
+        },
+        {
+          "id": "developer-guide/completion-backlog-delivery",
+          "title": "たまったバックグラウンド完了通知",
+          "url": "/hermes/docs/developer-guide/completion-backlog-delivery/"
+        },
+        {
+          "id": "developer-guide/delegation-provider-plugin",
+          "title": "委任プロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/delegation-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/plugins/application-declarations",
+          "title": "アプリケーション宣言",
+          "url": "/hermes/docs/developer-guide/plugins/application-declarations/"
+        },
+        {
+          "id": "developer-guide/pm-audit-status",
+          "title": "PM 監査の修正状況",
+          "url": "/hermes/docs/developer-guide/pm-audit-status/"
+        },
+        {
+          "id": "developer-guide/provider-runtime",
+          "title": "実行時のプロバイダー解決",
+          "url": "/hermes/docs/developer-guide/provider-runtime/"
+        },
+        {
+          "id": "developer-guide/streaming-tts",
+          "title": "ストリーミング TTS の内部",
+          "url": "/hermes/docs/developer-guide/streaming-tts/"
+        },
+        {
+          "id": "developer-guide/subagent-lifecycle-api",
+          "title": "公開されたサブエージェントのライフサイクル API",
+          "url": "/hermes/docs/developer-guide/subagent-lifecycle-api/"
+        },
+        {
+          "id": "developer-guide/terminal-environment-plugin",
+          "title": "ターミナル環境プロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/terminal-environment-plugin/"
+        },
+        {
+          "id": "developer-guide/web-search-provider-plugin",
+          "title": "ウェブ検索プロバイダのプラグイン",
+          "url": "/hermes/docs/developer-guide/web-search-provider-plugin/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway",
+          "title": "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す",
+          "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/"
+        }
+      ]
+    },
     {
       "date": "2026-11-30",
       "sha": "fb9816f",

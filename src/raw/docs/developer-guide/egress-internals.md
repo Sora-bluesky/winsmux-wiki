@@ -2,7 +2,7 @@
 title: "送信プロキシの内部構造"
 description: "iron-proxy の送信ファイアウォールが Hermes とどう結びついているか — モジュール構成、ライフサイクル、セキュリティ上の不変条件、拡張ポイント"
 upstream_path: developer-guide/egress-internals.md
-upstream_blob: dde37d99ace8f900d6f23431db168637c191dda4
+upstream_blob: b20f63702a069a384abdac60a135ac777c515931
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/egress-internals
 ---
@@ -41,7 +41,7 @@ hermes_cli/config.py: proxy schema    The `proxy:` block in DEFAULT_CONFIG.
                                        proxy_cli.cmd_setup, and document it
                                        in the user-guide page.
 
-tools/environments/docker.py
+terminal_backends/docker.py
   _egress_proxy_args_for_docker()     Builds the volume_args / env_overrides /
                                        host_args triple that the Docker backend
                                        injects when `proxy.enabled: true`.
