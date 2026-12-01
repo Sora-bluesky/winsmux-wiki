@@ -1,59 +1,59 @@
 # Hermes Agent Wiki
 
-**https://wiki.winsmux.dev/** — [Hermes Agent](https://github.com/NousResearch/hermes-agent) の非公式・日本語 wiki。公式ドキュメント全ページの日本語版（毎日自動追随）に、逆引き・トラブル対処・モデルと料金などの独自ページをのせています。
+[English](README.md) | [日本語](README.ja.md)
 
-Japanese mirror of the official Hermes Agent docs. Same structure, same commands, same links — only the language differs.
+**https://wiki.winsmux.dev/** is an unofficial Japanese wiki for [Hermes Agent](https://github.com/NousResearch/hermes-agent). It has a Japanese version of every page in the official docs, updated daily, plus pages written only in Japanese: a task-based index, troubleshooting, models and pricing, and more.
 
-## これは何
+The site is written in Japanese. This README is in English so visitors from outside Japan can see what the project is.
 
-公式 [Hermes Agent docs](https://hermes-agent.nousresearch.com/docs/) の全ページ（本文 200+ / skill 196、計 400 ページ超）を日本語で読めるサイトです。NousResearch とは無関係の**非公式**プロジェクトです。
+## What this is
 
-- **公式完全準拠**: ページ構成・見出し・コードブロック・リンクは公式とバイト一致で揃えています（機械照合）。独自の手順は作りません。正本は常に公式 docs で、各ページの末尾からたどれます
-- **毎日追随**: 上流の差分を日次で検出し、変わったページだけ再翻訳して公開します
-- 独自コンテンツはトップの案内、全ページ索引、少数の概念整理ページのみ
+A site for reading every page of the official [Hermes Agent docs](https://hermes-agent.nousresearch.com/docs/) in Japanese, skill pages included. It is an **unofficial** project with no connection to Nous Research.
 
-## 構成
+- Each translated page maps to one official page. A linter checks every translation against the English source: code blocks must match byte for byte, and heading levels, heading anchors and links must appear in the same order. Translated pages add no steps of their own. The official docs are always the reference, and the bottom of each page links to its original.
+- A daily job finds upstream changes and retranslates only the pages that changed.
+- Some pages are written only for Japanese readers. They include the task-based index, troubleshooting, models and pricing, using Hermes on free tiers, and Japanese editions of Hermes Wingtips and the Hermes Workshop.
 
-| パス | 中身 |
+## Layout
+
+| Path | Contents |
 |---|---|
-| `src/raw/docs/` | 翻訳済みページ（frontmatter 付き Markdown。1 上流ページ ⇔ 1 ファイル） |
-| `src/pages/hermes/` | Astro ルーティング（`docs/[...slug].astro` が raw を全ページ静的生成） |
-| `data/mirror-state.json` | 全ページの上流 blob SHA と翻訳状態 |
-| `data/user-stories.ja.json` / `data/blueprints.ja.json` | JSX 由来ページ（User Stories / Automation Blueprints カタログ）の翻訳データ |
-| `scripts/` | 同期パイプライン（下記） |
+| `src/raw/docs/` | Translated pages (Markdown with frontmatter, one file per upstream page) |
+| `src/pages/hermes/` | Astro routing (`docs/[...slug].astro` builds every raw page as static HTML) |
+| `data/mirror-state.json` | Upstream blob SHA and translation status for every page |
+| `data/user-stories.ja.json` / `data/blueprints.ja.json` | Translation data for pages built from JSX (the User Stories and Automation Blueprints catalogs) |
+| `scripts/` | Sync pipeline (below) |
 
-### 同期パイプライン
+### Sync pipeline
 
 ```text
-mirror-extract.mjs   上流 → 翻訳用 Markdown 抽出・状態更新（未知の JSX は fail loud）
-mirror-lint.mjs      構造照合: フェンス内容バイト一致・リンク順・アンカー列・禁止語
-mirror-stories.mjs   User Stories データ（262件）の差分検出・翻訳マージ
-mirror-blueprints.mjs Automation Blueprints カタログ（公式生成 JSON）への追随
-aux-watch.mjs        JSX ページの殻・コンポーネントの上流変化を検知（手動対応用）
-sync-skills.mjs / gen-all.mjs / gen-sidebar.mjs  索引とサイドバーの機械生成
+mirror-extract.mjs    Extracts upstream pages as Markdown for translation and updates state (fails loudly on unknown JSX)
+mirror-lint.mjs       Structural check: byte-identical code blocks, link order, anchor sequence, banned words
+mirror-stories.mjs    Detects changes in the User Stories data and merges translations
+mirror-blueprints.mjs Follows the Automation Blueprints catalog (JSON generated upstream)
+aux-watch.mjs         Detects upstream changes to JSX page shells and components (handled by hand)
+sync-skills.mjs / gen-all.mjs / gen-sidebar.mjs  Generate the index and sidebar
 ```
 
-翻訳は lint（構造照合）が全緑になるまで公開されません。lint が落ちたら訳文側を直します — 規則を弱めて通すことはしません。
+A translation is not published until the linter passes. When the linter fails, the translation is fixed. The rules are never relaxed to let it through.
 
-## ビルド
+## Build
 
 ```bash
 npm install
 npm run build
 ```
 
-成果物は `dist/`（静的ファイルのみ、全文検索インデックス含む）。検索は [Pagefind](https://pagefind.app/) で、サーバー側の検索 API はありません。
+Output goes to `dist/` (static files only, including the full-text search index). Search uses [Pagefind](https://pagefind.app/). There is no server-side search API.
 
-## デプロイ
+## Deploy
 
-`main` への push で GitHub Actions が Cloudflare Workers の Static Assets へデプロイします（認証情報はリポジトリの Actions secrets）。ワーカースクリプトは置かず、静的配信のみです。カスタムドメイン `wiki.winsmux.dev` の DNS は wrangler の設定が宣言的に管理しています。
+A push to `main` runs GitHub Actions, which deploys to Cloudflare Workers Static Assets (credentials are in the repository's Actions secrets). There is no Worker script, and the site is served as static files only. The DNS for the custom domain `wiki.winsmux.dev` is managed declaratively in the wrangler config.
 
-## フィードバック
+## Feedback
 
-訳の誤り・リンク切れは [Issues](https://github.com/Sora-bluesky/winsmux-wiki/issues) へ。ドキュメントの内容そのものへの指摘は上流の [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) が適切です。
+Report translation errors and broken links in [Issues](https://github.com/Sora-bluesky/winsmux-wiki/issues). For problems with the documentation content itself, the upstream [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) is the right place.
 
-## ライセンス / License
+## License
 
-MIT（[LICENSE](LICENSE)）。公式ドキュメントの翻訳部分（`src/raw/docs/` など）は、Nous Research による原文の MIT License に従います。範囲と原文のライセンス全文は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
-
-MIT. The translated documentation is derived from the Hermes Agent docs (Copyright (c) 2025 Nous Research, MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT ([LICENSE](LICENSE)). The translated documentation (`src/raw/docs/` and related files) is derived from the Hermes Agent docs (Copyright (c) 2025 Nous Research, MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the scope and the full original license.
