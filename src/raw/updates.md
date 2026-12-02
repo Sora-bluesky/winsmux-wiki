@@ -8,6 +8,18 @@ raw: /hermes/raw/updates.md
 
 公式 docs への追随記録。
 
+## 2026-12-02
+
+- [ACP の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/acp-internals/)
+- [エージェントループの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/agent-loop/)
+- [ブラウザの CDP スーパーバイザ](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-supervisor/)
+- [コントリビュート](https://wiki.winsmux.dev/hermes/docs/developer-guide/contributing/)
+- [送信プロキシの内部構造](https://wiki.winsmux.dev/hermes/docs/developer-guide/egress-internals/)
+- [オブザーバーフック](https://wiki.winsmux.dev/hermes/docs/developer-guide/observer-hooks/)
+- [ターミナル環境プロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/terminal-environment-plugin/)
+- [軌跡の形式](https://wiki.winsmux.dev/hermes/docs/developer-guide/trajectory-format/)
+- [イベントフック](https://wiki.winsmux.dev/hermes/docs/user-guide/features/hooks/)
+
 ## 2026-12-01
 
 - [ブラウザプロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-provider-plugin/)

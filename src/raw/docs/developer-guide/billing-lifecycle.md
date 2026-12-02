@@ -2,7 +2,7 @@
 title: "課金のライフサイクル（TUI）"
 description: "課金・サブスクリプションのあらゆる状態と型付きの拒否を、TUI の表示文言と回復手順に対応づけた一覧"
 upstream_path: developer-guide/billing-lifecycle.md
-upstream_blob: 4ac7e406fe986e69632e9c073a3e2da52df2c7ee
+upstream_blob: 90e86c57d0cc1909fe95797ad59a0189a578f07b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/billing-lifecycle
 ---
@@ -21,12 +21,12 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 ## 1. `billing.state` の形 → 表示 {#1-billingstate-shapes-render}
 
 出典: `ui-tui/src/components/billingOverlay.tsx`（`OverviewScreen`、
-`BuyScreen`、`AutoReloadScreen`）、`ui-tui/src/app/slash/commands/topup.ts`（`/topup` の実行）。
+`BuyScreen`、`AutoReloadScreen`）、`ui-tui/src/app/slash/commands/topup.ts`（`/billing topup` の実行）。
 
 | 状態の形 | 表示 |
 |---|---|
-| ログアウト状態（`s.logged_in === false`） | オーバーレイは開きません。`sys`: `💳 Not logged into Nous Portal — run /portal to log in, then /topup.` |
-| `billing.state` の RPC 取得に失敗（通信エラー・タイムアウト） | **fail-closed**: `.catch(ctx.guardedErr)` により、オーバーレイは開かず、状態を推測もしません。`sys`: `error: <message or "request failed">`。「カードなし」など推測した状態は決して表示しません。ユーザーは `/topup` をやり直す必要があります。 |
+| ログアウト状態（`s.logged_in === false`） | オーバーレイは開きません。`sys`: `💳 Not logged into Nous Portal — run /portal to log in, then /billing topup.` |
+| `billing.state` の RPC 取得に失敗（通信エラー・タイムアウト） | **fail-closed**: `.catch(ctx.guardedErr)` により、オーバーレイは開かず、状態を推測もしません。`sys`: `error: <message or "request failed">`。「カードなし」など推測した状態は決して表示しません。ユーザーは `/billing topup` をやり直す必要があります。 |
 | `card: null`（保存済みカードなし）、フルメニュー（`is_admin && cli_billing_enabled`） | 概要画面に `No saved card on file — "Add funds" walks you through adding one.` と表示します。「Add funds」は**カード追加の流れ**を開きます: `Add a card on the portal` / `I've added it — check again` / `Back`（金額選択は開きません。開くと `no_payment_method` で 403 になるためです）。 |
 | `card` あり、`resolved_via` が設定済み | カードの出どころを反映した `display` フィールドを使い、`Card: {display}` と表示します（例: `Visa ····4242 — the card on your subscription`）。 |
 | `card` あり、`resolved_via` なし（古い NAS） | 汎用の `Card: {masked}` に切り替わります。確認画面には `Your card saved on the portal will be charged.` が加わります。 |
@@ -59,7 +59,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 | `consent_required` | `This action needs a one-time card confirmation and consent step on the portal before it can proceed.` | あれば | — |
 | `org_access_denied` | `This token isn't bound to an org you can manage. Sign in with the right org, or manage this on the portal.` | あれば | — |
 | `upgrade_cap_exceeded` | `🔴 Daily plan-change limit reached (5 per org) — try again tomorrow, or manage this on the portal.` | あれば | — |
-| `auto_top_up_disabled_failures` | `Auto-reload was turned off after repeated charge failures. Fix the card issue, then re-enable it from /topup → Auto-reload.` | あれば | — |
+| `auto_top_up_disabled_failures` | `Auto-reload was turned off after repeated charge failures. Fix the card issue, then re-enable it from /billing topup → Auto-reload.` | あれば | — |
 | `idempotency_conflict` | `🔴 That charge key was already used for a different amount. Start a fresh top-up.` | あれば | — |
 | `no_payment_method` | `💳 No saved card for terminal charges yet. Set one up on the portal (one-time credit buys don't save a reusable card).` | あれば | — |
 | `monthly_cap_exceeded` | `payload.remainingUsd` があれば `🔴 Monthly spend cap reached — ${remainingUsd} headroom left.`、なければ `🔴 Monthly spend cap reached.` | あれば | — |
@@ -83,7 +83,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 | `status: 'failed'`、`reason: 'card_declined'` | `🔴 Your card was declined. Try another card on the portal.` | `Portal:` の行を追加。 |
 | `status: 'failed'`、`reason: 'processing_error'` | `🔴 The charge didn't go through (processing_error).` | `Portal:` の行を追加。 |
 | `status: 'failed'`、認識できない・欠けている `reason` | `🔴 The charge didn't go through ({reason \|\| 'processing_error'}).` | 同じくポータルへ誘導します。`cli.py` の `_billing_portal_hint` と同じ挙動です。 |
-| ポーリングのタイムアウト（5分の上限を過ぎても `pending`） | `🟡 Still processing after 5 minutes — this is a timeout, not a failure. Check /topup or the portal shortly.` | `portalUrl` があれば `Portal:` の行を追加。明示的に失敗とは呼びません。 |
+| ポーリングのタイムアウト（5分の上限を過ぎても `pending`） | `🟡 Still processing after 5 minutes — this is a timeout, not a failure. Check /billing topup or the portal shortly.` | `portalUrl` があれば `Portal:` の行を追加。明示的に失敗とは呼びません。 |
 | ポーリング中の取り消し（ポーリング中に `remote_spending_revoked` / `session_revoked`） | 対応する §2 の文言を表示し、**そのあとに** `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.` を付け加えます。 | CF-7 ルール4: ポーリング中の取り消し後の 403 はどちらとも取れる（請求がすでに確定しているかもしれない）ため、決して「失敗」とは呼びません。 |
 | ポーリング中の 429/503（`rate_limited`/`temporarily_unavailable`/`stripe_unavailable`） | エラーは表示しません。`retry_after` に従って間隔を空け（既定5秒、上限30秒）、5分の上限までポーリングを続け、その後はタイムアウトとして扱います。 | 支払いの失敗ではありません。 |
 | それ以外の `!ok` な状態確認エラー | `🔴 Could not check the charge: {message \|\| error \|\| 'error'}` | |
@@ -120,7 +120,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 
 | 条件 | 結果 |
 |---|---|
-| `r === null`（請求を伴う経路での通信失敗） | `Couldn't confirm the upgrade — your card may or may not have been charged. Re-run /subscription to check your plan before trying again.` どちらとも取れる状態なので、やみくもな再試行はしません。 |
+| `r === null`（請求を伴う経路での通信失敗） | `Couldn't confirm the upgrade — your card may or may not have been charged. Re-run /billing upgrade to check your plan before trying again.` どちらとも取れる状態なので、やみくもな再試行はしません。 |
 | `reason: 'authentication_required'` **または** `reason: 'subscription_payment_intent_requires_action'` | `Please verify your card in the portal to finish this upgrade.` → `recovery_url`。**どちらの reason も同じ SCA の文言に対応します**。クライアントが `status` ではなく `reason` で分岐するのは、#711 より前の NAS が SCA のケースを `status: 'payment_failed'` と誤ってラベル付けする（区別できる reason がまだ無い）場合でも、はっきりした拒否として読まずに正しい「カードを確認してください」の文言へ誘導するためです。 |
 | `reason: 'card_declined'` | `Your card was declined — try a different card on the portal.` → `recovery_url`。 |
 | `ok && status: 'already_on_tier'` | `You are already on {target_tier_name}.`（成功） |
@@ -159,19 +159,19 @@ this change on the portal.`
 `_subscription_overview` は、同じ状態の形（残高のタイトル、2本のバーによる
 ドル建ての利用量、自動チャージの行、カードの行、月間上限）を表示し、
 「ログアウト時やポータルの一時的な不具合では fail-open とし、決してクラッシュしない」という規律も共有しています。CLI の
-`/subscription` は、対話的な環境にいる有料プランの管理者・オーナーに、**ターミナル内で完結する
+`/billing upgrade` は、対話的な環境にいる有料プランの管理者・オーナーに、**ターミナル内で完結する
 変更の流れ**（プラン選択 → プレビュー → 確認 → 適用。TUI オーバーレイと同等）を提供します。
 メンバーや非対話的な環境では、`_billing_portal_hint` による `subscription_manage_url` へのディープリンクに
-切り替わります。`/topup` の対話的なモーダル（prompt_toolkit）も同じように TUI オーバーレイに合わせてあり、
+切り替わります。`/billing topup` の対話的なモーダル（prompt_toolkit）も同じように TUI オーバーレイに合わせてあり、
 非対話的な環境では同じテキストとポータルへのリンクの表示に切り替わり、
 入力を求めることはありません。
 
 | CLI の画面・状態 | 挙動（TUI・デスクトップとの同等性） |
 | --- | --- |
-| **Free** プランで管理者・オーナー、かつ対話的な環境での `/subscription` | `_subscription_free_catalog` が、TUI と同じ `tiers[]` データからプランの一覧を表示します。有効な有料プランごとに1行、安い順に、`name · $/mo · $credits/mo` の形です（月間クレジットはドル建てなので `$22 credits/mo` と表示し、単なる数字にはしません）。番号で選ぶと、`plan=<tier_id>` を付けた `/manage-subscription` のディープリンクが開き、ポータル側で選んだプランが選択済みになります。新規のサブスクリプションには新しいカードが必要なので、できる操作はポータルへの受け渡しだけです（ここでターミナルが請求することはありません）。 |
+| **Free** プランで管理者・オーナー、かつ対話的な環境での `/billing upgrade` | `_subscription_free_catalog` が、TUI と同じ `tiers[]` データからプランの一覧を表示します。有効な有料プランごとに1行、安い順に、`name · $/mo · $credits/mo` の形です（月間クレジットはドル建てなので `$22 credits/mo` と表示し、単なる数字にはしません）。番号で選ぶと、`plan=<tier_id>` を付けた `/manage-subscription` のディープリンクが開き、ポータル側で選んだプランが選択済みになります。新規のサブスクリプションには新しいカードが必要なので、できる操作はポータルへの受け渡しだけです（ここでターミナルが請求することはありません）。 |
 | CLI が組み立てる管理・購読用のすべての URL | `subscription_manage_url(state, tier_id=…)` は、**プランが選ばれたときだけ**（Free の一覧）`plan=<tier_id>` を付けます（名前や slug ではなく、`tiers[]` の安定した ID）。ポータルがサーバー側で検証し、未知のプランは無視するので、CLI は選択があれば無条件に付け、TUI の `?plan=` と同じ挙動になります。`org_id` を先に、`plan` を後に出力します。 |
 | CLI での**ダウングレード** | 通常の変更は**ネイティブ・アプリ内**で完結します（`put_subscription_pending_change` による請求なしの予約）。ダウングレードが拒否された場合は汎用の管理 URL を表示することがありますが、`plan=<tier_id>` は決して付けません。プランを指定したディープリンクは、新規のサブスクリプションとアップグレード専用です。 |
-| `/topup` の概要画面の操作文言 | 1回限りのチャージと自動の補充を分け、その違いをそれぞれの最初の文で先に伝えます: `Add funds now — a single charge, added to your balance today.` と `Refill when low — charges $X automatically when your balance falls below $Y.`（ドル建てだけの `/topup` 画面では「credits」という語を使いません。「Add funds now」だけで1回限りの意味が伝わります）。自動チャージがオフのときは、自動の行に具体的な金額を載せません。 |
+| `/billing topup` の概要画面の操作文言 | 1回限りのチャージと自動の補充を分け、その違いをそれぞれの最初の文で先に伝えます: `Add funds now — a single charge, added to your balance today.` と `Refill when low — charges $X automatically when your balance falls below $Y.`（ドル建てだけの `/topup` 画面では「credits」という語を使いません。「Add funds now」だけで1回限りの意味が伝わります）。自動チャージがオフのときは、自動の行に具体的な金額を載せません。 |
 
 ## 将来の互換性 {#forward-compatibility}
 

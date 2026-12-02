@@ -1,6 +1,58 @@
 {
-  "generatedAt": "2026-12-02",
+  "generatedAt": "2026-12-03",
   "entries": [
+    {
+      "date": "2026-12-02",
+      "sha": "8096737",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/acp-internals",
+          "title": "ACP の内部",
+          "url": "/hermes/docs/developer-guide/acp-internals/"
+        },
+        {
+          "id": "developer-guide/agent-loop",
+          "title": "エージェントループの内部",
+          "url": "/hermes/docs/developer-guide/agent-loop/"
+        },
+        {
+          "id": "developer-guide/browser-supervisor",
+          "title": "ブラウザの CDP スーパーバイザ",
+          "url": "/hermes/docs/developer-guide/browser-supervisor/"
+        },
+        {
+          "id": "developer-guide/contributing",
+          "title": "コントリビュート",
+          "url": "/hermes/docs/developer-guide/contributing/"
+        },
+        {
+          "id": "developer-guide/egress-internals",
+          "title": "送信プロキシの内部構造",
+          "url": "/hermes/docs/developer-guide/egress-internals/"
+        },
+        {
+          "id": "developer-guide/observer-hooks",
+          "title": "オブザーバーフック",
+          "url": "/hermes/docs/developer-guide/observer-hooks/"
+        },
+        {
+          "id": "developer-guide/terminal-environment-plugin",
+          "title": "ターミナル環境プロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/terminal-environment-plugin/"
+        },
+        {
+          "id": "developer-guide/trajectory-format",
+          "title": "軌跡の形式",
+          "url": "/hermes/docs/developer-guide/trajectory-format/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        }
+      ]
+    },
     {
       "date": "2026-12-01",
       "sha": "06e9c9e",
