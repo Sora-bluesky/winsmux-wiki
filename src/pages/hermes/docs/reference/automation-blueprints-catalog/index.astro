@@ -85,11 +85,23 @@ const list = blueprints as Blueprint[];
   </div>
 
   <article class="prose mt-10">
+    <h2 id="blueprints-from-plugins">プラグインの blueprint</h2>
+    <p>
+      プラグインも独自の blueprint を追加できます。追加されたものは組み込みの blueprint と同じカタログに並び、<code>/blueprint</code>、dashboard の
+      Blueprints タブ、デスクトップアプリの Cron ページにプラグイン名のラベル付きで表示されます。キーの先頭にはプラグイン名が付く（<code>/blueprint teamtools:standup</code>）ので、プラグインが組み込みの
+      blueprint を置き換えることはありません。プラグインはプロファイルごとに読み込まれるため、プラグインの blueprint は、そのプラグインを有効にしたプロファイルでだけ一覧に出ます。
+    </p>
+    <p>
+      プラグインの blueprint から作ったジョブは、普通の cron ジョブです。プラグインを無効にするとカタログからは消えますが、作成済みのジョブは動き続けます。
+    </p>
+
     <h2 id="writing-your-own">自分で作る</h2>
     <p>
       blueprint の実体は、<code>SKILL.md</code> の frontmatter に <code>metadata.hermes.blueprint</code>
       ブロックを持つ skill です。slot のスキーマと公開のしかたは
       <a href="/hermes/docs/developer-guide/creating-skills/">Creating Skills → Automation Blueprints</a>
+      を見てください。プラグインの作者は <code>ctx.register_automation_blueprint()</code> で直接登録することもできます。
+      <a href="/hermes/docs/developer-guide/plugins/#add-automation-blueprints">Build a Plugin → 自動化のブループリントを追加する</a>
       を見てください。
     </p>
   </article>
