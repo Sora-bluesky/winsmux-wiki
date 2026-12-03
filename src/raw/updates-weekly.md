@@ -16,6 +16,8 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 変わったページ
 
+- 2026-12-03 [課金のライフサイクル（TUI）](https://wiki.winsmux.dev/hermes/docs/developer-guide/billing-lifecycle/)
+- 2026-12-03 [外部プログラムからの連携](https://wiki.winsmux.dev/hermes/docs/developer-guide/programmatic-integration/)
 - 2026-12-02 [ACP の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/acp-internals/)
 - 2026-12-02 [エージェントループの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/agent-loop/)
 - 2026-12-02 [ブラウザの CDP スーパーバイザ](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-supervisor/)

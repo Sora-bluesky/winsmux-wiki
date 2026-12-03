@@ -8,6 +8,11 @@ raw: /hermes/raw/updates.md
 
 公式 docs への追随記録。
 
+## 2026-12-03
+
+- [課金のライフサイクル（TUI）](https://wiki.winsmux.dev/hermes/docs/developer-guide/billing-lifecycle/)
+- [外部プログラムからの連携](https://wiki.winsmux.dev/hermes/docs/developer-guide/programmatic-integration/)
+
 ## 2026-12-02
 
 - [ACP の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/acp-internals/)

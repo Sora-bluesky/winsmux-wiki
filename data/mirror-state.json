@@ -87,9 +87,8 @@
       "translatedAt": "2026-09-25T22:58:06.482Z"
     },
     "developer-guide/gateway-internals.md": {
-      "blob": "a2dbd3569b98278ef9f9024af4d383d335ffd7dc",
-      "status": "stale",
-      "translatedAt": "2026-11-28T22:44:23.449Z"
+      "blob": "50c1f68bc4af128c3322cdf17f205743c3ace31b",
+      "status": "stale"
     },
     "developer-guide/image-gen-provider-plugin.md": {
       "blob": "411f9f9f7f7545b18b8d6479061f7c717ddc5090",
@@ -201,9 +200,8 @@
       "translatedAt": "2026-11-07T22:58:47.858Z"
     },
     "getting-started/updating.md": {
-      "blob": "5483250dbc3c7f89b53e1c213967f04c2d663549",
-      "status": "stale",
-      "translatedAt": "2026-11-25T22:51:26.540Z"
+      "blob": "0ceb915183e3299811eb6fff786312bab5bd9c24",
+      "status": "stale"
     },
     "guides/agent-email-address.md": {
       "blob": "a879b8ace8d934265cd2bf7b4d5d8a8317ac90c8",
@@ -474,9 +472,8 @@
       "translatedAt": "2026-11-04T22:47:46.101Z"
     },
     "user-guide/desktop.md": {
-      "blob": "fece28065ed21e1396440c5e8403ae778522dc0a",
-      "status": "stale",
-      "translatedAt": "2026-11-25T22:51:26.551Z"
+      "blob": "7a4d68beeda030220f7a9f266524ff023d259a37",
+      "status": "stale"
     },
     "user-guide/docker.md": {
       "blob": "187b6f925b5b00a41b6a98f8204f9caa0c4ab369",
@@ -544,9 +541,8 @@
       "translatedAt": "2026-08-20T16:08:35.968Z"
     },
     "user-guide/features/credential-pools.md": {
-      "blob": "1ce46580976399c36f3979deb8d85230fb6a7d09",
-      "status": "stale",
-      "translatedAt": "2026-11-13T23:04:55.159Z"
+      "blob": "478f6e0e543ef34d2aff2034ee9effd6ea147fde",
+      "status": "stale"
     },
     "user-guide/features/cron.md": {
       "blob": "ed467e9e57f1a746510f521cfc8245f6195d64bc",
@@ -2525,5 +2521,5 @@
       "translatedAt": "2026-11-17T23:02:10.590Z"
     }
   },
-  "snapshotCommit": "3c45ea7dfd08a05b2143156af8ac56235f5bda25"
+  "snapshotCommit": "403e21026342e4fb5856fee10926213e10b9e678"
 }

@@ -37,7 +37,6 @@ raw: /hermes/raw/free.md
 | モデル | コンテキスト上限（トークン） | ツール呼び出し（API記載） | 公開仕様の条件判定 | 提供終了予定 |
 |---|---:|---|---|---|
 | **StepFun: Step 3.7 Flash (free)**<br>`stepfun/step-3.7-flash:free`<br>入力・出力の基本単価0（取得時点） | 256,000 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
-| **Upstage: Solar Mini 4 (free)**<br>`upstage/solar-mini4:free`<br>入力・出力の基本単価0（取得時点） | 524,288 | 対応の記載あり | 条件を満たす（動作未確認） | 提供終了予定: 2026-12-03 |
 
 ## OpenRouter :free
 
@@ -62,8 +61,10 @@ raw: /hermes/raw/free.md
 | **NVIDIA: Nemotron 3.5 Lightning (free)**<br>`nvidia/nemotron-3.5-lightning:free`<br>入力・出力の基本単価0（取得時点） | 1,000,000 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
 | **NVIDIA: Nemotron 3.5 Super VL (free)**<br>`nvidia/nemotron-3.5-super-vl:free`<br>入力・出力の基本単価0（取得時点） | 1,000,000 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
 | **Free Models Router**<br>`openrouter/free`<br>入力・出力の基本単価0（取得時点） | 200,000 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
-| **Recursive: Flint (free)**<br>`recursive/flint-v1.0:free`<br>入力・出力の基本単価0（取得時点） | 262,144 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
+| **Particle AI: Particle-1 (free)**<br>`particle-ai/particle-1:free`<br>入力・出力の基本単価0（取得時点） | 1,048,576 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
+| **Recursive: Flint 1.1 (free)**<br>`recursive/flint-v1.1:free`<br>入力・出力の基本単価0（取得時点） | 262,144 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
 | **ScaleDown: Toolcall (free)**<br>`scaledown/toolcall:free`<br>入力・出力の基本単価0（取得時点） | 1,000,000 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
+| **Recursive: Flint Latest (free)**<br>`~recursive/flint-latest:free`<br>入力・出力の基本単価0（取得時点） | 262,144 | 対応の記載あり | 条件を満たす（動作未確認） | 終了日未記載 |
 
 ## Google AI Studio（Gemini）
 

@@ -17,16 +17,6 @@
           "freeBasis": "pricing",
           "criteria": true,
           "criteriaReason": null
-        },
-        {
-          "id": "upstage/solar-mini4:free",
-          "name": "Upstage: Solar Mini 4 (free)",
-          "ctx": 524288,
-          "tools": true,
-          "expires": "2026-12-03",
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
         }
       ],
       "conflicts": []
@@ -149,8 +139,18 @@
           "criteriaReason": null
         },
         {
-          "id": "recursive/flint-v1.0:free",
-          "name": "Recursive: Flint (free)",
+          "id": "particle-ai/particle-1:free",
+          "name": "Particle AI: Particle-1 (free)",
+          "ctx": 1048576,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
+          "id": "recursive/flint-v1.1:free",
+          "name": "Recursive: Flint 1.1 (free)",
           "ctx": 262144,
           "tools": true,
           "expires": null,
@@ -162,6 +162,16 @@
           "id": "scaledown/toolcall:free",
           "name": "ScaleDown: Toolcall (free)",
           "ctx": 1000000,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
+          "id": "~recursive/flint-latest:free",
+          "name": "Recursive: Flint Latest (free)",
+          "ctx": 262144,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",

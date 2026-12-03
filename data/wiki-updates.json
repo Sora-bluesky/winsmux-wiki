@@ -2,6 +2,23 @@
   "generatedAt": "2026-12-03",
   "entries": [
     {
+      "date": "2026-12-03",
+      "sha": "db1b98b",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/billing-lifecycle",
+          "title": "課金のライフサイクル（TUI）",
+          "url": "/hermes/docs/developer-guide/billing-lifecycle/"
+        },
+        {
+          "id": "developer-guide/programmatic-integration",
+          "title": "外部プログラムからの連携",
+          "url": "/hermes/docs/developer-guide/programmatic-integration/"
+        }
+      ]
+    },
+    {
       "date": "2026-12-02",
       "sha": "8096737",
       "upstream": null,
