@@ -92,6 +92,17 @@ const crumbHref = (i: number): string | null => {
 const crumbs = crumbSegs.slice(0, -1).map((s, i) => ({ label: CRUMB_LABELS[s] ?? s, href: crumbHref(i) }));
 const showCrumbs = crumbSegs.length > 0;
 // JSON-LD（標準スキーマのみ。WebSite + パンくず、about は運営者の Person）
+const creatorSameAs = [
+  'https://sora-bluesky.com/',
+  'https://profile.google.com/@sora_biz',
+  'https://x.com/sora_biz',
+  'https://www.youtube.com/@sora_biz',
+  'https://www.instagram.com/sora.bluesky.dev/',
+  'https://sorabiz.substack.com/',
+  'https://winsmux.dev/',
+  'https://zenn.dev/sora_biz',
+  'https://github.com/Sora-bluesky',
+];
 const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
@@ -99,6 +110,13 @@ const jsonLd: Record<string, unknown>[] = [
     name: 'Hermes Agent Wiki',
     url: 'https://wiki.winsmux.dev/hermes/',
     inLanguage: 'ja',
+    publisher: {
+      '@type': 'Person',
+      '@id': 'https://sora-bluesky.com/#person',
+      name: 'そら',
+      url: 'https://sora-bluesky.com/',
+      sameAs: creatorSameAs,
+    },
   },
 ];
 if (crumbSegs.length > 0) {
@@ -116,10 +134,11 @@ if (Astro.url.pathname === '/hermes/about/') {
   jsonLd.push({
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': 'https://sora-bluesky.com/#person',
     name: 'そら',
-    url: 'https://wiki.winsmux.dev/hermes/about/',
+    url: 'https://sora-bluesky.com/',
     jobTitle: 'プロダクトマネージャー',
-    sameAs: ['https://x.com/sora_biz', 'https://github.com/Sora-bluesky'],
+    sameAs: creatorSameAs,
   });
 }
 const pageIndex = PAGES.findIndex((p) => p.path === Astro.url.pathname);
@@ -322,8 +341,23 @@ const next = hasOverride
           <a href="https://hermes-agent.nousresearch.com/docs/" target="_blank" rel="noopener">公式ドキュメント</a>
           · <a href="/hermes/about/">このサイトについて</a><br />公式ドキュメントの翻訳部分: © 2025 Nous Research（MIT License）· <a href="/hermes/licenses.txt">ライセンス</a>
         </p>
-        <p class="m-0 flex shrink-0 items-center gap-4 whitespace-nowrap">
+        <p class="m-0 flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>管理人: そら</span>
+          <a href="https://sora-bluesky.com/" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 text-fg-muted no-underline hover:text-fg">
+            公式サイト
+          </a>
+          <a href="https://profile.google.com/@sora_biz" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 text-fg-muted no-underline hover:text-fg" aria-label="Googleでフォロー（@sora_biz）">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z" />
+              <path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4-3.1z" />
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.96 6.72-4.96z" />
+            </svg>
+            Googleでフォロー
+          </a>
+          <a href="https://sorabiz.substack.com/" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 text-fg-muted no-underline hover:text-fg">
+            Substack
+          </a>
           <a href="https://x.com/sora_biz" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 text-fg-muted no-underline hover:text-fg" aria-label="X（@sora_biz）">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z" /></svg>
             @sora_biz
