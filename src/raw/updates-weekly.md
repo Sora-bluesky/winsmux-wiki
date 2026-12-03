@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-03、対象期間 = 2026-11-27 〜 2026-12-03（JST）
+生成日 = 2026-12-04、対象期間 = 2026-11-28 〜 2026-12-04（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -16,12 +16,12 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 変わったページ
 
+- 2026-12-04 [コントリビュート](https://wiki.winsmux.dev/hermes/docs/developer-guide/contributing/)
 - 2026-12-03 [課金のライフサイクル（TUI）](https://wiki.winsmux.dev/hermes/docs/developer-guide/billing-lifecycle/)
 - 2026-12-03 [外部プログラムからの連携](https://wiki.winsmux.dev/hermes/docs/developer-guide/programmatic-integration/)
 - 2026-12-02 [ACP の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/acp-internals/)
 - 2026-12-02 [エージェントループの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/agent-loop/)
 - 2026-12-02 [ブラウザの CDP スーパーバイザ](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-supervisor/)
-- 2026-12-02 [コントリビュート](https://wiki.winsmux.dev/hermes/docs/developer-guide/contributing/)
 - 2026-12-02 [送信プロキシの内部構造](https://wiki.winsmux.dev/hermes/docs/developer-guide/egress-internals/)
 - 2026-12-02 [オブザーバーフック](https://wiki.winsmux.dev/hermes/docs/developer-guide/observer-hooks/)
 - 2026-12-02 [ターミナル環境プロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/terminal-environment-plugin/)
@@ -54,9 +54,9 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 週次まとめ
 
-対象週: 2026-W48
+対象週: 2026-W49
 
-プラグインまわりでは、モデルプロバイダーやメモリープロバイダーのプラグイン、プラグインの公開 API、デスクトップのプラグイン SDK、Hermes プラグインの作り方のページが更新されています。ゲートウェイについては、内部の仕組みやローカルセッション、監視、いくつも同時に動かす方法、プラットフォームアダプターの追加、メッセージングゲートウェイのページに手が入りました。ほかに、インストールと更新・アンインストール、Windows（ネイティブ）ガイド、macOS バンドルの更新、設定、CLIコマンド一覧と環境変数、カンバン、定期実行タスク（cron）、管理画面とダッシュボードの拡張、イベントフックとオブザーバーフックのページが新しい内容になりました。
+開発者向けには、エージェントループや ACP、ストリーミング TTS、送信プロキシの内部構造、実行時のプロバイダー解決、設定バックエンドの境界層といった内部の仕組みのページと、ブラウザやウェブ検索、ターミナル環境、委任プロバイダーのプラグイン、オブザーバーフックやイベントフックのページが更新されています。MCP まわりでは、Hermes で MCP を使う方法や設定の早見表、画面のないゲートウェイでリモート MCP サーバーの OAuth を手作業で通す方法、MCP で Hermes Cloud を管理するページに手が入りました。ほかに、よくある質問とトラブル対処、エージェントが前より賢くなくなった気がするときの対処、CLI の記号集、スキルの仕組み、WhatsApp Business（Cloud API）のページが新しい内容になりました。
 
 ## 正本
 
