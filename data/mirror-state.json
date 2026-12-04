@@ -112,9 +112,9 @@
       "translatedAt": "2026-12-04T04:31:05.565Z"
     },
     "developer-guide/plugins/index.md": {
-      "blob": "90c58e8e3360c6e9dbfd6b46c609e7655c4f4006",
+      "blob": "1f47ab8ab511cc63e6c270f75e43c77edbcf4cb2",
       "status": "translated",
-      "translatedAt": "2026-12-04T05:42:23.954Z"
+      "translatedAt": "2026-12-04T22:48:06.284Z"
     },
     "developer-guide/programmatic-integration.md": {
       "blob": "e8f4dd4c3a249b13389f83c1166ca89292b7a760",
@@ -147,9 +147,9 @@
       "translatedAt": "2026-11-30T22:44:24.094Z"
     },
     "developer-guide/tools-runtime.md": {
-      "blob": "d07e7a47caaef2abc3a5c6d5447b3e1ce683238a",
+      "blob": "5eda46a2287575f2d71c008b8706e7b4f5f4aa00",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.574Z"
+      "translatedAt": "2026-12-04T22:48:06.290Z"
     },
     "developer-guide/trajectory-format.md": {
       "blob": "e22a08bad0dc60bb0b05f3f68fca95acffa8c09c",
@@ -397,9 +397,9 @@
       "translatedAt": "2026-12-04T04:31:05.549Z"
     },
     "reference/cli-commands.md": {
-      "blob": "ee660be741e7d7bb5fc5ae25e89bda8b38e0870d",
+      "blob": "e7e0b845d6e4bb52b1ea1572d8f75378b3b17047",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.591Z"
+      "translatedAt": "2026-12-04T22:48:06.299Z"
     },
     "reference/cli-symbols.md": {
       "blob": "a4881bbfd7d33b1fa8345a581ab0a05840084bbb",
@@ -442,9 +442,9 @@
       "translatedAt": "2026-10-29T23:06:10.719Z"
     },
     "reference/slash-commands.md": {
-      "blob": "e29273d08c78201bb072023264895aeab4efb6e2",
+      "blob": "a37ad23b557782d08a40ea1b9d871a05e4a47a5d",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.594Z"
+      "translatedAt": "2026-12-04T22:48:06.310Z"
     },
     "reference/tools-reference.md": {
       "blob": "dfb32c6ed141b4d2123bd84757d23bb9665ea8dd",
@@ -517,9 +517,9 @@
       "translatedAt": "2026-10-22T22:47:25.270Z"
     },
     "user-guide/features/browser.md": {
-      "blob": "8bf02815d7cace026caadfb04629892c484d42ef",
+      "blob": "e0a428776d8e598c833c423d332f27a5903e0071",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.527Z"
+      "translatedAt": "2026-12-04T22:48:06.312Z"
     },
     "user-guide/features/built-in-plugins.md": {
       "blob": "e8736ad9104dc283a74976512c67b67c60affcc9",
@@ -742,9 +742,9 @@
       "translatedAt": "2026-09-25T22:58:06.429Z"
     },
     "user-guide/features/web-dashboard.md": {
-      "blob": "2f9efbb05a4c976d07c6477f27e13537c502de75",
+      "blob": "a039b5eeda5ea23d1953e04af0ebf8b3cd830368",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.532Z"
+      "translatedAt": "2026-12-04T22:48:06.317Z"
     },
     "user-guide/features/web-search.md": {
       "blob": "1288ee9e391d6030261ecdaa456021ed935d01af",
@@ -1982,9 +1982,9 @@
       "translatedAt": "2026-10-29T23:07:10.274Z"
     },
     "user-guide/windows-native.md": {
-      "blob": "fdb48347aa51a2a3d12c09b22f50e737d98cfa8b",
+      "blob": "445a760c9f36845654ad5da75491e11c4fac26ba",
       "status": "translated",
-      "translatedAt": "2026-11-25T22:51:26.562Z"
+      "translatedAt": "2026-12-04T22:49:05.772Z"
     },
     "user-guide/windows-wsl-quickstart.md": {
       "blob": "d361f3176439276070acaa78fdbbd8f066ef29dd",
@@ -2132,9 +2132,9 @@
       "translatedAt": "2026-09-20T23:06:07.282Z"
     },
     "user-guide/local-models.md": {
-      "blob": "fcf5460c6c42d24b30ab0b15935a4bf3c3ebc548",
+      "blob": "ab1cbc26135d27442af56084fe7cc12dc988990b",
       "status": "translated",
-      "translatedAt": "2026-10-14T23:48:21.666Z"
+      "translatedAt": "2026-12-04T22:48:06.320Z"
     },
     "developer-guide/cli-internals.md": {
       "blob": "510507aa2bf296c9000b7d27fa0fc308c7f9d601",
@@ -2351,9 +2351,9 @@
       "translatedAt": "2026-11-30T22:44:24.093Z"
     },
     "developer-guide/shared-bundle-builds.md": {
-      "blob": "e78306e8784020cfbe4a8d7c73a8176057881acb",
+      "blob": "8f30f1eb01b9828da052ea48e8df45c407112830",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.582Z"
+      "translatedAt": "2026-12-04T22:48:06.322Z"
     },
     "developer-guide/source-update-completion.md": {
       "blob": "76c35a516261d5659adb3761bbd883d777d08eb3",
@@ -2361,9 +2361,9 @@
       "translatedAt": "2026-12-04T04:31:05.581Z"
     },
     "developer-guide/stable-releases.md": {
-      "blob": "5924e8f8c397d040fbb36d9aa1db9cfd773dd972",
+      "blob": "7478d34b704e27fdbc9d563f733dd64eea9babb1",
       "status": "translated",
-      "translatedAt": "2026-12-04T05:42:23.977Z"
+      "translatedAt": "2026-12-04T22:48:06.324Z"
     },
     "reference/package-management.md": {
       "blob": "0213fd0d45dc295627ba1746d85f9f39d63df804",
@@ -2416,9 +2416,9 @@
       "translatedAt": "2026-11-17T23:02:10.565Z"
     },
     "developer-guide/gateway-command-parity.md": {
-      "blob": "0e40f85edfa6b4af5cc19c05b486f522ab7a9122",
+      "blob": "16fb1fbefae22fc386a4a02e2606db1ffae10622",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.560Z"
+      "translatedAt": "2026-12-04T22:48:06.326Z"
     },
     "developer-guide/gateway-local-sessions.md": {
       "blob": "ac304783983f06baf3c148e1a77f032090f81be6",
@@ -2541,5 +2541,5 @@
       "translatedAt": "2026-11-17T23:02:10.590Z"
     }
   },
-  "snapshotCommit": "3030e30c8f925d87ccd9deb3f2d53662ab24968c"
+  "snapshotCommit": "5736dd0e09f5513e7e941436cdc1452a8620e7a1"
 }

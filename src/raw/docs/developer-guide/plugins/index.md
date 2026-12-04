@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 90c58e8e3360c6e9dbfd6b46c609e7655c4f4006
+upstream_blob: 1f47ab8ab511cc63e6c270f75e43c77edbcf4cb2
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -312,12 +312,12 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 | `tools.hook_output_spill` | `agent.hook_output_spill` |
 | `tools.interrupt` | `tools.context` |
 | `tools.mcp_oauth_manager` | `tools.mcp.auth.coordinator` |
-| `tools.mcp_tool` | `tools.mcp.client` |
-| `tools.mcp_tool_common` | `tools.mcp.state` |
-| `tools.mcp_tool_config` | `tools.mcp.config` |
+| `tools.mcp_tool` | `tools.mcp.connection` |
+| `tools.mcp_tool_common` | `tools.mcp.models` |
+| `tools.mcp_tool_config` | `tools.mcp.transport` |
 | `tools.mcp_tool_handlers` | `tools.mcp.handlers` |
 | `tools.mcp_tool_schema` | `tools.mcp.schema` |
-| `tools.mcp_tool_scope` | `tools.mcp.state` |
+| `tools.mcp_tool_scope` | `tools.mcp.models` |
 | `tools.path_security` | `utils.path_safety` |
 | `tools.process_registry` | `terminal_backends.process_registry` |
 | `tools.process_registry_awaiting` | `agent.completion_notices.awaiting` |

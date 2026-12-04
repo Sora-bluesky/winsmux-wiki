@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "共有バンドルビルド"
 description: ""
 upstream_path: developer-guide/shared-bundle-builds.md
-upstream_blob: e78306e8784020cfbe4a8d7c73a8176057881acb
+upstream_blob: 8f30f1eb01b9828da052ea48e8df45c407112830
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/shared-bundle-builds
 ---
@@ -250,9 +250,11 @@ uv の環境を明示的に組み立てるために `pm.environment.PythonEnviro
 デスクトップのバンドルには、さらに Webapp が `hermes-agent/apps/desktop/dist-webapp/` に入っています。
 `hermes webapp` はこれを同梱されたままの形で配信し、作り直すことはありません。
 TUI のアセットのディレクトリには、`entry.js` と、モジュールモードのパッケージのメタデータが入っています。
-`tools` ストアには、ユーザーのインストールで使う固定された版の PM ツールが同梱されます。ただし macOS の Chromium は例外で、
-ブラウザーツールが初回の使用時に書き込み可能なストアへインストールします。Chromium を含めないのは、Electron 44.7 より前の
-Squirrel.Mac が 1 GiB 以上の更新用 ZIP をダウンロードできず、v0.22.0 には Electron 40 が同梱されているためです。
+`tools` ストアには、ユーザーのインストールで使う固定された版の PM ツールが同梱されます。ただし Chromium は例外です。
+macOS、Windows、Linux のデスクトップのバンドルには Chromium を含めず、ブラウザーツールが初回の使用時に
+書き込み可能なストアへインストールします。Chromium を省くことで、どのデスクトップのペイロードもアーキテクチャーごとに
+約 200 MiB（Windows のユニバーサル版の `.msixbundle` では約 420 MiB）小さくなります。また、macOS の更新用 ZIP を、
+Electron 44.7 より前の Squirrel.Mac の上限である 1 GiB 未満に抑えられます（v0.22.0 には Electron 40 が同梱されています）。
 
 Docker は、既存の TUI のプロダクトを `/opt/hermes/ui-tui` に、Web の出力を
 `/opt/hermes/hermes_cli/web_dist` に置いたままにします。アセンブラーは、共有の TUI の

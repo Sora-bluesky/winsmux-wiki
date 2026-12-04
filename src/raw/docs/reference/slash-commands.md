@@ -2,7 +2,7 @@
 title: "スラッシュコマンド一覧"
 description: "対話型 CLI とメッセージングで使えるスラッシュコマンドの完全な一覧"
 upstream_path: reference/slash-commands.md
-upstream_blob: e29273d08c78201bb072023264895aeab4efb6e2
+upstream_blob: a37ad23b557782d08a40ea1b9d871a05e4a47a5d
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/slash-commands
 ---
@@ -105,6 +105,7 @@ CLI で `/` を入力すると、入力補完のメニューが開きます。�
 | コマンド | 説明 |
 |---------|-------------|
 | `/tools [list\|disable\|enable] [name...]` | ツールを管理します。使えるツールを一覧表示したり、今のセッションで特定のツールを無効・有効にしたりできます。ツールを無効にすると、そのツールはエージェントのツールセットから外れ、セッションがリセットされます。 |
+| `/mcp` | CLI 専用: MCP サーバーを対話形式で選べる画面を開きます。設定済みの MCP サーバーやプラグインの MCP サーバーを確認したり、個々のツールをその場でオン・オフしたり（つなぎ直しは一切発生しません）、つなぎ直したり、有効・無効を切り替えたり、OAuth サーバーの認証や認証解除をしたりできます。 |
 | `/toolsets` | 使えるツールセットを一覧表示します |
 | `/browser [connect\|disconnect\|status]` | 手元の Chromium 系ブラウザーとの CDP 接続を管理します。`connect` は、起動中の Chrome、Brave、Chromium、Edge にブラウザー操作のツールをつなぎます（デフォルト: `http://127.0.0.1:9222`）。`disconnect` は接続を切ります。`status` は今の接続状態を表示します。デバッガーが見つからない場合は、対応する Chromium 系ブラウザーを自動で起動します。 |
 | `/skills` | オンラインのレジストリから、スキルを検索、インストール、確認、管理します。エージェントによるスキルの書き込みを承認制にしている場合は、ここで確認します: `/skills pending`、`/skills diff <id>`、`/skills approve <id>`、`/skills reject <id>`、`/skills approval on\|off`。[エージェントによるスキルの書き込みを承認制にする](/hermes/docs/user-guide/features/skills/#gating-agent-skill-writes-skillswrite_approval)を参照してください。 |
@@ -304,7 +305,7 @@ hermes config set model.aliases.grok x-ai/grok-4
 
 ## 補足 {#notes}
 
-- `/skin`、`/backup`、引数なしの `/reload`（`.env`）、`/tools`、`/toolsets`、`/browser`、`/config`、`/cron`、`/paste`、`/image`、`/statusbar`、`/plugins`、`/wake`、`/journey`、`/redraw`、`/clear`、`/history`、`/copy`、`/handoff`、`/prompt`、`/pet`、`/timestamps`、`/quit` は **CLI 専用**のコマンドです。
+- `/skin`、`/backup`、引数なしの `/reload`（`.env`）、`/tools`、`/mcp`、`/toolsets`、`/browser`、`/config`、`/cron`、`/paste`、`/image`、`/statusbar`、`/plugins`、`/wake`、`/journey`、`/redraw`、`/clear`、`/history`、`/copy`、`/handoff`、`/prompt`、`/pet`、`/timestamps`、`/quit` は **CLI 専用**のコマンドです。
 - `/skills` の**検索・閲覧・インストールは CLI 専用**です。書き込みの承認制を確認するためのサブコマンド（`pending`、`approve`、`reject`、`diff`、`approval`）は、`skills.write_approval` がオンならメッセージングプラットフォームでも使えます。`/memory` は**どちらでも**使えます。
 - `/verbose` は**デフォルトでは CLI 専用**ですが、`config.yaml` で `display.tool_progress_command: true` を設定すると、メッセージングプラットフォームでも使えます。使えるようにすると、`display.tool_progress` のモードを順に切り替え、その結果を設定に保存します。
 - `/verbose focus` と `/verbose` の各モードは、表示を減らす同じ設定（`display.tool_progress`）を使っているので、互いに食い違うことはありません。`/verbose focus on` はツールの進み具合の表示を `off` に固定し、それまでのモードを `display.focus_saved_tool_progress` に退避します。`/verbose focus off` で元のモードに戻ります。フォーカス表示がオンのときに `/verbose` でモードを切り替えると、モードの設定が戻り、フォーカスのバッジは消えます。フォーカス表示は見た目だけの機能です。会話の履歴、システムプロンプト、モデルに送る内容は一切変えないので、プロンプトキャッシュにはまったく影響しません。

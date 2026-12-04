@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes の管理画面"
 description: "設定、API キー、MCP サーバー、メッセージ連携の紐付け、Webhook、ゲートウェイ、記憶、認証情報、セッション、ログ、集計、定時実行、スキルをブラウザから管理する画面です"
 upstream_path: user-guide/features/web-dashboard.md
-upstream_blob: 2f9efbb05a4c976d07c6477f27e13537c502de75
+upstream_blob: a039b5eeda5ea23d1953e04af0ebf8b3cd830368
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard
 ---
@@ -11,6 +11,15 @@ sources:
 # Hermes の管理画面 {#hermes-web-dashboard}
 
 管理画面は、導入した Hermes Agent をブラウザから扱うための操作盤です。YAML を書き換えたり CLI のコマンドを打ったりしなくても、設定を変え、API キーを管理し、セッションの様子を見られます。
+
+:::warning 非推奨
+`hermes dashboard` は非推奨になりました。今後はゲートウェイの Webapp（`hermes webapp`）と Hermes Desktop がその役目を引き継ぎます。移行するとどうなるかは、
+`hermes gateway migrate --backends --apply --dry-run` で確かめられます（
+[管理画面のバックエンドをゲートウェイへ移す](#moving-a-dashboard-backend-to-the-gateway)を参照してください）。`hermes serve` も、
+チャットを受け持つ手段としては非推奨です。Hermes Desktop、Webapp、モバイルアプリのバックエンドとして正式に対応しているのはゲートウェイです。
+どちらのコマンドも、ターミナルから起動したときは準備完了の表示のあとに一度だけその旨を知らせ、`--help` にも書かれています。また
+管理画面には告知の帯が出ます。それ以外の動きは何も変わりません。
+:::
 
 :::tip
 ホスト型での認証には Nous Portal の OAuth を使います。管理画面から実際のバックエンドにもつなぎたい場合は、`hermes setup --portal` がモデルとツールのゲートウェイまで結線してくれます。[Nous Portal](/hermes/docs/integrations/nous-portal/) を参照してください。
@@ -243,6 +252,24 @@ curl -s http://VM_IP:9119/api/status | jq '.auth_required, .auth_providers'
 :::
 
 `/api/status` が `"basic"` 付きで関門ありと示しているのに、サインインしてもデスクトップ版が*まだ*つながらないなら、基本の準備より先に原因があります。同じやり直しの時間帯の `desktop.log`（設定 → ゲートウェイ → ログを開く）と管理画面のログをそろえて取り、`/api/ws` の切断コードを探してください（4403 は要求の検査でチャットの WebSocket が断られたもの、たとえば Host や相手の不一致です。4401 は WebSocket の引換券が認証を通らなかったものです）。
+
+#### 管理画面のチャットをゲートウェイに任せる（`dashboard.sessions`） {#letting-the-gateway-run-dashboard-chats-dashboardsessions}
+
+既定（`dashboard.sessions: legacy`、または未設定）では、単独で動かした `hermes serve` / `hermes dashboard` が `/api/ws` のチャットの各ターンを自分のプロセスの中で処理し、同じプロファイルを受け持つゲートウェイとは別々に動きます。`config.yaml` で次のように設定すると、それらのターンをゲートウェイに引き渡せます。
+
+```yaml
+dashboard:
+  sessions: gateway   # legacy (default) | gateway; read once when serve starts
+```
+
+`gateway` にすると、`/api/ws` の接続はそれぞれそのプロファイルのゲートウェイへ中継され、ゲートウェイがすべてのターンを受け付けて実行します。そのため serve を再起動したり止めたりしても、ターンは続きます。serve は、起動したときと、チャットがつながったのにゲートウェイが動いていないときにゲートウェイを起動し、serve が動いている間は動かし続けます。自分で止めたゲートウェイは、次にチャットがつながるまで止まったままです。serve が起動したゲートウェイは、serve が止まったあと、手が空いた時点で自分から終了します。ホスト型の Bot の部屋も同じ中継の接続を使うので、serve がゲートウェイとは別にホスト型の部屋の仕組みを動かすことはありません。
+
+- **定時実行の「今すぐ実行」:** 管理画面の「今すぐ実行」もゲートウェイに引き渡され、ゲートウェイがつながっているメッセージ連携を使ってジョブを実行します。どのゲートウェイも応答しないときは、中継できない理由（`GET /api/status` の `session_relay` に出るものと同じ）を添えて `503` を返し、何も実行しません。
+- **`?profile=`:** クライアントが `/api/ws?profile=<name>` を指定するとそれが尊重され、新しいチャットはそのプロファイルに入ります。`legacy` ではプロセス内で処理する経路がこれを無視し、新しいチャットは serve 自身のプロファイルに入ります。そのため、すでにこれを送っているクライアントでは、切り替えた時点で新しいチャットの行き先が変わります。
+- **ゲートウェイにつながらないとき:** 接続はコード `4513` と理由を添えて閉じられます。この理由は `GET /api/status` の `session_relay` にも表示されます。`4514` は、ゲートウェイ側の接続が終了の合図なしに切れたことを表します。
+- **serve がゲートウェイを起動できないことがある環境**（権限を昇格させた Windows のサービスのセッションや、ゲートウェイが独立したユニットになっている NixOS / Home Manager での導入）: ゲートウェイが動いていない間は、`legacy` と同じくチャットは serve のプロセスの中で処理され、`session_relay.state` は `local` になります。
+- **古いクライアント:** 古い形式の要求（送信 ID のないプロンプト、`session.activate`、遅延した再開、古い `session.create` のオプション）はゲートウェイ向けに書き換えられます。承認や確認の問いかけも、そうした古い形式を送ったクライアントには、そのクライアントが期待する要求カードの形で届きます。v0.23.0 より古いデスクトップ版で、ほかの人が始めたセッションを見ているだけの場合は、こうした問いかけが表示されないことがあります。更新してください。
+- 古いデスクトップ版が自分用に起動するローカルのバックエンドは、常にプロセス内で処理する経路のままです。
 
 ### 設定 {#config}
 

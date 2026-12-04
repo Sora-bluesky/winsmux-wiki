@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのコマンド対応状況"
 description: "共有ゲートウェイ上の各スラッシュコマンドを、ローカルクライアントごとにどう扱うか"
 upstream_path: developer-guide/gateway-command-parity.md
-upstream_blob: 0e40f85edfa6b4af5cc19c05b486f522ab7a9122
+upstream_blob: 16fb1fbefae22fc386a4a02e2606db1ffae10622
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-command-parity
 ---
@@ -30,7 +30,7 @@ sources:
 その設定をこのローカルセッション（次のターンと `config.get`）に反映します。config.yaml に保存されるのは、
 ハンドラー自体が保存する場合だけです。`client-local (cli_only)` のコマンドは、クライアント側のターミナル／UI 機能です。
 
-レジストリに登録されたコマンドは 90 個です（control 26、read 18、refused 46）。
+レジストリに登録されたコマンドは 91 個です（control 26、read 18、refused 47）。
 
 | コマンド | ゲートウェイ（`slash.exec`） | クラシック CLI | Ink | Desktop | ACP | 備考 |
 |---|---|---|---|---|---|---|
@@ -72,6 +72,7 @@ sources:
 | `/learn` | control | HermesCLI._handle_learn_command | slash.exec | slash.exec | slash.exec |  |
 | `/login` | control | HermesCLI._handle_login_command | slash.exec | 利用不可: settings | slash.exec |  |
 | `/loop` | control | HermesCLI._handle_loop_command | slash.exec | slash.exec | slash.exec |  |
+| `/mcp` | refused | HermesCLI._cmd_mcp | slash.exec: refused | 利用不可: terminal | slash.exec: refused | client-local (cli_only) |
 | `/memory` | read（引数なし / `pending`） | HermesCLI._handle_memory_command | slash.exec | slash.exec | slash.exec |  |
 | `/moa` | control | HermesCLI._cmd_moa | slash.exec | slash.exec | slash.exec |  |
 | `/model` | refused | HermesCLI._handle_model_switch | 正規ルート | picker: model | session.mutate model |  |

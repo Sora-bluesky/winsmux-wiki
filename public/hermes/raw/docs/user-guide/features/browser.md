@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 8bf02815d7cace026caadfb04629892c484d42ef
+upstream_blob: e0a428776d8e598c833c423d332f27a5903e0071
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -123,9 +123,11 @@ Desktop アプリを含むどのインストールにも最初から入ってい
 
 1. `browser.executable_path`。設定されているとき。
 2. Hermes のパッケージマネージャーが入れた Chromium（Chrome for Testing）。
-   インストーラーと `hermes update` が既定で入れます。macOS のデスクトップアプリには
-   同梱されていないため、初めてブラウザを使うときに（約 195 MB）
-   `~/.hermes/tools` へダウンロードされます。
+   ソースからのインストーラーと `hermes update` が既定で入れます。デスクトップアプリの配布物
+   （macOS、Windows、Linux）には同梱されていないため、初めてブラウザを使うときに
+   （約 200 MB。`security.allow_lazy_installs` で許可されている場合）、Hermes が書き込める道具の置き場
+   （macOS/Linux では `~/.hermes/tools`、
+   Windows では `%LOCALAPPDATA%\hermes\tools`）へダウンロードされます。
 3. 公式の Docker イメージでは `/etc/hermes/chromium-executable-path`。
 4. `PATH` 上にあるシステムの `chromium` / `chromium-browser`（Android/Termux や、
    パッケージマネージャーに Chromium のビルドがない環境）。

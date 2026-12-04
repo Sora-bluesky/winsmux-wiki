@@ -2,7 +2,7 @@
 title: "ツールの実行基盤"
 description: "ツールの登録簿、ツールセット、振り分け、ターミナル環境の動き"
 upstream_path: developer-guide/tools-runtime.md
-upstream_blob: d07e7a47caaef2abc3a5c6d5447b3e1ce683238a
+upstream_blob: 5eda46a2287575f2d71c008b8706e7b4f5f4aa00
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime
 ---
@@ -67,7 +67,7 @@ def discover_builtin_tools():
 
 中心となるツールの探索が終わると、MCP のツールとプラグインのツールも探されます。
 
-1. **MCP のツール** — `tools.mcp.discovery.discover_mcp_tools()`（窓口の `tools.mcp.client` から再公開）が MCP サーバーの設定を読み、外部サーバーのツールを登録します。
+1. **MCP のツール** — `tools.mcp.manager.discover_mcp_tools()` が MCP サーバーの設定を読み、外部サーバーのツールを登録します。
 2. **プラグインのツール** — `hermes_cli.plugins.discover_plugins()` が利用者・プロジェクト・pip のプラグインを読み込み、その中にツールを登録するものがあれば加わります。
 
 ## ツールが使えるかの判定（`check_fn`） {#tool-availability-checking-checkfn}

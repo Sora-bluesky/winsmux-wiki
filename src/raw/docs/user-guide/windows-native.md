@@ -2,7 +2,7 @@
 title: "Windows（ネイティブ）ガイド"
 description: "Windows 10 / 11 で Hermes Agent をそのまま動かすためのガイド。インストール、機能の対応表、UTF-8 コンソール、Git Bash、タスクスケジューラでのゲートウェイ常駐、エディタの扱い、PATH、アンインストール、よくあるつまずきをまとめます"
 upstream_path: user-guide/windows-native.md
-upstream_blob: fdb48347aa51a2a3d12c09b22f50e737d98cfa8b
+upstream_blob: 445a760c9f36845654ad5da75491e11c4fac26ba
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-native
 ---
@@ -312,10 +312,13 @@ move "<shortcut>.lnk" "<home>\backend_migration\<shortcut>.lnk"
 
 ## ブラウザツール {#browser-tool}
 
-ブラウザツール（`browser_exec`）は、Hermes の Python 実行環境の一部です。
-手元でブラウズするときは、PM がインストールする版を固定した Chromium を Hermes が起動します
-（見つからない場合は `hermes pm install chromium`）。別の Chromium 系のバイナリを使うには `browser.executable_path`
-を設定します。クラウドのブラウザは `hermes tools` で選びます。自己完結型の MSIX には、ブラウザツールが中身に含まれています。
+ブラウザツール（`browser_exec`）は、Hermes の Python 実行環境の一部です。また、
+自己完結型の MSIX には、その操作役となるドライバ（`browser-harness`）が中身に含まれています。
+ローカルでブラウズするときは、版を固定した Chromium を Hermes が起動します。この Chromium は、初めてブラウザを使うときに PM が
+`%LOCALAPPDATA%\hermes\tools` へインストールします（`security.allow_lazy_installs` で許可されている場合に限ります。
+`hermes pm install chromium` で前もって入れておくこともできます）。
+別の Chromium 系のバイナリを使うには `browser.executable_path` を設定します。クラウドの
+ブラウザは `hermes tools` で選びます。
 
 Windows の ARM64 では、版を固定した Chromium は x64 ビルドで、Windows の
 x64 エミュレーションで動きます。これは ARM64 ネイティブの Python の実行環境とは異なります。

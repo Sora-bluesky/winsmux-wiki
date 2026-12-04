@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ローカルモデル"
 description: "モデルを自分の端末だけで動かします。アカウントも API キーも不要で、何も端末の外には出ません。"
 upstream_path: user-guide/local-models.md
-upstream_blob: fcf5460c6c42d24b30ab0b15935a4bf3c3ebc548
+upstream_blob: ab1cbc26135d27442af56084fe7cc12dc988990b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/local-models
 ---
@@ -204,6 +204,11 @@ PM のストアに置かれ、`runtimes/llamacpp/` には変更されうるプ�
   対応していないバックエンドと環境の組み合わせは、ダウンロードを始める前に失敗します。
 - `backend: auto` は、NVIDIA なら CUDA、AMD と Intel の GPU なら Vulkan を優先し、
   使えなければ上に挙げたその環境向けのビルドに切り替えます（GPU が見つからなければ CPU）。
+  CUDA のビルドは、CUDA 13 対応のドライバーであれば、どのバージョンでも RTX 30・40・50 シリーズのカードで動きます。
+  それより古い NVIDIA の GPU（RTX 20、GTX 16、T4、A100、H100）には、ビルドが使う CUDA ツールキットと同じかそれより新しいドライバーが必要です。
+  ドライバーが古いと `auto` は Vulkan を使い、ドライバーを更新すれば CUDA に戻ります。
+  CUDA 13 より前のドライバーのときや、CUDA のビルドが対応していない GTX 10 シリーズ以前のカードのときも、`auto` は Vulkan を使います。
+  `backend: cuda` と明示した場合は、その指定どおりに使います。
   Vulkan か HIP のエンジンでは、単体の GPU はそのカード自身のメモリで大きさを見積もり
   （システムの RAM ははみ出した分の置き場です）、起動のたびにほかのプログラムがそのカードで使っている分を差し引きます。
   内蔵 GPU はシステムの RAM を共有するので、RAM から見積もります。

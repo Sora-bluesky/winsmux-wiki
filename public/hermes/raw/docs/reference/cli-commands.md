@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: ee660be741e7d7bb5fc5ae25e89bda8b38e0870d
+upstream_blob: e7e0b845d6e4bb52b1ea1572d8f75378b3b17047
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -109,8 +109,8 @@ hermes [global-options] <command> [subcommand/options]
 | `hermes insights` | トークン/コスト/アクティビティの分析を表示します。 |
 | `hermes claw` | OpenClaw からの移行（`migrate`、`cleanup`）です。[`agent-importers`](/hermes/docs/user-guide/import-from-other-agents/) プラグインが提供します。`hermes claw migrate` は `hermes import-agent openclaw` と同じです。 |
 | `hermes import-agent` | OpenClaw、Claude Code、Codex CLI、Cursor のセットアップをインポートします（[`agent-importers`](/hermes/docs/user-guide/import-from-other-agents/) プラグインが提供します）。 |
-| `hermes dashboard` | 設定・API キー・セッションを管理するための Web ダッシュボードを起動します。 |
-| `hermes serve` | Hermes バックエンドサーバーを起動します（ヘッドレス。デスクトップアプリとリモートバックエンドを支えます）。 |
+| `hermes dashboard` | 設定・API キー・セッションを管理するための Web ダッシュボードを起動します。非推奨です。ゲートウェイの Webapp と Hermes Desktop がこれに代わります。 |
+| `hermes serve` | Hermes バックエンドサーバーを起動します（ヘッドレス。デスクトップアプリとリモートバックエンドを支えます）。チャットをホストする手段としては非推奨です。サポートされるバックエンドはゲートウェイです。 |
 | `hermes webapp` | Desktop のワークスペースを、ゲートウェイが配信する形でブラウザに開きます。 |
 | `hermes desktop`（別名 `gui`） | ネイティブの Electron デスクトップアプリをビルド・起動します。 |
 | `hermes profile` | プロファイルを管理します — 複数の独立した Hermes インスタンス。 |
@@ -1851,6 +1851,8 @@ hermes import-agent openclaw --source /home/user/old-openclaw
 hermes serve [options]
 ```
 
+**チャットをホストする手段としては非推奨です:** Hermes Desktop、Webapp、モバイルアプリでサポートされるバックエンドはゲートウェイです。ターミナルから起動すると、コマンドは準備完了の行の後に stderr へ一度だけその旨を表示します（`--help` にも記載されています）。準備完了とポート使用中のセンチネルは引き続き最初の行に出力され、起動を断る場合はこれまでどおりの内容を表示します。また、アプリが自分のために起動するバックエンド（`--isolated` を付けた場合や、`HERMES_DESKTOP` が設定されている場合）は、この通知を表示しません。
+
 Hermes の**バックエンドサーバー**を起動します — [デスクトップアプリ](/hermes/docs/user-guide/desktop/)やリモートクライアントが接続する JSON-RPC/WebSocket ゲートウェイです。これは `hermes dashboard` が実行するのと同じサーバーですが、**ヘッドレス**です: ブラウザ UI を一切開きません。デスクトップアプリは自前で `hermes serve` バックエンドを起動します。リモートホストでヘッドレスなバックエンドが欲しいときは、このコマンドを直接使ってください。下の `hermes dashboard` と同じ `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` のオプションを受け付けます（ループバック以外へのバインドは同じ認証ゲートを起動します）。`[web]` エクストラが必要です。埋め込みの Chat ソケットは、POSIX ホストではさらに `[pty]` を必要とします。
 
 **ポートの競合:** 要求されたポート（既定 `9119`）が別のプロセス（例: 2つ目の `hermes serve` やゲートウェイ）に既に取られている場合、このコマンドは機械可読なセンチネル行 `BACKEND_PORT_IN_USE port=<port>` を stdout に、想定される保持者を名指しした人間向けのヒントを出力し、一般的なエラーの代わりにコード **75**（`EX_TEMPFAIL`）で終了します — スクリプトやデスクトップアプリが「ポートが使用中」と「バックエンドが壊れている」を区別できるようにするためです。`--port 0` を渡すと、空いているエフェメラルポートにバインドします（起動に成功すると、`HERMES_BACKEND_READY port=<port>` で選ばれたポートを知らせます）。ポートを使っているのがこのプロファイル自身のゲートウェイである場合（ゲートウェイがそのアドレスで Webapp を配信するようになったホスト）は、ヒントがその旨に加えて、そのアドレスでは Web Dashboard のページではなく Webapp が配信されること、古いコマンドはそのポートでは起動できないこと（`--port <other>` を付ければゲートウェイと並べて動かせます）を伝え、終了コードは代わりに **78**（`EX_CONFIG`）になります。再試行してもポートが空くことはないためです。バックエンドの移行によって古いバックエンドが役目を終えた後（ホームに `backend_migration.json` がある場合）は、OS が2つ目のバインドを許す環境でも（macOS では、ゲートウェイの `*:<port>` と並べて `127.0.0.1:<port>` をバインドできます）、古いコマンドは同じく終了コード 78 で終わります。そのため、ゲートウェイのポートでゲートウェイと並んで動くことはありません（バインドの前にゲートウェイへ問い合わせるのは、この場合だけです）。センチネル行は引き続き最初に出力されます。ゲートウェイへの問い合わせはポートが使用中だとわかってから行うので、ポートが空いていれば以前とまったく同じように起動します。スーパーバイザーは、止めるよう指示しない限り、78 で終わった古いコマンドも再起動します。systemd のユニットには `RestartPreventExitStatus=78` が必要です（指定しないと、`Restart=always` は 75 と同じように 78 も再試行します）。`KeepAlive` を設定した launchd のジョブは、どのような終了でも起動し直すので、アンロードして無効にしてください（`launchctl bootout` と `launchctl disable`）。Windows では、これを起動しているタスクスケジューラのタスクを無効にするか、スタートアップフォルダの項目を削除してください。
@@ -1860,6 +1862,8 @@ Hermes の**バックエンドサーバー**を起動します — [デスクト
 ```bash
 hermes dashboard [options]
 ```
+
+**非推奨:** ゲートウェイの Webapp（`hermes webapp`）と Hermes Desktop がこれに代わります。移行すると何が変わるかは `hermes gateway migrate --backends --apply --dry-run` で確認できます。ターミナルから起動すると、コマンドは準備完了の行の後に stderr へ一度だけその旨を表示し（`--help` にも記載されています）、ダッシュボードにはバナーが表示されます。準備完了のセンチネルは引き続き最初の行に出力されます。
 
 Web ダッシュボードを起動し、設定、API キー、セッションを管理します。ヘッドレスなバックエンドが必要な場合は [`hermes serve`](#hermes-serve) を使ってください。FastAPI、Uvicorn、プラットフォームの PTY ヘルパーは中核の依存関係に含まれます。`web` の extra は HTTP スタックの厳密なバージョン制約を加えるもので、標準の PM のセットアップでは `all` を通して選ばれます。依存関係が壊れた場合は `hermes pm repair` を実行してください。埋め込みの Chat タブには、Linux、macOS、WSL2 のような POSIX の PTY 環境が必要です。[Web Dashboard](/hermes/docs/user-guide/features/web-dashboard/) を参照してください。
 

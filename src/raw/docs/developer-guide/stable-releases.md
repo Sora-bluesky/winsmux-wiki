@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: 5924e8f8c397d040fbb36d9aa1db9cfd773dd972
+upstream_blob: 7478d34b704e27fdbc9d563f733dd64eea9babb1
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -687,9 +687,8 @@ R2 だけを読むソースの読み手を出荷する前に、明示的で保�
 
 ## 明示的な除外とポリシー {#explicit-exclusions-and-policy}
 
-- デスクトップの Playwright E2E（`e2e-desktop.yml`）は、不安定なため所有者の依頼で
-  見送っています。合格ではなく見送りとして報告されます。この関門に加える前に、安定させて
-  CI で繰り返し通ることを示してください。
+- デスクトップのコア E2E（`e2e-desktop-core.yml`）とデスクトップの更新 E2E
+  （`e2e-desktop-update.yml`）は、リリースの実行で必須です。
 - インストール/更新 E2E とネイティブの署名済みパッケージ受け入れは見送られて**いません**。
   これらを外せるのは `install-e2e`、`smoke`、`upgrade` のレーンを含まないクレームだけで、その場合、関門は
   それらがスキップされていることを求めます。
