@@ -2,7 +2,7 @@
 title: "Unreal Mcp — Unreal Engine のエディタでシーン・アクター・レンダリングを自動化する"
 description: "Unreal Engine のエディタでシーン・アクター・レンダリングを自動化する"
 upstream_path: user-guide/skills/optional/creative/creative-unreal-mcp.md
-upstream_blob: 8590766ed7a0bbcd33d515aea421d44c488c0341
+upstream_blob: 12f5b61676440ef08d2b08ecbee95f30caeb6066
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-unreal-mcp
 ---
@@ -31,7 +31,7 @@ Unreal Engine のエディタでシーン・アクター・レンダリングを
 
 # Unreal Engine MCP Skill {#unreal-engine-mcp-skill}
 
-Hermes の MCP カタログにある `unreal-engine` の項目と対になる skill です。この MCP サーバー
+Hermes の `unreal-engine` MCP サーバーと対になる skill です。この MCP サーバー
 （Epic 公式の実験的プラグイン「Unreal MCP」、内部 id は `ModelContextProtocol`）は
 Unreal Editor のプロセスの中で動き、エディタの機能を型の付いたツールとして外に出します。
 この skill は、それをうまく操るやり方を教えます。動いているツールの顔ぶれを調べる、呼び出しを
@@ -78,9 +78,10 @@ Unreal Engine で何かをしたいと言われたときに使います。レベ
 
 ### 一度だけ、Hermes 側 {#one-time-hermes-side}
 
-    hermes mcp install unreal-engine
+    hermes mcp add unreal-engine --url http://127.0.0.1:8000/mcp
 
-これで `http://127.0.0.1:8000/mcp` を指す `mcp_servers.unreal-engine` の HTTP 設定が書き込まれ、
+サーバーに認証が必要かどうか聞かれたら「no」と答えてください。エディタに組み込まれたサーバーは
+ローカルからの接続しか受け付けず、認証もありません。これで `mcp_servers.unreal-engine` の HTTP 設定が書き込まれ、
 動いているサーバーに問い合わせてツールの一覧を取ります。エディタとサーバーが動いている
 あいだに実行して、本物の顔ぶれを取らせてください。ユーザーが Editor Preferences で
 ポートやパスを変えている場合は、`~/.hermes/config.yaml` の `mcp_servers.unreal-engine` の
@@ -88,7 +89,7 @@ Unreal Engine で何かをしたいと言われたときに使います。レベ
 
 Hermes に対して `ModelContextProtocol.GenerateClientConfig` を使わないでください。あれは
 Claude Code や Cursor などのための `.mcp.json` 形式のファイルを書くものです。Hermes は
-カタログの項目を通じて `config.yaml` から接続します。
+その `mcp_servers.unreal-engine` の設定を通じて `config.yaml` から接続します。
 
 ### 毎回のセッション {#every-session}
 
@@ -129,7 +130,7 @@ Claude Code や Cursor などのための `.mcp.json` 形式のファイルを�
 
 もう一方の先読みモード（Editor Preferences で `Enable Tool Search` を切った状態）は、すべての
 ツールをそれぞれ `mcp_unreal_engine_{tool}` として並べます。この場合、顔ぶれを調べるのは
-`hermes mcp install` や `configure` の時点になります。既定はツール検索モードで、この skill も
+`hermes mcp add` や `configure` の時点になります。既定はツール検索モードで、この skill も
 それを前提にしています。API 呼び出しのたびにスキーマのトークンを積まずに済むので、そちらを
 選んでください。
 

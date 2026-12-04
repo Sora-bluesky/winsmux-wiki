@@ -2,7 +2,7 @@
 title: "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 description: "Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md
-upstream_blob: 140220925f4318c434094e6c53190dae1d35f296
+upstream_blob: 3b8fb28b9154fb0241f24e9a8cda8170f160e000
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent
 ---
@@ -232,8 +232,8 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 
 ## 入口の一覧（ざっくり把握するために） {#surfaces-quick-orientation}
 
-- **デスクトップアプリ**（`hermes desktop` / `hermes gui`）— macOS / Linux / Windows 向けのネイティブな Electron アプリです。逐次表示されるチャット、セッションの一覧、Cmd+K のパレット、ファイルのドラッグ & ドロップ、OS の通知、プロファイルごとのリモートゲートウェイへのログインに対応します。UI プラグインで拡張できます — `references/desktop-plugins.md`。
-- **Web ダッシュボード**（`hermes dashboard`）— 管理画面の全部入りです。メッセージのチャンネル、MCP のカタログ、Webhook、記憶、プロファイルの作成、それに `hermes --tui` を埋め込んだチャットが使えます。OAuth かトークンの認証で守られています。
+- **デスクトップアプリ**（`hermes desktop` / `hermes gui`）— macOS / Linux / Windows 向けのネイティブな Electron アプリです。逐次表示されるチャット、セッションの一覧、Cmd+K のパレット、ファイルのドラッグ & ドロップ、OS の通知に対応し、端末単位でゲートウェイを登録しておく一覧（Settings → Gateways → Saved connections）も備えています。リモートのバックエンドを追加するには、その画面で **Add connection → Remote gateway** を選びます（アプリ自身のバックエンドを置き換えたいときは **Primary gateway → Connection mode → Remote gateway** を選び、Remote URL、自動で判定される Sign in またはトークンの欄を設定してから **Save and reconnect** を押します）。Add connection の編集画面で選べるのは **Session token**（既定）か **Sign in**（OAuth の経路）だけです。Sign in の表示は、プロバイダの判定が済むと **Sign in with `<provider>`** に変わります。パスワードだけで守られたバックエンドでは汎用の **Sign in** のままで、押すとダッシュボードの `/login` ページがアプリのウィンドウで開きます — 編集画面そのものにユーザー名やパスワードの欄はありません。SSH の項目では、`user@host:port` という 1 つにまとめた欄で接続先を指定します。対話なしで接続するには `HERMES_DESKTOP_REMOTE_URL` と `HERMES_DESKTOP_REMOTE_TOKEN` の両方が必要です。ゲートウェイを 1 つしか登録していない構成に限り、プロファイルの並ぶ欄（profile rail）から、プロファイルごとに専用のバックエンドを向けることもできます（**Connect to a remote host…**。ゲートウェイが 2 つ以上登録されると表示されなくなります）。UI プラグインで拡張できます — `references/desktop-plugins.md`。
+- **Web ダッシュボード**（`hermes dashboard`）— 管理画面の全部入りです。メッセージのチャンネル、MCP サーバー、Webhook、記憶、プロファイルの作成、それに `hermes --tui` を埋め込んだチャットが使えます。OAuth かトークンの認証で守られています。
 - **Ink の TUI**（`hermes --tui` または `display.interface: tui`）— ウィジェットを常設できるターミナル UI です — `references/tui-widgets.md`。
 - **OpenAI 互換のプロキシ**（`hermes proxy`）— ログイン中の OAuth プロバイダをそのまま使える、ローカルの OpenAI API です。Codex CLI、Aider、Cline、あるいは自作のスクリプトをここに向ければ、API キーは要りません。
 

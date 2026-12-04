@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: 48d07871238fbd6ac2b009d35c00994ffc2f3421
+upstream_blob: 5924e8f8c397d040fbb36d9aa1db9cfd773dd972
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -247,10 +247,13 @@ Actions の実行の中で失敗したジョブだけをすぐに再実行しま
 再試行の要求が失われた場合や、公開の変更処理の途中でクラッシュした場合は、
 次の失敗イベントか、`Stable Release Publication` を手で起動することで復旧します。
 
-ソースのインストール/更新 E2E の各系統は、自分のジョブの中でも1回だけ再試行します
-（`tests/install/e2e-assets/leg_retry.py`）。失敗した系統は、まっさらな作業ディレクトリからすべてのフェーズをやり直します。その再試行で合格した系統には、
-ログとステップの要約で `FLAKY` の印が付きます。既知の失敗（`tests/install/KNOWN_FAILURES.md`）は
-再試行されません。
+ソースのインストール/更新 E2E の各系統は、ネットワークやサービスの障害で失敗した場合、自分のジョブの中でも1回だけ再試行します
+（`tests/install/e2e-assets/leg_retry.py`）。条件は、失敗したフェーズの最後の数行が
+`scripts/build/transient-failures.json`（デスクトップビルド自身のダウンロード再試行が使うのと同じ定義）に一致することです。
+該当した系統は、まっさらな作業ディレクトリからすべてのフェーズをやり直します。その再試行で合格した系統には、
+ログとステップの要約で `FLAKY` の印が付きます。それ以外の失敗はその場で失敗となり、再試行しなかった理由がログに記されます。
+毎回同じように赤になる失敗を再試行しても、赤と分かるまでの時間が倍になるだけだからです。既知の失敗
+（`tests/install/KNOWN_FAILURES.md`）は再試行されません。
 
 ### 不安定なテストを免除する {#waive-a-flaky-test}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Teams Meeting Pipeline — Teams の会議のまとめ、ジョブの再実行、Graph の購読"
 description: "Teams の会議のまとめ、ジョブの再実行、Graph の購読"
 upstream_path: user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md
-upstream_blob: 60eb2d6a3cdc14e8fdaa567f3e285969c47a49f1
+upstream_blob: f42f84fef7dd3b75259a77e0286dcffb89a6d1d8
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline
 ---
@@ -53,7 +53,13 @@ Microsoft Teams の会議のまとめ、文字起こし、録画、やること�
 
 ## 事前に必要なもの {#prerequisites}
 
-使い始める前に、`${HERMES_HOME:-~/.hermes}/.env` に次が設定されているか確かめてください:
+`hermes teams-pipeline` の CLI は、公式の `teams-pipeline` カタログ plugin が提供しています。この plugin は必要な人だけが入れるもので、最初からは入っていません。`hermes teams-pipeline --help` が「不明なコマンド」で失敗する場合は、次のコマンドで入れてください（以前の同梱版 `teams_pipeline` plugin を有効にしていたプロファイルでは、`hermes update` のときに自動で入ります）:
+
+```bash
+hermes plugins install teams-pipeline --enable
+```
+
+そのうえで、`${HERMES_HOME:-~/.hermes}/.env` に次が設定されているか確かめてください:
 
 ```bash
 MSGRAPH_TENANT_ID=...
@@ -80,7 +86,7 @@ hermes teams-pipeline subscriptions         # current Graph webhook subscription
 ### もう一度実行する・調べる {#re-running-debugging}
 
 ```bash
-hermes teams-pipeline run <job-id>          # replay a stored job (re-summarize, re-deliver)
+hermes teams-pipeline run <job-id>          # re-fetch + re-summarize a stored job (delivers nowhere)
 hermes teams-pipeline fetch --meeting-id <id>   # dry-run: resolve meeting + transcript without persisting
 hermes teams-pipeline fetch --join-web-url "<url>"   # dry-run by join URL
 hermes teams-pipeline fetch --join-web-url "<url>" --organizer-user-id <id>   # organizer-scoped lookup (required for /meet/ short URLs)
@@ -104,7 +110,7 @@ hermes teams-pipeline maintain-subscriptions --dry-run  # show what would be ren
 
 - 「今日の会議のまとめが来ないのはなぜ?」→ まず `list --status failed`、次に該当する行に対して `show <job-id>`。ジョブそのものが見当たらないときは `subscriptions` を確かめてください。webhook の期限が切れている可能性があります（下の落とし穴を参照）。
 - 「設定はうまくいってる?」→ `validate`、続いて `token-health`、`subscriptions`。3 つとも通ったら、試しに会議を開いてもらい、`list` に新しい行が出るか確かめます。
-- 「会議 X のまとめをやり直して」→ `list` でジョブ ID を探し、`run <job-id>` でもう一度実行します。また失敗するようなら、`show <job-id>` でエラーを見て、`fetch --meeting-id` で素材の取得だけを試してください。
+- 「会議 X のまとめをやり直して」→ `list` でジョブ ID を探し、`run <job-id>` でまとめ直します（まとめは送り直されません。`show <job-id>` で中身を読み、自分で届けてください）。また失敗するようなら、`show <job-id>` でエラーを見て、`fetch --meeting-id` で素材の取得だけを試してください。
 - 「会議 X をこの流れに足して」→ たいていは足しません。この流れは購読を起点に動くもので、会議ごとに登録するものではありません。過去の特定の会議をまとめたいのであれば、`fetch` で文字起こしを取り、ジョブができてから `run` します。
 
 ## 重大な落とし穴: Graph の購読は 72 時間で切れます {#critical-pitfall-graph-subscriptions-expire-in-72-hours}

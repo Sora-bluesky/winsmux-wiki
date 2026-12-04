@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: b601beaccf6ec74ed3eb3d6a00d3f92dd01c037b
+upstream_blob: ce8f6af7fbaaaed66d358391d3e2ea34f0e86c07
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -307,6 +307,20 @@ pytest が入っていない場合、ランナーは上で指定した `HERMES_P
 再インポートされたテストフィクスチャが自分のサンドボックスを認識でき、本物のホームへの
 I/O として誤検知しなくなります。このマーカーを自分で設定しないでください。使い捨ての
 開発用ホームには `HERMES_HOME` を設定し、分離はテストランナーに任せます。
+
+CI はテストスイートをいくつかのスライスに分けて実行します（`--slice I/N`）。どのスライスのジョブも、チェックアウトの内容だけから
+同じ分け方を計算します。コミット済みの `scripts/run_tests_slice_weights.json` をもとに、時間のかかるファイルから順に割り振る方式です。このファイルには、
+CI で 8 秒以上かかるテストファイルが、2 のべき乗に丸めた所要時間とともに載っています（載っていないファイルは 2 秒として扱います）。重みが古くなっても、
+ファイルが抜け落ちたり二重に実行されたりすることはありません。スライスごとの負荷が偏るだけです。削除済みのファイルの項目があれば、
+ランナーがその旨を知らせます。重みを作り直すときは、`main` で最近成功した実行を 3 回分選び、
+そのすべてのスライスのジョブのログを保存して、まとめて渡してください。
+3 回分の中央値を使うので、1 台だけ遅いランナーがあっても、また 2 回の試行の時間が進捗行で合算される不安定なファイルがあっても、
+ファイルが別のバケットへ移ってしまうことはありません。
+
+```bash
+gh run view <run-id> --job <job-id> --log > run<run-id>-<job-id>.log   # each slice job of each run
+python scripts/run_tests_parallel.py --write-slice-weights run*.log
+```
 
 JS を変更したときは、関係する JS ワークスペースのチェックを実行してください。ネイティブのインストール・更新の
 E2E は使い捨ての CI ホストで実行し、開発者が実際に使っているアプリに対しては決して実行しません。

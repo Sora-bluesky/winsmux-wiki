@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Llm Wiki — Karpathy の LLM Wiki: 相互にリンクした markdown のナレッジベースを作り、問い合わせる"
 description: "Karpathy の LLM Wiki: 相互にリンクした markdown のナレッジベースを作り、問い合わせる"
 upstream_path: user-guide/skills/optional/research/research-llm-wiki.md
-upstream_blob: 8f79702f7ae4bc2776da6d39b67dd4d3269b753c
+upstream_blob: d3995d76eb9b87d613b0cf834f7b0cb316e2dec0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki
 ---
@@ -18,7 +18,7 @@ Karpathy の LLM Wiki です。相互にリンクした markdown のナレッジ
 |---|---|
 | 提供元 | オプション — `hermes skills install official/research/llm-wiki` で導入します |
 | パス | `optional-skills/research/llm-wiki` |
-| バージョン | `2.1.0` |
+| バージョン | `2.2.0` |
 | 作者 | Hermes Agent |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
@@ -52,6 +52,8 @@ Karpathy の LLM Wiki です。相互にリンクした markdown のナレッジ
 - 質問されたときに、設定された場所にすでにナレッジベースがあるとき
 - 点検、監査、健康診断をしてほしいと言われたとき
 - 調査の文脈で、自分のナレッジベースや「メモ」に言及されたとき
+- ナレッジベースで、型付きの関係、複数の段階をたどる質問、重複した対象の統合を求められたとき
+  （必要なときだけ有効にするグラフモードです。主な操作 § 4 を参照）
 
 ## ナレッジベースの置き場所 {#wiki-location}
 
@@ -385,6 +387,15 @@ wiki = "<WIKI_PATH>"
    深刻さの順にまとめます（切れたリンク > 孤立 > 情報源の変化 > 矛盾のあるページ > 古い内容 > 書き方の問題）。
 
 ⑬ **log.md に書き足します:** `## [YYYY-MM-DD] lint | N issues found`
+
+### 4. 型付きグラフ（必要なときだけ有効にする） {#4-typed-graph-opt-in}
+
+利用者がグラフの形をした作業を求めたときだけ使います。型付きの関係（「誰が誰を ACQUIRED（買収）したか」）、
+複数の段階をたどる質問、重複した対象の統合、出来事の時系列などです。まず
+`references/typed-graph.md` を読んでください。これは、frontmatter に任意の `relations:` 項目を、
+`SCHEMA.md` に `## Relations` 節を加えます（この節は利用者が承認してから書き込みます）。ふだんの取り込みは一切変わりません。
+また、対象の統合はどれも、実行する前に利用者に提案します。
+このスキーマの節がないナレッジベースは、グラフモードではありません。
 
 ## ナレッジベースを扱う {#working-with-the-wiki}
 

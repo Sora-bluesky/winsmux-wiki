@@ -57,9 +57,9 @@
       "translatedAt": "2026-11-17T23:02:10.574Z"
     },
     "developer-guide/contributing.md": {
-      "blob": "b601beaccf6ec74ed3eb3d6a00d3f92dd01c037b",
+      "blob": "ce8f6af7fbaaaed66d358391d3e2ea34f0e86c07",
       "status": "translated",
-      "translatedAt": "2026-12-03T22:44:33.002Z"
+      "translatedAt": "2026-12-04T05:42:23.938Z"
     },
     "developer-guide/creating-skills.md": {
       "blob": "46247a0d615e0ae54b9bd2f02254634cdb9b48ad",
@@ -112,9 +112,9 @@
       "translatedAt": "2026-12-04T04:31:05.565Z"
     },
     "developer-guide/plugins/index.md": {
-      "blob": "9498339dabb7c35123cb500c264619a126e3249e",
+      "blob": "90c58e8e3360c6e9dbfd6b46c609e7655c4f4006",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.607Z"
+      "translatedAt": "2026-12-04T05:42:23.954Z"
     },
     "developer-guide/programmatic-integration.md": {
       "blob": "e8f4dd4c3a249b13389f83c1166ca89292b7a760",
@@ -1033,8 +1033,8 @@
     },
     "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md": {
       "blob": "3b8fb28b9154fb0241f24e9a8cda8170f160e000",
-      "status": "stale",
-      "translatedAt": "2026-11-02T22:37:46.959Z"
+      "status": "translated",
+      "translatedAt": "2026-12-04T05:42:23.956Z"
     },
     "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-opencode.md": {
       "blob": "c458d8d33eb51ab12551ee1ac9271f2b650740b7",
@@ -1283,8 +1283,8 @@
     },
     "user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md": {
       "blob": "f42f84fef7dd3b75259a77e0286dcffb89a6d1d8",
-      "status": "stale",
-      "translatedAt": "2026-09-20T22:40:21.490Z"
+      "status": "translated",
+      "translatedAt": "2026-12-04T05:42:23.957Z"
     },
     "user-guide/skills/bundled/productivity/productivity-weekly-review-planning.md": {
       "blob": "e930ed4e3bddc5acf0d60760fcec36a3fed3fada",
@@ -1513,7 +1513,8 @@
     },
     "user-guide/skills/optional/creative/creative-unreal-mcp.md": {
       "blob": "12f5b61676440ef08d2b08ecbee95f30caeb6066",
-      "status": "stale"
+      "status": "translated",
+      "translatedAt": "2026-12-04T05:42:23.958Z"
     },
     "user-guide/skills/optional/data-science/data-science-jupyter-notebook.md": {
       "blob": "5c059ab7959a7c4363c09609ebed75031300c9be",
@@ -2196,8 +2197,8 @@
     },
     "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow.md": {
       "blob": "9ce5efb37d61fce452acc796d5ac4c027acb6e48",
-      "status": "stale",
-      "translatedAt": "2026-09-19T22:46:39.537Z"
+      "status": "translated",
+      "translatedAt": "2026-12-04T05:42:23.966Z"
     },
     "developer-guide/billing-lifecycle.md": {
       "blob": "90e86c57d0cc1909fe95797ad59a0189a578f07b",
@@ -2360,9 +2361,9 @@
       "translatedAt": "2026-12-04T04:31:05.581Z"
     },
     "developer-guide/stable-releases.md": {
-      "blob": "48d07871238fbd6ac2b009d35c00994ffc2f3421",
+      "blob": "5924e8f8c397d040fbb36d9aa1db9cfd773dd972",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.583Z"
+      "translatedAt": "2026-12-04T05:42:23.977Z"
     },
     "reference/package-management.md": {
       "blob": "0213fd0d45dc295627ba1746d85f9f39d63df804",
@@ -2491,8 +2492,8 @@
     },
     "user-guide/skills/optional/research/research-llm-wiki.md": {
       "blob": "d3995d76eb9b87d613b0cf834f7b0cb316e2dec0",
-      "status": "stale",
-      "translatedAt": "2026-10-29T23:07:10.243Z"
+      "status": "translated",
+      "translatedAt": "2026-12-04T05:42:23.983Z"
     },
     "user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring.md": {
       "blob": "1bd4ecea0ede5460d253801bfcb1a51de3943ef3",
@@ -2540,5 +2541,5 @@
       "translatedAt": "2026-11-17T23:02:10.590Z"
     }
   },
-  "snapshotCommit": "bc88ff40577ad8a0397ea2a1d6f14f802fc4d145"
+  "snapshotCommit": "3030e30c8f925d87ccd9deb3f2d53662ab24968c"
 }

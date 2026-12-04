@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Dynamic Workflow — 計画をコードに持たせた並列展開、反証による検証、段階ごとの投入"
 description: "計画をコードに持たせた並列展開、反証による検証、段階ごとの投入"
 upstream_path: user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow.md
-upstream_blob: 221feca5b944e8417a4335ac55b0f475e65e6862
+upstream_blob: 9ce5efb37d61fce452acc796d5ac4c027acb6e48
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow
 ---
@@ -18,7 +18,7 @@ sources:
 |---|---|
 | 提供元 | 追加で入れるもの — `hermes skills install official/autonomous-ai-agents/dynamic-workflow` で導入します |
 | パス | `optional-skills/autonomous-ai-agents/dynamic-workflow` |
-| バージョン | `2.0.0` |
+| バージョン | `2.1.0` |
 | 作者 | Teknium + Hermes Agent |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
@@ -85,6 +85,9 @@ hermes-agent そのもののリファクタリングや修正をまとめて行�
 ## 早見表 {#quick-reference}
 
 - 単位は、兄弟の出力なしで答えられるものにします。そうでなければ順番に処理する作業です。
+- 見せかけの依存は外します: 2つの手順のあいだの「そのあとで」が見せかけなのは、次の手順が前の手順の出力を
+  読まず、変更されうる状態（ファイル、git のインデックス、ポート、テストの実行環境）を共有せず、ユーザーも順番を
+  指定していない場合だけです。そのときは両方を並列に動かします。
 - マニフェスト: `<run>/manifest.jsonl` に1行1単位で書き、件数と実行用ディレクトリを表示します。
 - 子1つあたりの目安: 機械的な編集なら約8〜12か所、読むなら約2〜3千行、資料なら約50〜70 KB。
   いちばん大きい単位に合わせて決めます。構造のある出力はファイルに書き、`summary` フィールドには
@@ -179,6 +182,11 @@ hermes-agent そのもののリファクタリングや修正をまとめて行�
   プロセスとともに終わります。長く続く作業の流れなら kanban swarm、1回きりなら `cronjob` です。
 - 内容を `summary` で判断する、完了を `status=completed` で判断する。
 - 「独立した」試行すべてに同じ切り口を使う: 答えが1つにまとまってしまいます。
+- 順番に進める作業を分ける: どの手順でも全体像が要るなら、複数のエージェントで分けても1つのエージェントに
+  かないません。分けるのは、互いの結果をまったく読まない部分だけにし、統合の担当はちょうど1つにします
+  （担当のいない統合では誤りが積み重なります）。
+- 取り消せない手順（送信、公開、削除、デプロイ、返金）を並列展開の中に入れる: それぞれユーザーの承認を
+  通します。承認を挟むのは、間違えたときに元に戻すのが高くつく箇所にし、すべての手順には入れません。
 - 作業ツリーを使う大規模作業のどこかで `git stash` を使う: `refs/stash` は作業ツリーをまたいで
   共有されるので、別の作業者があなたの編集を pop してしまいます。比べるときは一時的な作業ツリーを使います。
 - 本当の数字が低いのに、目標に届いたと報告する。「今のところ16%で、30%まではこう進めます」と伝え、
