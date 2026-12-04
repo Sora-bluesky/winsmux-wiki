@@ -2,7 +2,7 @@
 title: "ツール検索"
 description: ""
 upstream_path: user-guide/features/tool-search.md
-upstream_blob: 9dfc35275124c7bed468d8f33e1e5e10d53035c2
+upstream_blob: 7712ac9d8ed6124e6ef57731d1dc9e2d7a1f2866
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search
 ---
@@ -285,7 +285,11 @@ Portal のアカウント管理サービスを通ります。組織のメンバ�
   プロバイダーから見えるのは汎用の `tool_call.arguments` オブジェクトだけです。
   そのため Hermes は、渡す前に本来の引数をローカルで型合わせして検証します。
   壊れたスキーマや外部参照など、Hermes が安全に検証できないものについては、
-  ツール本体や MCP サーバー側が引き続き責任を持ちます。
+  ツール本体や MCP サーバー側が引き続き責任を持ちます。組み込みツールの
+  場合、そのツール自身が決めている最大値やリストの長さの上限はツールの
+  処理側に任せ、直接呼んだときと同じように値を切り詰めるか拒否します。
+  最小値、長さが決まっているリスト、使用中のバックエンドから来る制限、
+  そして MCP やプラグインのツールの制限はすべて、引き続きローカルで確認します。
 - **モデルの性能に左右されます。** ツール検索は、欲しいツールに対して
   モデルがまともな検索クエリを書けることを前提にしています。小さいモデルは
   これが苦手です。公開されている Anthropic の数字（Opus 4 でツール検索
@@ -342,7 +346,7 @@ Portal のアカウント管理サービスを通ります。組織のメンバ�
 
 ## 関連項目 {#see-also}
 
-- `tools/tool_search.py` — 実装
+- `tools/deferral.py` — 実装
 - `tests/tools/test_tool_search.py` — 回帰テスト一式
 - 設計のもとになった調査については、最初の実装 PR にある
   `openclaw-tool-search-report` の PDF

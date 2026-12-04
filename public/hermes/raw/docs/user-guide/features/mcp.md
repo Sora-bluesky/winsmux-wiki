@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP（Model Context Protocol）"
 description: "MCP で Hermes Agent を外部の道具サーバーにつなぎ、Hermes が読み込む MCP の道具を細かく選びます"
 upstream_path: user-guide/features/mcp.md
-upstream_blob: bee9a006de58ac16bc09ed3352774f46a02587e6
+upstream_blob: 03d09cb2e94b005a65a3f8c1631cf404feac9f77
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 ---
@@ -59,100 +59,48 @@ List the files in /home/user/projects and summarize the repo structure.
 
 Hermes は MCP サーバーの道具を見つけて、ほかの道具と同じように使います。
 
-## カタログ: Nous が認めた MCP をワンクリックで入れる {#catalog-one-click-install-for-nous-approved-mcps}
+## コマンドラインからサーバーを追加する {#adding-a-server-from-the-command-line}
 
-Hermes には、Nous のスタッフが目を通して取り込んだ MCP サーバーの一覧が
-付いています。最初はどれも無効なので、本当に使いたいものだけ入れてください。
-
-チャットで「Linear の MCP を追加して」と頼むこともできます。エージェントが
-`mcp: true` を対象にして `manage_connections` を呼ぶと、設定のカードが表示されます。
-このカードは、デスクトップアプリ（ダイアログ）、ターミナルの画面
-（`hermes --tui`、入力欄の上に出る案内）、従来の CLI（パネル）のどれでも同じように動きます。
-
-1. **入力欄。** その項目に設定値が決められていれば、カードはそれを一度にすべて表示します。
-   ふつうの値には初期値があらかじめ入っています。秘密の値は伏せ字で表示されます。
-   入力している間は、まだ何も保存されません。
-2. **接続か取り消し。** 取り消すと、そのサーバーだけが飛ばされます。同じ依頼に含まれる
-   ほかのサーバーはそのまま進みます。
-3. **認可。** OAuth を使う項目では、カードに認可のリンクが表示されます。
-   Hermes が勝手にブラウザを開くことはありません。デスクトップでは **Open in browser** を押し、
-   ターミナルでは Enter を押します。SSH 越しの場合は、戻り先のポートにつなぐ方法か、
-   リダイレクトされた URL を貼り付ける方法をカードが案内します。
-4. **保存。** サーバーが新しいトークンを受け入れ、最初の接続が返ってきた時点で、Hermes は
-   サーバーの設定、トークン、入力した設定値をまとめて保存します。サーバーがトークンを
-   はねた場合や、その前に取り消した場合は、今回の試みの内容は何も残らず、以前の設定と
-   トークンは元のままです。失敗したフォームは、入力した内容を残したまま開き直します。
-   すでに認可済みのサーバーは、保存してあるトークンで接続します。もう一度認可を求めるのは、
-   そのトークンが使えなくなったときだけです。
-5. **道具。** そのあと Hermes はサーバーの道具を一覧にして登録します。エージェントは
-   同じターンのうちにそれを呼べます。認可はうまくいったのに道具の一覧が取れなかった場合、
-   カードには「Authorized. Tools unavailable.」と表示されます。エージェントはあとで、
-   認可をやり直させることなく、もう一度道具を探しにいけます。
-
-メッセージアプリにはカードがありません。エージェントが下のコマンドを案内します。
+`hermes mcp add` はサーバーにつないで道具を一覧にし、エージェントに見せる道具を選ばせてから、
+その結果を `config.yaml` に保存します。
 
 ```bash
-hermes mcp                   # interactive picker (default)
-hermes mcp catalog           # plain-text list, scriptable
-hermes mcp install deepwiki  # install a catalog entry by name
+hermes mcp add deepwiki --url https://mcp.deepwiki.com/mcp             # remote, no auth
+hermes mcp add linear --url https://mcp.linear.app/mcp --auth oauth    # remote, browser OAuth
+hermes mcp add filesystem --command npx --args -y @modelcontextprotocol/server-filesystem /home/user/projects
 ```
 
-選択画面には、それぞれの今の状態が並びます。
+`--auth oauth` を付けると、Hermes は道具を一覧にする前に OAuth のサインインを済ませます
+（[OAuth で認証する HTTP サーバー](#oauth-authenticated-http-servers)を見てください）。
+付けない場合、HTTP のサーバーでは認証が要るかどうかを尋ねられます。要ると答えると bearer トークンを
+求められ、それは `~/.hermes/.env` に `MCP_<NAME>_API_KEY` として保存されて、`config.yaml` には
+`${VAR}` の参照だけが書かれます。`--env
+KEY=VALUE` を使うと stdio のサーバーに環境変数を渡せます。`--args` は必ず最後に置いてください。
 
-```
-deepwiki     available              Ask questions about public GitHub repositories
-linear       enabled                Linear issue/project management (remote OAuth)
-github       installed (disabled)   GitHub repo + PR tools
-```
+サーバーにつながらない場合、Hermes は無効の状態で保存するかどうかを尋ねます。そうしておけば、
+問題を直してからあとで `hermes mcp test <name>` を実行できます。新しく追加したサーバーを動いている
+セッションに読み込むには、新しいセッションを始めるか `/reload mcp` を実行してください。
 
-行を選んで `Enter` を押すと、導入（必要な資格情報の入力も一緒に進みます）、
-有効化、無効化、削除ができます。カタログの項目は hermes-agent のリポジトリの
-`optional-mcps/` に置かれていて、そこにあること自体が Nous の承認を意味します。
-利用者が投稿する枠はありません。項目は PR を取り込む形で追加されます。
+サーバーを設定したあとは、チャットで有効にするよう頼んだり、認可のやり直しを頼んだりもできます。
+エージェントは `mcp: true` を対象にして `manage_connections` を呼びます。OAuth のサーバーでは、
+デスクトップアプリ（ダイアログ）、ターミナルの画面（`hermes --tui`、入力欄の上に出る案内）、
+従来の CLI（パネル）に設定のカードが表示されます。カードには認可のリンクが出ます。Hermes が
+勝手にブラウザを開くことはありません。デスクトップでは **Open in browser** を押し、ターミナルでは
+Enter を押します。SSH 越しの場合は、戻り先のポートにつなぐ方法か、リダイレクトされた URL を
+貼り付ける方法をカードが案内します。メッセージアプリにはカードがなく、エージェントがリンクを伝えます。
 
-他社製の n8n ブリッジは、カタログからは導入できなくなりました。すでに入れてあるものは、
-`mcp_servers` の設定、資格情報、導入済みのファイル、選んだ道具をそのまま保ちます。設定済みの
-MCP サーバーとして読み込まれ続け、選択画面には独自の項目として並び、そこで道具の設定や
-有効・無効の切り替えもできます。できなくなるのは、カタログからの入れ直しだけです。この変更で、
-今あるつながりが [n8n 公式の MCP サーバー](https://docs.n8n.io/connect/connect-to-n8n-mcp-server/)
-へ移し替えられることはありません。
+:::note MCP のカタログは廃止されました
+以前の版には、目を通して選んだ MCP サーバーのカタログが付いていて、
+`hermes mcp install <name>` で導入していました。その方法で入れたサーバーは `config.yaml` の
+ふつうの `mcp_servers` の項目なので、これまでどおりそのまま動きます。
+`hermes mcp install`、`hermes mcp catalog`、`hermes mcp picker` は今では、
+代わりに使う `hermes mcp add` のコマンドを表示するだけです。
+:::
 
-カタログの項目が求めるものには、次のようなものがあります。
+### 道具を選ぶ {#tool-selection}
 
-- **API キー** — 導入するときに Hermes が尋ねて、値を `~/.hermes/.env` に
-  書き込みます。秘密でない値（ベース URL など）も同じファイルに入ります。
-- **OAuth**（遠隔の MCP） — 設定に `auth: oauth` と書かれ、最初につなぐときに
-  MCP のクライアントがブラウザを開きます。
-- **OAuth**（Google や GitHub のような他社の窓口） — まだ認証していなければ、
-  Hermes が `hermes auth <provider>` を案内します。
-
-### n8n 公式の MCP サーバー {#n8ns-official-mcp-server}
-
-`n8n-official` というカタログの項目は、n8n Cloud や自分で立てた n8n のインスタンスへ、HTTP と
-ブラウザでの OAuth を使って直接つなぎます。手元にブリッジを置く必要も、n8n の API キーも
-要りません。
-
-1. n8n の所有者か管理者に頼んで、**Settings > Instance-level MCP** を有効にしてもらいます。
-2. **Connect** を開き、`/mcp-server/http` で終わる **Server URL** を省略せずに控えます。編集画面の
-   URL ではありません。古い版では、MCP の設定ページに窓口がそのまま表示されます。
-3. `hermes mcp install n8n-official` を実行し、尋ねられたらその URL を入力します。
-4. ブラウザで OAuth を済ませます。必要なら `hermes mcp login n8n-official` を実行するか、
-   デスクトップかダッシュボードで、設定済みのサーバーの **Authorize** を押します。
-5. `hermes mcp configure n8n-official` で道具を見直してから、新しいセッションを始めるか
-   `/reload mcp` を使います。
-
-Hermes のバックエンドから、その URL に届く必要があります。権限とワークフローの公開範囲は n8n の
-側が決めます。道具のなかには、ワークフローを書き換えたり実行したりするものもあります。
-[n8n の接続ガイド](https://docs.n8n.io/connect/connect-to-n8n-mcp-server/)を参照してください。
-
-この項目は、これまでのカタログの導入と保存の仕組みをそのまま使います。退役した `n8n` ブリッジ
-とは別のものなので、今あるつながり・資格情報・導入済みのファイル・道具の選択が置き換わることは
-ありません。
-
-### 導入時に道具を選ぶ {#tool-selection-at-install-time}
-
-資格情報を設定し終えると、Hermes は MCP サーバーに問い合わせて、そこにある道具を
-すべて数え上げ、チェックリストとして見せます。
+接続がうまくいくと、Hermes はサーバーにある道具をすべて一覧にして、
+`Enable all N tools? [Y/n/select]` と尋ねます。`select` と答えるとチェックリストが開きます。
 
 ```
 Select tools for 'linear' (SPACE toggle, ENTER confirm)
@@ -163,63 +111,27 @@ Select tools for 'linear' (SPACE toggle, ENTER confirm)
   ...
 ```
 
-あらかじめチェックが入っている行は、次のどれかで決まります。
+チェックリストは ENTER で確定します。チェックを付けた道具は、全部にチェックを付けた場合でも
+`mcp_servers.<name>.tools.include` に保存されます。絞り込みを書かずにおきたいときは、
+最初の問いに `Y` と答えてください。道具が極端に多いサーバーでは、代わりに `config.yaml` の
+`mcp_servers.<name>.tools.exclude` を編集してください。名前とパターンで除外の一覧を書いておけば、
+サーバーがあとから足した道具も有効なままになります。
 
-1. **前に選んだ内容**。この項目を入れ直した場合は、そのときの選択がそのまま残ります
-   （マニフェストの既定値が上書きすることはありません）
-2. **マニフェストの `tools.default_enabled`**。項目がそれを書いている場合です
-   （書き換え系や、めったに使わない道具をあらかじめ外しているカタログ項目があります）
-3. どちらもなければ**すべて**
+### あとから道具の選択を変える {#updating-tool-selection-later}
 
-自動生成で道具が極端に多い項目（たとえば `cloudflare` は OpenAPI の窓口が
-約 3,300 個あります）は、代わりに `tools.default_excluded` を書いています。
-これは名前とパターンをまとめた、選び抜いた除外の一覧です。この種の項目を入れるときは
-チェックリストを飛ばして `tools.exclude` が書き込まれます。当てはまらなかったものは
-すべて有効なままで、サーバーがあとから足した道具も含まれます。まとめて有効に戻したいときは
-config.yaml の `mcp_servers.<name>.tools.exclude` を編集してください。
+```bash
+hermes mcp configure linear
+```
 
-チェックリストは ENTER で確定します。チェックを付けた道具だけが
-`mcp_servers.<name>.tools.include` に入ります。全部を選んだ場合は絞り込みが
-書かれません（設定がいちばんすっきりしますし、動きは同じです）。
-
-**問い合わせに失敗したとき**（サーバーにつながらない、OAuth がまだ終わっていない、
-土台のサービスが動いていない、など）でも導入自体は成功します。マニフェストに
-`tools.default_enabled` があればそれをそのまま使い、なければ絞り込みは
-書かれません。サーバーにつながるようになったら `hermes mcp configure <name>` を
-実行して細かく直してください。
-
-### 何をどこまで信じるか {#trust-model}
-
-カタログの項目を入れると、マニフェストに書かれたことがそのまま実行されます。`git clone`、
-その項目の `bootstrap` のコマンド（`pip install`、`npm install` など）、そして最後には
-MCP サーバー自身のコードです。マニフェストは hermes-agent のリポジトリへの PR レビューを
-通っているので、公開前に Nous が目を通しています。
-**とはいえ、入れる前にマニフェストを自分で読んでください**。とくに
-`source:` に書かれたリポジトリ、`install.bootstrap:` のコマンド、
-`transport.command:` で何が呼ばれるかを見てください。
-
-マニフェストは GitHub の
-[`optional-mcps/<name>/manifest.yaml`](https://github.com/NousResearch/hermes-agent/tree/main/optional-mcps)
-にあります。選択画面でも導入時にマニフェストの `source:` の URL を表示するので、
-もとのリポジトリをその場で確かめられます。ウェブのダッシュボードの MCP のページにも
-カタログの項目ごとに同じ内容が出ます。通信の方式、認証の種類、接続先の URL（HTTP の場合）か
-コマンドと引数（stdio の場合）、git の取得元と参照先、bootstrap のコマンド、
-設定の補足です。`source:` は押せるリンクになっているので、Install を押す前に
-その項目が何につながり何を動かすのかを、そのまま確かめられます。
-
-### マニフェストの版の互換性 {#manifest-version-compatibility}
-
-マニフェストには `manifest_version` が書かれています。カタログは将来の版にも耐えるようにできていて、
-入れてある Hermes が理解できるより新しい `manifest_version` の項目が PR で追加された場合は、
-黙って隠すのではなく、その項目に警告（`⚠ '<name>' requires a newer
-Hermes`）を出します。それが出たら `hermes update` で最新の Hermes を入れてください。
+今の選択にチェックが入った状態で、同じチェックリストが開きます。使える道具を増やしたいときや、
+サーバーが新しく足した道具を取り込みたいときに使ってください。
 
 ### 実行時の `${ENV_VAR}` の置き換え {#runtime-envvar-substitution}
 
-項目の `transport.command`、`transport.args`、`transport.url`、`headers` の中では、
+サーバーの `command`、`args`、`url`、`headers` の中では、
 `${VAR}` という書き方がサーバーにつなぐ時点で環境変数から置き換えられます
 （`~/.hermes/.env` の中身もすべて含みます）。
-カタログの項目が、利用者が別のところで設定した値を参照したいときに便利です。
+秘密の値を `config.yaml` に書かずに済ませたいときや、別のところで設定した値を参照したいときに使えます。
 たとえば `${HOME}/foo` や `${MY_PROVIDER_TOKEN}` です。
 
 Cursor 風の文脈変数も置き換えられます（大文字と小文字は区別します）。
@@ -228,21 +140,45 @@ Cursor 風の文脈変数も置き換えられます（大文字と小文字は�
 （OS のパス区切り文字）です。詳しくは
 [MCP 設定の早見表](/hermes/docs/reference/mcp-config-reference/)を見てください。
 
-これはカタログのマニフェストにある `${INSTALL_DIR}` とは別のものです。あちらは導入時に、
-その項目のリポジトリを取ってきた場所へ置き換えられます。
+### n8n 公式の MCP サーバー {#n8ns-official-mcp-server}
 
-### 自分で用意した OAuth アプリが要る項目（DCR なし） {#entries-that-need-your-own-oauth-app-no-dcr}
+n8n 公式の MCP サーバーは、n8n Cloud や自分で立てた n8n のインスタンスへ、HTTP と
+ブラウザでの OAuth を使って直接つなぎます。手元にブリッジを置く必要も、n8n の API キーも
+要りません。
+
+1. n8n の所有者か管理者に頼んで、**Settings > Instance-level MCP** を有効にしてもらいます。
+2. **Connect** を開き、`/mcp-server/http` で終わる **Server URL** を省略せずに控えます。編集画面の
+   URL ではありません。古い版では、MCP の設定ページに窓口がそのまま表示されます。
+3. その URL を使って追加します。
+
+   ```bash
+   hermes mcp add n8n-official --url https://your-instance.app.n8n.cloud/mcp-server/http --auth oauth
+   ```
+
+4. ブラウザで OAuth を済ませます。必要なら `hermes mcp login n8n-official` を実行するか、
+   デスクトップかダッシュボードで、設定済みのサーバーの **Authorize** を押します。
+5. `hermes mcp configure n8n-official` で道具を見直してから、新しいセッションを始めるか
+   `/reload mcp` を使います。
+
+Hermes のバックエンドから、その URL に届く必要があります。権限とワークフローの公開範囲は n8n の
+側が決めます。道具のなかには、ワークフローを書き換えたり実行したりするものもあります。
+[n8n の接続ガイド](https://docs.n8n.io/connect/connect-to-n8n-mcp-server/)を参照してください。
+
+退役した他社製の `n8n` ブリッジをすでに入れてある場合は、`mcp_servers` の設定、資格情報、
+導入済みのファイル、選んだ道具をそのまま保ち、設定済みの MCP サーバーとして読み込まれ続けます。
+n8n 公式のサーバーへ移し替えられることはありません。
+
+### 自分で用意した OAuth アプリが要るサーバー（DCR なし） {#servers-that-need-your-own-oauth-app-no-dcr}
 
 提供元によっては、遠隔の MCP を OAuth の後ろに置きながら、動的クライアント登録
 （Dynamic Client Registration）を用意して**いない**ことがあります。この場合、どのクライアントも
 利用者が提供元の開発者コンソールであらかじめ登録したアプリでなければなりません。
-最初から入っている例が Asana の V2 サーバー（`https://mcp.asana.com/v2/mcp`）です。
+その一例が Asana の V2 サーバー（`https://mcp.asana.com/v2/mcp`）です。
 引退した V1 の `https://mcp.asana.com/sse` はどのクライアントでも受け付けましたが、V2 は受け付けません。
 
-この種のマニフェストは、必要な認証情報を `auth.env` で宣言し、クライアントを `auth.oauth` で
-固定します。そのため導入するとき（CLI の選択画面、ウェブのダッシュボード、Desktop のいずれでも）
-Client ID と Client secret を尋ねられ、それらはプロファイルの `.env` に保存され、
-`config.yaml` には `${VAR}` の参照だけが書かれます。
+提供元のコンソールでアプリを登録し、その Client ID と Client secret をプロファイルの
+`~/.hermes/.env` に入れて（たとえば `ASANA_CLIENT_ID` と `ASANA_CLIENT_SECRET`）、
+`config.yaml` からそれを参照します。
 
 ```yaml
 mcp_servers:
@@ -256,8 +192,7 @@ mcp_servers:
       redirect_port: 27890          # register http://localhost:27890/callback on the app
 ```
 
-登録すべきアプリの種類と実際のリダイレクト URL は、その項目の `post_install` の説明に書いてあります。
-読んだうえで `hermes mcp login <name>` を実行し、道具を使いたいセッションやゲートウェイを
+そのうえで `hermes mcp login <name>` を実行し、道具を使いたいセッションやゲートウェイを
 再起動（または `/reload mcp`）してください。ダッシュボードや Desktop の **Authorize** ボタンでも
 できます。クライアントが `redirect_port` を固定した状態で登録済みなので、Hermes は
 ダッシュボード自身のコールバック URL ではなく、登録されたループバックのコールバック
@@ -265,42 +200,12 @@ mcp_servers:
 Hermes のプロセスと同じ端末で動いている必要があります。遠隔のホストの場合は、
 SSH のポート転送ごしに `hermes mcp login` を使ってください。
 
-### あとから道具の選択を変える {#updating-tool-selection-later}
+### GitHub {#github}
 
-```bash
-hermes mcp configure linear
-```
-
-今の選択にチェックが入った状態で、同じチェックリストが開きます。使える道具を増やしたいときや、
-サーバーが新しく足した道具を取り込みたいときに使ってください。
-
-### カタログのマニフェストを更新する {#updating-the-catalog-manifest}
-
-MCP が勝手に更新されることはありません。Hermes を更新したあとにマニフェストの版が変わっていたら、
-`hermes mcp install <name>` をもう一度実行して入れ直してください。
-
-カタログに MCP を追加したいときは、
-[`optional-mcps/`](https://github.com/NousResearch/hermes-agent/tree/main/optional-mcps) に
-PR を出してください。
-
-### 提案のための情報（`suggest:`） {#suggestion-metadata-suggest}
-
-マニフェストには、`keywords:` や `hosts:` の一覧を持つ `suggest:` という任意の欄を
-書けます。画面まわり（今のところデスクトップアプリの入力欄）はこれを使って、
-書きかけの文章にそのキーワードが単語として現れたときや、末尾がその host に一致する
-リンクを貼ったときに、ワンクリックの「Add &lt;server&gt;」ボタンを出します。あくまで
-案内でしかなく、導入はこれまでどおり検証済みのカタログと設定の道を通ります。遠隔で
-提供されている項目の多く（Atlassian、Sentry、Notion、Stripe、Vercel、Supabase など）が
-これを書いています。任意の `applications:`（アプリ名を 16 個まで）、`requires_app: true`
-（その MCP がローカルのアプリを必要とすることを示し、こうした項目はワンクリックのボタンとしては
-出されません）、`examples:`（できることを 1 行ずつ、6 つまで）は、デスクトップのアプリを
-操作する項目を説明するための欄です。
-
-GitHub をカタログに載せていないのは意図的です。GitHub が提供する MCP は、クライアントごとに
-自前の OAuth アプリを用意することを求めます（一般的な動的クライアント登録は拒否されます）。
-そして Hermes に同梱されている `github/*` のスキルが `gh` コマンドを動かす形の方が、
-できることが多いのです。デスクトップでは、GitHub の話が出たときに `gh` がまだサインイン
-されていなければ、代わりに `github-auth` のスキルを案内します。
+GitHub とのつなぎ込みは、Hermes に同梱されている `github/*` のスキルが `gh` コマンドを動かす形で行います。
+GitHub が提供する MCP は、クライアントごとに自前の OAuth アプリを用意することを求めるからです
+（一般的な動的クライアント登録は拒否されます）。デスクトップでは、GitHub の話が出たときに `gh` が
+まだサインインされていなければ、`github-auth` のスキルを案内します。
 
 ## MCP サーバーの 2 つの形 {#two-kinds-of-mcp-servers}
 
@@ -357,7 +262,7 @@ mcp_servers:
     auth: oauth
 ```
 
-または `hermes mcp install figma` のあとに `hermes mcp login figma` を実行します。
+または `hermes mcp add figma --url https://mcp.figma.com/mcp --auth oauth` を実行します。
 :::
 
 ```yaml
@@ -414,6 +319,8 @@ mcp_servers:
 ```
 
 そのうえで `hermes mcp login googledrive` を実行します。登録済みのクライアントがあるので、Hermes は登録の手順を飛ばして、いつものブラウザでの認可に進みます。
+
+**道具を呼ぶときにだけ認証を求めるサーバー。** `initialize` と `tools/list` には認証なしで答え、`tools/call` のときだけ `401` を返すサーバーがあります。MCP の認可の仕様でも認められている形です。こうしたサーバーは `url:` だけの項目でも問題なくつながり、最初に道具を呼んだときに `needs_reauth` のエラーが返って、サーバーがサインインを求めていることがモデルに伝わります。`hermes mcp login <server>` を実行してください。`url` だけの項目（`auth` も `headers` もないもの）なら OAuth の手続きを進め、トークンが届いた時点でその項目に `auth: oauth` を書き込んでくれます。固定の `headers` を設定したサーバーは、ここでも引き続き断られます。その `401` は OAuth が足りないのではなく、設定したトークンが間違っていることを意味するからです。アプリが接続時にトークンを渡すプラグインのサーバーも同じく断られます（代わりにそのアプリを再起動するか、つなぎ直してください）。サインインのエラーになるのは、サーバーがその呼び出し自身の要求を断った場合だけです。同時に走っている呼び出しは、同じ道具であってもそれぞれのエラーのままです。また、OAuth の手続きが要求を送り直してすでに立て直した `401` があっても、その要求があとで失敗したときに認証のやり直しにはなりません。わかっている穴もあります。ブラウザでの手続きはサーバーの `401` をきっかけに始まるので、`initialize` で一度も認証を求めないサーバーでは「no OAuth token was obtained」で終わることがあります。
 
 **つまずきどころ — 設定の自動読み込みとの競合。** Hermes のセッションを動かしたまま `~/.hermes/config.yaml` を編集すると、CLI は 30 秒の制限時間で MCP の接続を読み込み直します。対話的な OAuth を終えるにはこれでは足りません。設定を書き足したら、新しい端末で `hermes mcp login <server>` を実行してください。こちらは認証を終えるまで 5 分たっぷり待ちます。
 
@@ -753,7 +660,13 @@ stdio のサーバーはそれぞれ子プロセスの木を立ち上げるの�
 ```yaml
 mcp:
   discovery_concurrency: 4   # max simultaneous server connects; 0 = unlimited
+plugins:
+  mcp_tools:                 # per-server include/exclude overrides for plugin MCP servers
+    meshy:
+      exclude: [delete_model]
 ```
+
+`plugins.mcp_tools.<server>` を使うと、`mcp_servers.<server>.tools` と同じ `include` / `exclude` の決まりを、プラグインが用意したサーバーにも当てはめられます。サーバーを `mcp_servers` に写す必要はありません（`include` が優先されます。`include: []` と明示するとそのサーバーの道具はすべて無効になり、両方の一覧を空にすると上書きが外れ、プラグインを削除するとその項目も消えます）。
 
 上限を超える数のサーバーがあるときは、何回かに分けてつなぎます。それぞれの回にはいつもどおり 120 秒の
 持ち時間があり（1 回の検出全体では 300 秒まで）、遅いサーバーが多くても時間切れにはならず、
@@ -786,6 +699,8 @@ MCP の設定を変えたら、次を使ってください。
 **待機中のサーバー。** 失敗が続くサーバー（最初の接続の試みや、つなぎ直しに使える回数を使い切ったもの）は待機に入ります。その道具は外され、Hermes は 5 分後に自分で一度つなぎ直しを試します。失敗するたびに次までの待ち時間を倍にし、最長で 1 時間まで延ばします。1 回の試みでサーバーを起動するのは 1 度だけなので、壊れた `npx`/`uvx` のコマンドが短い間隔で何度も実行されることはありません。正常なセッションが成り立てば待ち時間は 5 分に戻り、`/reload mcp` を使えばすぐにつなぎ直しを試します。
 
 **裏で OAuth のトークンが期限切れになったとき。** ゲートウェイ、`/reload mcp`、待機中のサーバーの定期的な自己確認は、ブラウザーを開きません。手続きを終わらせる人がその場にいないからです。更新トークンが使えなくなると、サーバーは `gateway.log` に警告を残して待機に入ります。`hermes mcp login <server>`（または Desktop やダッシュボードの *Authorize* ボタン）で一度だけ認可し直してください。待機中のサーバーは、次の確認で新しいトークンを拾います。トークンのファイルが変わるまでは、新しいセッションを始めても、はねられたトークンで再試行はしません。再試行するのは定期的な自己確認だけなので、無効になった認可が提供元のトークン窓口に何度も押し寄せることはありません。
+
+**ヘッダーの資格情報がはねられたとき。** 設定したヘッダー（`headers` に書いた固定の `Authorization: Bearer …` で、`auth: oauth` はなし）で認証する遠隔のサーバーが、接続中に 401 や 403 を返すと、そのサーバーはすぐに待機に入り、ログに `credentials rejected (HTTP 401)` と残して再試行をやめます。定期的な自己確認も新しいセッションも、一度断られたヘッダーを送り直しません。新しいトークンを `config.yaml`（またはヘッダーが参照している `.env` の変数）に入れてください。待機中のサーバーは、変更のあとの次の自己確認でつなぎ直します。`/reload mcp` を使えばすぐにつなぎ直します。
 
 ### 道具の束 {#toolsets}
 
@@ -1012,7 +927,7 @@ mcp_servers:
 - Hermes はチャットごと・サーバーごとに累計を記録します。費用が設定されたツールの呼び出しのうち、承認して実行を始めたものすべてについて、宣言された数値（範囲なら上限の値）を足していきます。断られた呼び出しや止められた呼び出しは加算されません。サーバーが呼び出しを受け取る前に落ちた場合は加算されますが、これは早めに確認を求める側に倒すためです。累計はメモリ上にだけあり、1 つの会話のための予算です。サービス提供元の請求額ではありません。
 - コンテキストの圧縮や `/branch` で会話が新しいセッション ID に引き継がれても、累計はその会話についていきます。新しいチャットを始めると（CLI の `/new`、Desktop の新しいチャット）累計も新しくなります。メッセージングプラットフォームでは累計がチャットに属するので、そこで `/new` をしても累計は残ります。cron の実行はそれぞれ自分の累計を持ちます。Hermes を再起動すると、すべての累計がリセットされます。
 - `spend_limit` を設定すると、費用のある呼び出しでチャットの累計が上限を超えそうなときは、先に確認を求めます。ふだん確認を出さない `trust: full` のサーバーでも同じです。そのあと同じチャットで費用のある呼び出しをするたびに、また確認を求めます。このときの確認には Allow Once と Deny しか出ず、そのツールに以前 Session や Always と答えていても止まりません。答えられる人がいない場面（cron ジョブ、`hermes chat -q`、承認者のいないゲートウェイ）では、呼び出しは実行されずに拒否され、モデルには再試行しないよう伝えられます。
-- 上限に届くまでは、`trust: full` のサーバーは費用のあるツールも確認なしで実行します。`trust: untrusted` のサーバーでは、書き込みのできる呼び出しはもともとすべて確認を求めるので、その確認画面に費用が載るようになります。`readOnlyHint: true` が付いたツールは、予算の都合で必要にならない限り確認を出しません。
+- 上限に届くまでは、`trust: full` のサーバーは費用のあるツールも確認なしで実行します。`trust: untrusted` のサーバーでは、どのツールの呼び出しも確認を求め（信頼していないサーバーの注釈は信用しないので、`readOnlyHint: true` が付いたツールも含みます）、その確認画面に費用が載るようになります。
 - [YOLO](/hermes/docs/user-guide/security/#yolo-mode)（`/yolo`、`--yolo`）と `approvals.mode: off` は、`trust: untrusted` の確認を飛ばします（`/yolo` はそのチャット、`--yolo` はそのプロセス、`approvals.mode: off` はそのプロファイルが対象です）。ただし支出の上限は飛ばしません。上限より下なら費用のある呼び出しは確認なしで実行され、上限を超えそうな呼び出しは引き続き確認を求めます（`approvals.mode: off` の cron ジョブのように答えられる人がいない場面では拒否されます）。
 - `tool_costs`、`spend_limit`、`cost_unit` の書き方が正しくないと、そのサーバーは問題のキー名を示すエラーとともに読み込まれません。設定した予算が黙って無視されることはありません。サーバーが提供していないツール名を `tool_costs` に書いた場合（打ち間違いや、Hermes が表示に付ける `mcp_<server>_` という接頭辞をそのまま写した場合）は、接続時の警告でその名前が示されます。サーバー自身のツール名を使ってください。
 

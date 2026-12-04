@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインカタログ"
 description: "審査済みのプラグインをワンクリックで入れて、Hermes に新しい力を足す"
 upstream_path: user-guide/features/plugin-catalog.md
-upstream_blob: bf1c0c072b0da025c248228017480ac944054762
+upstream_blob: 7002284a1eb543d0423ba5309b7a3edf946586dd
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugin-catalog
 ---
@@ -162,6 +162,16 @@ Snyk CLI（`npx -y snyk@<version> mcp`）を固定し、`snyk-security-scan` ス
 hermes plugins install snyk
 hermes plugins enable snyk
 ```
+
+### 認証情報が設定済みのプラットフォームプラグイン {#platform-plugins-whose-credentials-are-already-set}
+
+ゲートウェイは起動時に（または、提供中のプロファイルの `.env` が変わってそのプロファイルを走査し直すときに）、
+`category: platform` の項目のうち、`capabilities.requires_env` の変数がそのプロファイルですべて設定済みなのに
+プラグインがまだ入っていないものを探します。`default: true` の項目（公式または検証済み）はその時点でインストールされるので、
+そのアダプターは同じゲートウェイの起動の中で動き始めます。それ以外の項目が無人でインストールされることはありません。
+代わりにゲートウェイがログに記録し、そのプロファイルの次のチャットにも、`hermes plugins install <name>` を案内する 1 行が表示されます。
+一度自動でインストールされたあとに削除されたプラグインや、`plugins.disabled` に名前が挙がっているプラグインには手を付けません。
+また、`security.allow_lazy_installs` がオフの環境では何も取得しません。
 
 ### カタログから入れたものを更新する {#updating-a-catalog-install}
 

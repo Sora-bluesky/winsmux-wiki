@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイをいくつも同時に動かす"
 description: ""
 upstream_path: user-guide/multi-profile-gateways.md
-upstream_blob: c143143fbebbef9865ffbe6f7b1f12f2087d2802
+upstream_blob: 068ae07b8139c6a8472d49e4a76dd34cc0c108ff
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/multi-profile-gateways
 ---
@@ -660,7 +660,7 @@ Inbound callback URLs on the shared listener:
 名前のサーバーを自分のトークンで持っていれば接続は 2 本になり、それぞれ自分の
 道具しか見えません。`mcp_servers` の項目が同一（経路 *も* 認証情報も同じ。mTLS の
 `client_cert`/`client_key` も含みます）のプロファイル同士は 1 本の接続を分け合い、持ち主が
-`/reload-mcp` すると、相乗りしている側は読み直さずに道具が登録し直されます。`auth: oauth`
+`/reload mcp` すると、相乗りしている側は読み直さずに道具が登録し直されます。`auth: oauth`
 のサーバーは、プロファイルをまたいで分け合うことがありません。プロファイルごとに自分の
 `mcp-tokens/` の下へ自分のトークンを持ち、自分の接続を開きます。起動時はプロファイルを 1 つずつ順に接続し、
 1 つのプロファイルの中では同時に最大 `mcp.discovery_concurrency` 個のサーバーまで接続します（既定は 4、`0` で無制限）。
@@ -703,13 +703,13 @@ SSH の接続先など）も、振り分けられたやり取りごとにプロ�
 道具と記憶の供給元の認証情報も同じ決まりに従います。外部の OCR
 （`FIRECRAWL_API_KEY`）、Modal や Browser Use のクラウドの入口、mem0 OSS の OpenAI の
 鍵、xAI の動画、そして記憶の供給元ごとの識別情報（`MEM0_USER_ID`、
-`SUPERMEMORY_CONTAINER_TAG`、`RETAINDB_PROJECT`、`OPENVIKING_ACCOUNT/USER`、
+`SUPERMEMORY_CONTAINER_TAG`、`OPENVIKING_ACCOUNT/USER`、
 `HINDSIGHT_BANK_ID`、`HERMES_HONCHO_HOST`）は、振り分け先のプロファイルの `.env` から
 読まれます。ですから従属側のプロファイルの記憶は **そのプロファイルの**
 アカウント・保管先・プロジェクト（または供給元のプロファイルごとの既定）に入り、
 既定プロファイルのものに混じることはありません。独自のエンドポイントも鍵と一緒に
 動きます —— `OPENAI_BASE_URL`、`XAI_BASE_URL`、`NOUS_INFERENCE_BASE_URL`、
-`GATEWAY_PROXY_URL`、Firecrawl や Browserbase や RetainDB や Supermemory や Honcho や
+`GATEWAY_PROXY_URL`、Firecrawl や Browserbase や Supermemory や Honcho や
 Hindsight の URL —— なので、あるプロファイルの鍵がほかのプロファイルの中継役や
 自前のサーバーに送られることはありません。`WEIXIN_HOME_CHANNEL`、
 `HERMES_LANGUAGE` と `display.language`、`hooks.outbound[].secret_env` も同じく

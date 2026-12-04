@@ -2,7 +2,7 @@
 title: "デスクトップ版を複数の Hermes につなぐ"
 description: ""
 upstream_path: user-guide/multi-connection-desktop.md
-upstream_blob: c1bf02e9de3ef92cb9811dd8900cf1d2bdacd290
+upstream_blob: e13c58f3be439a920e12ab75d992ee7e942970ca
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/multi-connection-desktop
 ---
@@ -38,7 +38,7 @@ sources:
 
 ## ゲートウェイの一覧 {#the-gateway-registry}
 
-**Settings → Gateways** の **Registered gateways** の節では、名前を付けた Hermes
+**Settings → Gateways** の **Saved connections** のページでは、名前を付けた Hermes
 ゲートウェイの一覧を管理します。冒頭の説明にはこう書かれています。*「Manage this device and
 every Hermes gateway it can reach through remote, SSH, or Cloud connections.」*
 1つ1つの項目が *接続* にあたります。
@@ -46,7 +46,7 @@ every Hermes gateway it can reach through remote, SSH, or Cloud connections.」*
 | 種類 | 何を指すか | 認証 |
 |---|---|---|
 | **Local** | 「The Hermes runtime managed by this app.」（このアプリが管理する Hermes ランタイム） | 自動 |
-| **Remote gateway** | 「A Hermes gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.」（HTTP(S) で届く Hermes ゲートウェイ。LAN、Tailscale、インターネット経由） | セッショントークンまたは OAuth |
+| **Remote gateway** | 「A Hermes gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.」（HTTP(S) で届く Hermes ゲートウェイ。LAN、Tailscale、インターネット経由） | セッショントークンまたはサインイン |
 | **SSH** | 「A Hermes install reached over SSH.」（SSH 越しに届く Hermes）。アプリがトンネルを開き、ダッシュボードを起動します | SSH 鍵と引き継いだトークン |
 | **Hermes Cloud** | 「A hosted instance discovered through your Hermes Cloud account.」（Hermes Cloud アカウントから見つかるホスト型インスタンス） | ポータルへのサインイン |
 
@@ -118,7 +118,7 @@ Hermes Cloud のパネルには、ポータルでの探索からサインアウ�
 
 ## 接続を追加する手順 {#adding-a-connection-step-by-step}
 
-1. **Settings → Gateways** を開き、接続の一覧までスクロールします（プロファイル列の
+1. **Settings → Gateways → Saved connections** を開きます（プロファイル列の
    プラグを押しても構いません）。
 2. **Add connection** を押します。
 3. 種類を選びます。**Local**、**Hermes Cloud**、**Remote gateway**、**SSH** のいずれかです。
@@ -131,12 +131,18 @@ Hermes Cloud のパネルには、ポータルでの探索からサインアウ�
      - **Gateway URL** — 動いている `hermes serve` のバックエンドのベース URL です。
        たとえば `http://homelab.lan:9119` のように書きます。リバースプロキシで
        パスの先頭を足している場合も使えます。
-     - **Authentication** — **Session token** か **OAuth** を選びます。
+     - **Authentication** — **Session token**（初期設定）か **Sign in** を選びます。
        - **Session token** — リモート側のゲートウェイのダッシュボードのセッショントークンを
          貼り付けます。編集するときは *「Leave blank to keep the saved
          token.」*（空のままにすると保存済みのトークンを使い続けます）。
-       - **OAuth** — Nous Portal のブラウザ画面でサインインします。貼り付けるトークンは
-         ありません。
+       - **Sign in**（OAuth の方式）— ブラウザでサインインする一般的な方法で、Nous Portal に
+         限りません。アプリは入力したゲートウェイの URL を調べ、ふつうはボタンに
+         **Sign in with `<provider>`** と表示します。示されたプロバイダーがすべて
+         パスワード方式の場合は汎用の **Sign in** の表示のままで、押すとバックエンドの `/login`
+         ページがアプリのウィンドウで開き、そこでユーザー名とパスワードを入力します。調べるのに
+         失敗したり、プロバイダーが1つも返ってこなかったりした場合は、表示は
+         **Sign in with your identity provider** のままです。
+         フーム自体にユーザー名やパスワードの欄はありません。
    - *SSH のときだけ:*
      - **SSH host** — `user@host:22` の形でまとめて書く1つの欄です（ユーザーと
        ポートは省略できます）。認証には自分の SSH 鍵が使われ、アプリはトンネル越しに

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: 059c8f2ac1528efbcc667fe0f33386341ad26671
+upstream_blob: ee660be741e7d7bb5fc5ae25e89bda8b38e0870d
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -68,7 +68,7 @@ hermes [global-options] <command> [subcommand/options]
 | `hermes peer` | 他のマシンの peer Hermes ゲートウェイを登録し、そのエージェントの正規の Bot Chat に DM を送ります（`hermes peer dm <peer>[/<agent>] "…"`）。マシン間の bot-to-bot メッセージングを支える transport です。 |
 | `hermes secrets` | `~/.hermes/.env` の代わりに、プロセス起動時に API キーを外部シークレットソース（現状 Bitwarden Secrets Manager）から取得できるよう管理します。 |
 | `hermes migrate` | ほかのエージェントから乗り換えます（`migrate grok-bot`、`migrate claude-code` など。引数なしなら自動で検出します）。または、廃止されたモデルや非推奨の設定に合わせて `config.yaml` を書き換えます（`migrate xai`）。 |
-| `hermes codex-runtime` | `/codex-runtime` の非対話版: `migrate [--dry-run] [--json]` は選択したプロファイル向けに `~/.codex/config.toml` の Hermes 管理ブロックを再生成します。[Codex app-server runtime](/hermes/docs/user-guide/features/codex-app-server-runtime/#running-the-migration-from-a-script) を参照してください。 |
+| `hermes codex-runtime` | `/model --runtime` の非対話版: `migrate [--dry-run] [--json]` は選択したプロファイル向けに `~/.codex/config.toml` の Hermes 管理ブロックを再生成します。[Codex app-server runtime](/hermes/docs/user-guide/features/codex-app-server-runtime/#running-the-migration-from-a-script) を参照してください。 |
 | `hermes status` | エージェント・認証・プラットフォームの状態を表示します。 |
 | `hermes usage` | セッションなしで、設定済みアカウントのレートリミットウィンドウ（`/usage` ブロック相当）を表示します。スクリプト向けの `--json` もあります。 |
 | `hermes cron` | cron スケジューラを確認・実行します。 |
@@ -145,9 +145,9 @@ hermes chat [options]
 | `--checkpoints` | 破壊的なファイル変更の前にファイルシステムチェックポイントを有効にします。 |
 | `--yolo` | 承認プロンプトをスキップします。 |
 | `--pass-session-id` | システムプロンプトにセッション ID を渡します。 |
-| `--ignore-user-config` | `~/.hermes/config.yaml` を無視し、組み込みの既定値を使います。`.env` の認証情報は読み込まれたままです。分離された CI 実行・再現可能なバグ報告・サードパーティ連携に便利です。 |
+| `--ignore-user-config` | `~/.hermes/config.yaml` を無視し、組み込みの既定値を使います。`.env` の認証情報は読み込まれたままです。実行できるのは、設定を変更しないコマンドだけです（chat、`acp`、`config get`/`show`/`check`、`status`、`--fix` や `--ack` を付けない `doctor`、`gateway run`/`status`、`logs`、`sessions list`/`browse`/`export` など）。それ以外のコマンドは `dashboard` も含めてエラーで止まります。実行できるコマンドの中で設定を変更しようとした場合も、同じくエラーで止まります。`gateway run` は、メッセージングプラットフォームと `gateway:` の設定を引き続き config.yaml から読み込みます。設定の移行は、通常どおり起動したときまで行われません。分離された CI 実行・再現可能なバグ報告・サードパーティ連携に便利です。 |
 | `--ignore-rules` | `AGENTS.md`、`SOUL.md`、`.cursorrules`、永続メモリ、プリロード済みスキルの自動注入をスキップします。完全に分離された実行にするには `--ignore-user-config` と組み合わせます。 |
-| `--safe-mode` | トラブルシューティングモード: すべてのカスタマイズ（ユーザー設定、ルール/メモリの注入、プラグイン、シェルフック、MCP サーバー）を無効化します（`--ignore-user-config` と `--ignore-rules` を暗黙に含みます）。ゲートウェイは、コードの既定値と明示したオプションだけをセッションに固定し、プロファイルを一切読まない独立したワーカープロセスでターンを実行します。そのため `config.yaml` が壊れていても止まりません。引き継ぐプロファイルの既定値がないので、`--model` の明示が必要です。接続先まですべて明示したいときは `--provider custom --base-url <url> --api-key <key>` と組み合わせてください。 |
+| `--safe-mode` | トラブルシューティングモード: ユーザーによるカスタマイズ（ユーザー設定、ルール/メモリの注入、ユーザーやサードパーティのプラグイン、シェルフック、MCP サーバー）を無効化します（`--ignore-user-config` と `--ignore-rules` を暗黙に含みます）。同梱のプロバイダプロファイルは引き続き動くので、それらのリクエストルールは適用されます。同梱のプロバイダが壊れている場合は、セーフモードでは切り分けられません。ゲートウェイは、コードの既定値と明示したオプションだけをセッションに固定し、プロファイルを一切読まない独立したワーカープロセスでターンを実行します。そのため `config.yaml` が壊れていても止まりません。引き継ぐプロファイルの既定値がないので、`--model` の明示が必要です。接続先まですべて明示したいときは `--provider custom --base-url <url> --api-key <key>` と組み合わせてください。 |
 | `--base-url <url>` / `--api-key <key>` | `--provider custom` で使う、OpenAI 互換の接続先と、起動時だけに使うキーを明示します。キーは動いているゲートウェイのメモリ上にこのセッションのあいだだけ保持され、ディスクには書き込まれません。 |
 | `--source <tag>` | フィルタ用のセッションソースタグ（既定: `cli`。one-shot 実行は既定で `oneshot` となり、ピッカーには表示されません）。ユーザーのセッション一覧に出したくないサードパーティ連携には `tool` を使います。明示的な `--source` は、TUI やデスクトップのセッション内から起動した one-shot 実行でも、指定どおりに保存されます。 |
 | `--max-turns <N>` | 1つの会話ターンあたりの最大ツール呼び出し回数（既定: 無制限、または設定の `agent.max_turns`）。 |
@@ -594,7 +594,7 @@ hermes migrate <type>          # xai, relay
 hermes codex-runtime migrate [--dry-run] [--json]
 ```
 
-チャットセッションを介さずに `/codex-runtime codex_app_server` がトリガーする `~/.codex/config.toml` の移行を実行します: Hermes の `mcp_servers`（加えてインストール済みの codex プラグインと `default_permissions` の既定値）が、選択したプロファイル（`hermes -p <name> codex-runtime migrate`）向けの管理ブロックに投影されます。ブロック外のユーザーのテキストはそのまま保持され、Hermes のサーバーと同じ名前を持つユーザー所有の `[mcp_servers.<name>]` は保持され、その名前に対する Hermes の投影はスキップされます（`preserved_user_servers` として報告されます）。結果は、アトミックな書き込みの前に TOML として検証され、レポートにエラーが含まれる場合は終了コードが 1 になります。
+チャットセッションを介さずに `/model --runtime codex_app_server` がトリガーする `~/.codex/config.toml` の移行を実行します: Hermes の `mcp_servers`（加えてインストール済みの codex プラグインと `default_permissions` の既定値）が、選択したプロファイル（`hermes -p <name> codex-runtime migrate`）向けの管理ブロックに投影されます。ブロック外のユーザーのテキストはそのまま保持され、Hermes のサーバーと同じ名前を持つユーザー所有の `[mcp_servers.<name>]` は保持され、その名前に対する Hermes の投影はスキップされます（`preserved_user_servers` として報告されます）。結果は、アトミックな書き込みの前に TOML として検証され、レポートにエラーが含まれる場合は終了コードが 1 になります。
 
 | フラグ | 説明 |
 |------|-------------|
@@ -682,7 +682,8 @@ hermes usage --json                   # one JSON document on stdout
 | `--provider NAME` | 問い合わせるプロバイダ（既定: 設定済みの `model.provider`）。対応: `openai-codex`, `anthropic`, `openrouter`。 |
 | `--json` | 人間向けのブロックの代わりに、1つの JSON ドキュメントを出力します。 |
 
-認証情報は、稼働中のエージェントがないセッションでの `/usage` と全く同じ方法で解決されます（認証ストア、次に認証情報プール）。このコマンドは chat が使わないような認証情報を新たに追加・更新することはありません。終了コード: 成功時 `0`；プロバイダに認証情報が設定されていない、プロバイダに usage エンドポイントがない、または取得に失敗した場合は、stderr に1行だけ出して `1`（stdout は空のままです）。
+認証情報は、稼働中のエージェントがないセッションでの `/usage` と全く同じ方法で解決されます（認証ストア、次に認証情報プール）。このコマンドは chat が使わないような認証情報を新たに追加・更新することはありません。終了コード: 成功時 `0`；何も取得できなかった場合は、stderr に1行だけ出して `1`（stdout は空のままです）。この1行には原因が示されます: `no credential is configured for it`、`every configured credential is cooling down or
+disabled`、`the provider has no usage endpoint`、または `the fetch failed: <error type>` のいずれかです（HTTP エラーの場合はステータスが付きます。例: `HTTPStatusError: HTTP 401 Unauthorized`。接続エラーの場合は単に `ConnectError` です）。例外メッセージは一切表示されません。transport やプラグインが自由に決めたテキストだからです。取得の失敗は `agent.log` と `errors.log` にも記録されます。保存済みの OAuth ログインが usage エンドポイントに HTTP 401 で拒否された場合、コマンドはその同じプールの項目を1回だけ更新して再試行し、それでも失敗したときに諦めます。
 
 `--json` のスキーマ（キーは安定しています。新しいキーが追加される場合があります）:
 
@@ -1086,6 +1087,7 @@ Hermes の設定、スキル、セッション、データの zip アーカイ�
 - ブラウザプロファイル: `browser-profile/`（実プロファイルのスナップショット — コピーされた Cookies / Login Data）、`browser-profiles/`（生きている CDP プロファイル、深さを問わず）、そして `browser_profiles/`（Browser Use CLI バックエンドの Chromium ユーザーデータディレクトリで、独自の Login Data / Cookies を持つ。`~/.hermes` のルートおよび各 `profiles/<name>/` のルートにあるもの）。これらは決してアーカイブに入れてはならない認証情報ストアで、いずれも次回起動時に再生成されます。
 - 同じルートにある `cache/` の再生成可能な項目 — モデル/プラグインのカタログ、スタンプ、ブラウザプロファイル、ツール出力の溢れ分です。永続的なアーティファクトは残ります: `cache/images`、`cache/audio`、`cache/videos`、`cache/documents`、`cache/screenshots`（あなたに配信された、またはあなたから受け取ったメディア）、そして `cache/citations`（根拠となる引用の記録）。スキル内などより深い階層の `cache/` はそのまま丸ごと保持されます。
 - Unix ソケット、デバイス、シンボリックリンク — zip はこれらを保持できません。除外前は、迷い込んだ `gateway.sock` があるとフルバックアップが必ず `Backup incomplete` を報告していました。
+- `~/.hermes` のルートにある `portal-recovery/` と `lost+found/` — ホスト自身の状態です（Hermes Cloud の復旧用スナップショットで、エージェントからは読めないことが多いもの、そしてボリュームの `lost+found/`）。これらを含んだ古いアーカイブでは、`hermes import` がこれらをスキップします。スキルや名前付きプロファイルの中にある同名のフォルダは保持されます。
 - `hermes-agent` のコード自体（これはユーザーデータのバックアップであり、リポジトリのスナップショットではありません）。
 
 ### 例 {#examples}
@@ -1526,7 +1528,7 @@ hermes hooks <subcommand>
 hermes memory <subcommand>
 ```
 
-外部メモリプロバイダのプラグインをセットアップ・管理します。同梱のプロバイダ: retaindb、byterover。honcho、hindsight、supermemory、mem0、openviking、holographic（プラグインカタログ）は `hermes plugins install <name>` のあとで使えます（`memory.provider` にすでに指定されているプロバイダなら、`hermes update` がこのインストールを自動で行います）。同時にアクティブにできる外部プロバイダは1つだけです。組み込みメモリ（MEMORY.md/USER.md）は常にアクティブです。
+外部メモリプロバイダのプラグインをセットアップ・管理します。honcho、hindsight、supermemory、mem0、openviking、holographic（プラグインカタログ）は `hermes plugins install <name>` のあとで使えます（`memory.provider` にすでに指定されているプロバイダなら、`hermes update` がこのインストールを自動で行います）。同時にアクティブにできる外部プロバイダは1つだけです。組み込みメモリ（MEMORY.md/USER.md）は常にアクティブです。
 
 サブコマンド:
 
@@ -1573,15 +1575,15 @@ MCP（Model Context Protocol）サーバーの設定を管理します。Hermes 
 
 | サブコマンド | 説明 |
 |------------|-------------|
-| *(なし)* または `picker` | 対話的なカタログピッカー — Nous 承認済みの MCP を参照してインストール/有効化/無効化します。 |
-| `catalog` | Nous 承認済みの MCP を一覧します（プレーンテキスト、スクリプト可）。 |
-| `install <name>` | カタログの項目をインストールします（例: `hermes mcp install deepwiki`）。 |
-| `add <name> [--url URL] [--command CMD] [--auth oauth\|header] [--args ...]` | 自動ツール検出付きで、カスタムの MCP サーバーを追加します。`--args` は残りの argv を stdio コマンドに渡すので、最後に置いてください。 |
+| *(なし)* | 設定済みの MCP サーバーを一覧し、続けてサブコマンドを表示します。 |
+| `add <name> [--url URL] [--command CMD] [--auth oauth\|header] [--args ...]` | 自動ツール検出付きで MCP サーバーを追加します。`--args` は残りの argv を stdio コマンドに渡すので、最後に置いてください。 |
 | `remove <name>`（別名: `rm`） | 設定から MCP サーバーを削除します。 |
 | `list`（別名: `ls`） | 設定済みの MCP サーバーを一覧します。 |
 | `test <name>` | MCP サーバーへの接続をテストします。 |
 | `configure <name>`（別名: `config`） | サーバーのツール選択を切り替えます。 |
 | `login <name>` | OAuth ベースの MCP サーバーの再認証を強制します。 |
+| `reauth <name>` または `reauth --all` | OAuth サーバーを1つだけ、またはすべての OAuth サーバーを順番に再認証します。 |
+| `install`, `catalog`, `picker` | MCP カタログとともに削除されました。代わりに使う `hermes mcp add` コマンドを表示します。`install` は終了コード 1 で終わります。 |
 
 [MCP Config Reference](/hermes/docs/reference/mcp-config-reference/)、[Use MCP with Hermes](/hermes/docs/guides/use-mcp-with-hermes/)、[MCP Server Mode](/hermes/docs/user-guide/features/mcp/#running-hermes-as-an-mcp-server) を参照してください。
 
@@ -1735,19 +1737,21 @@ hermes pets <list|install|select|show|off|scale|remove|doctor>
 | `remove` | インストール済みのペットを削除します。 |
 | `doctor` | ペットの設定とターミナルのグラフィックスサポートを確認します。 |
 
-テキストによる説明から全く新しいペットを生成することもできます。`/hatch` スラッシュコマンドを使ってください。[Pets](/hermes/docs/user-guide/features/pets/) を参照してください。
+テキストによる説明から全く新しいペットを生成することもできます。`/pet hatch` スラッシュコマンドを使ってください。[Pets](/hermes/docs/user-guide/features/pets/) を参照してください。
 
 ## `hermes sessions` {#hermes-sessions}
 
 ```bash
-hermes sessions <subcommand>
+hermes sessions [<subcommand>]
 ```
+
+ターミナル上でサブコマンドを付けずに実行すると、`hermes sessions` は `browse` と同じピッカーを開きます。矢印キーで最近の会話を選び、Enter を押すとその会話を再開します（`hermes --resume <id>`）。ターミナル以外から実行した場合は、`list` の出力を表示します。
 
 サブコマンド:
 
 | サブコマンド | 説明 |
 |------------|-------------|
-| `list` | 直近のセッションを一覧します。 |
+| `list` | 最近の会話を一覧します。スレッドごとに1行で表示し（圧縮されたスレッドには、続きとして使われているセッションの ID が表示されます）、最後のメッセージが新しい順に並べます。サブエージェントの実行は含まれません。cron/webhook/push/kanban/tool/one-shot の実行と空のセッションも、`--all` を渡さない限り含まれません。 |
 | `browse` | 検索・再開機能付きの対話的セッションピッカーです。各行には、セッションの最終メッセージから導かれるライフサイクルステータスタグ（`done` / `intr` / `err` / `empty`）とメッセージ数が表示されます。ハイライトされた行（検索フィルタが空のとき）で `d` を押すと、y/N の確認後にそのセッションを削除します。フィルタが有効なときは、`d` は検索に入力されます。 |
 | `export <output> [--session-id ID]` | セッションを JSONL にエクスポートします。 |
 | `delete <session-id>` | 1つのセッションを削除します。 |
@@ -1849,7 +1853,7 @@ hermes serve [options]
 
 Hermes の**バックエンドサーバー**を起動します — [デスクトップアプリ](/hermes/docs/user-guide/desktop/)やリモートクライアントが接続する JSON-RPC/WebSocket ゲートウェイです。これは `hermes dashboard` が実行するのと同じサーバーですが、**ヘッドレス**です: ブラウザ UI を一切開きません。デスクトップアプリは自前で `hermes serve` バックエンドを起動します。リモートホストでヘッドレスなバックエンドが欲しいときは、このコマンドを直接使ってください。下の `hermes dashboard` と同じ `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` のオプションを受け付けます（ループバック以外へのバインドは同じ認証ゲートを起動します）。`[web]` エクストラが必要です。埋め込みの Chat ソケットは、POSIX ホストではさらに `[pty]` を必要とします。
 
-**ポートの競合:** 要求されたポート（既定 `9119`）が別のプロセス（例: 2つ目の `hermes serve` やゲートウェイ）に既に取られている場合、このコマンドは機械可読なセンチネル行 `BACKEND_PORT_IN_USE port=<port>` を stdout に、想定される保持者を名指しした人間向けのヒントを出力し、一般的なエラーの代わりにコード **75**（`EX_TEMPFAIL`）で終了します — スクリプトやデスクトップアプリが「ポートが使用中」と「バックエンドが壊れている」を区別できるようにするためです。`--port 0` を渡すと、空いているエフェメラルポートにバインドします（起動に成功すると、`HERMES_BACKEND_READY port=<port>` で選ばれたポートを知らせます）。ポートを使っているのがこのプロファイル自身のゲートウェイである場合（ゲートウェイがそのアドレスで Webapp を配信するようになったホスト）は、ヒントがその旨と、そこでは古いコマンドがもう必要ないことを伝え、終了コードは代わりに **78**（`EX_CONFIG`）になります。再試行してもポートが空くことはないためです。バックエンドの移行によって古いバックエンドが役目を終えた後（ホームに `backend_migration.json` がある場合）は、OS が2つ目のバインドを許す環境でも（macOS では、ゲートウェイの `*:<port>` と並べて `127.0.0.1:<port>` をバインドできます）、古いコマンドは同じく終了コード 78 で終わります。そのため、ゲートウェイのポートでゲートウェイと並んで動くことはありません（バインドの前にゲートウェイへ問い合わせるのは、この場合だけです）。センチネル行は引き続き最初に出力されます。ゲートウェイへの問い合わせはポートが使用中だとわかってから行うので、ポートが空いていれば以前とまったく同じように起動します。スーパーバイザーは、止めるよう指示しない限り、78 で終わった古いコマンドも再起動します。systemd のユニットには `RestartPreventExitStatus=78` が必要です（指定しないと、`Restart=always` は 75 と同じように 78 も再試行します）。`KeepAlive` を設定した launchd のジョブは、どのような終了でも起動し直すので、アンロードして無効にしてください（`launchctl bootout` と `launchctl disable`）。Windows では、これを起動しているタスクスケジューラのタスクを無効にするか、スタートアップフォルダの項目を削除してください。
+**ポートの競合:** 要求されたポート（既定 `9119`）が別のプロセス（例: 2つ目の `hermes serve` やゲートウェイ）に既に取られている場合、このコマンドは機械可読なセンチネル行 `BACKEND_PORT_IN_USE port=<port>` を stdout に、想定される保持者を名指しした人間向けのヒントを出力し、一般的なエラーの代わりにコード **75**（`EX_TEMPFAIL`）で終了します — スクリプトやデスクトップアプリが「ポートが使用中」と「バックエンドが壊れている」を区別できるようにするためです。`--port 0` を渡すと、空いているエフェメラルポートにバインドします（起動に成功すると、`HERMES_BACKEND_READY port=<port>` で選ばれたポートを知らせます）。ポートを使っているのがこのプロファイル自身のゲートウェイである場合（ゲートウェイがそのアドレスで Webapp を配信するようになったホスト）は、ヒントがその旨に加えて、そのアドレスでは Web Dashboard のページではなく Webapp が配信されること、古いコマンドはそのポートでは起動できないこと（`--port <other>` を付ければゲートウェイと並べて動かせます）を伝え、終了コードは代わりに **78**（`EX_CONFIG`）になります。再試行してもポートが空くことはないためです。バックエンドの移行によって古いバックエンドが役目を終えた後（ホームに `backend_migration.json` がある場合）は、OS が2つ目のバインドを許す環境でも（macOS では、ゲートウェイの `*:<port>` と並べて `127.0.0.1:<port>` をバインドできます）、古いコマンドは同じく終了コード 78 で終わります。そのため、ゲートウェイのポートでゲートウェイと並んで動くことはありません（バインドの前にゲートウェイへ問い合わせるのは、この場合だけです）。センチネル行は引き続き最初に出力されます。ゲートウェイへの問い合わせはポートが使用中だとわかってから行うので、ポートが空いていれば以前とまったく同じように起動します。スーパーバイザーは、止めるよう指示しない限り、78 で終わった古いコマンドも再起動します。systemd のユニットには `RestartPreventExitStatus=78` が必要です（指定しないと、`Restart=always` は 75 と同じように 78 も再試行します）。`KeepAlive` を設定した launchd のジョブは、どのような終了でも起動し直すので、アンロードして無効にしてください（`launchctl bootout` と `launchctl disable`）。Windows では、これを起動しているタスクスケジューラのタスクを無効にするか、スタートアップフォルダの項目を削除してください。
 
 ## `hermes dashboard` {#hermes-dashboard}
 
@@ -2062,7 +2066,7 @@ hermes update [--gateway] [--check] [--plan] [--no-backup] [--backup] [--yes]
 
 `hermes update` は、このインストールの更新チャンネルに従います。公式リポジトリのソースチェックアウトでは既定が `stable` で、GitHub で公開された最新の `vX.Y.Z` リリースのコミットそのものに合わせます。フォークやミラーでは既定が `main` です。`main` のすべてのコミットを追いたい場合は `hermes update --set-channel main` を実行します。`hermes update --set-channel stable` で元に戻せます。`main` チャンネルでは、チェックアウトが別のブランチにある場合、pull の前に更新用ブランチへ切り替えることがあります。更新の自動 stash フローの外にブランチ上の作業を残しておきたい場合は、更新前にコミットしてください。
 
-更新後、このプロファイルがまだ古い `hermes dashboard` / `hermes serve` バックエンドを動かしている場合、`hermes update` はそれを名指しする段落を1つ表示し、何も変更せずにゲートウェイへの移行内容を確認できるコマンド `hermes -p <profile> gateway migrate --backends --apply --dry-run` を案内します（既定のプロファイルでは `hermes -p default`）。`HERMES_HOME` がプラットフォームの既定以外のルート（`/srv/team-hermes` など）を指している場合、`-p` はシェル自身の `HERMES_HOME` の下でプロファイルを探すため、コマンドはそのルートを明示します。たとえば `HERMES_HOME=/srv/team-hermes hermes -p default ...`、PowerShell なら `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` です。プロファイルではないホームも、同じ形でそのパスを使って示されます（[ゲートウェイへの移行を計画する](/hermes/docs/user-guide/features/web-dashboard/#planning-a-move-to-the-gateway-dry-run)と[ダッシュボードのバックエンドをゲートウェイへ移す](/hermes/docs/user-guide/features/web-dashboard/#moving-a-dashboard-backend-to-the-gateway)を参照してください）。この段落はお知らせにすぎず、停止・再起動・移行・確認の問い合わせは一切行いません。更新で再起動されなかったバックエンドは、`/api/health` を持たない v2026.7.30 より古い Hermes のまま動いていることがあります。その場合、dry run は先に更新後の hermes で再起動するよう案内します。更新がこうしたバックエンドを（`hermes gateway migrate --backends` が報告するのと同じ方法で）探すのは、サービスの再起動中に、このプロファイルの serve/dashboard バックエンド（Desktop のものでも、ほかのプロファイルのものでもないもの）にすでに出会った場合だけです。そのため、そうしたバックエンドがない更新では、表示も動作も以前とまったく同じです。バックエンドの移行で古いバックエンドが停止された後は（ホームに `backend_migration.json` がある場合。そのファイルが読めない場合も含みます）、更新によるダッシュボードの再起動は、停止している `hermes-dashboard.service` を停止したままにします。
+更新後、このプロファイルがまだ古い `hermes dashboard` / `hermes serve` バックエンドを動かしている場合、`hermes update` はそれを名指しする段落を1つ表示し、何も変更せずにゲートウェイへの移行内容を確認できるコマンド `hermes -p <profile> gateway migrate --backends --apply --dry-run` を案内します（既定のプロファイルでは `hermes -p default`）。`HERMES_HOME` がプラットフォームの既定以外のルート（`/srv/team-hermes` など）を指している場合、`-p` はシェル自身の `HERMES_HOME` の下でプロファイルを探すため、コマンドはそのルートを明示します。たとえば `HERMES_HOME=/srv/team-hermes hermes -p default ...`、PowerShell なら `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` です。プロファイルではないホームも、同じ形でそのパスを使って示されます（[ゲートウェイへの移行を計画する](/hermes/docs/user-guide/features/web-dashboard/#planning-a-move-to-the-gateway-dry-run)と[ダッシュボードのバックエンドをゲートウェイへ移す](/hermes/docs/user-guide/features/web-dashboard/#moving-a-dashboard-backend-to-the-gateway)を参照してください）。この段落では、移行するとそのアドレスで Webapp が配信されるようになること、Web Dashboard のページはそのアドレスでは配信されなくなること、変わる内容は dry run が一覧にすることも伝えます（[ブラウザで変わること](/hermes/docs/user-guide/features/web-dashboard/#what-changes-in-the-browser)を参照してください）。この段落はお知らせにすぎず、停止・再起動・移行・確認の問い合わせは一切行いません。更新で再起動されなかったバックエンドは、`/api/health` を持たない v2026.7.30 より古い Hermes のまま動いていることがあります。その場合、dry run は先に更新後の hermes で再起動するよう案内します。更新がこうしたバックエンドを（`hermes gateway migrate --backends` が報告するのと同じ方法で）探すのは、サービスの再起動中に、このプロファイルの serve/dashboard バックエンド（Desktop のものでも、ほかのプロファイルのものでもないもの）にすでに出会った場合だけです。そのため、そうしたバックエンドがない更新では、表示も動作も以前とまったく同じです。バックエンドの移行で古いバックエンドが停止された後は（ホームに `backend_migration.json` がある場合。そのファイルが読めない場合も含みます）、更新によるダッシュボードの再起動は、停止している `hermes-dashboard.service` を停止したままにします。
 
 | オプション | 説明 |
 |--------|-------------|

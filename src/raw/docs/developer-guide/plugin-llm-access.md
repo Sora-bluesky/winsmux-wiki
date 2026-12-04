@@ -2,7 +2,7 @@
 title: "プラグインからの LLM 呼び出し"
 description: "ctx.llm を使うと、プラグインの中からどんな LLM 呼び出しもできます。チャットでも構造化出力でも、同期でも非同期でも同じです。認証はホストが持ち、信頼ゲートは既定で閉じ、JSON Schema による検証も選べます。"
 upstream_path: developer-guide/plugin-llm-access.md
-upstream_blob: a619c06ae25e17c6d0b0f1cb93fd9e3ea8e6c4db
+upstream_blob: cccb57d8480739e8239d01b1cdd09d69f202593d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugin-llm-access
 ---
@@ -751,10 +751,11 @@ capabilities:
 ### シグネチャと規則 {#signature-and-rules}
 
 `ctx.fork_session(token, prompt, *, tools=(), max_iterations=8,
-input_budget=None, task=None, timeout=None)` はハンドルを返します。何も始まらなかったときは
+input_budget=None, task=None, timeout=None, on_tool=None)` はハンドルを返します。何も始まらなかったときは
 `None` を返します。
 
-* `token` は `post_llm_call` が受け取る `side_question_token` です。上の
+* `token` は `post_llm_call` が受け取る `side_question_token` です（スラッシュコマンドが受け取るものでもかまいません。
+  [スラッシュコマンドから](#from-a-slash-command)を見てください）。上の
   [リースの規則](#lease-rules)がそのまま当てはまります。ひとつのトークンで行える要求は
   1ターンに1回だけで、追加の質問*か*分岐のどちらかです。これは全プラグインで共有します。
   人が見ていないターン（cron、サブエージェント）にはトークンが渡りません。別のプロファイルの
@@ -767,7 +768,8 @@ input_budget=None, task=None, timeout=None)` はハンドルを返します。�
 * `tools` には、分岐が呼んでよいツールの名前を、分岐の許可一覧の中から並べます。許可一覧に
   入るのは、呼び出しがこのプラグインの `register_tool` で登録したハンドラーに届く名前
   （その名前の現在の登録がこのプラグインのもので、Hermes がそれをツールレジストリに振り分けるもの）と、
-  Hermes がひとつの中央の一覧で「分岐しても安全」と印を付けたコアのツール（現時点ではありません）です。
+  Hermes がひとつの中央の一覧で「分岐しても安全」と印を付けたコアのツール（現時点ではありません）、
+  そしてユーザーが `plugins.entries.<plugin id>.fork_tools`（後述）でこのプラグインに名前を指定して許可したコアのツールです。
   それ以外のツールはすべて一覧の外です。別のプラグインのツール、すべての MCP ツール、
   「分岐しても安全」の印が付いていないすべてのコアのツールがそうで、
   `delegate_task`、`message_agent`、`cronjob_manage`、Kanban のツールも含まれます。
@@ -799,7 +801,9 @@ input_budget=None, task=None, timeout=None)` はハンドルを返します。�
 * `max_iterations` は分岐のループの回数の上限です（1〜16）。分岐全体の入力トークンには、
   裏で行う見直しと同じ上限があります（`auxiliary.background_review.max_input_tokens`、
   既定はコンテキストウィンドウの 75%）。`input_budget` では、この上限を下げることしかできません。
-* 危険なコマンドの承認は自動で拒否され、分岐が行ったことは会話記録にもセッションの
+* 分岐が承認を必要とするとき（危険なコマンド、`execute_code` のスクリプト、プラグインが印を付けた操作）は、
+  確認を出す前に拒否されます。`approvals.mode` の設定にかかわらず、承認カードがセッションのチャットや
+  端末に届くことはなく、ガーディアン LLM に問い合わせることもありません。分岐が行ったことは会話記録にもセッションの
   データベースにも書き込まれません。
 * 分岐は、セッションが次のターンを始めた時点で取り消されます。実行中でも、開始中でも、
   まだ後回しにされていても同じで、後回しの分岐はそのまま起動しません。例外は、プラグインが
@@ -830,6 +834,118 @@ input_budget=None, task=None, timeout=None)` はハンドルを返します。�
 * Hermes が手元で管理するランタイム（同梱の llama-server）では、分岐は裏の見直しと同じように、
   マシンが空くまで待ちます（`outcome == "deferred"`）。同じセッションに対して同じプラグインの
   新しい後回しの分岐が来ると、待っていたほうはそれに置き換えられます（`"superseded"`）。
+
+* `on_tool(name, args)` は、許可されたツールの呼び出しが始まるたびに、分岐のスレッドで呼ばれます。
+  渡されるのは呼び出しの引数のコピーで、秘密の値は伏せてあります。これを書き換えても、実行される呼び出しは
+  変わりません。進み具合をその場で見せるのに使ってください（`ctx.post_message` と
+  `handle.edit`、Desktop のペインなら `ctx.emit_to_session`）。この関数が出した例外はログに残るだけで、
+  分岐には届きません。拒否された呼び出しでは、この関数は呼ばれません。
+
+### ひとつのプラグインの分岐にコアのツールを許可する（`fork_tools`） {#granting-core-tools-to-one-plugins-forks-forktools}
+
+既定では、「分岐しても安全」なコアのツールはひとつもありません。`terminal` のようなハンドラーはプロセスを
+起動しますし、`read_file` はワークスペースにあるものを何でも読み取ります。それでもユーザーは、
+ひとつのプラグインの分岐に限って、名前を指定したコアのツールを呼ばせることができます。
+
+```yaml
+plugins:
+  entries:
+    btw-explore:
+      granted_capabilities: [llm.session_fork]
+      fork_tools: [read_file, search_files, web_search, web_extract, terminal]
+```
+
+この許可は、要求の時点と分岐が始まる時点の2回、そのプラグイン自身のプロファイルから読み取られます。
+そのため、名前を外すと次の分岐から反映されます。また、プラグインが無効化、アンインストール、再読み込みされている間に
+キューに入った分岐は、プラグインのツールも許可も持たずに始まります。対象になるのは
+Hermes に同梱されているツールだけで、MCP サーバーのツールや別のプラグインのツールの名前を挙げても、
+何も許可されません。許可された名前も、
+セッションの中にあり、ツールレジストリに振り分けられるものでなければなりません。エージェントレベルのツール
+（`delegate_task`、`memory` など）、古い別名、Tool Search の橋渡し、コネクターの名前、セッションのメモリと
+コンテキストエンジンのツールは、許可の内容にかかわらず拒否されたままです。承認は確認を出さずに
+拒否され、秘密の値の入力を求める画面も表示されません。分岐が持つのはここで許可したツールそのもので、
+それを読み取り専用にする仕組みはありません。許可された
+`terminal` はセッション自身の端末環境（セッションのコマンドが動くのと同じマシン、コンテナー、
+リモートホスト）で動き、許可された `process_manage` は、セッションの裏で動いているプロセスの一覧表示、
+読み取り、書き込み、終了ができます。どちらも分岐自身のタスク ID ではなく、分岐が属するセッションを
+基準に動きます。許可するのはプラグインの仕事に必要なものだけにしてください。MCP ツールや、裏で作業を
+始めるツールは、分岐の振り分けの見張りがなくなったあとも動き続けることがあります。
+
+### スラッシュコマンドから {#from-a-slash-command}
+
+キーワード引数 `side_question_token` を宣言したスラッシュコマンドのハンドラーは、呼び出し元のセッションで
+実際に動いているエージェントのリースを受け取ります。リースはコマンドの実行時に取られ、どの画面
+（従来の CLI、TUI、Desktop、メッセージング）でも同じです。使い方はターンのトークンとまったく同じで、
+`ctx.side_question` か `ctx.fork_session` に渡します。規則も同じで、要求は1回、有効期間は60秒、
+セッションの次のターンが始まると無効になり、別のプロファイルのプラグインは使えません。セッションの
+最初のターンより前や、`llm.side_question` か
+`llm.session_fork` を持つプラグインがどれも許可されていないときは `None` になります。ターン自身の
+`post_llm_call` のトークンを使ったり置き換えたりすることはありません。
+
+コマンドは、メインのターンがまだ動いている間にも実行できます（
+`busy_policy="dispatch"` を付けて登録してください。付けないと、従来の CLI とメッセージングのチャットは
+ターンが終わるまでコマンドを保留します）。分岐は、最後に終わったアシスタントの返答までの会話を
+（途中で終わっているツールのやり取りは除きます）、温まったプロンプトキャッシュの上で再生し、メインのターンはそのまま進みます。
+分岐は、ほかのプラグインの分岐と同じく、セッションの*次の*ターンが始まったとき、割り込みがあったとき、
+セッションが終わったときに取り消されます。
+
+### 横道のスレッドを走らせるプラグインを作る（`/btw --explore` の型） {#building-a-side-thread-plugin-the-btw---explore-pattern}
+
+ここまでの部品があれば、メインの会話の横でツールを使った調査を走らせて結果を報告し、
+ユーザーが求めたときだけその報告を会話に取り込めます。
+
+```python
+import contextvars
+import threading
+
+THREADS = {}  # session key -> handle; keep plain data, never the fork
+
+def register(ctx):
+    def explore(raw_args, *, side_question_token=None, session_key=""):
+        task = raw_args.strip()
+        if task.startswith("--promote"):
+            report = THREADS.get(session_key)
+            if report is None or not report.done or not report.result:
+                return "No finished side thread to promote."
+            # A user turn is the cache-safe way in: history only grows by real turns. On a
+            # messaging chat the gateway needs the chat's session key to find the conversation.
+            delivered = ctx.inject_message(f"[side thread findings, verify before acting]\n{report.result}",
+                                           session_key=session_key or None)
+            if not delivered:
+                return "Promotion refused: set allow_gateway_injection, or the session is gone."
+            return "Promoted the side thread's report as your next message."
+        status = ctx.post_message(f"🔭 exploring: {task}")
+        handle = ctx.fork_session(
+            side_question_token,
+            "SIDE THREAD. Investigate only this, then report with evidence: " + task,
+            tools=["read_file", "search_files", "web_search"], max_iterations=12,
+            on_tool=lambda name, args: status.edit(f"🔭 {task}\n┊ {name}"))
+        if handle is None:
+            return "Side thread unavailable (no grant, no live session, or a tool is not granted)."
+        THREADS[session_key] = handle
+
+        def _report():
+            handle.wait(900)
+            status.edit(f"🔭 {task}\n\n{handle.result or handle.outcome}\n\n/explore --promote")
+
+        # The status handle is bound to this command's conversation: keep its context.
+        threading.Thread(target=contextvars.copy_context().run, args=(_report,), daemon=True).start()
+        return None
+
+    # busy_policy="dispatch": /explore runs while the main turn is still working, as /btw does.
+    ctx.register_command("explore", explore, description="Explore in a side thread", args_hint="<task>",
+                         busy_policy="dispatch")
+```
+
+必要なのは、`plugin.yaml` の `capabilities: [llm.session_fork]`、ユーザーによる上の
+`granted_capabilities` と `fork_tools` の許可、そしてゲートウェイ上のセッションで取り込みを行う場合の
+`allow_gateway_injection: true` です。
+Desktop では、同じプラグインが横道のチャットを会話の横に並べて表示できます。
+`placement: 'right'` を指定した `panes` の提供（
+[Desktop Plugin SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/#panes) を見てください）に、
+`on_tool` から `ctx.emit_to_session(session_id, "thread.progress", {...})` でデータを送ります。
+続けて質問する欄からは、そのセッション向けにプラグインのスラッシュコマンドを送るようにします。そうすれば、
+続けて質問するたびに新しい `side_question_token` が渡ります。
 
 ### ハンドル {#the-handle}
 

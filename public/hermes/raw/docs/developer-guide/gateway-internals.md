@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイの内部"
 description: "メッセージングのゲートウェイが起動し、利用者を認可し、セッションを振り分け、メッセージを届けるまで"
 upstream_path: developer-guide/gateway-internals.md
-upstream_blob: bc2654efe63c5261950cd6899668d59c27e642d3
+upstream_blob: 50c1f68bc4af128c3322cdf17f205743c3ace31b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals
 ---
@@ -153,7 +153,7 @@ Ink と Desktop は、いまも旧来の `image.attach`/`file.attach` の RPC �
 経路の上書きは拒否されます。認証済みの別の利用者がそのセッションを
 操作することはできません。
 
-対応している読み取りのコマンドは、`/help`、`/commands`、`/status`、`/context`、`/version`、
+対応している読み取りのコマンドは、`/help` (`/help <page>` も含みます)、`/status`、`/context`、`/version`、
 `/whoami` (`session:read`) です。`/title` は問い合わせだけでも `session:control` が要り、
 既存の「処理中なので拒否」の動きもそのままです。登録簿の別名も使えます。処理の結果は
 `{type: "exec", output}` の形です。
@@ -541,8 +541,11 @@ Hermes の内部向け (Desktop、ダッシュボード、更新処理) で、�
 
 - **POSIX (Linux、macOS):** 候補は、自分が持ち主で、ほかの人が書き込めないディレクトリでなければなりません
   (グループで書き込めるホームには、Python が行うグループの非公開性の確認が要ります。CLI を使ってください)。
-  `<candidate>/gateway.sock` があればそれを使います。これは自分が持ち主で、グループやほかの人のアクセスがない
-  ソケットでなければなりません。なければ `<candidate>/gateway.sock.path` を読みます (リンクをたどらずに開きます。
+  `<candidate>/gateway.sock` があり、それが自分が持ち主で、グループやほかの人のアクセスがないソケットなら、それを使います。
+  自分が持ち主でも、グループやほかの人のアクセスが残っているソケット (chmod が効かず、ノードも消せない
+  Docker Desktop のバインドマウントのような共有マウント上にあるもの) は、指し先のファイルで置き換えます。
+  下に書いた指し先のファイルがすべての検査に通ればその指し先を使い、通らなければ、直接のソケットの
+  権限エラーとして拒否します。直接のソケットがなければ `<candidate>/gateway.sock.path` を読みます (リンクをたどらずに開きます。
   自分が持ち主の通常のファイルで、モード 0600、4096 バイト以内)。その指し先は絶対パスで、
   `hermes-gw-<sha256 of the canonical home, 16 hex>/control.sock` で終わり、自分が持ち主の 0700 のディレクトリの中にある、
   自分が持ち主の 0600 のソケットでなければなりません。指し先の一時ディレクトリのルートを、自分の `TMPDIR` と比べないでください。
@@ -768,7 +771,7 @@ Gateway: "Paired! You're now authorized."
 | `~/.hermes/config.yaml` | モデルの設定、ツールの設定、表示の設定 |
 | 環境変数 | 上のどれでも上書きできます |
 
-CLI は `load_cli_config()` を使い、既定値をコードに持っています。いっぽうゲートウェイは `config.yaml` を YAML ローダーで直接読みます。そのため、CLI の既定値の辞書にはあるのに設定ファイルには書かれていないキーは、CLI とゲートウェイで振る舞いが変わることがあります。
+CLI の `load_cli_config()` は、共通の `DEFAULT_CONFIG` を合わせた `load_config()` に、CLI だけの既定値をいくつか足したものです。いっぽうゲートウェイは、`config.yaml` と管理用の上書き設定を既定値なしで読みます (`load_user_config_effective()`)。どちらにも書かれていないキーはゲートウェイでは存在しないため、ゲートウェイ側で読む処理が自分で代わりの値を用意します。
 
 ## サービスのアダプター {#platform-adapters}
 
@@ -791,7 +794,6 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── signal/adapter.py       # Signal via signal-cli HTTP daemon (SSE + JSON-RPC)
 ├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
-├── qqbot/                  # QQ Bot (Tencent QQ) via Official API v2
 └── …                       # google_chat, ntfy, photon, raft, simplex, …
 
 gateway/platforms/                  # core base + HTTP ingress adapters
@@ -981,7 +983,7 @@ cron の実行には専用のセッションがあります。続きのやり取
 | 終了処理 | `gateway/run_shutdown.py::_finalize_session` |
 | ターン後のメディア配信 | `gateway/platforms/base.py::_media_delivery_scope` |
 | cron の定期実行 | `cron/scheduler_provider.py::_profile_cron_scope(home)` (実行役は1つで、プロファイルを順に回ります) |
-| 子プロセス (`hermes -p X` のワーカー、リレーのターン、ブラウザーのドライバー) | `tools/environments/local.py::served_profile_child_env` |
+| 子プロセス (`hermes -p X` のワーカー、リレーのターン、ブラウザーのドライバー) | `terminal_backends/local.py::served_profile_child_env` |
 | バックグラウンドのスレッド | `agent/memory_provider.py::spawn_context_thread` |
 
 秘密情報の読み出しが安全側に失敗する (`agent.secret_scope.get_secret` が `UnscopedSecretError` を投げる) のは、`set_multiplex_active(True)` が呼ばれたあとだけです。これを呼ぶのは、ゲートウェイ、cron、`gateway migrate`、Desktop やダッシュボードの `serve` バックエンドです。多重化しているとき、アダプターの YAML は `os.environ` に書き込まれません。`gateway/platforms/_shared.py::apply_yaml_bridge` が `PlatformConfig.extra` に値を入れ、ほかのプロファイルの範囲では環境変数への書き込みを飛ばします。有効かどうかの判定は `platform_gate_env` を通して読みます。入口を共有するサービス (WhatsApp のブリッジ、Relay) は既定のプロファイルでだけ動きます。ほかのプロファイルでこれらを有効にすると、ログに一度だけ記録され、実行時の状態に印が付きます (`run_adapters.py::_note_unserved_secondary_platform`)。利用者から見たプロファイルごとの分離は [複数プロファイルのゲートウェイ § プロファイルごとに分離されるもの](/hermes/docs/user-guide/multi-profile-gateways/#what-is-isolated-per-profile) を参照してください。

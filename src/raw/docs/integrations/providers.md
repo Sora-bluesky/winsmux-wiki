@@ -2,7 +2,7 @@
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: c3c88b9f6ca02369fdd1c320537b07e83899719a
+upstream_blob: e1464b5658d7a54f4e5c8362bcb976344a417113
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -55,7 +55,7 @@ LLM につなぐ手段が少なくとも 1 つ必要です。`hermes model` を�
 | **AWS Bedrock** | `hermes model` → 「AWS Bedrock」（provider: `bedrock`。boto3 経由の標準的な AWS 認証情報チェーン） |
 | **NVIDIA Build** | `~/.hermes/.env` に `NVIDIA_API_KEY`（provider: `nvidia`。build.nvidia.com 上の NIM ホストモデル） |
 | **Ollama Cloud** | `hermes model` → 「Ollama Cloud」（provider: `ollama-cloud`。クラウドでホストされる Ollama API） |
-| **Qwen OAuth** | `hermes model` → 「Qwen OAuth」（provider: `qwen-oauth`。ブラウザでの PKCE ログイン） |
+| **Qwen OAuth** | 提供終了: Qwen は 2026-04-15 に無料枠を終了しました。代わりに Alibaba Cloud（Token Plan）、Alibaba Cloud（Coding Plan）、Qwen Cloud のいずれかを使ってください（[Qwen Portal（OAuth）](#qwen-portal-oauth)を参照） |
 | **MiniMax OAuth** | `hermes model` → 「MiniMax (OAuth)」（provider: `minimax-oauth`。ブラウザでの PKCE ログイン） |
 | **StepFun** | `~/.hermes/.env` に `STEPFUN_API_KEY`（provider: `stepfun`） |
 | **LM Studio** | `hermes model` → 「LM Studio」（provider: `lmstudio`、任意で `LM_API_KEY`） |
@@ -320,7 +320,7 @@ ChatGPT のプランに GPT-6.2 が含まれていない場合は、代わりに
 プランに GPT-6.2 が含まれているのに、任意で使う [Codex app-server ランタイム](/hermes/docs/user-guide/features/codex-app-server-runtime/)が
 古いバイナリのせいでそれを拒否する場合は、Hermes が起動するバイナリ（`model.codex_bin` でパスを明示している場合はそれも含みます）を、
 [0.169.1](https://github.com/openai/codex/releases/tag/rust-v0.169.1) のような対応するリリースに更新してください。
-あるいは、`/codex-runtime auto` を使って新しいセッションを始めれば、Hermes のネイティブな経路で使えます。
+あるいは、`/model --runtime auto` を使って新しいセッションを始めれば、Hermes のネイティブな経路で使えます。
 どちらの方法でも、プランで使えるモデルの範囲は変わりません。
 
 どちらのモデルも、ツール呼び出しには Responses を使い、テキストと画像を受け付け、推論の深さ（effort）として
@@ -473,18 +473,13 @@ vertex:
 
 ### Qwen Portal（OAuth） {#qwen-portal-oauth}
 
-ブラウザでの OAuth ログインに対応した Alibaba の Qwen Portal です。`hermes model` で **Qwen OAuth (Portal)** を選んでブラウザでサインインすると、Hermes がリフレッシュトークンを保存します。
+:::warning 提供終了
+Qwen は 2026-04-15 に Qwen OAuth の無料枠を終了しました。現在の Qwen CLI では、このログインを選べなくなり、`~/.qwen/oauth_creds.json` も書き出されません。新しいログインは完了できません。Qwen のモデルを使い続けるには、`hermes model` で API キーを使うプロバイダを選んでください。**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）、**Qwen Cloud**（`alibaba`、`DASHSCOPE_API_KEY`）のいずれかです。Qwen Plus のサブスクリプションでのログイン（`~/.qwen/subscription_credentials.json`）にはまだ対応していません（[#156945](https://github.com/NousResearch/hermes-agent/issues/156945)）。
+:::
 
-```bash
-hermes model
-# → pick "Qwen OAuth (Portal)"
-# → browser opens; sign in with your Alibaba account
-# → confirm — credentials are saved to ~/.hermes/auth.json
+`qwen-oauth` は、以前の Qwen CLI の無料枠ログインが書き出したトークンファイル（`~/.qwen/oauth_creds.json`）を読み込みます。動き続けるのは、そのログインで得た既存のトークンがまだ受け付けられているあいだだけです。Hermes はそのトークンをその場で更新できますが、新しくログインすることはできません。
 
-hermes chat   # uses portal.qwen.ai/v1 endpoint
-```
-
-`config.yaml` で設定する場合は次のとおりです。
+既存のトークンを使うには、`config.yaml` を次のように設定します。
 ```yaml
 model:
   provider: "qwen-oauth"
@@ -494,7 +489,7 @@ model:
 `HERMES_QWEN_BASE_URL` を設定するのは、ポータルのエンドポイントが移転した場合だけです（既定: `https://portal.qwen.ai/v1`）。
 
 :::tip Qwen OAuth と Qwen Cloud（Alibaba DashScope）
-`qwen-oauth` は個人向けの Qwen Portal を OAuth ログインで使うもので、個人利用に向いています。`alibaba` プロバイダは Qwen Cloud（Alibaba DashScope）を `DASHSCOPE_API_KEY` で使うもので、プログラムからの利用や本番のワークロードに向いています。どちらも Qwen 系のモデルにつながりますが、エンドポイントは別です。
+`qwen-oauth` は、以前の Qwen CLI のログインを通じて個人向けの Qwen Portal を使うものでしたが、このログインは提供が終了しています。`alibaba` プロバイダは Qwen Cloud（Alibaba DashScope）を `DASHSCOPE_API_KEY` で使い、`alibaba-token-plan` / `alibaba-coding-plan` は Alibaba Cloud のサブスクリプションのキーを使います。どちらも Qwen 系のモデルにつながりますが、エンドポイントは別です。
 :::
 
 ### Alibaba Cloud（Coding Plan） {#alibaba-cloud-coding-plan}
@@ -1294,8 +1289,11 @@ Hermes はもう `model.max_tokens`、`HERMES_MAX_TOKENS`、プロバイダ側�
 
 ネイティブの Anthropic Messages（ネイティブの Anthropic Bedrock の経路も含みます）は
 `max_tokens` を必須とするので、Hermes が内部の値を渡します。Bedrock Converse は別のプロトコルで、
-任意項目の `inferenceConfig.maxTokens` を既定では送りません。これは
-[AWS がモデルの最大値だと説明している](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html)ふるまいです。
+任意項目の `inferenceConfig.maxTokens` を、ほとんどのベンダーでは既定で送りません。
+[AWS は、送らなかった場合の値をモデルの最大値だと説明しています](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html)。
+ところが Anthropic Claude の場合、Bedrock は出力を 4,096 トークンに制限します（実測: Claude Sonnet 5.5 で、ちょうど 4,096 トークンの時点で `stopReason=max_tokens`
+になりました）。しかも思考もこの枠に含まれます。そのため Hermes は、Messages の通信形式の場合と同じく、
+Converse でも Claude 自身の出力の上限を送ります。
 内部で上限を決めているタスクや、プロバイダごとのプロトコル上の要件は実装の詳細のままです。送らないことが、どこでもモデルの最大出力を選ぶという意味になるわけではありません。
 
 自動検出がウィンドウのサイズを取り違えたときは `context_length` を設定してください。
@@ -1367,7 +1365,7 @@ providers:
     transport: anthropic_messages  # for Anthropic-compatible proxies
 ```
 
-各エントリが受け付けるのは、`api`（エンドポイントのベース URL。`base_url`/`url` も別名として使えます）、`name`（任意の表示名。既定は辞書のキー）、`key_env` かインラインの `api_key` か `key_cmd`（後述）、`transport`（`chat_completions` / `anthropic_messages` / `codex_responses`）、`default_model`、`models`、`context_length`、`discover_models`、`extra_body`、`extra_headers`、`session_affinity_header`（会話 ID を載せるヘッダーの名前。セッションを意識するプロキシ向けで、設定しないかぎり無効です）、`ssl_ca_cert` / `ssl_verify`、`catalog_provider`（後述）、そしてエントリを消さずに隠すための `enabled: false` です。
+各エントリが受け付けるのは、`api`（エンドポイントのベース URL。`base_url`/`url` も別名として使えます）、`name`（任意の表示名。既定は辞書のキー）、`key_env` かインラインの `api_key` か `key_cmd`（後述）、`transport`（`chat_completions` / `anthropic_messages` / `codex_responses`）、`default_model`、`models`、`context_length`、`discover_models`、`extra_body`、`extra_headers`、`session_affinity_header`（会話 ID を載せるヘッダーの名前。セッションを意識するプロキシ向けで、設定しないかぎり無効です）、`ssl_ca_cert` / `ssl_verify`、`catalog_provider`（後述）、そしてエントリを消さずに隠すための `enabled: false` です。使用中のエントリの `key_env` が設定されていない変数を指していて、代わりに使える `api_key` も `key_cmd` も無い場合は、`hermes doctor` がそのエントリを指摘します。そのままでは、すべてのリクエストが認証エラーで失敗するためです。
 
 組み込みプロバイダと同じ名前をキーにしたエントリ（`openrouter:`、`Anthropic:`、`deepseek:` など。大文字・小文字は問いません）が独自の `api`/`base_url` を設定している場合、その名前はそのエントリ**そのもの**を指します。`--provider openrouter`、`/model`、`hermes model`、ダッシュボードはどれもこれを `custom:openrouter` として保存し、毎回のターンはあなたのエンドポイントに送られます。エントリがキー（`api_key`、`key_env`、`key_cmd` のいずれか）を宣言していればそのキーが使われ、組み込みプロバイダ自身のキーは一切送られません。キーのないエントリに組み込みプロバイダの環境変数のキーとプールのキーが渡されるのは、エントリのアドレスが組み込みプロバイダ自身のホスト（スキーム、ホスト、ポート）を指している場合だけです。それ以外の宛先（プロキシ、ミラー、Kimi の `.cn` エンドポイントのような別リージョンのホスト）には、キーを送りません。組み込みプロバイダのキーは、あなたが指定しないかぎり、そのプロバイダ自身のホスト以外には送られないからです。組み込みプロバイダのキーを自分のエンドポイントで使うには、そのキーを明示してください。`key_env: DEEPSEEK_API_KEY`（組み込みプロバイダの変数）と書くか、エントリを設定した状態で `hermes auth add deepseek` を実行してエンドポイント用のキーを追加します。後者の方法では、エントリのアドレスも一緒に記録されます。エンドポイントを持たない同名のブロック（たとえば `providers.openrouter: {request_timeout_seconds: 300}`）は、組み込みプロバイダの設定を調整するだけです。`model.provider` に指定した組み込みプロバイダがこうしたエントリに置き換えられている場合は、`hermes doctor` が警告を出します。
 
@@ -1458,6 +1456,35 @@ model:
 同じキーは名前付きプロバイダのモデル単位でも有効で（`providers.<name>.models.<id>.supports_vision`）、標準的な YAML の真偽値（`true/false/yes/no/on/off/1/0`）を受け付けます。
 
 カタログが知らないモデルについて、メタデータ（たとえば `context_window`）を直すだけの `model_overrides` のエントリを書いた場合、画像認識と推論の対応可否は**不明**のままになります。`vision_analyze`、`video_analyze`、推論の強さを選ぶ画面はそのまま使えます。そのモデルをテキスト専用、あるいは推論なしとして扱うのは、上書きの中で `supports_vision: false` / `supports_reasoning: false` を明示したときだけです。
+
+**チャットのリクエストの互換性を合わせる上書き。** エンドポイントが Chat Completions のリクエストに別の形を求める場合は、
+`model_overrides` の下でプロバイダとモデルを正確に指定し、次のフィールドを設定します。
+
+```yaml
+model_overrides:
+  custom:
+    my-model:
+      max_tokens_param: max_tokens
+      system_role: system
+      prompt_cache_key: false
+      stream_usage: false
+      unsupported_params: [temperature, stream_options]
+```
+
+`max_tokens_param` は `max_tokens` か `max_completion_tokens` のどちらかです。指定しない場合は、通常の経路のフックが名前を選びます。
+`system_role` は `system` か `developer` のどちらかで、`prompt_cache_key` と `stream_usage` は真偽値です。
+`unsupported_params` は、マージが終わったあとに、名前を挙げた任意のトップレベルのリクエストキーを取り除きます。入れ子のフィールドは
+取り除かれず、必須の `model` と `messages` も取り除けません。この絞り込みはチャットのビルダーの出力に対して行われます。
+リクエストと実行のミドルウェアはその後に動くので、キーを加え直すことがあります。`stream_options` はストリームを開く時点でも
+確認されます。ストリームが拒否されたことを学習済みの場合は、
+`stream_usage: true` より学習結果が優先されます。そのモデルについては、ユーザーの宣言がプロファイルの宣言より優先されます。
+プロバイダの別名と、大文字・小文字を区別しないモデルの照合に対応しています。無効な値は
+デバッグログを残して無視されます。プロファイルの `model_capabilities` はモデルのキーを完全一致で照合し、ユーザーの `model_overrides` はプロバイダの
+別名と、大文字・小文字を区別しないモデルの照合を控えとして使います。ビルダーの記録が決めるのは、最大トークン数の名前、ロール、キャッシュキー、
+非対応のパラメータです。ストリームの方針は、ストリームを開く時点で別に決まります。同梱のプロファイルには、
+現時点でこれらのフィールドを宣言しているものはありません。一致するユーザーのエントリにすでに `max_tokens_param`、
+`system_role`、`prompt_cache_key`、`stream_usage`、`unsupported_params` のいずれかが含まれている場合は、
+以前はそのキーが無視されていたとしても、今後は効くようになります。これらのキーを宣言した一致するエントリが無ければ、リクエストは変わりません。
 
 **カタログに載っているベンダーのメタデータを引き継ぐ（`catalog_provider`）。** 名前付きのカスタムプロバイダ（ゲートウェイ、プロキシ、再販業者）が、Hermes が組み込みのプロバイダとしてすでに知っているモデルを提供している場合は、そのベンダーをエントリに指定すると、カタログにあるコンテキスト長・出力の上限・画像認識と推論の対応可否をそのまま引き継げます。`model_overrides` は要りません。
 

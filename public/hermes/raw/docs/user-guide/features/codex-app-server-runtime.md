@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Codex App-Server ランタイム（任意）"
 description: ""
 upstream_path: user-guide/features/codex-app-server-runtime.md
-upstream_blob: 81ac64fb7bc01425c728a8d0a079573deec7f96d
+upstream_blob: a3ea20939e2836dfdbe1953231f8f7c692762250
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/codex-app-server-runtime
 ---
@@ -71,11 +71,11 @@ Codex に無いツールを呼び返せるように、Hermes は自分自身を 
 - **`skill_view` / `skills_list`** — Hermes のスキルの蔵書から読み出します。
 - **`text_to_speech`** — Hermes で設定してある提供元による読み上げです。
 
-モデルがこれらを使いたくなると、Codex は stdio の MCP で `hermes_tools_mcp_server` のサブプロセスを立ち上げ、呼び出しは `model_tools.handle_function_call()` を通って処理され（Hermes の既定ランタイムとまったく同じ経路です）、結果はほかの MCP の応答と同じように Codex へ返ります。
+モデルがこれらを使いたくなると、Codex は stdio の MCP で `hermes_tools_mcp_server` のサブプロセスを立ち上げ、呼び出しは `tools.calls.handle_function_call()` を通って処理され（Hermes の既定ランタイムとまったく同じ経路です）、結果はほかの MCP の応答と同じように Codex へ返ります。
 
 ### このランタイムでは使えないもの {#whats-not-available-on-this-runtime}
 
-次の四つの Hermes のツールは、動いている AIAgent の文脈（ループの途中の状態）がないと呼び出せず、状態を持たない MCP のコールバックでは動かせません。これらが必要になったら、既定のランタイムへ戻してください（`/codex-runtime auto`）。
+次の四つの Hermes のツールは、動いている AIAgent の文脈（ループの途中の状態）がないと呼び出せず、状態を持たない MCP のコールバックでは動かせません。これらが必要になったら、既定のランタイムへ戻してください（`/model --runtime auto`）。
 
 - **`delegate_task`** — サブエージェントを立ち上げる
 - **`memory`** — Hermes の記憶の保管庫
@@ -211,7 +211,7 @@ Codex のイベントの流れを、既定のランタイムと同じ表示の�
 Hermes のセッションで次のようにします。
 
 ```
-/codex-runtime codex_app_server
+/model --runtime codex_app_server
 ```
 
 このコマンドは次のことをします。
@@ -224,11 +224,11 @@ Hermes のセッションで次のようにします。
 - **`default_permissions = ":workspace"` を書きます。** これで、作業場所の中への書き込みは操作のたびに聞かれることなく通ります。
 - 何を移したかを教えてくれます。効き始めるのは**次の**セッションからです。いま動いているエージェントは、プロンプトのキャッシュを生かすために前のランタイムのままにしておきます。
 
-同じ意味で使えるもの: `/codex-runtime on`、`/codex-runtime off`、`/codex-runtime auto`。
+同じ意味で使えるもの: `/model --runtime on`、`/model --runtime off`、`/model --runtime auto`。
 
 何も変えずに今の状態だけ見たいときは次のようにします。
 ```
-/codex-runtime
+/model --runtime
 ```
 
 `~/.hermes/config.yaml` で手で設定することもできます。
@@ -246,7 +246,7 @@ model:
   codex_bin: /Applications/Codex.app/Contents/Resources/codex   # default: "codex" from PATH
 ```
 
-`model.codex_bin` は、Hermes が codex を立ち上げるすべての場所で使われます。`/codex-runtime` の使えるかどうかの確認、
+`model.codex_bin` は、Hermes が codex を立ち上げるすべての場所で使われます。`/model --runtime` の使えるかどうかの確認、
 移し替えのときの純正プラグインの検出、そして長く動き続ける app-server のサブプロセスです。
 値は実行ファイルのパスひとつで、シェルのコマンドではありません。引用符や追加の引数は付けないでください。
 
@@ -352,7 +352,7 @@ default_permissions = ":workspace"
 # end hermes-agent managed section
 ```
 
-この範囲の**外**にあるものは、あなたのものです。移し替えをやり直しても（`/codex-runtime codex_app_server` を実行したとき、ランタイムを切り替えたとき、`hermes codex-runtime migrate` を実行したときに走ります）、管理されている範囲だけがその場で置き換わり、その上下にある利用者の記述はそのまま残ります。つまり、次のことができます。
+この範囲の**外**にあるものは、あなたのものです。移し替えをやり直しても（`/model --runtime codex_app_server` を実行したとき、ランタイムを切り替えたとき、`hermes codex-runtime migrate` を実行したときに走ります）、管理されている範囲だけがその場で置き換わり、その上下にある利用者の記述はそのまま残ります。つまり、次のことができます。
 
 - Hermes が知らない自前の MCP サーバーを足す
 - 確認を挟むほうがよければ `default_permissions` を `:read-only` へ上書きする
@@ -372,7 +372,7 @@ hermes codex-runtime migrate --json     # machine-readable report (migrated, pre
 hermes -p work codex-runtime migrate    # a named profile's mcp_servers
 ```
 
-これは `/codex-runtime codex_app_server` が走らせるのと同じ移し替えです。何度やっても結果は同じで、書き込みは途中で壊れない形で行われ、報告にエラーが含まれていれば 0 以外の終了コードで終わります。書き込み先は、`CODEX_HOME` が設定されていれば `$CODEX_HOME/config.toml`（後述）、そうでなければ `~/.codex/config.toml` です。
+これは `/model --runtime codex_app_server` が走らせるのと同じ移し替えです。何度やっても結果は同じで、書き込みは途中で壊れない形で行われ、報告にエラーが含まれていれば 0 以外の終了コードで終わります。書き込み先は、`CODEX_HOME` が設定されていれば `$CODEX_HOME/config.toml`（後述）、そうでなければ `~/.codex/config.toml` です。
 
 ## 複数プロファイル・複数テナントでの使い方 {#multi-profile-multi-tenant-setups}
 
@@ -440,18 +440,18 @@ startup_timeout_sec = 30.0
 tool_timeout_sec = 600.0
 ```
 
-モデルが `web_search`（またはほかの公開された Hermes のツール）を呼ぶと、Codex は stdio 経由で `hermes_tools_mcp_server` のサブプロセスを立ち上げ、要求は `model_tools.handle_function_call()` を通って処理され、結果はほかの MCP の応答と同じように Codex へ投影されます。
+モデルが `web_search`（またはほかの公開された Hermes のツール）を呼ぶと、Codex は stdio 経由で `hermes_tools_mcp_server` のサブプロセスを立ち上げ、要求は `tools.calls.handle_function_call()` を通って処理され、結果はほかの MCP の応答と同じように Codex へ投影されます。
 
 **コールバック経由で使えるツール:** `web_search`、`web_extract`、`vision_analyze`、`image_generate`、`skill_view`、`skills_list`、`text_to_speech`。
 
-**使えないツール:** `delegate_task`、`memory`、`session_search`、`todo`、そしてブラウザのツール。これらは動いている AIAgent の文脈（ループの途中の状態）がないと呼び出せず、状態を持たない MCP のコールバックでは動かせません。これらが必要なときは、既定の Hermes のランタイム（`/codex-runtime auto`）を使ってください。
+**使えないツール:** `delegate_task`、`memory`、`session_search`、`todo`、そしてブラウザのツール。これらは動いている AIAgent の文脈（ループの途中の状態）がないと呼び出せず、状態を持たない MCP のコールバックでは動かせません。これらが必要なときは、既定の Hermes のランタイム（`/model --runtime auto`）を使ってください。
 
 ## 無効にする {#disabling}
 
 いつでも戻せます。
 
 ```
-/codex-runtime auto
+/model --runtime auto
 ```
 
 効き始めるのは次のセッションからです。Codex の管理されている範囲は `~/.codex/config.toml` に残るので、設定を失わずにあとで有効にし直せます。いらなければ手で消してもかまいません。
@@ -472,7 +472,7 @@ tool_timeout_sec = 600.0
 分かっている限界は次のとおりです。
 
 - **Hermes の認証と Codex の認証は別のセッションです。** いちばん気持ちよく使うには `codex login` と `hermes auth add openai-codex` の両方が要ります（ランタイムは LLM の呼び出しに Codex 側のセッションを使います）。これは Hermes の `_import_codex_cli_tokens` での意図的な設計です。トークンの更新でお互いを壊さないよう、Hermes は OAuth の状態を Codex CLI と共有しません。
-- **`delegate_task`、`memory`、`session_search`、`todo` はこのランタイムでは使えません。** 動いている AIAgent の文脈が要り、状態を持たない MCP のコールバックではそれを用意できません。これらが必要なときは `/codex-runtime auto` を使ってください。
+- **`delegate_task`、`memory`、`session_search`、`todo` はこのランタイムでは使えません。** 動いている AIAgent の文脈が要り、状態を持たない MCP のコールバックではそれを用意できません。これらが必要なときは `/model --runtime auto` を使ってください。
 - **Codex が変更の一式を持っていないとき、承認の確認に patch の中身が出ません。** Codex の `fileChange` の承認のパラメータには、変更の一式がいつも付いてくるとはかぎりません。Hermes は対応する `item/started` の通知からデータを拾って覚えておこうとしますが、項目が流れてくる前に承認が来た場合は、Codex が渡す `reason` の内容で代用します。
 - **`fallback_providers` への切り替えは、利用枠とレート制限の失敗のときだけです。** Codex app-server のターンが課金・利用上限・レート制限のエラーで失敗すると、Hermes は設定した[フォールバック先の提供元](/hermes/docs/user-guide/features/fallback-providers/)へ切り替え、同じターンをそちらでやり直します。認証の失敗（`codex login` の期限切れ）、ターンの時間切れ、知らないモデルのエラーはこのランタイムでは切り替わらず、そのターンのエラーとして表に出ます。
 - **それまでの Hermes の履歴を流し込むのは、Codex が一から始めるスレッドだけです。** Codex が `thread/resume` で返してくるスレッドは、すでに会話を持っています。再開できるスレッドが無いとき（`/model` で openai-codex へ切り替える前にセッションが別の提供元で動いていた、Codex が保存済みのスレッドを再開できなかった、動いていたスレッドが引退した）は、あたらしいスレッドの `developerInstructions` に、Hermes のシステムプロンプトと、それに続くセッションのこれまでのターン（ユーザーとアシスタントの文章、ツールの名前、ツールの結果の抜粋。直近のおよそ 32K 文字）が入ります。セッションの途中で組み立てたプロンプトが変わったとき（たとえば TUI や Desktop での `/personality`）は、次のターンで動いているスレッドを引退させ、更新したプロンプトと同じ履歴の流し込みを持ったあたらしいスレッドを始めます。

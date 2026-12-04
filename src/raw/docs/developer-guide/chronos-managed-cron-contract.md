@@ -2,7 +2,7 @@
 title: "Chronos managed-cron の契約"
 description: "Chronos cron プロバイダーにおけるエージェントと NAS の間の通信契約"
 upstream_path: developer-guide/chronos-managed-cron-contract.md
-upstream_blob: e9ea6d481a76c026dfc64e6ae2196f2bd06863b0
+upstream_blob: 64cadfbd7afcd12ce0190fe7589892f8eef39047
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract
 ---
@@ -138,18 +138,21 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
    唯一の HTTP の口です（Fly のプロキシが公開するポートは 1 つだけで、それがダッシュボードのものです）。
    `PUBLIC_API_PATHS` に入っているので、ダッシュボードの cookie によるゲートは、Bearer の JWT を
    持ったコールバックを検証処理まで通します。ダッシュボードは JWT を検証し、ジョブのプロファイルを
-   解決してから、NAS の Bearer を保ったまま、発火をループバックで区間 2 に**転送**します。ジョブを
+   解決してから、NAS の Bearer を保ったまま、発火を区間 2 に**引き渡し**ます。ジョブを
    自分で実行することは**ありません**。
-2. **gateway の `APIServerAdapter`**（`gateway/platforms/api_server.py`、ループバックに
-   バインド、既定のポートは 8642）— JWT をもう一度検証し（多層防御）、gateway の
-   **稼働中のプラットフォームアダプター**でジョブを実行します。これによって、リレーを前に置いた論理的な
+2. **gateway の `cron-fire` コントロールソケットの動詞**（`gateway/cron_fire.py`）— gateway の
+   所有者だけが使えるローカルのコントロールソケットです。稼働中の gateway はどれもこれをバインドするので、
+   この区間は API サーバーのチャネルに左右されません（そちらは無効だったり、キーがなかったりすることがあります）。
+   有効な cron プロバイダーが JWT をもう一度検証し（`CronScheduler.verify_fire`、多層防御）、ジョブは
+   gateway の**稼働中のプラットフォームアダプター**で実行されます。これによって、リレーを前に置いた論理的な
    プラットフォームや E2EE のルームにも配信できます（単独の送信経路はどちらにも対応できません）。
-   api_server を直接公開しているセルフホストの API サーバー構成では、区間 1 を通らずに区間 2 に届きます。
+   コールバックの宛先を api_server に直接向けているセルフホストの API サーバー構成では、代わりにその
+   `POST /api/cron/fire` ルート（`gateway/platforms/api_server.py`）に届きます。受け入れの規則は同じです。
 
-区間 1 から gateway に届かないとき（ゼロからの起動がまだ終わっていない、再起動の最中、api_server が
-無効）は、ダッシュボードが **503** を返し、NAS が再試行します（2xx 以外 = 再試行できる、下記参照）。
+区間 1 から gateway に届かないとき（ゼロからの起動がまだ終わっていない、再起動の最中、gateway が
+停止している）は、ダッシュボードが **503** を返し、NAS が再試行します（2xx 以外 = 再試行できる、下記参照）。
 やがて起きる二重の発火は、ストアの CAS が取り除きます。ダッシュボードの中で実行するフォールバックは、
-あえて用意していません。検証処理は `plugins/cron/chronos/verify.py` です。
+あえて用意していません。検証処理は `plugins/cron_providers/chronos/verify.py` です。
 
 - **認証:** `Authorization: Bearer <NAS-minted JWT>`。エージェントは次を検証します。
   - NAS の JWKS（`cron.chronos.nas_jwks_url`）に照らした署名、
@@ -159,7 +162,8 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
   - `exp` / `nbf`（30 秒の猶予）、
   - `purpose == "cron_fire"` — 一般的なエージェントの JWT（purpose がない、または別の purpose）は
     拒否するので、それをこのエンドポイントに使い回すことはできません。
-- **本文:** `{"job_id": "ab12cd34", "fire_at": "..."}`（使うのは `job_id` だけです）。
+- **本文:** `{"job_id": "ab12cd34", "fire_at": "..."}`。`fire_at` は、その発火が仕掛けられた
+  枠（スロット）を示します。ダッシュボードはこれを gateway に転送します。
 - **ふるまい:**
   - トークンが無効・欠落・偽造・期限切れ・aud 違い・purpose 違い → **401** で、実行はしません。
   - `job_id` がない → **400**。
@@ -172,7 +176,11 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
     relay の HTTP タイムアウトに引っかかることはありません。
 - **高々 1 回:** エージェントは実行の前に、ストア単位の compare-and-set
   （`claim_job_for_fire`）でジョブを確保します。最初の発火の処理中（または完了後）に届いた
-  relay やスケジューラーの再試行は確保に失敗し、二重に実行されることはありません。
+  relay やスケジューラーの再試行は確保に失敗し、二重に実行されることはありません。完了したあとは確保が
+  なくなっているので、その再試行を見分ける手がかりは `fire_at` になります。実行がまだ処理中か、
+  すでに完了している枠への発火には **200 `{"status": "duplicate"}`** を返します。これは、gateway が
+  混み合った台帳を待っている間にダッシュボードが引き渡しをタイムアウトし（503）、そのあと gateway が
+  結局その発火を実行した場合にも当てはまります。`fire_at` のない発火は、これまでどおり確保だけで判断します。
 
 ---
 
@@ -213,6 +221,15 @@ provision に失敗しても（NAS の一時的なエラー）、次の突き合
 | `cron.chronos.callback_url` | NAS からエージェントへの発火に使う、エージェント自身の公開ベース URL |
 | `cron.chronos.expected_audience` | このエージェントの JWT の `aud`（`agent:{instance_id}`） |
 | `cron.chronos.nas_jwks_url` | 発火用の JWT を検証するための NAS の JWKS |
+
+NAS はこれらを**ルート**の Hermes ホームにある `config.yaml` にだけ書き込み
+（ホスティングされたエージェントでは `HERMES_HOME=/opt/data`）、確認もそこで行います。これらは
+プロファイルではなくマシンについての設定なので、仕掛ける処理と 2 つの発火用の検証処理はどれも、
+どのプロファイルでも `cron.chronos.*` のキーをすべてルートの設定から読みます。リクエストが多重化された
+`/p/<profile>/` の範囲で動く場合も、プロセスがプロファイルとして起動された場合も同じです
+（`plugins/cron_providers/chronos/settings.py`）。名前つきのプロファイルが自分で持っているコピー
+（複製やインポートの時点で取り込まれたもので、別のエージェントからのものや、ホストを移す前のものの
+こともあります）は無視されます。`cron.provider` だけは、これまでどおり有効なプロファイルから読みます。
 
 `callback_url` / `portal_url` が空か、エージェントが Nous にログインしていなければ、
 `is_available()` は False を返し、解決処理はプロセス内の組み込みの刻み処理にフォールバックします。

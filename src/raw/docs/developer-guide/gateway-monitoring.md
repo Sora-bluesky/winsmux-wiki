@@ -2,7 +2,7 @@
 title: "ゲートウェイの監視"
 description: "ヘルス情報のエクスポート、構造化された診断、フリート全体のクエリ、監視の仕組みを拡張する方法"
 upstream_path: developer-guide/gateway-monitoring.md
-upstream_blob: 7f93bc354ea0821aa779cf80b99369f3d86a44f8
+upstream_blob: bbdcb57cb3481455d88aafedf93d9f684d62ffa2
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-monitoring
 ---
@@ -333,6 +333,9 @@ python scripts/observability/gateway_health_export_probe.py \
 ゲートウェイは、約2分ごとにその URL へ小さな報告を POST します（`beat`）。
 scale-to-zero で自分のマシンを一時停止するときは、一時停止を要求する直前にもう1件
 （`goodbye`）の送信を始め、その完了は待ちません。
+goodbye のあと最大1分間は beat を送らないため、マシンが停止していく間に遅れて届いた beat が
+goodbye と食い違うことはありません。一時停止が受け付けられなかったゲートウェイや、
+マシンの再開時に起きるような時計の時刻の跳びを検知したゲートウェイは、その1分を待たずに次の beat を送ります。
 
 - **有効にできるのはデプロイ環境だけです。** 既定の URL も
   `config.yaml` のキーもありません。この変数は起動時にだけ有効で、プロファイルの `.env` や
@@ -364,13 +367,19 @@ scale-to-zero で自分のマシンを一時停止するときは、一時停止
   goodbye は再試行しませんが、その応答で待機を求められた場合は次の beat を
   その分待たせます。応答の本文は読みません。受信側にできるのは間隔の設定と
   待機の要求だけで、それ以外の方法でゲートウェイを操作することはできません。
+- **停止。** 再起動のため、あるいは完全に止めるために停止を始めたゲートウェイは、
+  稼働していないことを示す最後の beat を、状態 `draining` で送ろうとします。送信は3秒の制限付きで
+  1回だけ試し、再試行はしません。待機やバックオフの最中、または goodbye 後の送信を控える期間中は送りません。
+  停止処理はこの送信を待ちませんが、プロセスの終了は待ちます。そのため、送信元のロック、状態の読み取り、
+  受信側の応答のいずれかが遅いと、停止したゲートウェイの終了が約3秒遅れることがあります。
+  停止処理を経ずに終了したゲートウェイ（`SIGKILL`、クラッシュ）は何も送りません。
 
 報告に含まれるのは次の内容だけです。
 
 | フィールド | 内容 |
 | --- | --- |
 | `v`, `kind`, `seq`, `boot_id` | 契約のバージョン `1`、`beat` または `goodbye`、プロセスごとのカウンター、ゲートウェイの起動ごとのランダムな ID |
-| `status.gateway_running` | `true` |
+| `status.gateway_running` | `true`。停止中のゲートウェイが送る最後の beat では `false` |
 | `status.gateway_state` | ライフサイクルの状態コード |
 | `status.gateway_exit_reason` | 値の種類が限られたコード、または `null`。自由記述のテキストは入りません |
 | `status.gateway_platforms` | プラットフォームのキーごとに `state` と、設定されている場合は `error_code` |

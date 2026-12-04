@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: 8d4fc04b1f667f81db2ec9a217f43b9a44bd34b0
+upstream_blob: a92ce0da97c6167b82e85acde4e17122fc4d951e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -189,11 +189,11 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `MEM0_HOST` | 自前で立てた Mem0 サーバーのベース URL（プラグインが Platform API を使わなくなります） |
 | `MEM0_USER_ID` | Mem0 の記憶をひも付けるユーザー ID を上書きします |
 | `MEM0_AGENT_ID` | Mem0 の記憶に付けるエージェント ID を上書きします |
-| `RETAINDB_API_KEY` | 永続的な記憶のための RetainDB の API キー（[retaindb.com](https://retaindb.com)） |
-| `RETAINDB_BASE_URL` | 自前で立てた RetainDB のベース URL（既定: `https://api.retaindb.com`） |
+| `RETAINDB_API_KEY` | RetainDB の API キー。[`retaindb` Hermes Labs プラグイン](https://github.com/NousResearch/hermes-labs-plugins/tree/main/retaindb)が読み取ります（[retaindb.com](https://retaindb.com)） |
+| `RETAINDB_BASE_URL` | 自前で立てた RetainDB のベース URL（既定: `https://api.retaindb.com`）。`retaindb` プラグインが読み取ります |
 | `OPENVIKING_API_KEY` | OpenViking の API キー（手元での開発では空のままでかまいません） |
 | `OPENVIKING_ENDPOINT` | OpenViking のサーバー URL（既定: `http://127.0.0.1:1933`） |
-| `BRV_API_KEY` | ByteRover の API キー（任意。クラウド同期用で、既定では手元優先です）（[app.byterover.dev](https://app.byterover.dev)） |
+| `BRV_API_KEY` | ByteRover のクラウド同期用のキー（任意。既定では手元優先です）。[`byterover` Hermes Labs プラグイン](https://github.com/NousResearch/hermes-labs-plugins/tree/main/byterover)が読み取ります |
 | `SUPERMEMORY_API_KEY` | プロフィールの呼び出しとセッションの取り込みを備えた、意味づけに基づく長期記憶（[supermemory.ai](https://supermemory.ai)） |
 | `DAYTONA_API_KEY` | Daytona のクラウドのサンドボックス（[daytona.io](https://daytona.io/)） |
 | `SPRITES_TOKEN` | Sprites のクラウドのサンドボックス。[`sprites` プラグイン](https://github.com/NousResearch/hermes-plugin-sprites)が読み取ります（[fly.io/sprites](https://fly.io/sprites)） |
@@ -449,12 +449,12 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `EMAIL_HOME_ADDRESS_NAME` | メールの既定の宛先の表示名 |
 | `EMAIL_POLL_INTERVAL` | メールを確認しにいく間隔（秒） |
 | `EMAIL_ALLOW_ALL_USERS` | 受信するメールの送信者をすべて受け入れます |
-| `DINGTALK_CLIENT_ID` | 開発者ポータルで取得する DingTalk のボットの AppKey（[open.dingtalk.com](https://open.dingtalk.com)） |
-| `DINGTALK_CLIENT_SECRET` | 開発者ポータルで取得する DingTalk のボットの AppSecret |
-| `DINGTALK_ALLOWED_USERS` | ボットへ送れる DingTalk のユーザー ID をカンマ区切りで |
-| `DINGTALK_WEBHOOK_URL` | 別のプラットフォームからの配信や定時実行に使う、固定のロボットの webhook URL。 |
-| `DINGTALK_HOME_CHANNEL` | 定時実行や通知の配信先になる既定の会話 ID。 |
-| `DINGTALK_HOME_CHANNEL_NAME` | DingTalk の既定チャンネルの表示名。 |
+| `DINGTALK_CLIENT_ID` | DingTalk プラグイン: 開発者ポータルで取得するボットの AppKey（[open.dingtalk.com](https://open.dingtalk.com)）。`dingtalk` の Hermes Labs プラグインが必要です。[DingTalk](/hermes/docs/user-guide/messaging/dingtalk/) を参照してください |
+| `DINGTALK_CLIENT_SECRET` | DingTalk プラグイン: 開発者ポータルで取得するボットの AppSecret |
+| `DINGTALK_ALLOWED_USERS` | DingTalk プラグイン: ボットへ送れる DingTalk のユーザー ID をカンマ区切りで |
+| `DINGTALK_WEBHOOK_URL` | DingTalk プラグイン: 別のプラットフォームからの配信や定時実行に使う、固定のロボットの webhook URL。 |
+| `DINGTALK_HOME_CHANNEL` | DingTalk プラグイン: 定時実行や通知の配信先になる既定の会話 ID。 |
+| `DINGTALK_HOME_CHANNEL_NAME` | DingTalk プラグイン: DingTalk の既定チャンネルの表示名。 |
 | `FEISHU_APP_ID` | [open.feishu.cn](https://open.feishu.cn/) で取得する Feishu / Lark のボットの App ID |
 | `FEISHU_APP_SECRET` | Feishu / Lark のボットの App Secret |
 | `FEISHU_DOMAIN` | `feishu`（中国）か `lark`（国際版）。既定: `feishu` |
@@ -462,7 +462,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `FEISHU_ENCRYPT_KEY` | webhook 方式で使う暗号化キー（任意） |
 | `FEISHU_VERIFICATION_TOKEN` | webhook 方式で使う検証用のトークン（任意） |
 | `FEISHU_ALLOWED_USERS` | ボットへ送れる Feishu のユーザー ID をカンマ区切りで |
-| `FEISHU_ALLOW_BOTS` | `none`（既定）/ `mentions` / `all` — ほかのボットからのメッセージを受け取ります。[ボット同士のやり取り](/hermes/docs/user-guide/messaging/feishu/#bot-to-bot-messaging) を参照してください |
+| `FEISHU_ALLOW_BOTS` | `none`（既定）/ `mentions` / `all` — ほかのボットからのメッセージを受け取ります。`feishu` プラグインのガイドにある [ボット同士のやり取り](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu#bot-to-bot-messaging) を参照してください |
 | `FEISHU_REQUIRE_MENTION` | `true`（既定）/ `false` — グループのメッセージでボットへの @メンションを必須にするか。チャットごとに `group_rules.<chat_id>.require_mention` で上書きできます。 |
 | `FEISHU_HOME_CHANNEL` | 定時実行の配信と通知に使う Feishu のチャット ID |
 | `FEISHU_HOME_CHANNEL_NAME` | Feishu の既定チャンネルの表示名。 |
@@ -499,7 +499,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `BLUEBUBBLES_HOME_CHANNEL` | 定時実行や通知の配信先になる電話番号やメールアドレス |
 | `BLUEBUBBLES_ALLOWED_USERS` | 許可する利用者をカンマ区切りで |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | すべての利用者を受け入れます（`true`/`false`） |
-| `QQ_APP_ID` | [q.qq.com](https://q.qq.com) で取得する QQ Bot の App ID |
+| `QQ_APP_ID` | QQ Bot プラグイン: [q.qq.com](https://q.qq.com) で取得する App ID（既定でインストールされる公式の `qqbot` プラグインが使います。[QQ Bot](/hermes/docs/user-guide/messaging/qqbot/) を参照してください） |
 | `QQ_CLIENT_SECRET` | [q.qq.com](https://q.qq.com) で取得する QQ Bot の App Secret |
 | `QQ_STT_API_KEY` | 外部の音声認識に切り替えるときの API キー（任意。QQ の組み込みの音声認識が何も返さないときに使います） |
 | `QQ_STT_BASE_URL` | 外部の音声認識のベース URL（任意） |
@@ -599,7 +599,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 
 ### Microsoft Graph（Teams の会議） {#microsoft-graph-teams-meetings}
 
-近く提供される Teams の会議の要約の仕組みが使う、Microsoft Graph の REST クライアント向けのアプリ専用の資格情報です。Azure のポータルでの手順と、必要になる API の権限は [Microsoft Graph のアプリケーションを登録する](/hermes/docs/guides/microsoft-graph-app-registration/) をご覧ください。
+Microsoft Graph の REST クライアント向けのアプリ専用の資格情報で、公式カタログのプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)（以前は `teams_pipeline` として同梱されていました）が読み取ります。どの変数も、先にプラグインをインストールしておかないと効きません（`hermes plugins install teams-pipeline --enable`）。Azure のポータルでの手順と、必要になる API の権限は [Microsoft Graph のアプリケーションを登録する](/hermes/docs/guides/microsoft-graph-app-registration/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
@@ -623,7 +623,7 @@ Graph のイベント（Teams の会議、カレンダー、チャットなど�
 
 ### Teams の会議の要約の配信 {#teams-meeting-summary-delivery}
 
-[`teams_pipeline` プラグイン](/hermes/docs/user-guide/messaging/msgraph-webhook/) を有効にしたときだけ使われます。`config.yaml` の `platforms.teams.extra` の下でも設定でき、両方あれば環境変数が優先されます。[Microsoft Teams → 会議の要約の配信](/hermes/docs/user-guide/messaging/teams/#meeting-summary-delivery-teams-meeting-pipeline) をご覧ください。
+公式カタログのプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) が読み取ります（インストールは `hermes plugins install teams-pipeline --enable` で行います）。プラグインが無ければ何の効果もありません。`config.yaml` の `platforms.teams.extra` の下でも設定でき、両方あれば環境変数が優先されます。[Microsoft Teams → 会議の要約の配信](/hermes/docs/user-guide/messaging/teams/#meeting-summary-delivery-teams-meeting-pipeline) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
@@ -798,7 +798,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_GATEWAY_BUSY_INPUT_MODE` | 処理中に入力が来たときのゲートウェイの既定の振る舞い: `queue`、`steer`、`interrupt`。有効なプロファイルでは `/busy` で上書きできます。 |
 | `HERMES_GATEWAY_BUSY_ACK_ENABLED` | エージェントが処理中に入力が来たとき、ゲートウェイが受け取りの合図（⚡/⏳/⏩）を送るか（既定: `true`）。`false` にするとこのメッセージだけを止められます。入力は従来どおり溜められ、向きを変え、割り込みます。黙るのはチャットへの返事だけです。`config.yaml` の `display.busy_ack_enabled` から引き継がれます。 |
 | `HERMES_GATEWAY_NO_SUPERVISE` | s6-overlay の Docker イメージの中で、`hermes gateway run` のときの自動の見守りをやめ、s6 より前の前面での動き方（自動の再起動なし、ゲートウェイがコンテナの主プロセス）にします。有効な値は `1`、`true`、`yes` です。CLI の `--no-supervise` と同じです。s6 のイメージの外では何も起きません。 |
-| `HERMES_GATEWAY_BOOTSTRAP_STATE` | s6-overlay の Docker イメージの中で、まっさらなボリュームでのゲートウェイの**最初の**状態を宣言します。空のボリュームには `gateway_state.json` が無いので、起動時の調停は `gateway-default` の枠を登録しつつ**止めたまま**にします（最後に記録された状態が `running` のときだけ自動で起動するためです）。これを `running` にすると、初回起動時の設定の処理が調停より*前*に `gateway_state.json` を用意するので、いちばん最初の起動からゲートウェイが立ち上がります。値は `running` という文字だけが効きます。初回だけのもので、すでにある `gateway_state.json` は決して上書きしないので、意図して止めたゲートウェイは再起動をまたいでも止まったままです。s6 のイメージの外では何も起きません。 |
+| `HERMES_GATEWAY_BOOTSTRAP_STATE` | s6-overlay の Docker イメージの中で、まっさらなボリュームでのゲートウェイの**最初の**状態を宣言します。空のボリュームには `gateway_state.json` が無いので、起動時の調停は `gateway-default` の枠を登録しつつ**止めたまま**にします（記録された実行の意図が `running` のときだけ自動で起動するためです）。これを `running` にすると、初回起動時の設定の処理が調停より*前*に `gateway_state.json` を用意するので、いちばん最初の起動からゲートウェイが立ち上がります。値は `running` という文字だけが効きます。初回だけのもので、すでにある `gateway_state.json` は決して上書きしないので、意図して止めたゲートウェイは再起動をまたいでも止まったままです。s6 のイメージの外では何も起きません。 |
 | `GATEWAY_RELAY_URL` | 試験中の中継のつなぎ役の WebSocket のベース URL。設定するとゲートウェイは汎用の `relay` アダプターを登録し、こちらからつなぎにいきます。`config.yaml` の `gateway.relay_url` と同じです。 |
 | `GATEWAY_RELAY_ID` | `hermes gateway enroll` か、管理された自動の登録で割り当てられる中継のゲートウェイの識別子。`gateway.relay_id` と同じです。 |
 | `GATEWAY_RELAY_SECRET` | WebSocket の認証に使う、ゲートウェイごとの中継の秘密。すでに設定してあれば、管理された自動の登録は行われません。`gateway.relay_secret` と同じです。 |
@@ -828,7 +828,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_INFERENCE_MODEL` | プロセス単位でモデル名を上書きします（そのセッションでは `config.yaml` より優先されます）。`-m`/`--model` でも指定できます。 |
 | `HERMES_YOLO_MODE` | `1` にすると、危ないコマンドの確認をとばします。`--yolo` と同じです。 |
 | `HERMES_ACCEPT_HOOKS` | `config.yaml` に書かれた未確認のシェルのフックを、端末での確認なしに自動で承認します。`--accept-hooks` や `hooks_auto_accept: true` と同じです。 |
-| `HERMES_IGNORE_USER_CONFIG` | `~/.hermes/config.yaml` を読まず、組み込みの既定値を使います（`.env` の資格情報は読みます）。`--ignore-user-config` と同じです。 |
+| `HERMES_IGNORE_USER_CONFIG` | `~/.hermes/config.yaml` を読まず、組み込みの既定値を使います（`.env` の資格情報は読みます）。`--ignore-user-config` と同じです。そのプロセスでは、設定を統合して読み込む処理はすべて既定値（と管理用の設定）を返します。`hermes` は設定に手を触れないコマンドだけを実行し、Hermes 自身による `config.yaml` への書き込みはエラーにして拒みます（`--safe-mode` もこの変数を設定します）。設定の移行は、通常どおり起動したときまで行われません。 |
 | `HERMES_IGNORE_RULES` | `AGENTS.md`、`SOUL.md`、`.cursorrules`、記憶、あらかじめ読み込むスキルの自動の差し込みをやめます。`--ignore-rules` と同じです。 |
 | `HERMES_SAFE_MODE` | 以前からある、プロセス内で効く切り分け用のスイッチです。そのプロセスでは、プラグインの探索、MCP サーバーの読み込み、シェルのフックの登録をとばします。`hermes chat --safe-mode` はもうこの変数を設定しません。代わりにゲートウェイが安全側の方針をセッションに固定し、隔離したワーカーで実行します。そのため、動いているデーモンの環境が書き換わることはありません。 |
 | `HERMES_TOOL_PROGRESS` | config-v12 を下限にして以降は使えません。この変数は無視されます。`config.yaml` の `display.tool_progress` を使ってください。 |
@@ -873,7 +873,6 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_OAUTH_TRACE` | `1` にすると、OAuth のトークンの交換と更新の試みを記録します。伏せ字にした時間の情報も含みます。 |
 | `HERMES_AGENT_HELP_GUIDANCE` | 独自の運用向けに、システムプロンプトへ案内の文章を追記します。 |
 | `HERMES_AGENT_LOGO` | CLI の起動時に出る ASCII のロゴを差し替えます。 |
-| `DELEGATION_MAX_CONCURRENT_CHILDREN` | `delegate_task` のひとまとまりで、並行して動かすサブエージェントの上限（既定: `3`。下限は 1 で、上限はありません）。`config.yaml` の `delegation.max_concurrent_children` でも設定でき、そちらが優先されます。 |
 
 ### HERMES_WRITE_SAFE_ROOT {#hermes_write_safe_root}
 

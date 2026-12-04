@@ -2,7 +2,7 @@
 title: "Microsoft Graph のアプリケーションを登録する"
 description: "Teams 会議パイプラインを動かすためのアプリ登録を、Azure ポータルで作る手順"
 upstream_path: guides/microsoft-graph-app-registration.md
-upstream_blob: 0edcd914902ce5611707e6c5fbcd2f8a562e95e3
+upstream_blob: b11b6d8cb7ff1c7e0b19e62e93824668217d3c33
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/microsoft-graph-app-registration
 ---
@@ -141,20 +141,14 @@ chmod 600 ~/.hermes/.env
 
 ## 手順 6: トークンの取得を確かめる {#step-6-verify-the-token-flow}
 
-Hermes には Graph 認証のスモークテストが同梱されています。Hermes をインストールした場所から実行してください。
+Graph 認証のスモークテストは、公式のカタログプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) に同梱されています。このプラグインをインストールしてから、トークンを強制的に取得させます。
 
-```python
-python -c "
-import asyncio
-from plugins.teams_pipeline.graph_auth import MicrosoftGraphTokenProvider
-provider = MicrosoftGraphTokenProvider.from_env()
-token = asyncio.run(provider.get_access_token())
-print('Token acquired, length:', len(token))
-print(provider.inspect_token_health())
-"
+```bash
+hermes plugins install teams-pipeline --enable
+hermes teams-pipeline token-health --force-refresh
 ```
 
-うまくいくと、長いトークン文字列と、`cached: True` および 3600 前後の `expires_in_seconds` を含むヘルス情報の辞書が表示されます。失敗した場合は Azure のエラーコードを含む `MicrosoftGraphTokenError` が出ます。よくあるものは次のとおりです。
+うまくいくと、`last_refresh_succeeded: true`、`access_token_length`、3600 前後の `expires_in_seconds` を含む JSON 形式のヘルス情報が表示されます。失敗した場合は `last_refresh_succeeded` が `false` になり、`refresh_error` に Azure のエラーコードが入ります。よくあるものは次のとおりです。
 
 | Azure のエラー | 意味 | 対処 |
 |-------------|---------|-----|
@@ -177,8 +171,8 @@ Azure のクライアントシークレットには、動かしようのない�
 
 認証情報の確認が通ったら、次に進んでください。
 
-- **Webhook リスナーの設定** — Graph の変更通知を受け取る `msgraph_webhook` ゲートウェイプラットフォームを立ち上げます。
-- **パイプラインの設定** — Teams 会議パイプラインのランタイムと運用者向け CLI を設定します。
-- **送信側の配信** — 要約を Teams のチャネルかチャットに戻す経路をつなぎます。
+- **Webhook リスナーの設定** — Graph の変更通知を受け取る `msgraph_webhook` ゲートウェイプラットフォームを立ち上げます: [Microsoft Graph Webhook リスナー](/hermes/docs/user-guide/messaging/msgraph-webhook/)。
+- **パイプラインの設定** — `teams-pipeline` プラグインをインストールし、会議パイプラインと運用者向け CLI を設定します: [Teams 会議](/hermes/docs/user-guide/messaging/teams-meetings/)。
+- **送信側の配信** — 要約を Teams のチャネルかチャットに戻す経路をつなぎます: [Microsoft Teams → 会議の要約の配信](/hermes/docs/user-guide/messaging/teams/#meeting-summary-delivery-teams-meeting-pipeline)。
 
-これらのページは、対応するランタイムを追加する PR と合わせて公開されます。ここで扱った認証情報の設定はそれ自体で完結しているので、先に済ませておいても問題ありません。
+ここで扱った認証情報の設定はそれ自体で完結しているので、先に済ませておいても問題ありません。

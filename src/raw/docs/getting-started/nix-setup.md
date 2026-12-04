@@ -2,7 +2,7 @@
 title: "Nix と NixOS のセットアップ"
 description: "Nix で Hermes Agent をインストールして動かす方法。手軽な `nix run` から、コンテナモードまで備えた完全に宣言的な NixOS モジュールまで"
 upstream_path: getting-started/nix-setup.md
-upstream_blob: c10cd2d252cee2e2dfc7f022b6be5a72be8070c3
+upstream_blob: 366a10354b6e478c389bf0f2c42b529248c11147
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup
 ---
@@ -371,7 +371,7 @@ Nix 利用者がよく変えたい項目をまとめた早見表です。
 | 作業ディレクトリにプロジェクトの前提を置く | `documents."AGENTS.md"` | `./documents/AGENTS.md` |
 | デスクトップアプリやダッシュボード用のバックエンドを動かす | `backend.mode` | `"serve"` または `"dashboard"` |
 | MCP のツールサーバーを追加する | `mcpServers.<name>` | [MCP サーバー](#mcp-servers)を参照 |
-| パッケージに入っていない追加機能を足す | `extraDependencyGroups` | `[ "google-meet" ]` |
+| パッケージに入っていない追加機能を足す | `extraDependencyGroups` | `[ "mistral" ]` |
 | ホストのディレクトリをコンテナへマウントする | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
 | コンテナから GPU を使えるようにする | `container.extraOptions` | `[ "--gpus" "all" ]` |
 | Docker ではなく Podman を使う | `container.backend` | `"podman"` |
@@ -755,7 +755,7 @@ launchctl kickstart -k gui/$(id -u)/org.nix-community.home.hermes-agent
 - **公開アドレス。** プロキシやトンネルを通して独自の `https://` ホスト名でアクセスしていたバックエンドは、そのアドレスを `HERMES_DASHBOARD_PUBLIC_URL` か `settings.dashboard.public_url` に持っています。Webapp はどちらも読みません。サインインのコールバックは `webapp.public_url` をもとに組み立てます。`settings.webapp.public_url` が未設定なら、バックエンドが実際に使っていたアドレスを設定してください。次の順に見ていき、最初に見つかった `http://` か `https://` の URL がそれです（空の値や形式の正しくない値は飛ばします）。まず `HERMES_DASHBOARD_PUBLIC_URL`（`environment` か `environmentFiles` で指定したもので、モジュールが Hermes のホームの `.env` に書き込みます）、次に `settings.dashboard.public_url` です。`settings.dashboard.trusted_proxies` は、もともと Webapp にも適用されます。
 
 - **サインイン。** バックエンドで使っていたサインインの設定は、`environmentFiles`（`HERMES_DASHBOARD_BASIC_AUTH_*`、`HERMES_DASHBOARD_OAUTH_CLIENT_ID`、`HERMES_DASHBOARD_OIDC_*`）か `settings.dashboard` にそのまま残してください。Webapp は同じプロバイダーでサインインします。ループバック以外の `host` では、そのどれかが必要です。
-- **アドレス。** `settings.webapp.host` に指定できるのは `127.0.0.1`、`::1`、`localhost`、`0.0.0.0`、`::`、またはこのマシンの IP アドレスのどれかひとつで、ホスト名は使えません。名前（Tailscale の MagicDNS 名など）にバインドしていたバックエンドは、その名前の IP アドレスに置き換えます。`settings.webapp` には `backend.waitFor` や `backend.interfaceName` に相当するものがないので、ゲートウェイの起動時にそのアドレスが使える状態になっている必要があります。
+- **アドレス。** `settings.webapp.host` に指定できるのは `127.0.0.1`、`::1`、`localhost`、`0.0.0.0`、`::`、またはこのマシンの IP アドレスのどれかひとつで、ホスト名は使えません。名前（Tailscale の MagicDNS 名など）にバインドしていたバックエンドは、その名前の IP アドレスに置き換えます。`settings.webapp` には `backend.waitFor` や `backend.interfaceName` に相当するものがありません。ゲートウェイのサービスは、そのアドレスがネットワークインターフェースに割り当てられるまで最大 20 秒待ちます。それでも割り当てられなければ、次に再起動するまで Webapp なしで動き続けます。
 - **デスクトップ。** `backend.mode = "none"` にすると、`programs.hermes-agent.desktop` のラッパーはアプリをバックエンドに向けなくなり（`HERMES_DESKTOP_REMOTE_URL`）、`backend.sessionTokenFile` も効かなくなります。アプリは代わりに、このマシンのゲートウェイにつなぎます。
 
 [移行後にクライアント側で変わること](/hermes/docs/user-guide/features/web-dashboard/#after-the-move)も参照してください。
@@ -879,15 +879,15 @@ services.hermes-agent.extraPythonPackages = [
 ];
 ```
 
-そのパッケージの `site-packages` が、hermes のラッパーで PYTHONPATH に追加されます。セッションの開始時に `importlib.metadata` がエントリーポイントを見つけます。
+そのパッケージと、それが依存する Python パッケージは、封じた venv に加わります。そのため Hermes はどの方法で起動してもそれらを import でき、`hermes plugins enable` もそれらを必要とするプラグインを受け入れます。セッションの開始時に `importlib.metadata` がエントリーポイントを見つけます。venv にすでにあるディストリビューションを含むパッケージを指定すると、ビルドが失敗します。その場合は、そのパッケージを `extraPythonPackages` から外してください。
 
 ### 追加の依存グループ（`extraDependencyGroups`） {#optional-dependency-groups-extradependencygroups}
 
 hermes-agent の `pyproject.toml` に宣言されている追加機能を使うには、`extraDependencyGroups` を指定して、ビルド時に封じた venv へ含めます。選んだパッケージにまだ入っていない追加機能では、これが必須です。Nix では読み取り専用のストアに実行時インストールができないからです。
 
 ```nix
-# Add Google Meet support on top of what the package ships
-services.hermes-agent.extraDependencyGroups = [ "google-meet" ];
+# Add the Mistral SDK on top of what the package ships
+services.hermes-agent.extraDependencyGroups = [ "mistral" ];
 ```
 
 `extraDependencyGroups` と `extraPythonPackages` は、選んだパッケージにもともと入っているグループに**付け足す**もので、置き換えることはありません。`default` パッケージには、`messaging`、`voice`、`exa` をはじめ、下の表にあるグループがすでに入っているので、それらを指定しても何も変わりません。`pkgs.hermes-agent.override { extraDependencyGroups = [ ... ]; }` でも同じです。ビルドを小さくしたいときは、小さいパッケージから始めてください。`package = inputs.hermes-agent.packages.${system}.minimal;`（または `#messaging`）を使うか、`.override { defaultDependencyGroups = [ ]; }` で入っているグループを外し、欲しいものだけを並べます。
@@ -900,7 +900,6 @@ services.hermes-agent.extraDependencyGroups = [ "google-meet" ];
 |-------|-----------------|
 | `messaging` | Discord、Telegram、Slack |
 | `matrix` | Matrix / Element（暗号化に対応した mautrix。Linux のみ） |
-| `dingtalk` | DingTalk |
 | `feishu` | Feishu / Lark |
 | `voice` | 手元での音声認識（faster-whisper） |
 | `edge-tts` | Edge TTS のプロバイダー |
@@ -915,6 +914,8 @@ services.hermes-agent.extraDependencyGroups = [ "google-meet" ];
 | `fal` | FAL の画像生成 |
 
 Hermes のツリーではなく[プラグインカタログ](/hermes/docs/user-guide/features/plugins/)にある記憶プロバイダー（たとえば Hindsight）は、追加機能ではありません。ほかのカタログのプラグインと同じく `hermes plugins install hindsight` でインストールするか、プラグインのソースツリーを指す [`extraPlugins`](#directory-plugins-extraplugins) で宣言的に入れてください。
+
+Google Meet も同じです。`google-meet` という追加機能はもうないので、`extraDependencyGroups` から外してください。Meet への対応は、カタログのプラグイン [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) が担っています。このプラグインは、必要な Python の依存関係（Playwright、`websockets`）を自分で持ち込みます。ただし Nix では、プラグインのソースだけではそれらが入りません。プラグインは [`extraPlugins`](#directory-plugins-extraplugins) で、Playwright は `extraPythonPackages` で追加してください（`websockets` は Hermes にもともと入っています）。たとえば `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];` のように書きます。
 
 追加機能を個別に設定する代わりに、ビルド済みの `#messaging` や `#full` の flake パッケージを使うこともできます（[クイックスタート](#quick-start-any-nix-user)を参照）。
 
@@ -950,7 +951,7 @@ services.hermes-agent = {
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # Then:
     #   pkgs.hermes-agent.override { extraPythonPackages = [...]; }
-    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "google-meet" ]; }
+    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "mistral" ]; }
     # Both add to the groups the default package ships. To drop those:
     #   pkgs.hermes-agent.override { defaultDependencyGroups = [ ]; }
   };
@@ -1119,8 +1120,8 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `extraArgs` | `listOf str` | `[]` | `hermes gateway` に渡す追加の引数 |
 | `extraPackages` | `listOf package` | `[]` | エージェントが使える追加パッケージ。hermes ユーザーのプロファイルに入るので、ターミナルのコマンド、スキル、cron ジョブのどこからでも見えます |
 | `extraPlugins` | `listOf package` | `[]` | `$HERMES_HOME/plugins/` へシンボリックリンクするディレクトリ型プラグインのパッケージ。それぞれ `plugin.yaml` を含む必要があります |
-| `extraPythonPackages` | `listOf package` | `[]` | エントリーポイント型プラグインの検出のため PYTHONPATH に追加する Python パッケージ。選んだパッケージの `python.pkgs` を使ってください |
-| `extraDependencyGroups` | `listOf str` | `[]` | `package` にもともと入っているグループに付け足す pyproject.toml の追加機能（たとえば `["google-meet"]`）。uv が解決するので衝突しません |
+| `extraPythonPackages` | `listOf package` | `[]` | エントリーポイント型プラグインの検出のため、封じた venv に追加する Python パッケージ。選んだパッケージの `python.pkgs` を使ってください |
+| `extraDependencyGroups` | `listOf str` | `[]` | `package` にもともと入っているグループに付け足す pyproject.toml の追加機能（たとえば `["mistral"]`）。uv が解決するので衝突しません |
 | `restart` | `str` | `"always"` | systemd の `Restart=` の方針。macOS では使われません。 |
 | `restartSec` | `int` | `5` | systemd の `RestartSec=` の値。macOS では使われません。 |
 

@@ -2,7 +2,7 @@
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: 49d01eabbc844f52d31fda378a10dcb8a78c71bd
+upstream_blob: dfb32c6ed141b4d2123bd84757d23bb9665ea8dd
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -11,7 +11,7 @@ sources:
 
 このページでは、Hermes の組み込みツールをツールセットごとに説明します。何が使えるかは、動かしている環境、資格情報、有効にしているツールセットによって変わります。
 
-**ざっくりした数（現在の登録内容）:** 約 85 個のツールがあります。内訳は、ブラウザ 4 個（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、ファイル操作 4 個、ターミナル 2 個（`terminal`、`process_manage`）、デスクトップ GUI 用の 11 個（`read_terminal`、`close_terminal`、`desktop_preview`、`drive_preview`、`annotate_preview`、`read_window_below`、`focus_pane`、`react_to_message`、`gui_tour`、`show_tip`、`set_theme` — デスクトップアプリのセッション限定）、ウェブ 2 個、Feishu 5 個、かんばん 14 個（かんばんのディスパッチャーがエージェントを起動したときに登録されます）、プロジェクト 1 個（`desktop_project`。デスクトップ / GUI のセッション向け）、Discord 2 個、動画 3 個（`video_generate`、`xai_video_edit`、`xai_video_extend`）、そして単体のツールがいくつか（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`、`x_search`）です。
+**ざっくりした数（現在の登録内容）:** 約 85 個のツールがあります。内訳は、ブラウザ 4 個（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、ファイル操作 4 個、ターミナル 2 個（`terminal`、`process_manage`）、デスクトップ GUI 用の 11 個（`read_terminal`、`close_terminal`、`desktop_preview`、`drive_preview`、`annotate_preview`、`read_window_below`、`focus_pane`、`react_to_message`、`gui_tour`、`show_tip`、`set_theme` — デスクトップアプリのセッション限定）、ウェブ 2 個、かんばん 14 個（かんばんのディスパッチャーがエージェントを起動したときに登録されます）、プロジェクト 1 個（`desktop_project`。デスクトップ / GUI のセッション向け）、Discord 2 個、動画 3 個（`video_generate`、`xai_video_edit`、`xai_video_extend`）、そして単体のツールがいくつか（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`、`x_search`）です。
 
 :::tip MCP ツール
 Hermes は組み込みツールに加えて、MCP サーバーからツールを動的に読み込めます。MCP のツールは `mcp__<server>__` という接頭辞付きで現れます（たとえば `github` という MCP サーバーなら `mcp__github__create_issue`）。設定方法は [MCP 連携](/hermes/docs/user-guide/features/mcp/) をご覧ください。
@@ -54,7 +54,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `manage_connections` | 管理されたコネクター向けの操作: `display`（デスクトップアプリ専用。ホストされているすべてのコネクターを、よく使われるアプリから順に並べたカードを表示し、アプリをクリックするとそのサインインが始まります。`connectors` に slug を渡すと、それらが「おすすめ」として先頭に固定されます。利用者が Continue を押すか 300 秒たつまで待ち、`connected`、`newly_connected`、`suggested` の slug を返します。締め切りで終わったときは `timed_out: true` が加わります。ほかの画面では `status` の一覧を返し、デスクトップアプリかポータルから接続するよう利用者に伝えます）、`status`（コネクターごとに `accounts` を一覧します。名前、表示名、状態、有効かどうか）、`connect`、`reconnect`（つながっていないものだけ直します。`force: true` なら動いているものも入れ直します）、`rename`。connect や reconnect の対象にはアカウント名を付けられます（`{"name": "gmail", "alias": "work"}`）。新しい名前で connect するとアカウントがもう 1 つ増え、名前を付けて reconnect するとそのアカウントだけを直し、何も消しません。`rename` が受け取る対象は 1 つで、`{"name": "gmail", "alias": "work", "to": "office"}` の形です。`alias` には、名前の無いアカウントのアプリ側の表示名も指定できます。MCP 向けの操作は `mcp: true` の対象だけで、カタログの項目を `install`、無効にしてある設定済みサーバーを `enable`、`authorize`（OAuth）です。デスクトップアプリ、ターミナル UI、従来の CLI では、どの操作でもカードが出て、対象がつながるか、飛ばされるか、300 秒の締め切りが来るまで待ちます。結果には対象が `connected`、`skipped`、`not_connected` のいずれかで並び、リンクは付きません。MCP の `install` は、その項目の設定値をカードで集め、OAuth があればカードから実行し（リンクは利用者が開きます。勝手には開きません）、サーバーがトークンを受け付けた時点で設定・トークン・値をまとめて保存します。つながった MCP の対象には `tools`（登録された名前）と `tools_listing` が付き、そのツールは同じターンのうちに `tool_describe`/`tool_call` から呼べます。`discovery_error` が付いた対象は認可はできているものの、ツールの一覧を取れなかった状態です。もう一度 `install` か `authorize` を呼べば、あらためて同意を求めずに一覧の取得だけをやり直せます。カードが出ない画面（メッセージングや台本からの実行）では、管理されたコネクターはアプリごとに `connect_url` を返し、利用者がそれを開きます。MCP の対象はその場で実行され、`authorize` と OAuth を伴う `install` は認可用の URL を返し、それ以外の install と `enable` は結果を報告し、資格情報が足りなければ設定すべき変数名を添えて `failed` で返ります。アカウントの接続解除、削除、権限の取り消しはできません。これらは利用者が行います。 | — |
+| `manage_connections` | 管理されたコネクター向けの操作: `display`（デスクトップアプリ専用。ホストされているすべてのコネクターを、よく使われるアプリから順に並べたカードを表示し、アプリをクリックするとそのサインインが始まります。`connectors` に slug を渡すと、それらが「おすすめ」として先頭に固定されます。利用者が Continue を押すか 300 秒たつまで待ち、`connected`、`newly_connected`、`suggested` の slug を返します。締め切りで終わったときは `timed_out: true` が加わります。ほかの画面では `status` の一覧を返し、デスクトップアプリかポータルから接続するよう利用者に伝えます）、`status`（コネクターごとに `accounts` を一覧します。名前、表示名、状態、有効かどうか）、`connect`、`reconnect`（つながっていないものだけ直します。`force: true` なら動いているものも入れ直します）、`rename`。connect や reconnect の対象にはアカウント名を付けられます（`{"name": "gmail", "alias": "work"}`）。新しい名前で connect するとアカウントがもう 1 つ増え、名前を付けて reconnect するとそのアカウントだけを直し、何も消しません。`rename` が受け取る対象は 1 つで、`{"name": "gmail", "alias": "work", "to": "office"}` の形です。`alias` には、名前の無いアカウントのアプリ側の表示名も指定できます。MCP 向けの操作は、すでに `mcp_servers` にある `mcp: true` の対象だけで、無効にしてある設定済みサーバーを `enable`、`authorize`（OAuth）です。新しいサーバーは `hermes mcp add` で追加します。廃止された `install` 操作を呼ぶと、そのことを伝えるエラーが返ります。デスクトップアプリ、ターミナル UI、従来の CLI では、どの操作でもカードが出て、対象がつながるか、飛ばされるか、300 秒の締め切りが来るまで待ちます。結果には対象が `connected`、`skipped`、`not_connected` のいずれかで並び、リンクは付きません。つながった MCP の対象には `tools`（登録された名前）と `tools_listing` が付き、そのツールは同じターンのうちに `tool_describe`/`tool_call` から呼べます。`discovery_error` が付いた対象は認可はできているものの、ツールの一覧を取れなかった状態です。もう一度 `enable` か `authorize` を呼べば、あらためて同意を求めずに一覧の取得だけをやり直せます。カードが出ない画面（メッセージングや台本からの実行）では、管理されたコネクターはアプリごとに `connect_url` を返し、利用者がそれを開きます。MCP の対象はその場で実行され、`authorize` は認可用の URL を返し、`enable` は結果を報告します。アカウントの接続解除、削除、権限の取り消しはできません。これらは利用者が行います。 | — |
 
 1 回の呼び出しの締め切りは 5 分で、呼び出しが始まった時点でバックエンドが決めます。
 チャットを開き直しても、デスクトップを再起動しても延びません。このツールが現れるのは、
@@ -77,26 +77,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `delegate_task` | 切り離した文脈でサブエージェントを起動します。それぞれが自分の会話、ターミナルのセッション、ツールセットを持ち、戻ってくるのは最後の要約だけです。ひとつの仕事なら 'goal'、並列でまとめて走らせるなら 'tasks' を渡します（上限や入れ子の規則は… | — |
-
-## `feishu_doc` ツールセット {#feishudoc-toolset}
-
-Feishu の文書コメントに自動で返信する処理（`gateway/platforms/feishu_comment.py`）専用です。`hermes-cli` や通常の Feishu チャット用アダプターには出てきません。
-
-| ツール | 説明 | 必要な環境 |
-|------|-------------|----------------------|
-| `feishu_doc_read` | file_type とトークンを指定して、Feishu / Lark の文書（Docx、Doc、Sheet）の本文を丸ごと読みます。 | Feishu アプリの資格情報 |
-
-## `feishu_drive` ツールセット {#feishudrive-toolset}
-
-Feishu の文書コメント処理専用です。ドライブ上のファイルに対するコメントの読み書きを担当します。
-
-| ツール | 説明 | 必要な環境 |
-|------|-------------|----------------------|
-| `feishu_drive_add_comment` | Feishu / Lark の文書やファイルに、最上位のコメントを付けます。 | Feishu アプリの資格情報 |
-| `feishu_drive_list_comments` | Feishu / Lark のファイルに付いた文書全体へのコメントを、新しい順に並べます。 | Feishu アプリの資格情報 |
-| `feishu_drive_list_comment_replies` | Feishu のコメントスレッド（文書全体または選択範囲）への返信を一覧にします。 | Feishu アプリの資格情報 |
-| `feishu_drive_reply_comment` | Feishu のコメントスレッドに返信します。`@` によるメンションも付けられます。 | Feishu アプリの資格情報 |
+| `delegate_task` | 切り離されたサブエージェントを起動します。それぞれが自分の会話、ターミナルのセッション、ツールセットを持ち、戻ってくるのは最後の要約だけです。`tasks` にはサブエージェントごとに 1 項目ずつ渡します。`action` を使うと、子の一覧表示、軌道修正、停止、続行ができます。 | — |
 
 ## `file` ツールセット {#file-toolset}
 
@@ -123,6 +104,8 @@ Feishu の文書コメント処理専用です。ドライブ上のファイル�
 **Spotify のツール**（`spotify_playback`、`spotify_devices`、`spotify_queue`、`spotify_search`、`spotify_playlists`、`spotify_albums`、`spotify_library`、ツールセット `spotify`）は組み込みではなくなりました。カタログにある `spotify` プラグインから提供されます（`hermes plugins install spotify` で入れてから、`hermes spotify login` を実行します）。[Spotify](/hermes/docs/user-guide/features/spotify/) をご覧ください。
 
 **Yuanbao のツール**（`yb_query_group_info`、`yb_query_group_members`、`yb_send_dm`、`yb_search_sticker`、`yb_send_sticker`、ツールセット `yuanbao`）は組み込みではなくなりました。Hermes Labs の `yuanbao` プラグイン（`hermes plugins install yuanbao` で入れます）から提供されます。[Yuanbao](/hermes/docs/user-guide/messaging/yuanbao/) をご覧ください。
+
+**Feishu / Lark のツール**（`feishu_doc_read`、`feishu_drive_list_comments`、`feishu_drive_list_comment_replies`、`feishu_drive_reply_comment`、`feishu_drive_add_comment`、ツールセット `feishu_doc` / `feishu_drive`）は組み込みではなくなりました。公式の `feishu` プラグイン（`hermes plugins install feishu` で入れます。すでに Feishu を使っていたプロファイルには、アップグレード時に自動で入ります）から提供され、Feishu の App ID と App Secret を設定して初めてモデルに提示されます。[Feishu / Lark](/hermes/docs/user-guide/messaging/feishu/) をご覧ください。
 :::
 
 ## `image_gen` ツールセット {#imagegen-toolset}
@@ -158,7 +141,7 @@ Feishu の文書コメント処理専用です。ドライブ上のファイル�
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `desktop_project` | プロジェクトに関する 3 つの操作を、ひとつの action で扱います。`create` はデスクトップのプロジェクト（名前を付けた作業場）を作り、このチャットをそこへ移します。`path` を渡せばリポジトリやフォルダーにひも付けられます。`list` はデスクトップのプロジェクトと、どれがいま有効かを表示します。`switch` は既存のプロジェクト（名前、slug、id のいずれかで指定）へこのチャットを移し、セッションの作業場所をそのプロジェクトの主フォルダーへ移します。 | — |
+| `desktop_project` | プロジェクトに関する 3 つの操作を、ひとつの action で扱います。`create` はデスクトップのプロジェクト（名前を付けた作業場）を作ります。`path` を渡せばリポジトリやフォルダーにひも付けられます。チャットはその場に残り、有効なプロジェクトも変わりません。`list` はデスクトップのプロジェクトと、このチャットがどれに属しているか（CLI やメッセージングからの呼び出しでは、有効なプロジェクト）を表示します。`switch` は既存のプロジェクト（名前、slug、id のいずれかで指定）へこのチャットを移し、セッションの作業場所をそのプロジェクトの主フォルダーへ移します。デスクトップや TUI のチャットでは、この移動はターンが終わった時点で反映されます（`moved: "pending"`）。移動できないチャットには理由とともに `moved: false` が返り、代わりに有効なプロジェクトが切り替わります。 | — |
 
 ## `memory` ツールセット {#memory-toolset}
 

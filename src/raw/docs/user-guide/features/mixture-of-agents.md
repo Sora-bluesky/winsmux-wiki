@@ -2,7 +2,7 @@
 title: "Mixture of Agents"
 description: "名前を付けた MoA プリセットを作り、Mixture of Agents プロバイダーの選べるモデルとして表示します"
 upstream_path: user-guide/features/mixture-of-agents.md
-upstream_blob: 18abd47e9e10e883e10e54d9755308d917af6e72
+upstream_blob: 8b26b3b82a9da9fbb29cd23a2839ed60fe1aabd7
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mixture-of-agents
 ---
@@ -86,7 +86,7 @@ moa:
     default:
       reference_models:
         - provider: openai-codex
-          model: gpt-5.5
+          model: gpt-6.1-sol
         - provider: openrouter
           model: deepseek/deepseek-v4-pro
       aggregator:
@@ -103,9 +103,13 @@ moa:
 
 既定のプリセットの中身です。
 
-- 参照モデル: `openai-codex:gpt-5.5`
+- 参照モデル: `openai-codex:gpt-6.1-sol`（ChatGPT の Free / Go プランでは `gpt-6-luna`）
 - 参照モデル: `openrouter:deepseek/deepseek-v4-pro`
 - 集約役（実際に動くモデル）: `openrouter:anthropic/claude-opus-4.8`
+
+Codex の助言役は、ChatGPT のサインインで使う Codex から `gpt-5.5` が外されるまで、このモデルでした。保存済みのプリセットに
+`openai-codex:gpt-5.5` が残っている場合は、次に設定の移行を行ったとき（`hermes update`
+または `hermes config migrate`）に `gpt-6.1-sol` へ置き換わります。ほかの枠はそのまま変わりません。
 
 ### 助言側の出力 {#advisor-output}
 

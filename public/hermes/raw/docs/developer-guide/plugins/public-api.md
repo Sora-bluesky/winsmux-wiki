@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインの公開 API"
 description: "プラグインが import してよい Hermes のモジュールと名前の一覧です。それ以外の Hermes の import には hermes plugins validate が警告を出します"
 upstream_path: developer-guide/plugins/public-api.md
-upstream_blob: 6ff31a4457a42822a656731f7e7df02462769f01
+upstream_blob: a269e2b37ae55c25479101c66dcc8501984d9ca5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/public-api
 ---
@@ -29,10 +29,12 @@ sources:
 | `agent.browser_provider` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `agent.context_engine` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `agent.credential_pool` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `agent.credential_pool_plugin` | `external_process_pool_key` | developer-guide / plugins のドキュメント |
 | `agent.delegation_backends` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `agent.delegation_provider` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `hermes_cli.auth_model_picker` | `prompt_model_selection` | developer-guide / plugins のドキュメント |
 | `hermes_cli.auth` | `resolve_external_process_provider_credentials` | developer-guide / plugins のドキュメント |
+| `hermes_cli.auth_zai_kimi` | `detect_cached_zai_base_url` | developer-guide / plugins のドキュメント |
 | `hermes_cli.model_setup` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `agent.image_gen_provider` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `agent.memory_manager` | モジュール全体 | developer-guide / plugins のドキュメント |
@@ -96,6 +98,7 @@ sources:
 | `hermes_state_registry` | `acquire` | developer-guide / plugins のドキュメント |
 | `hermes_state_registry` | `release` | developer-guide / plugins のドキュメント |
 | `hermes_state_registry` | `release_or_close` | developer-guide / plugins のドキュメント |
+| `hermes_time` | `deadline_clock` | developer-guide / plugins のドキュメント |
 | `plugins.plugin_storage` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `plugins.plugin_utils` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `pm` | モジュール全体 | developer-guide / plugins のドキュメント |
@@ -139,6 +142,7 @@ sources:
 | `agent.runtime_cwd` | `resolve_agent_cwd` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
 | `agent.usage_pricing` | `CostResult` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
 | `hermes_cli.auth_constants` | `AuthError` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
+| `plugins.memory.config_schema` | モジュール全体 | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
 | `tools.environments.base` | `BaseEnvironment` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
 | `tools.environments` | `BaseEnvironment` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
 | `utils` | `atomic_json_write` | memory-provider / model-provider / terminal-environment の各プラグインページの本文（tools.environments:BaseEnvironment は、パッケージの `__all__` による再エクスポートです） |
@@ -147,6 +151,7 @@ sources:
 | `tools.approval` | `resolve_gateway_approval` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `tools.approval` | `resolve_gateway_approval_card` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `approval_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
+| `gateway.approval_actor` | `approval_is_list_only` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `refusal_text` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `slash_confirm_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `clarify_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
@@ -198,7 +203,10 @@ sources:
 | `hermes_yaml` | `safe_dump` | plugins/index.md § ファイルパスの確認と YAML の読み込みには Hermes 自身のヘルパーを使う |
 | `hermes_cli.urllib_security` | `open_credentialed_url` | plugins/index.md § 認証情報付きの HTTP リクエストを、リダイレクトで漏らさずに送る |
 | `agent.retry_utils` | `parse_retry_after_seconds` | plugins/index.md § Retry-After ヘッダーを Hermes と同じ方法で読み取る |
+| `agent.aux_accounting` | `main_endpoint_pricing_key` | plugins/index.md § メインエンドポイントへの呼び出しの料金を、Hermes と同じキーで計算する |
 | `hermes_cli.version_info` | `hermes_user_agent` | plugins/index.md § Hermes の User-Agent ヘッダーを送る |
+| `hermes_cli.auth_xai` | `resolve_xai_http_credentials` | plugins/index.md § Hermes が解決した認証情報で xAI を呼び出す |
+| `hermes_cli.auth_xai` | `has_xai_credentials` | plugins/index.md § Hermes が解決した認証情報で xAI を呼び出す |
 | `hermes_cli.chat_launch` | `hermes_command` | user-guide/features/plugins.md § 独自のチャットクライアントを持つプラグイン |
 | `hermes_cli.chat_launch` | `print_exit_summary` | user-guide/features/plugins.md § 独自のチャットクライアントを持つプラグイン |
 | `hermes_cli.gateway_chat` | `shell_client_env` | user-guide/features/plugins.md § 独自のチャットクライアントを持つプラグイン |
@@ -225,3 +233,5 @@ sources:
 | `hermes_cli.auth` | `resolve_nous_access_token` | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
 | `hermes_cli.config_providers` | `get_custom_provider_tls_settings` | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
 | `tools.schema_sanitizer` | `normalize_type_array` | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
+| `hermes_cli.config_effective` | `load_root_config` | plugins/index.md § ルートの Hermes ホームの設定を読み取る |
+| `hermes_cli.config_effective` | `RootConfigUnavailable` | plugins/index.md § ルートの Hermes ホームの設定を読み取る |

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールセット一覧"
 description: "Hermes の中核・複合・プラットフォーム・動的の各ツールセットをまとめた一覧です。"
 upstream_path: reference/toolsets-reference.md
-upstream_blob: e139fde28b0c3ed3994a45e91a3cb4a5c8dee325
+upstream_blob: ebcdcd353f618d0c49cbd3ba7bdb42a20660032e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/toolsets-reference
 ---
@@ -59,15 +59,13 @@ hermes tools                            # curses UI to enable/disable per platfo
 | `browser` | `browser_cdp`, `browser_dialog`, `browser_exec`, `browser_vault` | ブラウザ操作の中核です。`browser_exec` は、あらかじめ import されたヘルパーを使う Python を実行してブラウザを操作します（`terminal` も持っているセッションにだけ提供されます）。`browser_cdp`、`browser_dialog`、`browser_vault` は同じブラウザのセッションに対して働きます。`browser_vault` は、認証情報を入れる画面のためにブラウザと一緒に付いてきます。既定では、ツール検索の後ろに回して必要になるまで読み込みません。ブラウザ操作を止めたいときは、このツールセットを無効にします。ちょっと調べたいときは `web`／`search` のまとまりの担当で、`web_search` はここにあえて入れていません。`disabled_toolsets: [browser]` にしても取り上げられないようにするためです（#64503）。 |
 | `clarify` | `clarify` | エージェントがはっきりさせたいことがあるとき、利用者に問いかけます。 |
 | `code_execution` | `execute_code` | Hermes のツールをプログラムから呼ぶ Python スクリプトを実行します。 |
-| `connections` | `manage_connections` | 利用者をアプリにつなぎます。対象は、Nous のゲートウェイを通して管理されるコネクターのアカウントと、カタログにある手元の MCP サーバーです。アプリの 2 つ目の名前付きアカウントを加えたり、アカウントの名前を変えたりもできます。デスクトップでは、どの操作も利用者が決着をつけるまで待つカードとして出ます。デスクトップ以外では、管理されたアカウントの操作がアプリごとの接続用リンクを返します。 |
+| `connections` | `manage_connections` | 利用者をアプリにつなぎます。対象は、Nous のゲートウェイを通して管理されるコネクターのアカウントと、`mcp_servers` にすでに設定してある MCP サーバーです。アプリの 2 つ目の名前付きアカウントを加えたり、アカウントの名前を変えたりもできます。デスクトップでは、どの操作も利用者が決着をつけるまで待つカードとして出ます。デスクトップ以外では、管理されたアカウントの操作がアプリごとの接続用リンクを返します。 |
 | `coding` | composite (`file` + `terminal` + `search` + `web` + `skills` + `browser` + `todo` + `memory` + `session_search` + `clarify` + `code_execution` + `delegation` + `vision`) | ソフトウェアの作業向けにコードを中心へ据えた束です。ファイルの編集、端末、検索、web の資料、スキル、ブラウザ、任せる先の切り出し、コードの実行までそろいます。 |
 | `cronjob` | `cronjob_manage` | 繰り返す作業を予定に入れて管理します。 |
 | `debugging` | composite (`file` + `terminal` + `web`) | 不具合を追うための束です。ファイル、プロセスと端末、web の抜き出しと検索が入ります。 |
 | `delegation` | `delegate_task` | 別々に動く下請けのエージェントを起こして、並べて作業させます。 |
 | `discord` | `discord` | Discord のテキスト・埋め込み・DM といった基本の操作です（gateway でのみ動きます）。`hermes-discord` のツールセットで有効になります。 |
 | `discord_admin` | `discord_admin` | Discord の管理操作（追放、役割の変更、チャンネルの管理）です。`hermes-discord` のツールセットで有効になり、bot 側に該当する Discord の権限が要ります。 |
-| `feishu_doc` | `feishu_doc_read` | Feishu／Lark の文書の中身を読みます。Feishu の文書コメントに自動で返す仕組みが使います。 |
-| `feishu_drive` | `feishu_drive_add_comment`, `feishu_drive_list_comments`, `feishu_drive_list_comment_replies`, `feishu_drive_reply_comment` | Feishu／Lark のドライブでコメントを扱う操作です。コメント担当のエージェント専用で、`hermes-cli` などのメッセージ系ツールセットには出てきません。 |
 | `file` | `patch`, `read_file`, `search_files`, `write_file` | ファイルを読む、書く、探す、直す操作です。 |
 | `computer_use` | `computer_use` | cua-driver を通して、裏でデスクトップを操作します。カーソルや前面の位置を奪いません。ツールを扱えるモデルならどれでも動きます。macOS、Windows、Linux に対応し、`$PATH` の通った場所に `cua-driver` が要ります。 |
 | `context_engine` | (varies) | いま動いている context-engine のプラグインが出すツールです（プラグインが中身を入れるまでは空です）。 |
@@ -110,16 +108,10 @@ hermes tools                            # curses UI to enable/disable per platfo
 | `hermes-email` | `hermes-cli` と同じです。 |
 | `hermes-sms` | `hermes-cli` と同じです。 |
 | `hermes-bluebubbles` | `hermes-cli` と同じです。 |
-| `hermes-dingtalk` | `hermes-cli` と同じです。 |
-| `hermes-feishu` | `feishu_doc_*` と `feishu_drive_*` の五つのツールを足します（文書コメントの処理だけが使い、ふだんのチャットのつなぎ役は使いません）。 |
-| `hermes-qqbot` | `hermes-cli` と同じです。 |
-| `hermes-wecom` | `hermes-cli` と同じです。 |
-| `hermes-wecom-callback` | `hermes-cli` と同じです。 |
-| `hermes-weixin` | `hermes-cli` と同じです。 |
 | `hermes-webhook` | 安全な範囲に絞った内容で、`web_search`、`web_extract`、`vision_analyze`、`clarify` だけです。webhook から始まった実行には、端末もファイルもブラウザも渡しません。 |
 | `hermes-gateway` | gateway が内側で使う差配用のツールセットで、`hermes-<platform>` のすべてを合わせたものです。gateway がどんな送り元のメッセージでも受け取る必要があるときに使います。 |
 
-プラグインが提供するプラットフォームには、`hermes-gateway` に含まれない `hermes-<platform>` のまとまりが暗黙に用意されます。たとえば `hermes-homeassistant` と `hermes-yuanbao` は、カタログの `homeassistant` / `yuanbao` プラグインを入れれば引き続き解決されますが、どちらも初めから入っているツールセットではなくなりました。
+プラグインが提供するプラットフォームには、`hermes-gateway` に含まれない `hermes-<platform>` のまとまりが暗黙に用意されます。たとえば `hermes-homeassistant`、`hermes-yuanbao`、`hermes-dingtalk`、`hermes-feishu`、`hermes-wecom` / `hermes-wecom-callback`、`hermes-weixin`、`hermes-qqbot` は、カタログの `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `qqbot` プラグインを入れれば引き続き解決されます（`weixin` は最初から入っています）。ただし、いずれも初めから組み込まれたツールセットではなくなりました。
 
 ## 動的なツールセット {#dynamic-toolsets}
 
@@ -165,7 +157,7 @@ custom_toolsets:
 
 一部のツールには、ツールセットに属しているかどうかとは別に、使えるかどうかの判定がもう一段あります。これらは `all`／`*` だけでは**有効になりません**。
 
-- **前提で決まる**ツール（browser、`computer_use`、`code_execution`、Feishu、cronjob）は、その裏側の仕組みや資格情報を設定したときだけ現れます。
+- **前提で決まる**ツール（browser、`computer_use`、`code_execution`、cronjob）は、その裏側の仕組みや資格情報を設定したときだけ現れます。
 - **進め方で決まる**ツール、つまり `kanban` のツールセットは、あえて自分で入れる形にしてあります。`all`／`*` では kanban は**有効になりません**。`kanban` を名指しで並べるか、`HERMES_KANBAN_TASK` を持つ差配役の作業係である必要があります。kanban のツールは共有している板の状態を書き換えるので、`all` のときでも切ったままにしてあります。
 
 ## `hermes tools` との関係 {#relationship-to-hermes-tools}

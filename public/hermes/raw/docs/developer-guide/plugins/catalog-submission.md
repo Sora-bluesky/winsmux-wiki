@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインカタログへの登録申請"
 description: "Hermes プラグインカタログの登録ガイドライン全文です。申請前に確かめること、すべての掲載項目が従うルール、レビュアーが見る点をまとめています"
 upstream_path: developer-guide/plugins/catalog-submission.md
-upstream_blob: 95c4033c2cab9ff639a684ff35f096fec0787933
+upstream_blob: 2746e1260f3775700ac1aa5d368864e790713785
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission
 ---
@@ -187,7 +187,10 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    `requires_hermes` が唯一の下限になります。パッケージが新しい Hermes を必要とする
    （古いリリースが無視するサーバー宣言のキーを使うなど）場合は設定してください。`version` は固定したコードと一致させ、
    Python の依存関係は Hermes のコアの制約のもとで解決できるようにします
-   （CI が実行するのは `hermes plugins validate --install-deps` です）。
+   （CI が実行するのは `hermes plugins validate --install-deps` で、PR 自身の Hermes で動きます。
+   エントリーの `requires_hermes` がその Hermes を対象外にしている場合（その Hermes より低い上限を付けている場合など）は、
+   プラグインを import する機能チェックだけはそこで失敗してもかまいませんが、
+   ほかのチェックはすべて通る必要があります）。
 15. **同梱プラグインのスキンやフォークは掲載しません。** 同梱プラグインへの変更は
    `hermes-agent` への PR として出すもので、競合する掲載項目にはしません。また、ベンダーに似せたスキンを
    Nous のブランド名のもとで掲載することもありません。

@@ -2,7 +2,7 @@
 title: "プラグイン"
 description: "プラグインの仕組みで、独自のツール・フック・連携を Hermes に足す"
 upstream_path: user-guide/features/plugins.md
-upstream_blob: 2f25ec8a730f638dca6b269639aa5a030463a024
+upstream_blob: 8b00a5a7d50c0532f0a8652a7e7e3e90cbbcf72c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins
 ---
@@ -13,7 +13,7 @@ Hermes には、本体のコードに手を入れずに独自のツール・フ�
 
 自分用、チーム用、あるいは1つのプロジェクト用に独自のツールを作りたいなら、
 たいていはこちらが正しい道です。開発者向けガイドの
-[ツールを足す](/hermes/docs/developer-guide/adding-tools/)のページは、`tools/` と `toolsets.py` に置かれる
+[ツールを足す](/hermes/docs/developer-guide/adding-tools/)のページは、`tools/` と `tools/toolsets.py` に置かれる
 Hermes 本体の組み込みツール向けです。
 
 **→ [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)** — 動く例をひととおり載せた手順つきのガイドです。
@@ -114,6 +114,7 @@ def register(ctx):
 | CLI のコマンドを足す | `ctx.register_cli_command(name, help, setup_fn, handler_fn)` — `hermes <plugin> <subcommand>` を足します |
 | メッセージを差し込む | `ctx.inject_message(content, role="user", session_key=... \| origin=...)` - [メッセージを差し込む](#injecting-messages)を参照 |
 | 状態メッセージを投稿して書き換える | `handle = ctx.post_message(text)` のあと `handle.edit(text)` — [書き換えられるメッセージを投稿する](#posting-a-live-message)を参照 |
+| モデルのターンを始めずにカードを投稿する | `ctx.post_card({"text": ..., "directive": ...}, session_key=...)` — [カードを投稿する](#posting-a-card)を参照 |
 | データファイルを同梱する | `Path(__file__).parent / "data" / "file.yaml"` |
 | スキルを同梱する | `ctx.register_skill(name, path)` — `plugin:skill` という名前空間になり、`skill_view("plugin:skill")` で読み込みます |
 | 環境変数を条件にする | plugin.yaml の `requires_env: [API_KEY]` — `hermes plugins install` の途中で入力を求められます |
@@ -630,10 +631,12 @@ hermes plugins capabilities my-plugin   # one plugin, declared vs granted
 | `llm.profile_override` | `llm.allow_profile_override` |
 | `llm.task_override` | `llm.allow_task_override` |
 | `gateway.platform_actions` | `allow_platform_actions` |
+| `llm.side_question` | — |
+| `conversation.cards` | — |
 
 権限が与えられているか、*あるいは*古いキーが設定されていれば、その関門は開きます。
 いまの設定はそのままで動き続けます。
-`llm.side_question` と `llm.session_fork` には古いキーがありません。どちらも、同意の手順で宣言され、権限が与えられたときだけ開きます。
+`llm.side_question`、`llm.session_fork`、`conversation.cards` には古いキーがありません。どれも、同意の手順で宣言され、権限が与えられたときだけ開きます。
 
 :::warning サンドボックスではありません
 権限は**同意と監査のための層**であって、隔離ではありません。プラグインはふつうの
@@ -1030,6 +1033,87 @@ def run_migration(args, **kwargs):
 プロセスの外にあるプラグインホストで動くプラグイン（`plugins.isolation: host`）では、`ctx.post_message` は使えません。
 ハンドルがゲートウェイのイベントループと動いているアダプターに結びついているためです。
 
+## カードを投稿する {#posting-a-card}
+
+:::caution 実験的な機能
+`ctx.post_card` は、[`ctx.fork_session`](/hermes/docs/developer-guide/plugin-llm-access/#forking-the-sessions-own-agent-ctxfork_session) と同じく実験的な機能です。
+カードの形と結果のコードは、今後のリリースで変わるかもしれません。呼び出しは、ただのデータを返す
+プラグインの小さな関数1つの中にまとめておいてください。はっきり断られたときは「カードなし」として扱ってかまいませんが、
+下に書く不確かな結果のときに、代わりの手段へ切り替えることは決してしないでください。
+`plugins.isolation: host` のもとでも、サードパーティのプラグインの `ctx.post_card` と `ctx.apost_card` は存在しますが、
+`post_message` や `fork_session` と同じく `PluginHostUnsupported`（`RuntimeError` の一種）を投げます。カードは
+ゲートウェイのイベントループの上で、Hermes のプロセスが持つセッションへ受け付けられるためです。
+:::
+
+プラグインは、タイマーや自前の裏のスレッドも含めてどこからでも、モデルのターンを始めずに会話へカードを置けます。
+カードはセッションの履歴に保存されるので、読み込み直したあとも残ります。カードは表示専用です。人には見えますが、モデルに伝わるのは、
+プラグインがカードを投稿したことと、本体が作った中身の見えない参照（1行の `[<plugin id> posted a card <opaque id>]`）だけです。
+この参照は、そのプラグインとカードの id ごとに変わらず、行の内容として表示用のメタデータの隣に保存されるので、
+クライアントは両者を突き合わせられます。プラグインが決めた `id` は、描画と重複の判定のために表示用のメタデータに残り、
+モデルに向けた内容には決して入りません。プラグイン自身の id をその行に書いていた Hermes のバージョンで保存されたカードは、
+行がそのまま残り、内容を変えずに再試行すればこれまでどおり `duplicate` になります。モデルがカードの
+text、directive、attrs を読むことはありません。Hermes は、`on_session_end()` や `on_pre_compress()` を通してメモリプロバイダーへ
+記録の行を渡す前にも、これらの項目を取り除きます。
+
+```python
+result = ctx.post_card(
+    {
+        "id": "sugg_8f2c1a",
+        "text": "Hermes thinks deploy-checklist could help your team.",
+        "directive": {"name": "wisdom-share", "attrs": {"id": "sugg_8f2c1a"}},
+    },
+    session_key=session_key,
+)
+```
+
+**書き方:** `ctx.post_card(card: dict, *, session_key: str | None = None, origin: Mapping | None = None) -> dict`。
+ゲートウェイのイベントループの上では `await ctx.apost_card(...)` を使います。どちらも例外を投げることはありません。
+
+- `text`（1〜2,000 文字）は必須です。プラグインのカードを表示できない画面では、どこでもこの文章が表示されます。
+  モデルに見せることはありません。
+- `directive` は省略できます。プラグインの Desktop 側が `transcript.directives` に登録した[記録のディレクティブ](/hermes/docs/developer-guide/desktop-plugin-sdk/)の
+  名前を指定します。Desktop はそのコンポーネントを `attrs`（値は文字列、キーは16個まで、合計2,048文字まで）で
+  描画します。その名前を引き受けるプラグインが無ければ、text が表示されます。モデルは `attrs` も見ません。
+- `id` は省略できます。同じ `id` を同じカードでもう一度投稿しても何も起きません（`status: "duplicate"`）。
+  違うカードで投稿すると断られます（`card_conflict`）。カードが書き換えられることはありません。その `id` のいまの状態は、
+  プラグインのコンポーネントが表示します。
+
+**どの会話に出るか。** `session_key` は既存のセッションを指定し、`origin` はプラグイン自身のプロファイルにある既存の個人チャットの
+セッションを探し当てます。[`inject_message`](#injecting-messages) と違って、カードが新しいメッセージングのセッションを
+作ることはありません。記録先となる確定した会話がまだ無いためです。どちらの対象も無ければ、呼び出しの文脈に
+結び付いたセッションが使われます。結び付いたセッションも無ければ、`no_conversation` で断られます。
+グループチャットは断られます（`group_not_allowed`）。
+
+**いつ現れるか。** カードはセッションの待ち行列で順番を待ちます。待ち状態のセッションならすぐに表示されます。
+動いているターンがあればそれが先に終わり、カードより前に人が送ったメッセージもカードより先に動きます。カードを投稿しても
+ターンは始まらないので、セッションのバックグラウンドのレビューやプラグインのフォークが止まることはありません。
+
+| 画面 | 表示されるもの |
+|---|---|
+| Desktop | 記録の中に並ぶプラグインのディレクティブのコンポーネント、またはシステムの行としての text |
+| Ink TUI、Web ダッシュボードのチャット、従来の CLI | システムの行としての text |
+| メッセージングのプラットフォーム | 本体からは何も出ません。カードはセッションの履歴に記録され、プラグインが自分のアダプターを通して独自のネイティブなカードを送ります |
+
+結果は `{"ok": True, "card_id", "status": "queued" | "duplicate"}` か `{"ok": False, "error"}` です。
+`cancelled`、`post_failed`、`timeout` は**不確か**な結果で、`"certain": false` が付きます。呼び出し元に受け取りの知らせが
+届いていなくても、カードは**届いているかもしれません**。これらの結果のときに、代わりのターンを差し込まないでください。
+同じ `id` と変えていないカードで再試行すれば、二重に投稿せずに、保存済みの重複の受け取りを取り戻せます。
+想定される断りは `consent_required`、`invalid_target`、`no_conversation`、`group_not_allowed`、
+`invalid_card`、`card_conflict`、`rate_limited`（1つのセッションで60秒間に6枚を超えた）、
+`gateway_unavailable`（動いているゲートウェイが無い、またはカードを届ける途中でそのループが閉じた）、`on_event_loop` です。
+`cancelled`（ゲートウェイが答える前に止まった）、`post_failed`、`timeout` は、上に書いたとおり不確かな結果です。
+内部で受け付けが断られたときは、プラグインへ例外を投げずに `refused` として知らせます。`refused` は確かな結果です。
+何も待ち行列に入っていないので、同じカードをもう一度投稿できます。想定される例の1つは、カードの受け付け中に
+チャットの会話が移った場合（たとえば `/resume`）です。再試行すると、そのチャットのいまの会話に届きます。
+`inject_message` と同じく、カードは呼び出し元ではなく
+ゲートウェイ自身の文脈から受け付けられます。セッションのフォークのツールのハンドラーや、ターンの中のフックから
+投稿したカードでも、そのターンのスコープがセッションの待ち行列へ渡ることはありません。
+
+カードには `conversation.cards` の権限が必要です。`plugin.yaml` で宣言し、同意の画面で権限を与えてください。
+`allow_gateway_injection` とは別の権限です。カードはモデルもツールも動かさず、プラットフォームへ何も送らず、
+プラグインが書いた文章をモデルやメモリプロバイダーの前に置くこともないからです。モデルに伝わるのは
+カードが投稿されたことだけで、その文章ではありません。
+
 ## メッセージを差し込む {#injecting-messages}
 
 プラグインは `ctx.inject_message()` を使って、CLI の会話、分かっているゲートウェイのセッション、または指定したチャットで始める新しいゲートウェイのセッションへメッセージを差し込めます。
@@ -1126,7 +1210,7 @@ plugins:
 - `os.getcwd()` はゲートウェイ自身のディレクトリで、すべてのセッションで共通です。Hermes がこれを変えることはありません。フックやツールが動いているセッションの作業ディレクトリが欲しいときは `ctx.session_cwd()` を使ってください。CLI・TUI・Desktop のセッションなら始めたときのワークスペース、チャットならプロファイルのターミナルの cwd を返します（無いときは `""`）。サブプロセスには `cwd=` として渡してください。動いているターンからセッションを読むので、セッションのために動くコード、つまりターンのフック、ツールのハンドラー、承認のフックで使えます。`pre_gateway_dispatch` のような受信時のフックは、メッセージがどのセッションにも受け付けられる前に動きます。そこではプロファイルのターミナルの cwd を返し、設定が無ければ `""` を返します。
 - `ctx.session_surface()` は、呼び出したセッションのクライアントの名前を返します。`"cli"`、`"tui"`、`"desktop"`、`"acp"`、またはメッセージングのプラットフォーム（`"telegram"` など）です。セッションの外では `""` です。
 - `hermes_cli.plugin_session.session_client()` は、呼び出したローカルのセッションを作ったクライアントを、そのクライアントが `session.create` で名乗ったとおりに返します（`{"name": "my-client", "version": "1.2.0"}`。`version` は送られたときだけ付きます）。セッションの外、メッセージングのチャット、名前を送らなかったクライアント（いまは TUI、Desktop、従来の CLI、ACP のどれも名前を送りません）では `None` を返します。`plugins.isolation: host` のもとでは、プラグインのプロセスにセッションの文脈がありません。代わりに、システムプロンプトのセクションで `info["client"]` を読んでください。この名前はクライアントが自分で付けたラベルで、認証ではありません。これを理由に何かを許可したり、確認を省いたりしないでください。
-- `hermes_cli.plugin_session.turn_client()`（`ctx.turn_client()` でも可）は、いま実行中のターンを送ったクライアントを、その接続が名乗ったとおりに返します（`{"name": "hermes-desktop", "version": "2.1.0", "kind": "desktop"}`。`version` と `kind` は送られたときだけ付きます）。ターンの外、委任された子、何も名乗らなかったクライアント、メッセージング・cron などの自動化のターンでは `None` を返します。`hermes_cli.plugin_session.session_viewers()`（`ctx.session_viewers()` でも可）は、呼び出したセッションにいま接続しているクライアントを、接続ごとに 1 つの dict で並べて返します。中身は `name` と `kind`（何も名乗らなかったときは `None`）、そこで利用者が最後に入力してからの `idle_seconds`（入力が見えていないときは `None`）、`basis`（`"system"`: 端末のアイドル時計、`"page"`: Hermes のウィンドウ内での入力、`"input"`: ゲートウェイ自身が見た入力だけ）、`can_alert`（そのクライアントが自分で利用者の注意を引けるか。このセッションで数に入るそのクライアントの報告がまだないあいだは `None`、この項目を省いた報告は `True` 扱い）です。呼び出したコードがどのセッションにも結び付いていないとき、委任された子、管理されたワーカーの中、セッションが動いていないときは `[]` です。`hermes_cli.plugin_session.turn_origin()`（`ctx.turn_origin()` でも可）は、いま実行中のターンを生んだ Hermes 側の発生元を、Hermes が把握している場合に限って示します。バックグラウンドのプロセスの完了、監視の一致、生存確認の定期処理が始めたターンなら `"process_notification"`、非同期の委任の結果が親のセッションに戻ってきたターンなら `"delegation_result"` です。それ以外のターンは、誰が始めたものでも `None` です。クライアントで入力されたもの（その接続が名乗ったかどうかにかかわらず）、メッセージングのチャットで送られたもの、API のリクエスト、Bot Chat の配達や `hermes peer dm`、再起動で中断したターンを再開するもの、ゴールの続行、cron・Kanban などの自動化による起動、プラグインが差し込んだメッセージ、次のターンとして動く steer や割り込みのテキストがこれに当たります。ターンの外、委任された子、切り離されたフォーク（プラグインのフォーク、横からの質問、バックグラウンドのレビュー。`fork_origin()` が空でないとき）、管理されたワーカーの中、プラグイン自身のスラッシュコマンドでも `None` です。人の入力が実行中のターンに加わったら（受け付けられた steer や切り替え。クライアントでの Steer や `/steer`、steer や切り替えをしたチャットのメッセージ）、返答がその人にも答えるものになるので、そのターンの残りでは `None` になります。断られた steer は何も変えません。今後ほかの値が増えるかもしれないので、`None` かどうかを調べるのではなく、扱う値と比べてください。`turn_client()` は、何も名乗らなかったクライアントでも、プロセスや委任による起動でも `None` になります。この 2 つを見分けるのが `turn_origin()` です。`plugins.isolation: host` のもとでは、2 つの書き方で答えが変わります。モジュールの `plugin_session.turn_client()` / `turn_origin()` / `session_viewers()` はプラグイン自身のプロセスで動き、そこにはゲートウェイもターンもないので、常に `None` / `None` / `[]` を返します。一方 `ctx.turn_client()` / `ctx.turn_origin()` / `ctx.session_viewers()` は、呼び出したフックの文脈を持ってゲートウェイへ問い合わせ、同じプロセス内で動くときと同じように答えます。ホスト側で動く可能性のあるプラグインでは `ctx` の書き方を使ってください。モジュールの書き方が答えるのはゲートウェイのプロセスの中だけです。どちらも呼び出し元の文脈を読むので、`post_llm_call` や `on_session_end` のようなターンのフックでも正しいセッションについて答えます。プラグイン自身のスラッシュコマンドではターンが動いていないので、`turn_client()` は `None` になり、`session_viewers()` はそのコマンドが入力されたセッションについて答えます。通知プラグインは、ターンを送ったクライアントで利用者が操作中のあいだはスマートフォンへの通知を省く、といった使い方をします。有無は `getattr(plugin_session, "turn_client", None)` で確かめてください（より新しい `"turn_origin"` も同様です）。`session_client()` と同じく、これらはクライアントが自分で選んだラベルと報告です。これを理由に何かを許可しないでください。
+- `hermes_cli.plugin_session.turn_client()`（`ctx.turn_client()` でも可）は、いま実行中のターンを送ったクライアントを、その接続が名乗ったとおりに返します（`{"name": "hermes-desktop", "version": "2.1.0", "kind": "desktop"}`。`version` と `kind` は送られたときだけ付きます）。ターンの外、委任された子、何も名乗らなかったクライアント、メッセージング・cron などの自動化のターンでは `None` を返します。`hermes_cli.plugin_session.session_viewers()`（`ctx.session_viewers()` でも可）は、呼び出したセッションにいま接続しているクライアントを、接続ごとに 1 つの dict で並べて返します。中身は `name` と `kind`（何も名乗らなかったときは `None`）、そこで利用者が最後に入力してからの `idle_seconds`（入力が見えていないときは `None`）、`basis`（`"system"`: 端末のアイドル時計、`"page"`: Hermes のウィンドウ内での入力、`"input"`: ゲートウェイ自身が見た入力だけ）、`can_alert`（そのクライアントが自分で利用者の注意を引けるか。このセッションで数に入るそのクライアントの報告がまだないあいだは `None`、この項目を省いた報告は `True` 扱い）です。呼び出したコードがどのセッションにも結び付いていないとき、委任された子、管理されたワーカーの中、セッションが動いていないときは `[]` です。`hermes_cli.plugin_session.turn_origin()`（`ctx.turn_origin()` でも可）は、いま実行中のターンを生んだ Hermes 側の発生元を、Hermes が把握している場合に限って示します。バックグラウンドのプロセスの完了、監視の一致、生存確認の定期処理が始めたターンなら `"process_notification"`、非同期の委任の結果が親のセッションに戻ってきたターンなら `"delegation_result"`、Kanban のカードの終了イベントが購読者のセッションで起こしたターンなら `"kanban_wake"` です。それ以外のターンは、誰が始めたものでも `None` です。クライアントで入力されたもの（その接続が名乗ったかどうかにかかわらず）、メッセージングのチャットで送られたもの、API のリクエスト、Bot Chat の配達や `hermes peer dm`、再起動で中断したターンを再開するもの、ゴールの続行、cron や `/loop` の定期実行などの自動化による起動、プラグインが差し込んだメッセージ、次のターンとして動く steer や割り込みのテキストがこれに当たります。ターンの外、委任された子、切り離されたフォーク（プラグインのフォーク、横からの質問、バックグラウンドのレビュー。`fork_origin()` が空でないとき）、管理されたワーカーの中、プラグイン自身のスラッシュコマンドでも `None` です。人の入力が実行中のターンに加わったら（受け付けられた steer や切り替え。クライアントでの Steer や `/steer`、steer や切り替えをしたチャットのメッセージ）、返答がその人にも答えるものになるので、そのターンの残りでは `None` になります。断られた steer は何も変えません。今後ほかの値が増えるかもしれないので、`None` かどうかを調べるのではなく、扱う値と比べてください。`turn_client()` は、何も名乗らなかったクライアントでも、プロセスや委任による起動でも `None` になります。この 2 つを見分けるのが `turn_origin()` です。`plugins.isolation: host` のもとでは、2 つの書き方で答えが変わります。モジュールの `plugin_session.turn_client()` / `turn_origin()` / `session_viewers()` はプラグイン自身のプロセスで動き、そこにはゲートウェイもターンもないので、常に `None` / `None` / `[]` を返します。一方 `ctx.turn_client()` / `ctx.turn_origin()` / `ctx.session_viewers()` は、呼び出したフックの文脈を持ってゲートウェイへ問い合わせ、同じプロセス内で動くときと同じように答えます。ホスト側で動く可能性のあるプラグインでは `ctx` の書き方を使ってください。モジュールの書き方が答えるのはゲートウェイのプロセスの中だけです。どちらも呼び出し元の文脈を読むので、`post_llm_call` や `on_session_end` のようなターンのフックでも正しいセッションについて答えます。プラグイン自身のスラッシュコマンドではターンが動いていないので、`turn_client()` は `None` になり、`session_viewers()` はそのコマンドが入力されたセッションについて答えます。通知プラグインは、ターンを送ったクライアントで利用者が操作中のあいだはスマートフォンへの通知を省く、といった使い方をします。有無は `getattr(plugin_session, "turn_client", None)` で確かめてください（より新しい `"turn_origin"` も同様です）。`session_client()` と同じく、これらはクライアントが自分で選んだラベルと報告です。これを理由に何かを許可しないでください。
 - `hermes_cli.plugin_session.session_source()`（`ctx.session_source()` でも可）は、呼び出したセッションが作られたときのラベル、つまりその `source` を返します。そのクライアントで開いたチャットなら `"cli"`、`"tui"`、`"gui"`、`"acp"`、外部の連携が起動した実行（`hermes chat --source tool`）なら `"tool"`、回数の決まった `chat -q` / `-z` の実行なら `"oneshot"` です。それ以外の空でない値は、Hermes が自分で始めたセッションに付けるラベルです。これは起動時のラベルであって、人が待っている証拠ではありません。`""` が示すのは、起動の方針が結び付いていないことだけで、誰がセッションを始めたかではありません。セッションの外、メッセージングでの人のチャットのターン（そこでのプラットフォームは `session_surface()` で調べます）、cron の実行（見分けるには `ctx.current_cron_execution()` を使います）では、この値になります。委任された子は、親セッションのラベルを読みます。読むのは実行中のターンだけで、プロセスの環境変数は読みません。
 - `hermes_cli.plugin_session.in_delegated_child()`（`ctx.in_delegated_child()` でも可）は、呼び出したコードが `delegate_task` の子のために動いているあいだは `True`、それ以外は `False` です。`include_subprocesses=True` を渡すと、委任された子が始めたプロセス（子が実行したターミナルのコマンドなど）の中でも `True` になります。
 - `hermes_cli.plugin_session.fork_origin()`（`ctx.fork_origin()` でも可）は、セッション自身のエージェントと、そのほかの通常のエージェント（CLI、ゲートウェイ、cron、サブエージェント）では `""` です。Hermes がターンの横で動かす切り離したフォークの中では、フォークのラベルを返します。`"background_review"`（自己改善のレビュー）、`"side_question"`（`/btw` か `ctx.side_question()`）、`ctx.fork_session()` で始めたフォークなら `"plugin_fork:<plugin id>"` です。通知のプラグインは、この 3 つを使って、利用者自身のターンのときだけ知らせます: `if ctx.in_delegated_child() or ctx.fork_origin(): return`。`plugins.isolation: host` のもとでは `ctx` の書き方を使ってください。こちらは、呼び出したフックの文脈のまま、ゲートウェイの中で動きます。モジュールの書き方は、プラグイン自身のプロセスについて答えます。

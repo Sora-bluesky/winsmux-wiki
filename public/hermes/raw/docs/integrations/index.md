@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "外部サービス連携"
 description: ""
 upstream_path: integrations/index.md
-upstream_blob: 7af3a5cd685365e4508919e4447a2a6540dab600
+upstream_blob: f3567dc7ce81c3a4e54ffa709573489030fc9648
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations
 ---
@@ -90,7 +90,7 @@ Hermes にはブラウザを操作する機能が一式そろっていて、`bro
 ## 記憶と個人向けの調整 {#memory-personalization}
 
 - **[組み込みのメモリ](/hermes/docs/user-guide/features/memory/)** — `MEMORY.md` と `USER.md` に、選び抜いた内容を残していく仕組みです。エージェントが個人的なメモと利用者の情報を上限付きで管理し、セッションをまたいで持ち越します。
-- **[メモリのプロバイダー](/hermes/docs/user-guide/features/memory-providers/)** — 外部の記憶サービスをつないで、より深く個人に合わせられます。Hermes に同梱されているのは 2 つで、RetainDB（ハイブリッド検索）と ByteRover（コマンド方式）です。Honcho（対話的な推論）、Hindsight（知識グラフ）、Supermemory（意味による想起）、Mem0（クラウドでの抽出）、OpenViking（段階的な検索）、Holographic（手元の SQLite）は、プラグインカタログから `hermes plugins install <name>` で入れられます。
+- **[メモリのプロバイダー](/hermes/docs/user-guide/features/memory-providers/)** — 外部の記憶サービスをつないで、より深く個人に合わせられます。Honcho（対話的な推論）、Hindsight（知識グラフ）、Supermemory（意味による想起）、Mem0（クラウドでの抽出）、OpenViking（段階的な検索）、Holographic（手元の SQLite）は、プラグインカタログから `hermes plugins install <name>` で入れられます。ByteRover（コマンド方式）と RetainDB（ハイブリッド検索）も同じように入れられますが、この 2 つは現在、サポート対象外の Hermes Labs プラグインです。
 
 ## メッセージングサービス {#messaging-platforms}
 

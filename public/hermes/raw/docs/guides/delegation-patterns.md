@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "委任と並行作業"
 description: "サブエージェントへの委任をいつどう使うか。並行しての調査、コードレビュー、複数ファイルの作業の型"
 upstream_path: guides/delegation-patterns.md
-upstream_blob: 4713609873ee32dbaa6b8072c538ef3e648fbcce
+upstream_blob: 44c402ab41e3d5a3bdc7cb0e25bc58b3442f403e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns
 ---
@@ -29,7 +29,7 @@ Hermes は、独立した子のエージェントを立ち上げて、作業を�
 - 手順の間に判断を挟む、機械的な多段の作業 → `execute_code`
 - 利用者とのやり取りが必要な作業 → サブエージェントは `clarify` を使えません
 - ちょっとしたファイルの編集 → 自分で直接やる
-- セッションを閉じてもプロセスを再起動しても続いていてほしい長い作業 → `cronjob_manage` か `terminal(background=True, notify_on_complete=True)`。最上位の委任は非同期ではありますが、あくまでそのプロセスの中の話です。
+- セッションを閉じてもプロセスを再起動しても続いていてほしい長い作業 → `cronjob_manage`（どちらがあっても続きます）か `terminal(background=true, persist_on_release=true)`（セッションを閉じても続きますが、ゲートウェイやホストが止まると終わります）。最上位の委任は非同期ではありますが、あくまでそのプロセスの中の話です。
 
 ---
 
@@ -205,7 +205,7 @@ delegate_task(
 ## 制約 {#constraints}
 
 - **既定では 10 個まで同時に**: 1 回のまとまりで同時に動くサブエージェントは既定で 10 個です（config.yaml の `delegation.max_concurrent_children` で変えられます。上限は無く、下限が 1 です）
-- **入れ子の委任は自分で有効にする**: 末端のサブエージェント（既定）は `delegate_task`、`clarify`、`memory`、`execute_code` を呼べません。取りまとめ役のサブエージェント（`role="orchestrator"`）は、さらに委任するための `delegate_task` を持ちますが、それは `delegation.max_spawn_depth` を既定の 1 より大きくしたときだけです（下限 1、上限なし）。残りの 3 つは塞がれたままです。全体で止めたいときは `delegation.orchestrator_enabled: false` にします。
+- **入れ子の委任は自分で有効にする**: 末端のサブエージェント（既定）は `delegate_task`、`clarify`、`memory`、`send_message`、`cronjob_manage` を呼べません。`delegation.max_spawn_depth` を既定の 1 より大きくすると（下限 1、上限なし）、末端より上の段にいる子は、さらに委任するための `delegate_task` を使えるままになります。残りの 4 つは塞がれたままです。全体で止めたいときは `delegation.orchestrator_enabled: false` にします。
 
 ### 同時実行数と深さの調整 {#tuning-concurrency-and-depth}
 
@@ -222,10 +222,10 @@ delegation:
   max_spawn_depth: 2
 ```
 
-- **端末は別々** — サブエージェントはそれぞれ、作業ディレクトリーも状態も別の端末のセッションを持ちます
+- **端末は別々** — サブエージェントはそれぞれ自分の端末のセッションを持ちます。セッションは親の作業ディレクトリーから始まり、そのあと `cd` で移動した先はサブエージェントごとに別々に保たれます（別のチェックアウトで作業させたいときは `delegation.worktree_isolation` が必要です）
 - **会話の履歴は渡らない** — サブエージェントに見えるのは、親が `delegate_task` を呼ぶときに渡した `goal` と `context` だけです
 - **既定では 250 回まで繰り返す** — 単純な作業をたくさん走らせるときは、`config.yaml` の `delegation.max_iterations` を小さくすると費用を抑えられます
-- **やり通す保証はない** — 最上位の委任は裏で走り、あとから結果を返しますが、呼び出したセッションと Hermes のプロセスに結び付いたままです。セッションを閉じる、`/stop`、`/new`、プロセスの再起動のいずれかで、途中の作業が取り消されたり宙に浮いたりします。それらをまたいで残ってほしい作業には `cronjob_manage` か `terminal(background=True, notify_on_complete=True)` を使ってください。
+- **やり通す保証はない** — 最上位の委任は裏で走り、あとから結果を返しますが、呼び出したセッションと Hermes のプロセスに結び付いたままです。セッションを閉じる、`/stop`、`/new`、プロセスの再起動のいずれかで、途中の作業が取り消されたり宙に浮いたりします。それらをまたいで残ってほしい作業には `cronjob_manage` を使ってください。`terminal(background=true, persist_on_release=true)` はセッションを閉じても続きますが、ゲートウェイやホストが止まると終わります。
 
 ---
 

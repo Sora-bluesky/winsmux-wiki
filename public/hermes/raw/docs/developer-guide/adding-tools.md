@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールを追加する"
 description: "Hermes Agent に新しいツールを追加する方法 — スキーマ、ハンドラー、登録、ツールセット"
 upstream_path: developer-guide/adding-tools.md
-upstream_blob: c625cb68f1f571b25b9c1d618284275d9924b97d
+upstream_blob: a046d441357ba962243ad5b041562592a8c91b9c
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-tools
 ---
@@ -21,7 +21,7 @@ sources:
 - [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)
 
 独自ツールを作るときは、まずプラグインを選んでください。新しい組み込みツールを `tools/` と
-`toolsets.py` に載せて配布したいと自分で決めているときだけ、このページの手順に進みます。
+`tools/toolsets.py` に載せて配布したいと自分で決めているときだけ、このページの手順に進みます。
 :::
 
 指示とシェルコマンドと既存のツールの組み合わせで表現できる機能なら、**スキル**にします（arXiv 検索、git の作業手順、Docker の管理、PDF の処理など）。
@@ -30,12 +30,13 @@ API キーを使った端から端までの連携、独自の処理ロジック�
 
 ## 全体像 {#overview}
 
-ツールを 1 つ追加すると、触るファイルは**2 つ**です。
+ツールを 1 つ追加すると、触るファイルは**3 つ**です。
 
 1. **`tools/your_tool.py`** — ハンドラー、スキーマ、利用可否のチェック関数、`registry.register()` の呼び出し
-2. **`toolsets.py`** — ツール名を `_HERMES_CORE_TOOLS`（または個別のツールセット）に追加する
+2. **`tools/registry.py`** — 起動時に読み込むツールのモジュールの一覧である `_TOOL_MODULES` に、モジュール名を追加する
+3. **`tools/toolsets.py`** — ツール名を `_HERMES_CORE_TOOLS`（または個別のツールセット）に追加する
 
-`tools/*.py` のうち、トップレベルで `registry.register()` を呼んでいるファイルは起動時に自動で見つかります。読み込むファイルの一覧を手で管理する必要はありません。
+`tools/` の下のファイルがトップレベルで `registry.register()` を呼んでいるのに `_TOOL_MODULES` に載っていないと、`just check` が失敗します。
 
 ## ステップ 1: 組み込みツールのファイルを作る {#step-1-create-the-built-in-tool-file}
 
@@ -120,7 +121,7 @@ registry.register(
 
 ## ステップ 2: 組み込みツールをツールセットに追加する {#step-2-add-the-built-in-tool-to-a-toolset}
 
-`toolsets.py` に、ツール名を書き足します。
+`tools/toolsets.py` に、ツール名を書き足します。
 
 ```python
 # If it should be available on all platforms (CLI + messaging):
@@ -137,9 +138,18 @@ _HERMES_CORE_TOOLS = [
 },
 ```
 
-## ~~ステップ 3: 読み込み用の import を書く~~（現在は不要） {#step-3-add-discovery-import-no-longer-needed}
+## ステップ 3: モジュールを一覧に載せる {#step-3-list-the-module}
 
-トップレベルで `registry.register()` を呼んでいるツールのモジュールは、`tools/registry.py` の `discover_builtin_tools()` が自動で見つけます。import の一覧を手入れする必要はありません。`tools/` にファイルを置けば、起動時にそのまま拾われます。
+`tools/registry.py` の `_TOOL_MODULES` に、モジュール名を追加します。
+
+```python
+_TOOL_MODULES: tuple[str, ...] = (
+    ...
+    "tools.your_tool",
+)
+```
+
+起動時、`discover_builtin_tools()` はこの一覧にあるモジュールだけを、書かれた順番どおりに読み込みます。ツールを登録しているモジュールがこの一覧から漏れていると、`scripts/check_tool_discovery.py`（`just check` の一部）が失敗します。パッケージになっているツールは `tools/<pkg>/tool.py` で登録を行い、一覧には `tools.<pkg>.tool` として載せます。
 
 ## 非同期のハンドラー {#async-handlers}
 
@@ -157,7 +167,7 @@ registry.register(
     schema=WEATHER_SCHEMA,
     handler=lambda args, **kw: weather_tool_async(args.get("location", "")),
     check_fn=check_weather_requirements,
-    is_async=True,  # registry calls _run_async() automatically
+    is_async=True,  # registry calls run_async() automatically
 )
 ```
 
@@ -203,7 +213,7 @@ OPTIONAL_ENV_VARS = {
 ## チェックリスト {#checklist}
 
 - [ ] ハンドラー、スキーマ、チェック関数、登録処理を書いたツールのファイルを作った
-- [ ] `toolsets.py` の適切なツールセットに追加した
+- [ ] `tools/toolsets.py` の適切なツールセットに追加した
 - [ ] プラグインではなく組み込みのコアツールにすべきものか、あらためて確かめた
 - [ ] ハンドラーが JSON 文字列を返し、エラーは `{"error": "..."}` で返っている
 - [ ] 任意: `hermes_cli/config.py` の `OPTIONAL_ENV_VARS` に API キーを追加した

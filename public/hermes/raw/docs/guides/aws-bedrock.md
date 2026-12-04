@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "AWS Bedrock"
 description: "Hermes Agent を Amazon Bedrock で使う — ネイティブの Converse API、Anthropic SDK 経由の振り分け、Bedrock Mantle 経由の OpenAI モデル、IAM 認証、Guardrails、クロスリージョン推論"
 upstream_path: guides/aws-bedrock.md
-upstream_blob: 0fd0cbf8d3c012c9bc413faa3b4f2efd9ad61ebf
+upstream_blob: b24b7507bda328639d774939bedcb20327bcc3ee
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/aws-bedrock
 ---
@@ -26,6 +26,8 @@ Hermes は、モデルの系統ごとに最も適した API へ振り分けま�
 | それ以外すべて（Nova、DeepSeek、Llama、GPT-OSS など） | ネイティブの **Converse API**（`bedrock-runtime`） | Guardrails、推論プロファイル、逐次配信など Bedrock の機能を一通り使えるため |
 
 3 つの経路はどれも同じ AWS の認証情報チェーンとリージョンの決め方を共有するので、別々に設定する必要はありません。Mantle のエンドポイントへのリクエストは、`AWS_BEARER_TOKEN_BEDROCK` が設定されていればそれで認証され、なければ通常の boto3 の認証情報チェーンを使って SigV4 で署名されます。
+
+ネイティブの Claude の経路では、`AWS_BEARER_TOKEN_BEDROCK` が IAM のキーや `AWS_PROFILE` よりも優先されます。複数のプロファイルを扱うゲートウェイでは、この選択に有効なプロファイルの認証情報が使われます。そのプロファイルにベアラートークンがなければ、起動時の環境にベアラートークンがあっても、そのプロファイルに設定された IAM の認証情報が使われます。単独で実行する場合、ベアラートークンが設定されていなければ、通常の AWS の認証情報チェーンがそのまま使われます。この仕組みは、コンテキストの圧縮やタイトルの生成など、補助的な Claude の呼び出しにも適用されます。
 
 ## 事前に必要なもの {#prerequisites}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Android / Termux"
 description: "署名付きの Termux APT リポジトリから Android に Hermes Agent を導入する"
 upstream_path: getting-started/termux.md
-upstream_blob: 69d3f0b6c32fafc48c48566553d5886c24fcff9c
+upstream_blob: cb295013f46729436a7b7bf7df9b23b571506ca0
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/termux
 ---
@@ -11,22 +11,23 @@ sources:
 # Termux で Android 上の Hermes を動かす {#hermes-on-android-with-termux}
 
 :::danger Termux 版は現在動作しません
-Termux のパッケージはいま動かない状態です。修正を進めており、まもなく
+Termux のパッケージはいま安定して動かない状態です。修正を進めており、まもなく
 公開します。それまでは、以下の手順が失敗したり、動かないパッケージが
-導入されたりすることがあります。
+導入されたりすることがあります。Termux 向けの安定版はまだ一度も公開していないため、
+以下の手順では `canary` チャンネルを使います。`stable` の URL にアクセスすると 404 が返ります。
 :::
 
 Termux のパッケージは、**aarch64（arm64-v8a）** の Android 端末で Hermes を動かします。
-APT のチャンネルは 2 つあり、
+APT のパッケージは
 `https://hermes-assets.nousresearch.com/releases/termux/<channel>` で公開しています。
+現在公開しているのは `canary` チャンネルだけです。
 
 | チャンネル | APT スイート | 中身 |
 | --- | --- | --- |
-| `stable` | `hermes-stable` | 安定版のリリース判定を通過した、`vMAJOR.MINOR.PATCH` のタグ付きリリース |
 | `canary` | `hermes-canary` | canary タグから作るプレリリース版。バージョンに `~canary.<timestamp>` が付きます |
 
-以下の手順では `stable` を使います。プレリリース版を追いかける場合は、手順 2 と 4 で
-`stable` を `canary` に、`hermes-stable` を `hermes-canary` に置き換えてください。
+以下の手順では `canary` を使います。`stable` チャンネル（`vMAJOR.MINOR.PATCH` のタグ付きリリースを載せる
+`hermes-stable` スイート）は、まだ公開していません。
 どちらのチャンネルも同じ鍵で署名しています。
 
 パッケージには Python、Node.js、npm、uv、ripgrep、ffmpeg と、それらの実行に必要なライブラリが入っています。
@@ -56,7 +57,7 @@ wheel は Android API 24（`android_24_arm64_v8a`）向けです。
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://hermes-assets.nousresearch.com/releases/termux/stable/key.asc \
+     https://hermes-assets.nousresearch.com/releases/termux/canary/key.asc \
      -o "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
    ```
 
@@ -78,7 +79,7 @@ wheel は Android API 24（`android_24_arm64_v8a`）向けです。
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/stable hermes-stable main" \
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/canary hermes-canary main" \
      > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
    ```
 
@@ -118,7 +119,7 @@ pkg upgrade hermes-agent
 代わりに、パッケージマネージャーで実行するコマンドを表示します。
 canary 版のバージョンには `~canary.<timestamp>` が付き、対応する stable 版より前の版として
 並びます。各スイートには自分のチャンネルのパッケージしか載っていません。チャンネルを
-切り替えるときは、`hermes-agent.list` のチャンネルのパスとスイートを書き換えてから、
+切り替えるとき（stable 版の公開後）は、`hermes-agent.list` のチャンネルのパスとスイートを書き換えてから、
 `pkg update && pkg upgrade hermes-agent` を実行してください。
 
 ## ゲートウェイ {#gateway}

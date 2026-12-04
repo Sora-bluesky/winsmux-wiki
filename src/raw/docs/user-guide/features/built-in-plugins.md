@@ -2,7 +2,7 @@
 title: "同梱のプラグイン"
 description: "Hermes Agent に最初から入っていて、節目ごとのフックで自動的に動くプラグイン群 — disk-cleanup とその仲間たち"
 upstream_path: user-guide/features/built-in-plugins.md
-upstream_blob: eaecd518f9165671271a514ceea757bebfd3e27e
+upstream_blob: e8736ad9104dc283a74976512c67b67c60affcc9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins
 ---
@@ -59,8 +59,7 @@ hermes plugins disable disk-cleanup
 |---|---|---|
 | `disk-cleanup` | フック＋スラッシュコマンド | その場限りのファイルを自動で覚えておき、セッションの終わりに片づける |
 | `security-guidance` | フック | `write_file`／`patch` の中身から危ないコードの型を見つけ、警告を書き添える（あるいは書き込みを止める） — 全25ルール（Anthropic の `claude-plugins-official` にある型を Apache-2.0 のまま取り込んだもの） |
-| `teams_pipeline` | 単体 | Microsoft Teams の会議向けの一連の処理 — Graph を使い、書き起こしを起点に会議をまとめる |
-| `google_meet` | 単体 | Meet の通話に参加し、字幕をその場で書き起こし、必要なら音声で双方向にやり取りする |
+
 | `image_gen/openai` | 画像バックエンド | OpenAI の GPT Image 2 と 2.5 Flare／Sunburst による画像の生成と編集（API キーが要ります） |
 | `image_gen/openai-codex` | 画像バックエンド | Codex の OAuth を通した OpenAI の画像生成 |
 | `image_gen/xai` | 画像バックエンド | xAI の `grok-2-image` バックエンド |
@@ -154,6 +153,51 @@ hermes plugins install langfuse
 同じ Langfuse のプロジェクトへ引き続きトレースが送られます。設定、細かな調整、記録のモードは
 [プラグインの README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse) で説明されています。
 
+### Google Meet と Teams 会議の一連の処理（プラグインカタログへ移動） {#google-meet-and-teams-meeting-pipeline-moved-to-the-plugin-catalog}
+
+Google Meet の参加者機能と、Microsoft Teams の会議向けの一連の処理は、Hermes に
+同梱されなくなりました。いまは公式の
+[`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet)
+と [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)
+のカタログプラグインとして提供されています。どちらも自分で有効にする形のままなので、使いたいほうだけをインストールしてください。
+
+```bash
+hermes plugins install google-meet --enable      # meet_join / meet_status / meet_transcript / meet_leave / meet_say
+hermes plugins install teams-pipeline --enable   # Graph-backed Teams meeting summaries
+```
+
+`google_meet` か `teams_pipeline` を有効にしていたプロファイルには、`hermes update` を実行したとき
+（または次にエージェントかゲートウェイを起動したとき）に、対応するプラグインが自動でインストールされて有効になります。
+古い名前も、
+`plugins.enabled`／`plugins.disabled` の中では別名としてそのまま使えます。ツール名、`google_meet` の道具立て、
+`hermes meet` と `hermes teams-pipeline` のコマンド、`HERMES_MEET_*` と
+`MSGRAPH_*` の環境変数、`platforms.teams.extra.meeting_pipeline`、
+保存されたデータ（`workspace/meetings/`、`teams_pipeline_store.json`）は
+これまでと変わりません。
+
+`google-meet` プラグインが手元の端末の外へ送るものは次のとおりです。ボットは Meet の
+URL を Playwright の Chromium で開きます（Google Meet から見えるのはゲストの名前と、ボットの
+カメラとマイクです。書き起こしのやり方では、これらは Chromium の偽の装置です）。
+字幕はページから読み取られて手元の `transcript.txt` に書き込まれ、
+モデルの提供元へ届くのは `meet_transcript` ツールの出力としてだけです。リアルタイムのやり方では、
+`meet_say` の文章（とセッションの指示や声の指定）を OpenAI
+Realtime API へ送り、返ってきた音声を通話に流します。会議の音声が
+OpenAI へ送られることはありません。離れた場所のノードとは、共有のトークンを使った
+暗号化なしの WebSocket でつながります。コードの該当箇所を添えた完全な一覧は、プラグインの README にあります。
+
+分かっている制限: Hermes はエージェントのターンが終わるたびに `on_session_end` を実行し、
+このプラグインのフックは動いているボットを止めます。そのため `meet_join` で入った会議からは、
+そのターンが終わった時点で抜けてしまいます
+（[hermes-official-plugins#518](https://github.com/NousResearch/hermes-official-plugins/issues/518)）。
+離れた場所のノードでは、書き起こしのやり方しか使えません。
+
+追加パッケージ `hermes-agent[google-meet]` はなくなりました。`hermes plugins install
+google-meet` が Playwright と `websockets` を自分でインストールし、`hermes meet
+install` はこれまでどおり Chromium と音声まわりのツールをインストールします。
+[Microsoft Graph の Webhook アダプター](/hermes/docs/user-guide/messaging/msgraph-webhook/) と
+[Teams](/hermes/docs/user-guide/messaging/teams/) のチャット基盤は本体に残ります。一連の処理の設定は
+[Teams の会議](/hermes/docs/user-guide/messaging/teams-meetings/) を見てください。
+
 ### NeMo Relay の本体組み込み（移行にあたって） {#nemo-relay-native-integration-migration-note}
 
 NeMo Relay は、もう Hermes に同梱されるプラグインを使いません。Hermes が直接対応しているので、`hermes plugins enable observability/nemo_relay` は実行しないでください。
@@ -223,39 +267,6 @@ gateway:
 | `max_turns` | `0` | ターンが N 回終わるたびに入れ替えます。`0` なら上限なしです。 |
 
 どちらの既定値でも、セッションの範囲はまるごと1つのままです。入れ替わった区間は同じ `session_id` を保ったまま、`hermes.session.segment` と `hermes.session.segment_reason`（`compaction` か `max_turns`）が加わります。
-
-### google_meet {#googlemeet}
-
-エージェントが **Google Meet の通話に参加し、書き起こし、話に加わる** ためのものです。会議の内容を書き留め、終わったあとにやり取りをまとめ、気になった点を追いかけ、さらに望むなら TTS で通話に声を返すこともできます。
-
-**加わるもの:**
-
-- ブラウザの自動操作で Meet の URL に入る、画面を持たない仮想の参加者
-- Meet 自体のライブ字幕をもとにした、その場での書き起こし（ボットは会議の音声そのものを聞き取らないので、音声認識の料金はかかりません。ただし字幕には取りこぼしがあり、英語に偏りがちです）
-- 通話に入り、書き起こしを随時取り出し、聞いた内容をもとに動くための `meet_join`／`meet_status`／`meet_transcript`／`meet_leave`／`meet_say` の道具立て
-- 会議のあとに残る成果物（書き起こし、状態）。`~/.hermes/workspace/meetings/<meeting_id>/` に保存されます
-
-**設定:**
-
-```bash
-hermes plugins enable google_meet
-hermes meet setup   # preflight: playwright, chromium, auth file
-hermes meet auth    # opens a browser to sign into Google and saves session state —
-                    # needs a Google account with Meet access. Host approval may be
-                    # required if the meeting enforces "only invited participants can join".
-```
-
-チャットからはこう頼みます。
-
-> 「meet.google.com/abc-defg-hij に入って内容を書き留めておいて。終わったら、やることの一覧を付けてまとめを送って。」
-
-エージェントは会議への参加を始め、通話が進むあいだ書き起こしを自分の文脈へ取り込み続け、会議が終わったとき（あるいは止めるように言われたとき）に整ったまとめを作ります。
-
-**リアルタイムのやり方（`mode='realtime'`）は、音まわりでは話す専門です。** ボットの返事は OpenAI Realtime が声にして、仮想のマイクから通話へ流します。ただしボットが*聞いている*のは今までどおり字幕の流れで、会議の音そのものではありません。通話の音が Realtime のセッションへ送られることはありません。`meet_status` は `micState` を返します（`unmuted`、入室のあとに自分でミュートを解除する必要があった場合は `unmuted_clicked`、Meet の切り替えが見つからなかった場合は `unknown`）。声を出さないボットの原因を、ここから切り分けられます。
-
-**どんなときに使うか:** 参加できなかった人のために、定例の進捗確認を書き起こしてまとめておきたいとき。聞き取り調査のように、整った記録がほしいとき。そのほか Fireflies や Otter、Grain を使うことになりそうな場面です。AI に聞かれたくない場では、有効にしないでください。
-
-**止める:** `hermes plugins disable google_meet`。保存された書き起こしは、自分で消すまで `~/.hermes/workspace/meetings/` に残ります。
 
 ### hermes-achievements {#hermes-achievements}
 

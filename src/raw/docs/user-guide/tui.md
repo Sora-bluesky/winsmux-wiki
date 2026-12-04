@@ -2,7 +2,7 @@
 title: "TUI"
 description: "Hermes の新しいターミナル画面を起動する — マウスが使えて、表示が豊かで、入力を待たせない"
 upstream_path: user-guide/tui.md
-upstream_blob: 9af6c5b2c233bba27d008cbbb2f241cae206a743
+upstream_blob: 42618825709e3f09f6f2b293d510105b5255520d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/tui
 ---
@@ -129,10 +129,10 @@ macOS では、`F7` は物理的な F7 ファンクションキーを指しま�
 |---------|--------------|
 | `/help` | 分類されたコマンドを重ね表示。矢印キーで移動できます |
 | `/rewind` | 会話の閲覧（準備の段階はありません）— **←/→** で以前のプロンプトを選び、**Enter** で入力欄に入れて編集し送り直す（送った時点で、そのプロンプト以降はすべて取り除かれます）、**f** でその直前の状態から新しいセッションに分岐、**Esc** で戻ります。入力欄が空のときに `Esc`, `Esc` と押しても開けます |
-| `/sessions`（別名 `/switch`） | セッションの切り替え画面 — 開いている TUI のセッションを一覧し、切り替え、閉じ、新しく始められます |
+| `/resume` | セッションの切り替え画面 — 開いている TUI のセッションを一覧し、切り替え、閉じ、新しく始められます |
 | `/model` | プロバイダーごとにまとめたモーダルのモデル選択画面。費用の目安付き |
 | `/skin` | その場でプレビュー — 見て回るあいだ、テーマがそのまま適用されます |
-| `/details` | ツール呼び出しの詳細表示を切り替える（全体または区画ごと） |
+| `/verbose details` | ツール呼び出しの詳細表示を切り替える（全体または区画ごと） |
 | `/usage` | トークン / 費用 / コンテキストの詳しいパネル |
 | `/agents`（別名 `/tasks`） | 観測用の重ね表示 — サブエージェントの系統図をリアルタイムに示し、停止や一時停止、枝ごとの費用 / トークン / ファイルの集計、やり取りごとの履歴を見られます |
 | `/connectors` | コネクタのアカウント一覧です。アカウントの名前変更・追加・再接続・削除ができ、使われなくなった（retired）アカウントも表示できます。キー操作は [Slash Commands](/hermes/docs/reference/slash-commands/#tools--skills) を参照してください |
@@ -148,8 +148,8 @@ macOS では、`F7` は物理的な F7 ファンクションキーを指しま�
 開き方は次のいずれかです。
 
 - TUI で `Ctrl+X` を押す。
-- `/sessions` または `/switch` を実行する。
-- `/sessions new` で、その場で新しいセッションを作る。
+- `/resume` を実行する。
+- `/resume new` で、その場で新しいセッションを作る。
 - ステータス行の `N live sessions` の表示をクリックする。
 
 ![Hermes TUI Session Orchestrator with one live session and a +new row](https://hermes-agent.nousresearch.com/docs/img/docs/tui-session-orchestrator/session-orchestrator.png)
@@ -188,14 +188,14 @@ export HERMES_TUI_THEME=light
 
 ## 作業中インジケーターの見た目 {#busy-indicator-styles}
 
-ステータスバーの作業中インジケーターは差し替えできます。既定では、エージェントが作業しているあいだ、Hermes の kawaii な顔文字を 2.5 秒ごとに切り替えます。別の見た目にするには、設定か `/indicator` のスラッシュコマンドを使います。
+ステータスバーの作業中インジケーターは差し替えできます。既定では、エージェントが作業しているあいだ、Hermes の kawaii な顔文字を 2.5 秒ごとに切り替えます。別の見た目にするには、設定か `/statusbar indicator` のスラッシュコマンドを使います。
 
 ```yaml
 display:
   tui_status_indicator: kaomoji   # kaomoji | emoji | unicode | ascii
 ```
 
-セッションの中からなら `/indicator emoji` のように指定します。どの見た目も文字の幅が揃えてあるので、切り替わってもステータスバーの残りが揺れません。
+セッションの中からなら `/statusbar indicator emoji` のように指定します。どの見た目も文字の幅が揃えてあるので、切り替わってもステータスバーの残りが揺れません。
 
 ## 自動での再開 {#auto-resume}
 
@@ -260,9 +260,11 @@ display:
 
 実行中に切り替えるには次のコマンドを使います。
 
-- `/details [hidden|collapsed|expanded|cycle]` — 全体のモードを設定します
-- `/details <section> [hidden|collapsed|expanded|reset]` — 区画ひとつだけを上書きします
+- `/verbose details [hidden|collapsed|expanded|cycle]` — 全体のモードを設定します
+- `/verbose details <section> [hidden|collapsed|expanded|reset]` — 区画ひとつだけを上書きします
   （区画は `thinking`、`tools`、`subagents`、`activity`）
+- `/verbose density [on|off|toggle]` と `/verbose focus [on|off|status]` で、表示の密度とフォーカス表示を設定します
+  （「どこまで詳しく見るか」は、すべて `/verbose` ひとつで決められます）
 
 **既定の表示**
 
@@ -278,7 +280,7 @@ TUI は、やり取りを記号の壁ではなく生きた記録として流す�
 - `display.sections.thinking: collapsed` — 思考を記号の下に戻す
 - `display.sections.tools: collapsed` — ツールの呼び出しを記号の下に戻す
 - `display.sections.activity: collapsed` — 周辺の情報のパネルを再び表示する
-- 実行中に `/details <section> <mode>` を使う
+- 実行中に `/verbose details <section> <mode>` を使う
 
 `display.sections` に明示したものは既定値に優先するので、これまでの設定はそのまま動き続けます。
 

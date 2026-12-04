@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLI 画面"
 description: "Hermes Agent のターミナル画面を使いこなす — コマンド、キー操作、人格設定など"
 upstream_path: user-guide/cli.md
-upstream_blob: 1b5e3613c38b884f60291c83e499b9111150840a
+upstream_blob: 0ab1cf41ce84ef5c6f441122aeba8e8af37ba347
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/cli
 ---
@@ -70,7 +70,7 @@ hermes -w -z "Fix issue #123"     # Single query in worktree
 きれいな作業ツリーは、まだ何かが必要としていない限り、終了時にブランチごと削除されます。
 次の場合は残ります。コミットしていない変更や push していないコミットがあるとき、
 ゲートウェイがまだそこでターンを待ち行列に入れているか実行しているとき、
-そこにあるセッションで `/loop`、`/heartbeat`、`/goal` が動いているとき、
+そこにあるセッションで `/loop`（または保存済みのハートビート）か `/goal` が動いているとき、
 有効な cron ジョブがそこで実行されるか、そうしたセッションに結び付いているとき、
 別の閲覧側（たとえばデスクトップのウィンドウ）がまだそのセッションを開いているときです。
 セッションを再開すると、その作業ディレクトリを使います。終了時に作業ツリーが削除されていた場合、
@@ -358,7 +358,7 @@ cron の実行では無視されます。そこにいる人はすでに自分の
 | `/title My Session` | 現在のセッションに名前を付けます |
 | `/status` | セッションの情報（モデル／プロファイル／トークン／経過時間）に続けて、ローカルで作った **Session recap** のブロック（最近のターン数、よく使ったツール、触れたファイル、直近のユーザー入力とアシスタントの返信）を表示します。すべて手元での計算で、LLM は呼びません。 |
 | `/context [all]` | コンテキストの使用状況を目で見て分かる形で分解します — 記号のブロックの並びと、分類ごとのトークン表（システムプロンプト／ツール／スキル／メモリ／会話／空き）。`/context all` を付けると、スキルごと・ツールセットごとの内訳も加わります。 |
-| `/sessions` | 従来の CLI の中で、対話式のセッション選択画面を開きます（TUI が使うものと同じ画面です）。文字を打って絞り込み、矢印キーで移動、Enter で再開します。 |
+| `/resume` | 従来の CLI で最近のセッションを一覧表示します。番号を入力する（または `/resume <number, title or id>` と打つ）と、そのセッションを再開できます。 |
 
 CLI とメッセージング向けの組み込みコマンドの全一覧は
 [スラッシュコマンド早見表](/hermes/docs/reference/slash-commands/) を参照してください。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのセッションライフサイクル"
 description: "ゲートウェイにおける SessionSource・SessionEntry・SessionStore、セッションキーの規則、マルチユーザーの分離"
 upstream_path: developer-guide/gateway-session-lifecycle.md
-upstream_blob: ba751d46d7d0fca113a26966d94f648b01f68977
+upstream_blob: 2c09123585d64de1471018b611d5007783a682fe
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-session-lifecycle
 ---
@@ -490,7 +490,7 @@ Append to the session's queued_events (overflow tail)
 呼び起こしを動かしてよいかどうかは、処理の時点で決まります（`_resolve_async_delegation_session`。
 判断できないときは動かしません）。
 
-どちらのコマンドも、そのセッションの**バックグラウンドの委任**を終わらせます（`tools.async_delegation.
+どちらのコマンドも、そのセッションの**バックグラウンドの委任**を終わらせます（`agent.subagents.background.
 interrupt_for_session` を、ルーティングキーと、起動した側の永続的なセッション ID で選びます）。
 処理中の経路には `_interrupt_and_clear_session` が停止を配り、委任を出したターンがすでに終わっている
 待機中のセッションには `_handle_stop_command` が同じことをします（「No active task to stop」ではなく
@@ -586,7 +586,9 @@ SQLite トランスクリプトが保たれ、動いているプロセスは自�
 `_sweep_agent_cache_under_pressure()` はその逃がし弁です。監視役が動くたびに、
 匿名メモリを `memory_high_mb` と比べます。ゲートウェイが cgroup の上限の下で動いているときは
 cgroup 自身の `memory.stat` の `anon`（予算が課される範囲なので、同じユニットの子プロセス、
-たとえば `execute_code` のカーネルも数に入ります。#110549）を、そうでなければプロセス自身の匿名 RSS を使います。予算を超えていれば、上限の適用と同じ
+たとえば `execute_code` のカーネルも数に入ります。#110549。ただし、フォアグラウンドの `terminal` コマンドが
+数に入るのは、ラップされずにそのまま動いたときだけです。ユーザーセッションのある systemd 配下のゲートウェイでは、
+このコマンドに専用の `hermes-fg-*` スコープが割り当てられるためです）を、そうでなければプロセス自身の匿名 RSS を使います。予算を超えていれば、上限の適用と同じ
 穏やかな経路（`_commit_then_release_soft`）で LRU のエージェントを退避させ、そのあと
 `malloc_trim` を実行して、解放したアリーナが実際に OS へ返るようにします。退避されたセッションは、
 次のターンで保存済みのセッションからトランスクリプトを組み立て直します。
@@ -643,7 +645,7 @@ Housekeeping soft-releases idle agents without ending transcripts
 |---|---|---|---|
 | `group_sessions_per_user` | `bool` | `true` | グループ／チャンネルのセッションをユーザーごとに分離する |
 | `thread_sessions_per_user` | `bool` | `false` | スレッドのセッションをユーザーごとに分離する |
-| `session_store_max_age_days` | `int` | `0` | N 日より古いセッションを削除する（0=無効） |
+| `session_store_max_age_days` | `int` | `90` | 1時間ごとに、N 日を超えて動きのないルーティングエントリーを削除する（0=無効）。`config.yaml` の最上位、または `gateway.session_store_max_age_days` で指定する |
 | `agent.gateway_auto_continue_freshness` | `int` | `3600` | 再開を認める鮮度の窓（秒） |
 | `agent.gateway_timeout` | `int` | `1800` | エージェントのターンのタイムアウト（既定30分） |
 | `agent.agent_cache.max_size` | `int` | `128` | キャッシュする AIAgent の LRU エントリー数の上限 |

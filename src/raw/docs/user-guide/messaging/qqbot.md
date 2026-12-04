@@ -1,138 +1,28 @@
 ---
 title: "QQ Bot"
-description: ""
+description: "QQ Bot は Hermes 本体から公式の qqbot プラグインへ移行し、標準でインストールされます"
 upstream_path: user-guide/messaging/qqbot.md
-upstream_blob: 5ad299bece6b25f5d8bd4f5af8fee9f0d61e368d
+upstream_blob: 210c94cd89d86c4537c0cb6598c159b3cbaf4642
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/qqbot
 ---
 
 # QQ Bot {#qq-bot}
 
-このページにある Python の依存関係のコマンドは、
-[PM で準備したソースのチェックアウト](/hermes/docs/reference/package-management/#developer-workflow)を前提にしています。
-依存関係を変えたら、チェックアウトを有効化し直してから Hermes を再起動してください。
+[QQ Bot](https://q.qq.com) のゲートウェイプラットフォーム（公式 QQ Bot API v2：C2C、グループでの @メンション、ギルドとダイレクトメッセージ、音声の文字起こし）は、Hermes 本体には含まれなくなりました。現在は Nous Research がメンテナンスする公式の `qqbot` プラグインとして [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/qqbot) で提供されており、詳しいセットアップ手順もそちらに載っています。
 
-**公式 QQ Bot API (v2)** を使って Hermes を QQ につなぎます。個人チャット（C2C）、グループでの @ メンション、ギルド、ダイレクトメッセージに対応し、音声メッセージの文字起こしもできます。
+## インストール {#install}
 
-## 概要 {#overview}
-
-QQ Bot アダプターは [公式 QQ Bot API](https://bot.q.qq.com/wiki/develop/api-v2/) を利用して、次のことを行います。
-
-- QQ ゲートウェイへの **WebSocket** 接続を張り続けて、メッセージを受け取る
-- **REST API** 経由でテキストや markdown の返信を送る
-- 画像・音声メッセージ・添付ファイルをダウンロードして処理する
-- Tencent 内蔵の ASR、または設定した STT プロバイダーで音声メッセージを文字起こしする
-
-## 事前に必要なもの {#prerequisites}
-
-1. **QQ Bot アプリケーション** — [q.qq.com](https://q.qq.com) で登録します。
-   - 新しいアプリケーションを作成し、**App ID** と **App Secret** を控えます
-   - 必要な intent を有効にします（C2C メッセージ、グループの @ メッセージ、ギルドメッセージ）
-   - テスト中はサンドボックスモードで設定し、本番運用では公開します
-
-2. **依存パッケージ** — アダプターには `aiohttp` と `httpx` が必要です。
-   ```bash
-   python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
-   ```
-
-## 設定 {#configuration}
-
-### 対話形式のセットアップ {#interactive-setup}
+特に作業は必要ありません。`qqbot` プラグインはすべての Hermes ホームに自動でインストールされ、`QQ_APP_ID` と `QQ_CLIENT_SECRET` が設定されるまでは待機状態のままです。再インストールしたい場合（たとえば `hermes plugins remove qqbot` で削除したあと）は、次のコマンドを実行します。
 
 ```bash
-hermes gateway setup
+hermes plugins install qqbot
 ```
 
-プラットフォームの一覧から **QQ Bot** を選び、表示される質問に答えていきます。
+プラグインはプロファイルごとにインストールされます。別のプロファイルに入れるには `hermes -p <profile> plugins install qqbot` を使ってください。インストール後はゲートウェイを再起動すると、このプラットフォームが使えるようになります。
 
-### 手動で設定する {#manual-configuration}
+名前はすべて従来どおりです。`QQ_*` / `QQBOT_*` 環境変数（`QQ_APP_ID`、`QQ_CLIENT_SECRET`、`QQ_ALLOWED_USERS`、`QQBOT_HOME_CHANNEL` など）、`config.yaml` 内の `platforms.qqbot` ブロック、`qqbot` というプラットフォーム名、そして `hermes-qqbot` ツールセット（プラグインがプラットフォームを登録すると、再び参照できるようになります）も変わりません。
 
-`~/.hermes/.env` に、必要な環境変数を書きます。
-
-```bash
-QQ_APP_ID=your-app-id
-QQ_CLIENT_SECRET=your-app-secret
-```
-
-## 環境変数 {#environment-variables}
-
-| 変数 | 説明 | 既定値 |
-|---|---|---|
-| `QQ_APP_ID` | QQ Bot の App ID（必須） | — |
-| `QQ_CLIENT_SECRET` | QQ Bot の App Secret（必須） | — |
-| `QQBOT_HOME_CHANNEL` | cron や通知の配送先になる OpenID | — |
-| `QQBOT_HOME_CHANNEL_NAME` | ホームチャンネルの表示名 | `Home` |
-| `QQ_ALLOWED_USERS` | DM を許可するユーザーの OpenID をカンマ区切りで指定 | 制限なし（全ユーザー） |
-| `QQ_GROUP_ALLOWED_USERS` | グループ利用を許可するグループの OpenID をカンマ区切りで指定 | — |
-| `QQ_ALLOW_ALL_USERS` | `true` にすると、すべての DM を受け付けます | `false` |
-| `QQ_PORTAL_HOST` | QQ ポータルのホストを上書きします（サンドボックスへ向けるときは `sandbox.q.qq.com`） | `q.qq.com` |
-| `QQ_STT_API_KEY` | 音声を文字にするプロバイダーの API キー | — |
-| `QQ_STT_BASE_URL` | （直接は読まれません。代わりに `config.yaml` の `platforms.qqbot.extra.stt.baseUrl` を設定してください） | 該当なし |
-| `QQ_STT_MODEL` | STT のモデル名 | `glm-asr` |
-
-## 詳しい設定 {#advanced-configuration}
-
-細かく制御したいときは、`~/.hermes/config.yaml` にプラットフォームの設定を足します。
-
-```yaml
-platforms:
-  qqbot:
-    enabled: true
-    extra:
-      app_id: "your-app-id"
-      client_secret: "your-secret"
-      markdown_support: true       # enable QQ markdown (msg_type 2). Config-only; no env-var equivalent.
-      dm_policy: "open"          # open | allowlist | disabled
-      allow_from:
-        - "user_openid_1"
-      group_policy: "open"       # open | allowlist | disabled
-      group_allow_from:
-        - "group_openid_1"
-      stt:
-        provider: "zai"          # zai (GLM-ASR), openai (Whisper), etc.
-        baseUrl: "https://open.bigmodel.cn/api/coding/paas/v4"
-        apiKey: "your-stt-key"
-        model: "glm-asr"
-        timeout: 60              # seconds per transcription request (default 60)
-```
-
-## 音声メッセージ（STT） {#voice-messages-stt}
-
-音声の文字起こしは、二段構えで動きます。
-
-1. **QQ 内蔵の ASR**（無料。常に最初に試されます） — QQ は音声メッセージの添付データに `asr_refer_text` を付けてくれます。Tencent 自前の音声認識の結果です
-2. **設定した STT プロバイダー**（うまくいかなかったときの受け皿） — QQ の ASR がテキストを返さなかった場合、アダプターは OpenAI 互換の STT API を呼びます。
-
-   - **Zhipu/GLM (zai)**: 既定のプロバイダーで、`glm-asr` モデルを使います
-   - **OpenAI Whisper**: `QQ_STT_BASE_URL` と `QQ_STT_MODEL` を設定します
-   - そのほか、OpenAI 互換の STT エンドポイントなら何でも使えます
-
-## 困ったとき {#troubleshooting}
-
-### Bot がすぐ切断される {#bot-disconnects-immediately-quick-disconnect}
-
-たいていは次のどれかです。
-
-- **App ID / Secret が違う** — q.qq.com で認証情報をもう一度確かめてください
-- **権限が足りない** — 必要な intent が有効になっているか確認してください
-- **サンドボックス専用の Bot になっている** — サンドボックスモードのままだと、QQ のサンドボックステストチャンネルからのメッセージしか受け取れません
-
-### 音声メッセージが文字にならない {#voice-messages-not-transcribed}
-
-1. 添付データに QQ 内蔵の `asr_refer_text` が入っているか確かめます
-2. 独自の STT プロバイダーを使っているなら、`QQ_STT_API_KEY` が正しく設定されているか確かめます
-3. ゲートウェイのログに STT のエラーが出ていないか確かめます
-
-### メッセージが届かない {#messages-not-delivered}
-
-- q.qq.com で Bot の **intent** が有効になっているか確かめます
-- DM を制限しているなら `QQ_ALLOWED_USERS` を見直します
-- グループでは Bot が **@ メンション** されている必要があります（グループのポリシー次第では、許可リストへの登録も必要です）
-- cron や通知の配送先として `QQBOT_HOME_CHANNEL` を確かめます
-
-### 接続エラーが出る {#connection-errors}
-
-- `aiohttp` と `httpx` が入っているか確かめます: `python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"`
-- `api.sgroup.qq.com` と WebSocket ゲートウェイに通信が届くか確かめます
-- ゲートウェイのログで、詳しいエラー内容と再接続の様子を確認します
+:::info QQ Bot が同梱されていたリリースからアップグレードする場合
+特に作業は必要ありません。すでに QQ Bot を使っていたプロファイル（`.env` に `QQ_APP_ID` と `QQ_CLIENT_SECRET` がある、`platforms.qqbot.extra` に `app_id` と `client_secret` がある、`config.yaml` で `platforms.qqbot` が有効になっている、または別のプラットフォームに `hermes-qqbot` ツールセットが指定されている、のいずれか）には、`hermes update` の実行時か、そのプロファイルを初めて起動したとき（エージェントまたはゲートウェイの起動時。`security.allow_lazy_installs` の設定に従います）に、カタログからプラグインが自動でインストールされます。失敗した場合は間隔を空けて再試行され、`hermes update` では毎回再試行されます。いずれの場合も、インストールはプロファイルごとに一度だけです。あとでプラグインを削除した場合（`hermes plugins remove qqbot`）は、削除されたままになります。これは QQ Bot が本体から外れる前に Hermes が標準でインストールしていた待機状態のプラグインも同様です。それを削除していた場合、アップデート後の QQ Bot は無効になり、起動時にその旨と、元に戻すためのコマンド（`hermes plugins install qqbot`）が表示されます。
+:::

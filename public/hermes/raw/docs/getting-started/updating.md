@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: 690bbf2eda4656dde30d4ff469a6448cd9b61567
+upstream_blob: 8c2e68be2229116ff2f1b9a79d798addf1226275
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -20,6 +20,7 @@ sources:
 | Windows のサイドロード版 MSIX | デスクトップアプリの更新ボタンと、Windows の App Installer。 |
 | Microsoft Store のパッケージ | Microsoft Store の更新。 |
 | macOS の同梱アプリ | デスクトップアプリの更新ボタン（`electron-updater` 経由）。 |
+| Linux の同梱 AppImage | デスクトップアプリの更新ボタン（`electron-updater`（`AppImageUpdater`）経由）。 |
 | Docker イメージ | 選んだイメージを pull し、同じデータのマウントでコンテナを作り直す。 |
 | Nix | flake やプロファイルを更新して再ビルドする。 |
 | Termux の APT | `pkg update` のあとに `pkg upgrade hermes-agent`。 |
@@ -47,8 +48,8 @@ hermes update --set-channel stable   # back to releases only
 hermes update --channel main         # one run against main; nothing is saved
 ```
 
-この選択は、インストールごとに
-`config.yaml` の `update.installs` に保存されます。チャンネルを一度も選んでいないインストールは
+この選択は、インストールごとにルートの
+`config.yaml`（そのチェックアウトを使うすべてのプロファイルで共有されます）の `update.installs` に保存されます。チャンネルを一度も選んでいないインストールは
 前にしか進みません。最新のリリースより新しいチェックアウト（たとえば、この既定になる前に `main` を
 追いかけていたもの）は、さらに新しいリリースが出るまでその場に留まります。`--set-channel stable` を
 実行すると、たとえ古くなる場合でも、チェックアウトをリリースのコミットちょうどに固定します。この
@@ -70,21 +71,45 @@ Windows Store、MSIX、同梱デスクトップアプリのインストールは
 
 ### 同梱デスクトップアプリの更新 {#bundled-desktop-updates}
 
-パッケージ版のデスクトップアプリには、**Apple Silicon（`arm64`）の macOS 13 Ventura 以降**（`Hermes Agent.app`）か、
-**Windows 11 22H2 以降（`10.0.22621.0`）**の x64 または ARM64（Microsoft Store と `.appinstaller` の MSIX のどちらも）が必要です。
-Intel の Mac と macOS 12 以前では CLI / ソースからのインストーラー（`install.sh`）を、Windows 10 と
+パッケージ版のデスクトップアプリには、**Apple Silicon（`arm64`）の macOS 13 Ventura 以降**（`Hermes Agent.app`）、
+**Windows 11 22H2 以降（`10.0.22621.0`）**の x64 または ARM64（Microsoft Store と `.appinstaller` の MSIX のどちらも）、または **Linux** の
+AppImage（`x86_64` では **Ubuntu 22.04 / Debian 12（`glibc 2.35+`）**。CUDA/ROCm のローカル推論エンジンには `glibc 2.38+` が必要です。
+`arm64` では **Ubuntu 24.04 / Debian 13（`glibc 2.39+`）**）が必要です。
+Intel の Mac、macOS 12 以前、古い Linux や musl の Linux では CLI / ソースからのインストーラー（`install.sh`）を、Windows 10 と
 22H2 より前の Windows 11 では `install.ps1` か [WSL2](/hermes/docs/user-guide/windows-wsl-quickstart/) を使います。
 
 Windows では、サイドロード版のアプリが登録済みの App Installer の配信元を確認します。適用を選ぶと、
-アプリが持っているバックエンドを止める前に `.appinstaller` の記述ファイルをダウンロードし、
-そのローカルファイルを開いてから終了し、パッケージの置き換えを Windows に任せます。
+アプリが持っているバックエンドを止める前に `.appinstaller` の記述ファイルをダウンロードして MSIX パッケージをステージし、
+そのあと更新後のバージョンの登録と再起動を Windows に引き渡します。
 切り離された待機プロセスが、パッケージのバージョンが変わったあとにアプリを自動で起動し直そうとします。
 待機プロセスの登録に失敗した場合は、手動で開き直すよう警告が出ます。
+
+#### バックグラウンドでの更新の事前準備 {#background-update-pre-staging}
+
+Linux の AppImage、macOS の Squirrel/Zip、Windows の `.appinstaller` の MSIX のインストールでは、Hermes は既定で、
+アプリを操作できる状態のまま、使える更新をバックグラウンドで先にダウンロードしてステージしておきます。勝手に再起動することはありません。
+ステージが終わると、更新ボタンの表示が **Update now** から **Restart to update** に変わります。Microsoft Store のインストールと
+ソースのチェックアウトでは、バックグラウンドでの事前準備は使いません。
+
+この機能を使わない場合（**Update now** を押すまでダウンロードとステージを先送りする場合）は、
+**Settings → About → Prepare updates in the background** をオフにするか、デスクトップアプリの
+Electron の `userData` フォルダーにある `updates.json` で `"backgroundPrestage": false` を設定します（省略した場合の既定は `true` です）。
 
 macOS では、適用を選ぶと署名済みの ZIP の更新をダウンロードし、署名済みのアプリを Squirrel.Mac が受け入れるのを
 待ってからバックエンドを止めます。インストールと再起動を求めるのは、この適用の流れだけです。
 普通に終了しただけでは、ダウンロード済みの更新はインストールされません。
 ダウンロードや検証に失敗した場合、バックエンドは動いたままです。
+
+Linux では、AppImage のビルドが自分のチャンネルの配信フィード（`releases/linux/<channel>/<channel>-linux{,-arm64}.yml`）を
+`electron-updater`（`AppImageUpdater`）経由で確認します。適用を選ぶと、まず AppImage が置かれたフォルダーに書き込めるかを確かめます。
+書き込めない場合は適用を止め、新しい AppImage を自分でダウンロードしてファイルを置き換えるよう案内します。書き込める場合は更新をダウンロードし
+（フィードの項目に `blockMapSize` が載っていれば AppImage に埋め込まれた blockmap に対する差分ダウンロード、載っていないか差分ダウンロードに失敗した場合はイメージ全体）、
+アプリが持っているバックエンドを止め、新しい AppImage を同じフォルダーへ移して、新しいバージョンで起動し直します（新しいバージョンは
+FUSE マウントから動くとき、自分の `agent-payload` を新しい `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
+ディレクトリに展開し、CLI のリンクを更新します）。
+`HermesBundled-<version>-linux-x86_64.AppImage` のようにバージョン番号の入ったファイル名は新しいバージョンのファイル名に置き換わり、
+新しいファイルが置かれた時点で古いファイルは削除されます。バージョン番号のないファイル名はそのまま残ります。
+普通に終了しただけでは、ダウンロード済みの更新はインストールされません。配信フィードの URL が焼き込まれていないローカルビルドは、外部から置き換えます。
 
 Store のパッケージは、どちらのサイドロード用の配信でもなく Store を使います。更新の確認が壊れていたり
 使えなかったりしても、それを「すでに最新」と受け取ってはいけません。
@@ -101,6 +126,10 @@ Store のパッケージは、どちらのサイドロード用の配信でも�
   Windows のアプリ インストーラーと Microsoft Store は、使っている端末のアーキテクチャの分だけをダウンロードし、
   リリース間ではブロック単位の差分更新を当てます。そのため、差分のダウンロードはふつう新規インストールより小さく、
   そのあと手元でパッケージが展開されます。
+- **Linux（AppImage）:** AppImage 全体は約 1.88 GiB（`x86_64`）と約 1.72 GiB（`arm64`）です。アプリ内の更新では、
+  フィードの項目に `blockMapSize` が載っていれば、AppImage に埋め込まれた blockmap に対して HTTP の範囲指定リクエストを送り、
+  変わったブロックだけをダウンロードします。載っていない場合や、そのダウンロードに失敗した場合はイメージ全体を取得します。
+  どちらの場合も、そのあと新しいビルドが FUSE マウントから初めて起動するときに、ペイロードを `$XDG_DATA_HOME/hermes/bundles/` の下へコピーします。
 
 stable と canary のデスクトップ版は、別々のアプリです。canary を入れても stable は置き換わりません。
 Windows の MSIX でも同じです。それぞれのアプリは自分のデスクトップの状態を持ち、ビルドに焼き込まれた
@@ -156,7 +185,7 @@ Linux と macOS では、`hermes update` はこのインストールから動い
 - 更新処理は、何を一時停止したかを示す行（`⏸ Paused for the update: hermes-gateway.service`）と、戻ったときの行（`▶ Restarted paused gateway(s): …`）をそれぞれ1行ずつ表示します。
 - systemd のユニットと launchd のエージェントは systemd／launchd を通して止めたり起動したりするので、更新の途中でサービスマネージャーが古いコードのまま再起動してしまうことはありません。手で起動したゲートウェイ（`hermes gateway run`）は、処理を出し切ってから、同じコマンドラインと同じ Hermes のホームでバックグラウンドに起動し直します。その出力はターミナルではなく、そのホームの `logs/gateway-update-resume.log` に書かれます。
 - チャットからの `/update` も一時停止を乗り切ります。ゲートウェイ自身の systemd ユニットの中で更新が動く場合、更新処理はまず自分を独立したスコープへ移すからです。ゲートウェイが止まっている間に出た確認は、中継できるゲートウェイがないため、すぐに既定の答えで進みます。
-- 一時停止した組は、最初に止める前に Hermes のホームへ記録されます。更新が強制終了された場合は、次の `hermes` コマンド（または `hermes update`）が、まさにそのゲートウェイを起動し直します。チェックアウトを一度も変えずに失敗した更新では、古いコードのまま起動し直します。チェックアウトが動いたあとで依存関係の同期に失敗した場合は、起動時に依存関係が同期されたところで起動し直します。
+- 一時停止した組は、最初に止める前に Hermes のホームへ記録されます。更新が強制終了された場合は、次の `hermes` コマンド（または `hermes update`）が、まさにそのゲートウェイを起動し直します。チェックアウトを一度も変えずに失敗した更新では、古いコードのまま起動し直します。チェックアウトが動いたあとで依存関係の同期に失敗した場合は、新しいコードと以前の依存関係（同期が失敗し続けている間に `hermes` コマンドが使うもの）で起動し直し、起動し直す前に更新がその旨を伝えます。ゲートウェイは再起動するまでその依存関係を使い続けます。あとの `hermes update` で同期が済んでも変わりません。`hermes update` をもう一度実行してから、`hermes gateway restart` を実行してください。
 - 更新処理が監視役を通して止められないゲートウェイ（s6 や独自の systemd ユニット、`--external-supervisor`、この更新を起動した launchd のジョブ）は動かしたままにし、これまでどおり更新のあとに入れ替えます。
 - `--no-gateway-restart` を付けると何も止めません。ゲートウェイの管理はご自身で行ってください。
 - `hermes update --force`（Linux と macOS）は、進行中の作業が終わるのを待ちません。各ゲートウェイはすぐに止められ、そのゲートウェイが動かしていたチャットのターン、cron のジョブ、バックグラウンドの委任を挙げた `⏹ <gateway>: stopped by --force, interrupting N unit(s): …` という行が1行表示されます。それらの作業は中断され（バックグラウンドの委任は、あとで再開できる形で中断されます）、ゲートウェイのツールやバックグラウンドのプロセスも止められます。約 12 秒たってもまだ生きているゲートウェイは強制終了され、そのゲートウェイが記録していたバックグラウンドのプロセスは、更新処理が代わりに止めます（`⏹ <gateway>: also stopped N background process(es) it left behind`）。そのあと更新が進み、ゲートウェイはいつもどおり新しいコードで起動し直します。強制終了のあとも停止が終わらない場合（systemd の停止ジョブがまだ動いている、SIGKILL を受けても生き残るプロセスがある、など）は、チェックアウトを変える前に更新を止め、確認すべきユニットか PID を示します。その停止が終わらないうちに何かを起動することはなく、停止が終わったところで、次の `hermes` コマンドが止めたゲートウェイを起動し直します。
@@ -638,6 +667,17 @@ hermes uninstall
 既定の削除では、設定とユーザーのデータを残せます。`--full` はデータも削除します。
 `--data` は、パッケージが持っているコードは消さずにユーザーのデータを削除します。
 どのモードも元に戻せないので、先にバックアップを取ってください。
+
+どのモードも、何かを削除する前に `HERMES_HOME` を確かめます。そのディレクトリがファイルシステムのルート、
+ホームフォルダーやそれより上のフォルダー、インストール先ディレクトリの中にあるもの、そもそもディレクトリではないもの、
+または Hermes の状態を何も持っていないものである場合は、理由を示して（何も削除せずに）0 以外の終了コードで終わります。
+Hermes の状態とは、Hermes が書いた `config.yaml`（または Hermes が読むキーだけを含むもの。プロジェクト自身の `config.yaml` は数えません）、
+`state.db` のデータベース、`auth.json` の認証情報の保存先、インストーラーの `hermes-agent` チェックアウトのことです。
+`--data` は小さな `.hermes-data-removed` ファイルを残すので、あとで `--full` や既定のアンインストールを実行しても、
+片付けたホームだと認識できます。`--full` は、`HERMES_HOME` そのものがシンボリックリンクの場合も実行を拒否します。
+その場合は `HERMES_HOME` を実際のディレクトリに向けてください。既定のプロファイルからの完全なアンインストールでは、
+名前付きのプロファイルを削除することに同意しない限り `profiles/` は残り、`--yes --full` では決して削除されません。
+ホームを完全には削除できなかった場合、アンインストールは 0 以外の終了コードで終わり、何が残っているかを伝えます。
 
 MSIX や Store 版は、Windows の設定 → アプリ → インストールされているアプリから削除します。macOS では、
 Hermes を終了してから、使っているチャンネルのアプリをゴミ箱へ移します。安定版は `Hermes Agent.app`、

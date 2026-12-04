@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Microsoft Teams"
 description: "Hermes Agent を Microsoft Teams のボットとして設定する"
 upstream_path: user-guide/messaging/teams.md
-upstream_blob: f92366fc7a5b43c7c609a34c420d6f1a3c057dde
+upstream_blob: 5ac813581a4cf9e25c4e603b9ecd5f29ef7d261c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams
 ---
@@ -212,7 +212,7 @@ platforms:
 
 ### 会議要約の配信（Teams 会議パイプライン） {#meeting-summary-delivery-teams-meeting-pipeline}
 
-[Teams 会議パイプラインのプラグイン](/hermes/docs/user-guide/messaging/msgraph-webhook/)を有効にすると、このアダプターが会議要約の送信も担当します。Teams との接点は 2 つに分かれず、1 つのままです。会議の文字起こしが要約されたあと、書き出し側が指定の Teams の宛先へ要約を投稿します。
+カタログプラグインの [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) をインストールすると（`hermes plugins install teams-pipeline --enable` を実行します。詳しくは [Teams 会議](/hermes/docs/user-guide/messaging/teams-meetings/)を参照してください）、このアダプターが会議要約の送信も担当します。Teams との接点は 2 つに分かれず、1 つのままです。会議の文字起こしが要約されたあと、書き出し側が指定の Teams の宛先へ要約を投稿します。
 
 パイプラインの要約配信は、ボットの設定と同じ `teams` プラットフォームの項目の下で設定します。
 
@@ -223,7 +223,7 @@ platforms:
     extra:
       # existing bot config (client_id, client_secret, tenant_id, port) ...
 
-      # Meeting summary delivery (only used when the teams_pipeline plugin is enabled)
+      # Meeting summary delivery (only used when the teams-pipeline plugin is installed)
       delivery_mode: "graph"       # or "incoming_webhook"
       # For delivery_mode: graph — pick ONE of:
       chat_id: "19:meeting_..."    # post into a Teams chat
@@ -239,7 +239,7 @@ platforms:
 | `incoming_webhook` | Teams が生成した固定 URL を使って「このチャネルに要約を投稿する」だけを済ませたいとき。 | 返信のスレッド化やリアクションはできず、webhook に設定された名義で表示されます。 |
 | `graph` | Microsoft Graph 経由で、ボット名義のスレッド付きチャネル投稿や 1 対 1・グループチャットへの投稿をしたいとき。 | [Graph のアプリ登録](/hermes/docs/guides/microsoft-graph-app-registration/)が必要で、アプリケーション権限として `ChannelMessage.Send`（チャネル）または `Chat.ReadWrite.All`（チャット）を与えます。 |
 
-`teams_pipeline` プラグインを有効にしていない場合、これらの設定は何もしません。パイプラインのランタイムが Graph webhook の受け口に結びついたときだけ効いてきます。
+`teams-pipeline` プラグインをインストールして有効にしていない場合、これらの設定は何もしません。プラグインが自分自身を `msgraph_webhook` の受け口に結びつけた時点で、はじめて効き始めます。
 
 ---
 

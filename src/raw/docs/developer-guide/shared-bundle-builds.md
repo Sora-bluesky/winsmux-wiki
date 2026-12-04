@@ -2,7 +2,7 @@
 title: "共有バンドルビルド"
 description: ""
 upstream_path: developer-guide/shared-bundle-builds.md
-upstream_blob: d008f84cf1b7e76e5c33f5f49502375562c8843c
+upstream_blob: e78306e8784020cfbe4a8d7c73a8176057881acb
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/shared-bundle-builds
 ---
@@ -410,7 +410,12 @@ macOS の dmgbuild の取得を担当する部分は、厳格なビルドでは�
 ツールのプロバイダーを変更したあとは、ネイティブの DMG の作成、切り離しの診断、署名、公証を
 実際に動かして確かめる必要があります。Windows の x64・ARM64 と、macOS の x64・ARM64 について、
 コールド・ウォームの状態と署名済みの成果物の受け入れ検査は、Linux のヘルパーのテストとは別のままです。
-Linux のデスクトップ版の AppImage は、カナリア版のタグで診断用の成果物としてビルドされます。スモークテストは行わず、フィードも公開しません。
+Linux のデスクトップ版の AppImage は、カナリア版のタグと、`--with linux` でオプトインした安定版の申請で、
+診断用の成果物としてビルドされます。インストールとチャットのスモークテストも行いますが、その結果で処理が止まることはありません。
+カナリア版のフィードは、両方のアーキテクチャーでスモークテストが通った場合にだけ `publish-linux-updater` で公開されます。
+オプトインした安定版の申請でも、同じ条件を満たした場合にだけ `linux-evidence.json` が保存されます。
+これは、公開後に
+`scripts/releases/sequencer.py` でフィードを照合するために使われます。
 
 範囲を絞ったヘルパーのテストでは、次の要件をすべて確かめることはできません。
 

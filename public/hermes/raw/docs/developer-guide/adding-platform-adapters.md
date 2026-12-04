@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: a6efaa321fd8a7fbf853071662ebd97de2fa6f5e
+upstream_blob: c198301523059258f87940a68f752de36f1db4d1
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -234,9 +234,9 @@ gateway:
 | 表示の既定値 | `display_tier` で、ツールの進み具合やストリーミングの見せ方を組み込みの段階から選ぶ |
 | プロファイルを複製するときの認証情報の削除 | `shared_env_prefixes` があると、アダプターを使っていないプロファイルではツールと共有しているキーが残る |
 
-### サービス向けのアダプター: `trusted_inbound`、`display_tier`、`shared_env_prefixes` {#service-adapters-trustedinbound-displaytier-sharedenvprefixes}
+### サービス向けのアダプター: `trusted_inbound`、`display_tier`、`shared_env_prefixes`、`credential_exclusive` {#service-adapters-trustedinbound-displaytier-sharedenvprefixes-credentialexclusive}
 
-チャットのネットワークではなく、何かのサービスとの橋渡しをするアダプターのために、`ctx.register_platform(...)` と `PlatformEntry` には省略できる項目が3つあります。
+チャットのネットワークではなく、何かのサービスとの橋渡しをするアダプターのために、`ctx.register_platform(...)` と `PlatformEntry` には次の省略できる項目があります。
 [Home Assistant のプラグイン](https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant)が、これを使う代表例です。
 
 | 項目 | 型と既定値 | 効き目 |
@@ -244,6 +244,7 @@ gateway:
 | `trusted_inbound` | `bool = False` | 届くイベントはすべて、アダプターが自分の認証情報でログインしたサービスから来るもので、送り手の人間はいません。このプラットフォームには、ゲートウェイの利用者の許可リストも DM のペアリングも適用されません。これを使っているのは Home Assistant のイベントバスです。**チャットのプラットフォームでは絶対に設定しないでください**。ボットにメッセージを送れる人なら誰でもエージェントを動かせるようになってしまいます。 |
 | `display_tier` | `str = ''` | `'high'`、`'medium'`、`'low'`、`'minimal'` のどれかです。利用者が `display.platforms.<name>` で上書きしていないときに使う、プラットフォームごとの組み込みの表示の既定値（ツールの進み具合、ストリーミング、途中経過のメッセージ）の段階を決めます。空のままなら、プラグイン共通の既定値になります。Home Assistant は `'minimal'` を使います。 |
 | `shared_env_prefixes` | `tuple[str, ...] = ()` | そのプラットフォームが、チャンネル以外の機能（たとえば同じプラグインのツール）と共有している環境変数の接頭辞です（Home Assistant なら `('HASS_',)`）。[プロファイルを複製する](/hermes/docs/user-guide/profiles/)とき、この接頭辞のキーが消されるのは、複製元のプロファイルが実際にアダプターを動かしている場合だけです。そのため、ツールしか使っていないプロファイルでは認証情報が残ります。 |
+| `credential_exclusive` | `bool = True` | 認証情報が、持ち主が1つに決まったボットの身元ではないときに `False` にします。そうすると、どのプロファイルも同じ値を持てます（push-relay のインストール用のキーなど。この場合、各プロファイルのアダプターがそれぞれ自分で配信します）。多重化したゲートウェイは、その認証情報を理由に2つ目のプロファイルのアダプターを止めておくことがなくなり、`hermes profile list`、`hermes profile create --clone-channels`、`hermes gateway migrate --multiplex`、`hermes doctor`、`hermes gateway status` も、そのプラットフォームについて認証情報の共有を報告しなくなります。チャットのボットのトークンなら、どれも `True` のままにしてください。 |
 
 ```python
 import dataclasses
@@ -304,7 +305,7 @@ validate` はこれらについて非公開 import の警告を出さず、名�
 | 手元の `aiohttp.ClientSession` を使って URL を取得し、リダイレクトのたびに転送先を SSRF の観点で確かめる（認証情報を載せたまま別のオリジンへ移る転送は断り、転送をたどる全体に `total` のタイムアウトを 1 つだけかける） | `async with gateway.platforms.helpers.ssrf_checked_aiohttp_get(session, url, **get_kwargs) as resp:`（弾かれた転送先があると `ValueError` を投げます） |
 | 独自の DM / グループの方針（`dm_policy` / `group_policy` / 許可リスト） | `from gateway.platforms.access_policy_mixin import OwnAccessPolicyMixin` |
 | ネイティブのボタンから承認を確定する | `from tools.approval import resolve_gateway_approval_card`（カードのリクエスト ID を渡します。ID なしで呼んでも何も確定しません。どのリクエストも、最初は「拒否」しか選べない状態で始まります。`_send_exec_approval_prompt` を通して描画してください。そうすれば、カードにコマンド全体が表示された時点で、基底の `send_exec_approval` がその印を外せます。`resolve_gateway_approval` のほうは、保留中のリクエストのうち一番古いものに答えます） |
-| 承認に答えてはいけない人からのクリックを断る（`approvals.approvers` で承認できる人を絞っているときの、承認を求めた本人以外の人。チャットで `allow_admin_from` を設定しているときの、`/approve` / `/deny` を許されていない人） | `from gateway.approval_actor import approval_refusal, refusal_text`：確定する前に `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` を呼びます（`choice` を渡すと、チャットのスラッシュコマンドの管理者チェックが、その回答に当たる `/approve` か `/deny` で判定できます）。結果が `None` でなければ、それは承認を求めた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、承認は保留のままにします。そのあと `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)` で確定します。この関数は、確定する項目と照らし合わせて、クリックした人を同じクリティカルセクションの中で確かめ直します。スラッシュコマンドの確認（slash-confirm）や確認（clarify）のボタンが押されたときも、同じように `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` と `clarify_refusal(clarify_id, clicker_id, extra=...)` を使います。呼ぶのは `slash_confirm.resolve` / `resolve_gateway_clarify` / `mark_awaiting_text` の前です |
+| 承認に答えてはいけない人からのクリックを断る（`approvals.approvers` で承認できる人を絞っているときの、承認を求めた本人以外の人。チャットで `allow_admin_from` を設定しているときの、`/approve` / `/deny` を許されていない人） | `from gateway.approval_actor import approval_refusal, approval_is_list_only, refusal_text`：確定する前に `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` を呼びます（`choice` を渡すと、チャットのスラッシュコマンドの管理者チェックが、その回答に当たる `/approve` か `/deny` で判定できます）。結果が `None` でなければ、それは承認を求めた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、承認は保留のままにします（ただし `approval_is_list_only(session_key, request_id)` が真のときは、返事をせずに黙っておきます。`approvals.approvers_only` のもとでは、ほかのボットもいる部屋で断りの返事が見えると、それが別のボットへの入力になってしまうことがあるからです）。そのあと `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)` で確定します。この関数は、確定する項目と照らし合わせて、クリックした人を同じクリティカルセクションの中で確かめ直します。スラッシュコマンドの確認（slash-confirm）や確認（clarify）のボタンが押されたときも、同じように `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` と `clarify_refusal(clarify_id, clicker_id, extra=...)` を使います。呼ぶのは `slash_confirm.resolve` / `resolve_gateway_clarify` / `mark_awaiting_text` の前です |
 | ピッカーのカード（`send_model_picker` / `send_choice_picker`）や `/update` の問いかけで、開いた本人以外からのクリックを断る | `from gateway.approval_actor import picker_refusal, update_prompt_refusal, refusal_text`：ピッカーを送ったときのコールバックを渡して `picker_refusal(on_selected, clicker_id, extra=self.config.extra)` を呼ぶか、`update_prompt_refusal(clicker_id, extra=self.config.extra)` を呼びます。結果が `None` でなければ、それは開いた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、カードは開いたままにします。開いた本人と、そのチャットの範囲の管理者は常に通ります |
 | ネイティブの確認（clarify）ボタン | `tools.clarify_gateway`：`get_pending(clarify_id)`（保留中の項目か `None` を返します。`session_key`、`choices`、`multi_select` を読みます）、`resolve_gateway_clarify(clarify_id, text)`、`mark_awaiting_text(clarify_id)`、`SKIPPED` |
 | `setup_fn` のウィザードの手順 | `hermes_cli.gateway_setup_wizard`：`print_setup_header(title)`、`confirm_reconfigure(label, *env_vars)`、`offer_home_channel(home_var, user_id, what)`、`save_env_values(**values)`、`prompt_csv(text, default)`。入力の問いかけは `hermes_cli.setup`（`prompt`、`prompt_choice`、`prompt_yes_no`）から、出力は `hermes_cli.cli_output`（`print_info`、`print_success`、`print_warning`、`print_error`）から、`.env` へのアクセスは `hermes_cli.config`（`save_env_value`、`get_env_value`）を通します |
@@ -852,8 +853,8 @@ await self.handle_message(event)
 
 ### 8. ツールセット {#8-toolsets}
 
-1. **`toolsets.py`** — `_HERMES_CORE_TOOLS` を含む `"hermes-newplat"` のツールセットの定義を足す
-2. **`toolsets.py`** — `"hermes-gateway"` の includes の一覧に `"hermes-newplat"` を足す
+1. **`tools/toolsets.py`** — `_HERMES_CORE_TOOLS` を含む `"hermes-newplat"` のツールセットの定義を足す
+2. **`tools/toolsets.py`** — `"hermes-gateway"` の includes の一覧に `"hermes-newplat"` を足す
 
 ### 9. 任意: プラットフォームへの助言 {#9-optional-platform-hints}
 

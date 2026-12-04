@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Teams Meetings"
 description: "Microsoft Graph の webhook を使って Microsoft Teams の会議要約パイプラインを設定する"
 upstream_path: user-guide/messaging/teams-meetings.md
-upstream_blob: 52e022333579478777e2717a9728e0b2bcdb57a9
+upstream_blob: 19cc8ef61fc9dbc7fe4de664b1a825620a779b82
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams-meetings
 ---
@@ -31,9 +31,21 @@ Teams の会議パイプラインは、Microsoft Graph の会議イベントを 
 2. 会議を特定し、まず文字起こしの成果物を優先して取りにいきます
 3. 使える文字起こしがない場合は、録画のダウンロードと音声認識に切り替えます
 4. ジョブの状態と届け先の記録を、消えない形でローカルに保存します
-5. 要約を Notion、Linear、Microsoft Teams へ書き出せます
+5. 要約を Microsoft Teams へ送ります
 
-運用担当者の操作は CLI に集約されています（`teams-pipeline` サブコマンドは `teams_pipeline` プラグインが登録します。`hermes plugins enable teams_pipeline` を実行するか、`config.yaml` に `plugins.enabled: [teams_pipeline]` を書いて有効にしてください）。
+下の設定にある `notion` と `linear` は読み込まれますが、まだ実際には届けられません。プラグイン自体は Notion と Linear への書き出し機能を持っていますが、ゲートウェイで動くときは Teams への送信だけを組み込んでパイプラインを組み立てるためです。`hermes teams-pipeline run <job-id>` を実行すると、保存済みのジョブについて成果物を取り直して要約し直しますが、どの届け先にも送りません。プラグインのテストは本物の代わりになるもの（Graph の応答を模したスタブ、代役の要約処理と送信処理）を相手に動かしており、実際の Microsoft 365 テナントでは試されていません。それぞれのテストが何を確かめているかは、プラグインの README に載っています。
+
+このパイプラインは、公式のカタログプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) として提供されています（任意で入れるもので、標準ではインストールされません）。まずこれをインストールしてください。インストールすると `teams-pipeline` の CLI が使えるようになり、プラグインがコアの `msgraph_webhook` アダプターに自動で結び付きます。
+
+```bash
+hermes plugins install teams-pipeline --enable
+```
+
+以前同梱されていた `teams_pipeline` プラグインをすでに有効にしていたプロファイルでは、`hermes update` を実行したとき（または次にエージェントかゲートウェイを起動したとき）に、カタログプラグインが自動でインストールされ有効になります。`plugins.enabled` / `plugins.disabled` では、`teams_pipeline` という名前も別名としてそのまま使えます。
+
+このプラグインは同じプロセスの中で webhook アダプターに結び付くため、`plugins.isolation: in_process`（標準の設定）が必要です。`plugins.isolation: host` の場合は読み込まれません。会議の通知は受け取ったことだけ返されて処理されず（パイプラインを有効にしたプロファイルでも、エージェントの応答にはつながりません）、`hermes teams-pipeline` も使えなくなります。このことは、移行のとき、ゲートウェイを起動するたび、そして最初に通知が捨てられたときに表示されます。
+
+運用担当者の操作は CLI に集約されています。
 
 ```bash
 hermes teams-pipeline validate

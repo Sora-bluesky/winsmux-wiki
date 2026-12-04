@@ -2,7 +2,7 @@
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: 03eaaef482cc351dd51f4e65641c46341c7f9e8f
+upstream_blob: a23a8cb13168b103aa4f5c1cf63bd275082547aa
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -316,7 +316,7 @@ Hermes のバージョン、OS の種類、アーキテクチャ、インスト�
 Hermes は、実行時のレジストリにすでに宣言されているツールセットから分類を導きます。
 独自のツールセットや認識できないツールセットは、ツール名やプラグイン名を出力するのではなく `other` にまとめます。
 同じ終端イベントからは、`tool_name`、`outcome`、`error_class` を持つ `hermes.tool.usage.count` も記録します。
-`tool_name` を出力するのは、リポジトリの静的な `toolsets.TOOLSETS` で宣言されたツール（実行時の独自ツールセットが作られる前に取得した `toolsets.BUILTIN_TOOL_NAMES`）と、Tool Search の橋渡しのツール（`tool_search`、`tool_describe`、`tool_call`）だけです。MCP のツールは `mcp`、ホスト型コネクターのツール（`connectors__*`）はツールの分類も `connector` として `connector`、プラグインや独自のツールはすべて `plugin` として報告します。コネクターのスラッグとツール名は出力しません。コネクターの呼び出しをまとめた `tool_call` の一括実行では、各項目をそれぞれ1回の呼び出しとして扱います。項目ごとに1行を記録し、`tool_call` の外側の呼び出しは重ねて数えません（どの項目も実行される前に拒否された一括実行は、`tool_call` として1回だけ数えます）。
+`tool_name` を出力するのは、リポジトリの静的な `tools.toolsets.TOOLSETS` で宣言されたツール（実行時の独自ツールセットが作られる前に取得した `tools.toolsets.BUILTIN_TOOL_NAMES`）と、Tool Search の橋渡しのツール（`tool_search`、`tool_describe`、`tool_call`）だけです。MCP のツールは `mcp`、ホスト型コネクターのツール（`connectors__*`）はツールの分類も `connector` として `connector`、プラグインや独自のツールはすべて `plugin` として報告します。コネクターのスラッグとツール名は出力しません。コネクターの呼び出しをまとめた `tool_call` の一括実行では、各項目をそれぞれ1回の呼び出しとして扱います。項目ごとに1行を記録し、`tool_call` の外側の呼び出しは重ねて数えません（どの項目も実行される前に拒否された一括実行は、`tool_call` として1回だけ数えます）。
 `error_class` は Hermes 自身の `error_type` の値（`tool_error`、`timeout`、`interrupted`、`invalid_arguments`、`blocked`、`contract_violation`）を対応付けたもので、例外クラス名などそれ以外の値は `exception` にまとめます。失敗したコネクターの項目は、その結果に入っているツールゲートウェイのエラーコードで分類します。`connection_required`（接続が必要、または期限切れ）、`not_allowed`、`alias`（別名が必要、または不明）、`invalid_arguments`、そしてバックエンド系のすべてのコード（提供元のエラー、レート制限、タイムアウト、ポリシーやゲートウェイの失敗）は `connector_backend` です。それ以外のコードは `tool_error` のままです。Hermes 自身がファイル入力を拒否した場合も同じように数えます。拒否されたパスは `not_allowed`、存在しないファイルや大きすぎるファイルは `invalid_arguments`、アップロードの失敗は `connector_backend` です。
 Hermes は、同じツール名の繰り返しや隣り合う呼び出しから再試行を推測しません。
 フックが明示的な再試行の関係を渡さない場合、再試行の区分は `unknown` になります。
@@ -393,7 +393,7 @@ Hermes は、再利用とパッチ世代の連続性を、既存の `skills/.usa
 | `hermes.model_switch.count` | 切り替え元・切り替え先のプロバイダー、実行面 | どのプロバイダーから離れ、どこへ移っているか。 |
 | `hermes.fallback.count` | 切り替え元・切り替え先のプロバイダー、エラーの分類 | 代替プロバイダーがどれくらいの頻度で、何が原因のターンを救っているか。 |
 | `hermes.slash_command.count` | コマンド、実行面 | どの組み込みコマンドが使われているか（`/retry`、`/undo`、`/new` は使いにくさのシグナルです）。スキルとプラグインのコマンドは `skill`/`plugin` として報告します。 |
-| `hermes.extension.install.count` | 種類、入手元、名前、結果 | カタログのどのスキル、MCP サーバー、プラグインがインストールされているか。`name` は、同梱・任意のスキル、`optional-mcps/` か `plugin-catalog/` の項目で、それ以外は `custom` です。 |
+| `hermes.extension.install.count` | 種類、入手元、名前、結果 | カタログのどのスキル、MCP サーバー、プラグインがインストールされているか。`name` は、同梱・任意のスキルか `plugin-catalog/` の項目で、それ以外は `custom` です（MCP サーバーはすべて `custom` になります）。 |
 | `hermes.memory.op.count` | 操作（`add`/`replace`/`remove`/`read`/`search`/`other`）、プロバイダー（`builtin`、同梱のメモリプラグイン、それ以外は `plugin`）、起点（`foreground`/`background_review`）、結果（`success`/`failed`/`rejected`）、失敗の分類 | 学習のループがメモリに書き込んでいるか、誰が求めたか（ユーザーのターンか背景レビューか）、書き込みが拒否されたり失敗したりする頻度と、その理由。パッケージスキーマ v4 からは、`failure_class` が理由を示します。組み込みのストアが返す拒否・失敗の1つずつに対応させた、決まった一覧から選びます。`no_match`（old_text がどの項目にも一致しなかった）、`ambiguous`（複数の項目に一致した）、`over_budget`（書き込むと文字数の上限を超える）、`would_empty`（まとめて実行すると最後の項目まで消える）、`drift`（ストアが元どおりに書き戻せない内容がファイルにある）、`read_failed`（ファイルはあるが読めない）、`retry_cap`（ターンごとのやり直しの回数を使い切った）、`scan_blocked`（内容が脅威のパターンに一致した）、`missing_content`、`missing_old_text`、`invalid_args`、`stale_entry`（保留中の書き込みの対象項目が変わった）、`disabled`（その書き込み先が設定でオフになっている）、`staged`（利用者の承認待ちで保留している）、`gate_refused`（書き込みの承認ゲートが止めた）です。プラグインのプロバイダーのツールがエラーを返した場合や例外を出した場合は `provider_error` / `exception`、成功なら `none`、それ以外は `other`/`unknown` です。まとめた操作は全部実行するか何もしないかのどちらかなので、拒否された一括操作では、どの操作の行にも、止めた操作の分類が載ります。メモリの本文、old_text、エラーの文言は含めません。 |
 | `hermes.curator.run.count` | きっかけ（`scheduled`/`manual`）、結果（`success`/`failed`/`skipped`）、アーカイブ・統合・パッチ・作成の件数の区分 | スキルのキュレーターが動いているか、実際に何かをまとめているか。試行のみの実行は `skipped` として報告します。定期の確認で、ほかのプロセスがすでに処理中だと分かった場合は何も記録しません。スキル名は含めません。 |
 | `hermes.delegation.run.count` | サブエージェント数の区分、深さ（`1`–`3`、`gte_4`）、モード（`foreground`/`background`）、結果（`success`/`partial`/`failed`/`cancelled`） | delegate_task の分岐がどれだけ広く深くなるか、子がすべて終わる頻度。いくつの完了単位に分かれても、1回の呼び出しにつき1行です。 |
@@ -423,8 +423,9 @@ Desktop アプリが、フォーカスしているプロファイルのストア
 （オフにすると残していたものを削除します）、何も送りません。アプリは、ゲートウェイの接続とプロファイルごとに
 ローカルの記録を1つ持ち、そのプロファイルのウィンドウで共有します。プロファイルを切り替えたあとは、新しいプロファイルの
 スイッチを読み取るまで何も残さず、何も送りません。スイッチはウィンドウがフォーカスを取り戻すたびに読み直します
-（CLI やほかのウィンドウで無効にすると、そこにも反映されます）。評価を求める
-プロンプトなどの新しい UI はありません。どの事実も、アプリにもとからある操作から得ます。
+（CLI やほかのウィンドウで無効にすると、そこにも反映されます）。設定で
+**Redesigned interface** をオフにしたあと、利用者は決まった選択肢から理由を任意で
+選べます。評価や自由記述のフィードバックを必ず求めることはありません。
 値はどれも、アプリのコードで定義した閉じた ID（エリア、操作、通知、フロー、
 トグル、ステップ）、公開されている設定キー、区分のいずれかです。メッセージの本文、トーストの本文、
 セッション・ボット・プロファイルの名前、パス、設定の値が外に出ることはありません。
@@ -432,12 +433,17 @@ Desktop アプリが、フォーカスしているプロファイルのストア
 | メトリクス | 次元 | 答える問い |
 |---|---|---|
 | `hermes.desktop.feature_use` | エリア（ペイン、コマンドパレット、モデル・セッションの選択、音声、Bot Mode、スキン、プロジェクト、各設定ページ、全画面のページ、`other`） | Desktop のどのエリアがそもそも使われているか。エリアごとに、プロファイルにつき UTC の1日1回までしか数えません（プロファイルのローカルデータベースにラッチするので、2つ目のウィンドウやバックエンドの再起動で数え直すことはありません）。 |
-| `hermes.desktop.action_use` | 操作（アプリの組み込みのコマンド・キーバインドの ID と、いくつかの名前付きボタン。プラグインのコマンドと番号付きスロットのショートカットは `other` で、何かを残す前にアプリ内でまとめます）、経路（`click`/`shortcut`/`palette`/`menu`）、回数の区分 | どのボタンやコマンドが、どうやって押されているか。アプリ内でプロファイルごとに集計し、1日が終わるごとに1回報告します（押すたびの行はありません）。行は、送った日ではなく、その行が表す日の期間に入ります。ウィンドウやバックエンドの再起動がいくつ報告しても、各日はプロファイルにつき1回だけ記録し、8日より古い日は捨てます。 |
+| `hermes.desktop.action_use` | 操作（アプリの組み込みのコマンド・キーバインドの ID と、いくつかの名前付きボタン。プラグインのコマンドと番号付きスロットのショートカットは `other` で、何かを残す前にアプリ内でまとめます）、経路（`click`/`shortcut`/`palette`/`menu`/`state`）、回数の区分 | どのボタンやコマンドが、どうやって押されているか。アプリ内でプロファイルごとに集計し、1日が終わるごとに1回報告します（押すたびの行はありません）。行は、送った日ではなく、その行が表す日の期間に入ります。ウィンドウやバックエンドの再起動がいくつ報告しても、各日はプロファイルにつき1回だけ記録し、8日より古い日は捨てます。 |
 | `hermes.desktop.mode_use` | モード（`sessions`/`bots`）、アクティブ時間（分）の区分、送信したメッセージ数の区分、ボット数の区分 | Desktop で過ごす時間が Bot Mode と通常のセッションにどう分かれているか。その日に使ったモードごとに、その日の期間へ1行です（`action_use` と同じ、プロファイルにつき1日1回のラッチ）。アクティブ時間は、最大5分までの操作の間隔を合計したものです。 |
 | `hermes.desktop.friction` | 種類（`notice_dismissed`、`error_toast`、`renderer_crash`、`backend_disconnect`、`slow_frame`）、詳細（通知 ID、エラーの分類、クラッシュの理由、切断の理由、フレーム時間の区分） | 何が邪魔になっているか。エラーのトーストが持つのは、コードで定義した分類だけです。レンダラーのクラッシュは、クラッシュしたウィンドウ自身のプロファイルが収集している場合だけアプリのシェルが記録し、復帰したあとにそのプロファイルのウィンドウが報告します。遅いフレームは、ウィンドウが表示されている間の長いフレームで、1日あたりの上限があります。 |
 | `hermes.desktop.long_frames.sum` | フレームの区分（`50ms_to_100ms`、`100ms_to_250ms`、`250ms_to_1s`、`1s_to_5s`、`gte_5s`、または `none`）、表示時間（分）の区分 | Desktop のウィンドウがどれくらいの頻度でカクつくか。ウィンドウが表示されている間の長いアニメーションフレーム（ブラウザーが報告する、50 ms 以上のもの）をすべてアプリ内でプロファイルごとに数え、1日が終わるごとに専用の呼び出しで1回報告します。そのため、これより前のバックエンドでも、その日のほかの報告は受け取れます（`action_use` と同じ、プロファイルにつき1日1回のラッチですが、別に管理します）。値はその区分に入るその日のフレーム数で、上限はありません。各行にはその日の表示時間が載るので割合を計算でき、表示していたのに長いフレームがなかった日は `none` の行を1つ報告します。 |
 | `hermes.desktop.dislike` | シグナル（`quick_close`、`cancelled`、`setting_off_default`、`rage_click`、`undo`、`feature_disabled`）、対象、設定、方向 | 機能が望まれていないことを示すシグナル。開いて5秒以内に閉じたペイン、途中でやめたダイアログやフロー、既定値へ、または既定値から動かした設定（キーだけで、保存した値と既定値の比較はバックエンド自身が行います）、1秒以内に同じ操作部品を3回クリック、元に戻す操作、同梱の機能をオフにする操作です。シグナルごとに1日あたりの上限があります。 |
 | `hermes.desktop.onboarding` | ステップ（初回起動のステップ: プロバイダーの選択、サインイン、API キー、ローカルのエンドポイント、モデルの選択、あとで選ぶ、無料枠の画面、セットアップの案内カード、同意、最初のメッセージ）、イベント（`reached`/`completed`/`abandoned`） | 初回起動がどこで止まるか。各ステップのイベントはプロファイルにつき1回です（プロファイルごとの小さなファイルにラッチします）。`abandoned` は、次にアプリを起動したときにまだ開いていたステップです。初回起動は同意の質問より前に行われるので、答えが出るまでアプリはステップのイベントをメモリにだけ持ち（ディスクには書かず、送りもしません）、そのアプリのセッション中に利用者が有効にした場合に記録します。「いいえ」を選ぶか、先に終了すると破棄します。Desktop で収集をオフにすると、アプリ自身の記録と一緒にそれらのラッチも削除します。 |
+
+サインインした状態で表示される無料プランの上限カードは、`hermes.desktop.friction` に `kind=limit_card_shown`、`detail=free_plan_limit`
+を記録します。カードの **View plans** ボタンと、入力欄にある同じ役割のリンクは、どちらも
+`action=view_plans`、`via=click` として数えます。これらのオプトインの集計には、ブロックされた
+プロンプトも、アカウントや組織の ID も含まれません。そのため、あとで誰が有料プランに登録したかは特定できません。
 
 Desktop の表示時間の区間は、日を締めたり送ったりする前に UTC の午前0時で分割します。
 オプトインやプロファイルの変更で計測は始め直しになり、非表示の時間とサスペンド中の時間は含めません。
@@ -496,6 +502,102 @@ IndexedDB の readwrite トランザクションを使います。ネットワ�
 永続的な削除は保証できず、影響を受けたレンダラーは無効のままです。
 Web Locks も使える IndexedDB もない場合、任意の収集は一時停止したままです。
 
+##### 新しいデザインのインターフェースの展開
+
+新しいデザインのインターフェースは既定でオンです。**Settings → Appearance → Advanced →
+Redesigned interface** でオフにできます（クラシックでは **Appearance → Window layout → Redesigned
+interface**）。メトリクスの ID には `simplified_sidebar` という名前が残っています。これらのメトリクスは、
+同意したプロファイルの既存の `install_id` を使い、アカウントや個人の識別子は使いません。複数のプロファイルを使う人は、複数回数えられることがあります。
+サイドバーの設定そのものは、レンダラーの中でプロファイルをまたいで共有されます。
+報告は、クライアントとゲートウェイの両方がこれらの ID に対応しているリリースに絞ってください。
+古いゲートウェイは、知らない ID を `other` にそろえるか、知らないシグナルを捨てます。
+
+- **実際の採用率:** `feature_use.area=simplified_sidebar` を持つプロファイルの数（重複なし）を、
+  同じ期間に `classic_sidebar` か `simplified_sidebar` のどちらかを持つプロファイルの数で
+  割ったものです。どちらもアプリでの実際の操作が必要で、UTC の1日につき
+  1回だけ記録します。オンの設定を引き継いだプロファイルも含みます。
+- **再有効化:** 操作 `sidebar.simplified.enable_settings` は、設定で新しいデザインの
+  インターフェースをもう一度オンにしたことを記録します。アプリ内でのおすすめや
+  プロンプトはないので、おすすめを受け入れたか断ったかのメトリクスもありません。
+- **D7/D30 の継続率:** あるコホートで初めて
+  `feature_use.area=simplified_sidebar` が観測されたプロファイルのうち、その7日後・30日後の
+  UTC の日にもう一度それを使ったものの割合です。その日をまるごと観測できるだけ
+  時間がたったコホートだけを含めてください。これは再び使ったという意味で、ずっとオンだったという意味ではありません。
+  戻ってこなかったことは、オフにしたことの確認にはなりません。
+- **オフにした操作:** `sidebar.simplified.disable` と
+  `dislike(signal=feature_disabled, target=simplified_sidebar)` は、オンからオフへの
+  切り替えを記録します。任意のインラインのフィードバックは
+  `dislike(signal=sidebar_disabled_reason)` を出し、値は `missing_chats`、
+  `hard_to_navigate`、`missing_features`、`prefer_classic`、`performance`、
+  `other` のどれかだけです。理由と一緒に回答率も報告してください。答えなかったことは理由ではありません。
+  収集がオフのときは、フィードバックを表示しません。
+
+割合には、操作回数の区分ではなく、重複なしのプロファイルの有無を使ってください。
+操作は次に締まった日の報告と一緒に届き、アプリが次に動くまで遅れることがあります。
+アップロードした日ではなくイベントの期間を使い、遅れを見込んでください。
+同意を取り消すと観測は止まります。これをサイドバーの拒否として数えてはいけません。
+プロファイル名、ゲートウェイのアドレス、セッションの内容、新しい識別用のフィールドは加えていません。
+
+##### IA の再設計に伴う操作のカウンター
+
+**Redesigned interface** を有効にしていると、`hermes.desktop.action_use` は閉じた
+`ia.*` の操作コードも受け付けます。これらは、同じプロファイルごとの収集ゲート、
+1日ごとの集計、回数の区分、保持期間、オプトインのパッケージ送信器をそのまま使います。
+新しいエンドポイント、アカウントの識別子、分析用の SDK はありません。収集には
+`enabled` が必要で、外へ送るパッケージには引き続き `send` も必要です。新しいデザインの
+インターフェースをオンにしても、どちらの許可も与えられません。知らないコードは、両側とも
+`other` にまとめます。メッセージ、検索文字列、チャットのタイトル、セッション ID、
+プロファイル名、ゲートウェイのアドレス、プラグイン名、自由記述の理由は加えていません。
+非同期のピン留めの結果は、同意、スコープ、インターフェースが変わったあとは捨てます。
+
+| 操作の系統 | 何を測るか |
+| --- | --- |
+| `ia.rail.*`, `ia.drawer.settings` | レールの行き先のクリックと、レールにある設定の歯車。プラグインの行き先はすべて1つの `plugin` コードにまとめます。既存のキーバインドの操作カウンターは、ショートカットかパレットかの区別をそのまま持ちます。 |
+| `ia.view.*`, `ia.transition.*` | 画面に表示された訪問と、直前のエリアから今のエリアへの移動。フォーカスしたチャットのタイルも含みます。設定とプラグインのページは大まかな分類で、個々のルートではありません。 |
+| `ia.backtrack.*` | A→B→A の移動で、B にいた時間が5秒未満のもの。これは移動のパターンで、不満があるという判定ではありません。 |
+| `ia.dwell.*` | 表示されていた訪問の長さの区分: 5秒未満、5〜30秒、30秒〜5分、5分以上。エリアを離れたときか、文書が非表示になったときに記録し、非表示の時間は含めません。実際に読んでいた時間でも、秒数の正確な合計でもありません。クラッシュすると、終わっていない訪問が失われることがあります。 |
+| `ia.session.*` | Pinned、エージェントの一覧、検索からセッションを開く要求。修飾キーを押しながらのクリックで開いたものも含みます。読み込みが完了したことを保証するものではありません。 |
+| `ia.section.*` | 利用者が自分で行った Pinned とエージェントの展開・折りたたみ。ピン留めしたチャットを自動で表示した場合は数えません。 |
+| `ia.search.*` | フォーカス、確定した空でない検索、結果あり・空・一部失敗、結果の選択、消去。クエリは、リクエストが終わってから 500ms 変化がなければ確定とします。ローカルでの一致も含みます。`early` は、サイドバーが表示されてから10秒以内に確定した検索です。迷っている証拠ではなく、見つけやすさを推し量る目安です。 |
+| `ia.pin.*` | 要求の出どころと、確定したピン留め・解除、または書き込みの失敗。書き込みの途中で何度クリックしても、結果は増えません。書き込みの受領が確認されたあとの再読み込みの失敗は、ピン留めの失敗ではありません。 |
+| `ia.pin_count.*`, `ia.profile_pin_count.*` | サイドバーの読み込みに成功した時点のスナップショットで、区分は `zero`、`one`、`two`、`three`、`overflow`（4以上）です。前者は読み込んだサイドバーの応答全体を数え、後者はそのゲートウェイ上で同意している現在のプロファイルだけを数えます。ピン留めした行は新しさの上限を超えても補って読み込み、ゲートウェイ・プロファイル・系統ごとに、区切りをまたいで重複を除きます。非表示やアーカイブ済みのチャットは除きます。一部が失敗した場合は合計を出しません。失敗したプロファイルがゼロの標本になることはありません。プロファイル名は送りません。 |
+| `ia.new_session.*` | サイドバー・コマンド・エージェントの行からの入口と、選択画面を開いた、保存済みのチャットにフォーカスがない状態で開いた、エージェントか既定を選んだ、明示的に閉じた、のいずれか。コマンドからの入口には、ショートカットとコマンドの実行を含みます。ショートカットかパレットかは、既存の `session.new` のカウンターで区別します。 |
+| `ia.gateway.*` | ポップオーバーを開いたときの状態、システム・ログのクリック、再接続の要求、オフラインと分かっているゲートウェイに対するエージェント設定のクリック。 |
+| `ia.splash.*` | 名前変更のスプラッシュ（"Hermes got a new look"、接頭辞 `rename_`）: 再設計の前から Hermes を使っていた人に自動で表示された、通知トレイから開き直された、どう閉じられたか（`nav`（レールかチャットサイドバーのどこかをクリック）、`button`、`escape`）。初回のスプラッシュ（"Welcome to Hermes Agent"、接頭辞 `first_time_`）: 新しいインストールに自動で表示された、トレイから開き直された、どう閉じたか（`closed_nav`、`closed_close`（× か専用の閉じるボタン）、`closed_escape`、`closed_signup`（サインアップのボタン））。 |
+| `ia.splash_row.*` | 1回の表示の中で、スプラッシュの各行に初めてホバー、フォーカス、タップしたこと。名前変更のスプラッシュでは `rename_chats`、`rename_agents`、`rename_library`、`rename_routines`、`rename_machines`、`rename_notifications`、初回のスプラッシュでは `first_time_chats`、`first_time_routines`、`first_time_agents`、`first_time_connections`、`first_time_library`、`first_time_theme`（"Make it yours"）です。カードはどの行も強調されていない状態で開き、行は最初のホバー、フォーカス、タップで数えます。 |
+| `ia.starter_chip.*` | 初めての人が、入力欄の下にある4つの始め方のアイデアのどれかを送った。コード（`morning_briefing`、`research_options`、`summarize_document`、`clean_inbox`）で表し、本文は含めません。 |
+| `ia.starter_chips.*` | 始め方のアイデアが、タスクが完了したチャットが2つになったあとで自動で隠れた（`hidden_auto`）、本人が隠した（`hidden_user`）、"Show ideas" でもう一度表示された（`shown_again`）。 |
+| `ia.sign_up.*` | サインアップを始めた場所。初回のスプラッシュ（`splash`）、通知トレイ（`tray`）、サインアップまで保留されたメッセージか入力欄のリンク（`chat`）、チャットサイドバーの Create an Account カード（`sidebar`）、サインアップしたのにサインインできなかった訪問者が戻ってくる画面（`recovery`）です。サインアップが必要な場合にだけ、同意ゲートを通ったうえで記録します。 |
+| `ia.theme_pick.*` | 初回のスプラッシュの "Make it yours": `mode_light` / `mode_dark`、または8色の `color_blue`、`color_violet`、`color_pink`、`color_red`、`color_orange`、`color_yellow`、`color_green`、`color_cyan` のどれか。 |
+| `ia.check_in.*` | タスクが完了したチャットが2つになったあと、使い始めたばかりの人の新しいチャットに出る問いかけ（"How's Hermes going so far?"）: 回答の `going_well` か `could_be_better`、`dismissed`、通知トレイから開き直した `reopened`、または選んだ提案（`try_video`、`try_weekly`、`open_tour`）。決まったコードだけで、自由記述は求めず、送りもしません。 |
+| `ia.developer_view.*` | 返答に長いコードブロックがあったチャットでの、開発者ビューのおすすめ: `offered`、`previewed`（プレビューの行にホバーまたはフォーカスした）、`accepted`（オンにした）、`declined`（Not now）。 |
+| `ia.alias_search.*` | コマンドパレットのクエリが、クラシックの言葉（`sessions`、`profiles`、`artifacts`、"cron jobs" を含む `cron`、`gateways`）のどれかと完全に一致したもの。パレットを開くごとに1回です。コードはその言葉の系統を表し、クエリそのものは記録しません。 |
+
+`via=state` は、観測や非同期の結果を利用者のクリックと区別します。
+これらの観測は連打（rage click）の検出には使いません。報告は引き続き1日ごとの
+区分付きの回数で、イベントの時系列や正確なクリック数ではありません。特定の
+移動と特定のショートカットを結び付けることはできません。クライアントとゲートウェイは
+対応するリリースをそろえて使ってください。古いゲートウェイが `via=state` を拒否した場合、クライアントは
+IA のカウンターを除いて1日の報告を1回だけ送り直し、既存のメトリクスは保ちます。
+ネットワークのエラーは、この互換のための経路では再試行しません。同意やスコープが
+変わると、その再試行は取り消されます。そのほかの知らないコードは、引き続き `other` にそろえます。
+
+ピン留めの区分は、受領が確認された一覧の応答を観測したもので、
+検索、折りたたみの状態、楽観的なピン留めの書き込みとは関係ありません。オフラインの
+ゲートウェイまで含めた全体の調査ではありません。1つのプロファイルが1日のうちに複数の区分に入ることがあります。
+1日の分布を見るときは、再読み込みの回数ではなく、重複なしのプロファイルの有無（または観測した最も高い区分）を
+使ってください。ピン留めのフラグを持たない古い行は、確定したゼロとしては数えません。プロファイルは、
+アクティブで同意しているときに自分の数を報告します。
+収集が、アクティブでないプロファイルを代わりに参加させることはありません。
+
+先送りしたもの: 再接続の成功と所要時間（今の処理は、接続が確立していなくても
+完了することがあるため）、最初のメッセージまでの待ち時間、空の
+セッションの放棄とその後のエージェントの切り替え（下書きやタイルのライフサイクルとの
+突き合わせが必要なため）、「行き止まり」の分類（クリックせずにページを読むことは
+必ずしも失敗ではないため）。これらを近似するために、プロファイルをまたいだ追跡は加えていません。
+既存のページの中で、セクションごとの操作を網羅しているとは主張しません。
+レールと設定の歯車の回数は移動を測るもので、移動先のすべての操作部品を測るものではありません。
+
 セッションは閉じたとき（確定、リセット、プロセスの終了）に要約します。
 委任した子のセッションは別には数えません。マイルストーンは
 ローカルデータベースにラッチするので、いくつのプロセスが到達しても1インストールにつき1回だけ記録します。
@@ -553,7 +655,7 @@ Web Locks も使える IndexedDB もない場合、任意の収集は一時停�
 
 | メトリクス | 次元 | 答える問い |
 |---|---|---|
-| `hermes.file_edit.count` | ツール（`patch`、`write_file`）、モード（`replace`、`v4a`、`whole_file`）、結果（`applied`、`already_applied`、`no_match`、`ambiguous`、`failed`）、一致の方法（patch ツールのあいまい一致の連鎖: `exact`、`line_trimmed`、`whitespace_normalized`、`indentation_flexible`、`escape_normalized`、`trimmed_boundary`、`unicode_normalized`、`block_anchor`、`context_aware`。何も一致しなかった場合は `none`） | どのあいまい一致の方法が役に立っているか、編集が外れたりあいまいになったりする頻度。編集ツールの呼び出し1回につき1行です。複数の hunk を持つ V4A のパッチは、いずれかの hunk が必要とした最もゆるい方法を報告します。 |
+| `hermes.file_edit.count` | ツール（`patch`、`write_file`）、モード（`replace`、`v4a`、`whole_file`）、結果（`applied`、`already_applied`、`no_match`、`ambiguous`、`failed`）、一致の方法（patch ツールのあいまい一致の連鎖: `exact`、`line_trimmed`、`whitespace_normalized`、`indentation_flexible`、`escape_normalized`、`trimmed_boundary`、`unicode_normalized`、`whitespace_collapsed`、`block_anchor`、`context_aware`。何も一致しなかった場合は `none`） | どのあいまい一致の方法が役に立っているか、編集が外れたりあいまいになったりする頻度。編集ツールの呼び出し1回につき1行です。複数の hunk を持つ V4A のパッチは、いずれかの hunk が必要とした最もゆるい方法を報告します。 |
 | `hermes.loop_guard.count` | プロバイダー、モデル、シグナル（`repeated_tool_call`、`loop_detected`、`iteration_cap`）、検出器（`exact_failure`、`idempotent_no_progress`、`same_tool_failure`、`identical_call_streak`、`identical_cycle`、`web_search_cap`、`subagent_cap`、`iteration_budget`） | 行き詰まったループを防ぐ各ガードが、モデルごとにどれくらいの頻度で働くか。`repeated_tool_call` は警告を出しつつ呼び出しは実行したもの、`loop_detected` は阻止または停止、`iteration_cap` は反復の上限を使い切ったターンです。シグナルと検出器の組み合わせごとに、1ターンにつき最大1回です。 |
 | `hermes.tool_recovery.count` | プロバイダー、モデル、ツール（組み込みの名前、それ以外は `mcp` / `plugin`）、次のツール（`same`、`different`、`none`）、次の結果（`success`、`error`、`no_tool_call`、`gave_up`） | ツール呼び出しが失敗したあと、モデルが立て直せているか。失敗した呼び出し1回につき1行で、モデルの次の回で判定します。同じツールへの次の呼び出しがあればそれ、なければ最初の呼び出しです。代わりにテキストで答えた場合は `no_tool_call`、返答なしでターンが終わった場合（停止、上限の使い切り、中断、エラー）は `gave_up` です。 |
 | `hermes.terminal.outcome.count` | バックエンド（ターミナルのバックエンド）、コマンドの種類（`git`、`package_manager`、`build`、`test_runner`、`python`、`node`、`shell_builtin`、`shell`、`file_ops`、`network`、`container`、`other`）、結果（`ok`、`nonzero`、`timeout`、`killed`） | バックエンドごとに、どの種類のコマンドが失敗したりタイムアウトしたりするか。種類は、（環境変数の代入と `sudo` のようなラッパーのあとの）最初のプログラム名を固定の表に当てて決めます。終了ステータスに達したフォアグラウンドのコマンド1つにつき1行です。`timeout` / `killed` は Hermes 自身の期限と中断のフラグから決まるので、コマンド自身の `exit 124` は `nonzero` です。`hermes.execution_backend.count` は同じ呼び出しを、バックエンドが処理できたかどうかで数えます。次元が重ならないので、結果を二重に数えているわけではありません。 |
@@ -637,7 +739,7 @@ Python への組み込みは除きます）、各間隔の上限は5
 
 | 指標 | 追加した次元 | 答えたい問い |
 |---|---|---|
-| `hermes.extension.install.count` | 失敗の分類、レジストリ | スキル・プラグイン・MCP のインストールがなぜ失敗するか、skills-hub のどの取得元で失敗するか。`failure_class` は成功なら `none`、それ以外はインストールを止めた失敗の出口を表す、決まった一覧の名前です。スキルは `ambiguous`、`auth_rejected`、`fetch_failed`、`invalid_bundle`、`invalid_name`、`not_found`、`rate_limited`、`scan_blocked`、`stale_index`。プラグインは `already_installed`、`clone_failed`、`deps_declined`、`deps_failed`、`git_missing`、`incompatible`、`invalid_source`、`manifest_invalid`、`non_interactive`、`removed_from_catalog`、`scan_blocked`。MCP サーバーは `auth_required`、`bootstrap_failed`、`clone_failed`、`config_invalid`、`config_rejected`、`connect_failed`、`git_missing`、`missing_credentials`、`server_start_failed`。どの種類でも `exception`、`filesystem_error`、`network`、`other`、`permission` になることがあります。名前の付いた分類のないエラーが出た場合は、Python の型だけで分類します（`PermissionError` は `permission`、接続やタイムアウトのエラーは `network`、それ以外の `OSError` は `filesystem_error`、残りはすべて `exception` で、型名は落とします）。`registry` はスキルの行にだけ入ります。そのスキルを見つけた、または配った skills-hub のアダプターで、`browse-sh`、`clawhub`、`github`、`hermes-index`、`lobehub`、`official`、`skills-sh`、`url`、`well-known`（`tools/skills_hub_search.py::create_source_router` が組み立てるアダプターの ID）のどれかです。どのアダプターも答えなかったときは `unresolved`、組み込みの復元とプラグイン/MCP のすべての行では `none`、それ以外は `other` です。`failure_class` がその種類の一覧にない行、失敗なのに `none` の行、成功なのに値が入っている行、プラグイン/MCP の行でレジストリの名前を持つ行は無効です。識別子、URL、エラーの文言、パスは含めません。`name` は、これまでどおりカタログの名前か `custom` の規則に従います。 |
+| `hermes.extension.install.count` | 失敗の分類、レジストリ | スキル・プラグイン・MCP のインストールがなぜ失敗するか、skills-hub のどの取得元で失敗するか。`failure_class` は成功なら `none`、それ以外はインストールを止めた失敗の出口を表す、決まった一覧の名前です。スキルは `ambiguous`、`auth_rejected`、`fetch_failed`、`invalid_bundle`、`invalid_name`、`not_found`、`rate_limited`、`scan_blocked`、`stale_index`。プラグインは `already_installed`、`clone_failed`、`deps_declined`、`deps_failed`、`git_missing`、`incompatible`、`invalid_source`、`manifest_invalid`、`non_interactive`、`removed_from_catalog`、`scan_blocked`。MCP サーバーは `auth_required`、`bootstrap_failed`、`clone_failed`、`config_invalid`、`config_rejected`、`connect_failed`、`git_missing`、`missing_credentials`、`server_start_failed`（`bootstrap_failed`、`clone_failed`、`git_missing` はスキーマに残っていますが、もう出力されません。これらを出していたのは、削除された MCP カタログの git によるインストールだけでした）。どの種類でも `exception`、`filesystem_error`、`network`、`other`、`permission` になることがあります。名前の付いた分類のないエラーが出た場合は、Python の型だけで分類します（`PermissionError` は `permission`、接続やタイムアウトのエラーは `network`、それ以外の `OSError` は `filesystem_error`、残りはすべて `exception` で、型名は落とします）。`registry` はスキルの行にだけ入ります。そのスキルを見つけた、または配った skills-hub のアダプターで、`browse-sh`、`clawhub`、`github`、`hermes-index`、`lobehub`、`official`、`skills-sh`、`url`、`well-known`（`tools/skills_hub_search.py::create_source_router` が組み立てるアダプターの ID）のどれかです。どのアダプターも答えなかったときは `unresolved`、組み込みの復元とプラグイン/MCP のすべての行では `none`、それ以外は `other` です。`failure_class` がその種類の一覧にない行、失敗なのに `none` の行、成功なのに値が入っている行、プラグイン/MCP の行でレジストリの名前を持つ行は無効です。識別子、URL、エラーの文言、パスは含めません。`name` は、これまでどおりカタログの名前か `custom` の規則に従います。 |
 | `hermes.update.run` | 失敗の分類 | `hermes update` がなぜ失敗するか。どこで失敗したか（`failed_stage`）と並べて見ます。結果が `failed`、`refused`、`partial` のいずれかのとき以外は `none` です。最終的な更新のレシートだけから導きます。`build_failed`、`deps_failed`、`exception`、`fleet_stale`、`fleet_unverified`、`git_failed`、`interrupted`、`lock_held`、`managed_install`、`os_error`、`disk_full`、`permission_denied`、`restart_failed`、`subprocess_failed`、それ以外は `other` です。Desktop のパッケージ版の自己更新は `unknown` を報告します（その RPC は段階を運びますが、理由は運びません）。実行を終わらせた例外は型名だけで読み、メッセージは使いません（`PermissionError` は `permission_denied`、errno が ENOSPC の `OSError` は `disk_full` になります）。更新のあと Windows でゲートウェイの再開に失敗した場合は `restart_failed` になります。実行を apply 段階の印より前で止める出口は、どれもその出口自身で決まった名前のトークンを1つ記録し、実行はそれを読みます（このうち `syntax_rollback`、`stash_restore_rejected`、`unexpected_branch`、`head_moved` の数個は、git が作業ツリーを動かしてから元に戻したあと、または次の起動で戻すために残したあとに発火します）。`fetch_failed`、`git_timeout`（ネットワーク越しの git 呼び出しが更新処理の時間制限に達した）、`channel_unresolved`（config.yaml のチャネル名が不正な場合も含む）、`gateway_pause_failed`（Windows: venv を動かす前にゲートウェイを安全に一時停止できなかった）、`git_in_progress`（merge や rebase などがすでに進行中だった）、`git_index_locked`、`merge_conflict`（カスタムブランチ上のローカルコミット）、`checkout_move_failed`、`branch_missing`、`parked_branch_blocked`、`detached_head`、`unexpected_branch`、`head_moved`（更新の途中で ref が動いた）、`target_unresolved`、`target_syntax_error`（動かす前に拒否した）、`syntax_rollback`（動かしたが構文チェックに失敗し、巻き戻した）、`commit_point_refused`（コミットポイントを設定できなかった。何も動いていない）、`downgrade_refused`（更新先が、あるプロファイルの `state.db` にすでに履歴があるゲートウェイの実行環境より古い。何も動いていない）、`venv_foreign_owner`、`local_changes_blocked`（git が退避できなかったローカルの変更、または ZIP による代替手段が上書きしない変更済みのツリー）、`stash_restore_rejected`、`not_git_checkout`、`old_version_handoff`（古い更新処理からの引き継ぎを完了できなかった）、`branch_unsupported`、`download_failed`、`zip_failed`、`disk_full`、`lock_held`、`managed_install` です。`aborted_before_apply` は、こうした出口でトークンが記録されていなかった場合の代替としてだけ残ります。起動時の構文の事前チェックは、更新先の重要なファイルを git のオブジェクトストアから読みます。その読み込みが時間切れになったとき（blobless のインストールは blob を1つずつ遅延取得します）、事前チェックはそれらを存在しないファイルと同じように飛ばし、移動後の構文チェックに判断を任せるので、実行が `subprocess_failed` として失敗することはなくなりました。更新ロックによる拒否、Git 操作による拒否、管理されたインストールによる拒否は、実行のレシートが開く前に発火します。これらは引き続きレシートを書きません（レシートの保存先はロックを持っている更新のものだからです）。代わりにそのトークンで行を1つ記録し、更新マーカーがこの実行の Desktop 引き継ぎ（委任先か引き継ぎ相手）を指しているときは `kind` を `desktop` にします。別の更新がマーカーを持っているというだけではそうしません。チェックアウトの移動を終わらせた git のエラーが `git_index_locked` になるのは、git がインデックスのロックがすでに存在すると報告したときだけです。git がそれ（またはいずれかのファイル）への書き込み権限を拒否した場合は `permission_denied` になります。トークンを読むのは実行に apply の印がない間だけなので、理由がそれを記録した出口より長く残ることはありません。コミットしたあとに中断された実行や、退避したローカルの変更を再適用できなかった実行は、結果が `failed` ではなく `partial` になります（それぞれ `interrupted` / `local_changes_parked` で、後者の `failed_stage` は `apply`）。後続処理が残っているだけの実行は `success` のままです（contract C3）。更新前のインタープリターが完了させた実行は、トークン、終了コード、停止理由の先頭にある例外の型（または Hermes の決まった2つの文言のどちらか）、再起動とユーザー操作のフラグを持って保留されます（argv、パス、メッセージは持ちません）。そのため、同じ実行をプロセス内で完了させた場合とまったく同じように分類されます。すべての段階の印が通ったのに失敗した実行は、`other` ではなく、`failed_stage` が `verify`（再起動後の確認が `partial` を書いた）か `restart`（再起動を飛ばしたため、フリートに再起動が残っている）になりました。ビルドや再起動の印が失敗している `partial` の実行はその段階のままで、verify の段階の行が失敗になるのは、フリートに古い行か止まっている行があるときだけです。 |
 <!-- ---- end iuf c1 ---- -->
 <!-- ---- iuf c2 ---- -->
@@ -659,6 +761,7 @@ $HERMES_HOME/telemetry/shared_metrics/outbox/*.json
 パッケージファイルは、閉じた JSON スキーマに適合する変更不可の差分文書で、アトミックな置き換えにより、詰めた形式の JSON として書き込みます（`jq .` で整形して表示できます）。
 取り込み側がパッケージを受け付けるか拒否すると、データベースは送信の状態だけを残して本文の写しを消します。ローカルの履歴としての写しはファイルです。
 各パッケージには、Hermes のバージョン、OS の種類、アーキテクチャ、インストール方法を、範囲を限ったクライアントのリソースとして記録します。
+Termux は OS の種類を `android` として報告します（Termux の Python 自体は Linux と報告します）。
 認識できないプラットフォームやインストールの値は `unknown` として出力し、生のプラットフォーム文字列、ホスト名、パスは含めません。
 すべてパッケージ化済みの集計行と、出力に成功したパッケージの行とファイルは、ローカルに30日間保持します。
 未処理のパッケージ行と、未出力の差分を持つカウンターは削除しません。

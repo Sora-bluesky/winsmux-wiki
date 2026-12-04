@@ -2,7 +2,7 @@
 title: "プロバイダーを追加する"
 description: "Hermes Agent に新しい推論プロバイダーを追加する方法 — 認証、実行時の解決、CLI の導線、アダプター、テスト、ドキュメント"
 upstream_path: developer-guide/adding-providers.md
-upstream_blob: 542f8ff34de36680dacbc127b649603b3320621a
+upstream_blob: 2d39beee21f74baee0d363245151693d6aad49f4
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-providers
 ---
@@ -259,7 +259,7 @@ API キーの優先順位には気をつけてください。Hermes には、Ope
 
 ### `agent/auxiliary_client.py` {#agentauxiliaryclientpy}
 
-API キーを直接使うプロバイダーなら、安くて速い補助モデルの既定値を `_API_KEY_PROVIDER_AUX_MODELS` に足します。
+API キーを直接使うプロバイダーなら、そのプロバイダーの `ProviderProfile` にある `default_aux_model` に、安くて速いモデルを設定します（[モデルプロバイダープラグインの手引き](/hermes/docs/developer-guide/model-provider-plugin/)を参照してください）。新しいプロバイダーを、古い仕組みの `_API_KEY_PROVIDER_AUX_MODELS_FALLBACK` の表に足すことはしないでください。
 
 脇で走る処理には、次のようなものがあります。
 
@@ -457,7 +457,7 @@ python hermes setup
 - `_model_flow_`
 - `select_provider_and_model`
 - `api_mode`
-- `_API_KEY_PROVIDER_AUX_MODELS`
+- `default_aux_model`
 - `self.client.`
 
 ## 関連するドキュメント {#related-docs}

@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Hermes Agent を Telegram のボットとして設定する"
 upstream_path: user-guide/messaging/telegram.md
-upstream_blob: 04fb5f05cf46eb980835c7263cca9e31e4b5cd2e
+upstream_blob: b4c6d9d869f962f681135411cc164d445981bc90
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
 ---
@@ -225,7 +225,7 @@ platforms:
 
 優先度は、上限をかける前の**まとまった**候補の一覧（中核のコマンド、プラグインのコマンド、スキルのコマンド）に対して適用されます。そのため、中核のコマンドだけでメニューが埋まる場合でも、優先されたスキルのコマンドには必ず枠が確保されます。以前はスキルが常に先にアルファベット順で削られていたので、`priority` にかかわらず名前が後ろのスキルは決して現れませんでした。
 
-Telegram は BotCommands を 100 件まで許しますが、大きなコマンドの内容は失敗することがあります。Hermes は確実さのために既定を 60 にし、設定された値を `1..100` に収めます。すべてのコマンドの一覧には `/commands` を使ってください。
+Telegram は BotCommands を 100 件まで許しますが、大きなコマンドの内容は失敗することがあります。Hermes は確実さのために既定を 60 にし、設定された値を `1..100` に収めます。すべてのコマンドの一覧を見るには `/help <page>`（たとえば `/help 2`）を使ってください。
 
 ### インラインのコマンド選択: すべてのコマンドを検索する（上限なし） {#inline-command-picker-search-every-command-no-cap}
 
@@ -1003,7 +1003,7 @@ Hermes は次のようにします。
 2. どちらも true なら、この DM で複数セッションのトピックのモードを有効にする
 3. 利用者が復元できる、以前の結びついていない Telegram のセッションの一覧を返す
 
-有効にしたあと、**ルートの DM は待合い**になります。ふつうの指示は拒否され、**All Messages** を指す案内が出ます。システムのコマンド（`/status`、`/sessions`、`/usage`、`/help` など）は、ルートでも変わらず効きます。
+有効にしたあと、**ルートの DM は待合い**になります。ふつうの指示は拒否され、**All Messages** を指す案内が出ます。システムのコマンド（`/status`、`/resume`、`/usage`、`/help` など）は、ルートでも変わらず効きます。
 
 ### 新しいトピックを作る（利用者側の流れ） {#creating-a-new-topic-end-user-flow}
 
@@ -1395,6 +1395,7 @@ gateway:
 
 - ある範囲（DM またはグループ）の `allow_admin_from` に入っている利用者は、登録されている**すべて**のスラッシュコマンドを、組み込みのものもプラグインが登録したものも含めて、実行時の登録簿を通じて実行できます。
 - `allow_from` にいるが `allow_admin_from` に**いない**利用者が実行できるのは、`user_allowed_commands` に挙げたコマンドと、常に許可されている最低限の `/help` と `/whoami` だけです。
+- 別のコマンドにまとめられた形は、それぞれ自分のキーを持ち続けます。そのため、親のコマンドだけを許可しても、これらは許可されません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、それに対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。
 - ふつうの会話（スラッシュでないメッセージ）は影響を受けません。管理者でない利用者もこれまでどおりエージェントと話せます。任意のコマンドを起動できないだけです。
 - **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。既存の環境は何も変えずに動き続けます。
 - DM の管理者であることは、グループでの管理者であることを意味しません。範囲ごとに別の管理者一覧を持ちます。

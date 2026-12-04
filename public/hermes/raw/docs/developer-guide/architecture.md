@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "アーキテクチャ"
 description: "Hermes Agent の内部構造 — 主要なサブシステム、実行経路、データの流れ、次に読むべき場所"
 upstream_path: developer-guide/architecture.md
-upstream_blob: 4c3f7f393ffcec54a6ce14b255ccbbbc28d808eb
+upstream_blob: d258b993ad235675491c45f939c582a5203b03b8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
 ---
@@ -58,8 +58,6 @@ sources:
 hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
-├── model_tools.py            # Tool discovery, schema collection, dispatch
-├── toolsets.py               # Tool groupings and platform presets
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
 ├── persistence_assembly.py   # open_persistence(): the one entry point to a profile's store
 ├── hermes_constants.py       # HERMES_HOME, profile-aware paths
@@ -105,15 +103,18 @@ hermes-agent/
 │   ├── file_tools.py         # read_file, write_file, patch, search_files
 │   ├── web_tools.py          # web_search, web_extract
 │   ├── browser_use_cli.py    # browser_exec — Python over CDP (browser-harness)
-│   ├── browser_session.py    # Per-task browser sessions (+ browser_session_*.py siblings)
-│   ├── browser_launcher.py   # Local Chromium launch, reuse and orphan reaping
 │   ├── code_execution_tool.py # execute_code sandbox
-│   ├── delegate_tool.py      # Subagent delegation
-│   ├── mcp_tool.py           # MCP client facade (+ mcp_tool_*.py siblings)
+│   ├── delegate_task_tool.py # The delegate_task tool (runtime: agent/subagents/)
+│   ├── mcp/                  # MCP client package (client.py + sibling modules)
 │   ├── credential_files.py   # File-based credential passthrough
 │   ├── env_passthrough.py    # Env var passthrough for sandboxes
 │   ├── ansi_strip.py         # ANSI escape stripping
 │   └── environments/         # Terminal backends (local, docker, ssh, modal, daytona, vercel_sandbox)
+│
+├── browser/                  # Browser sessions, Chromium launch and the CDP supervisor
+│   ├── session.py            # Per-task browser sessions (+ session_*.py siblings)
+│   ├── launcher.py           # Local Chromium launch, reuse and orphan reaping
+│   └── supervisor.py         # Persistent CDP supervisor (dialogs, frames)
 │
 ├── gateway/                  # Messaging platform gateway
 │   ├── run.py                # GatewayRunner facade — message dispatch (+ run_*.py siblings)
@@ -127,12 +128,13 @@ hermes-agent/
 │                             #   msgraph_webhook
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
-│                             #   whatsapp, matrix, mattermost, email, sms, dingtalk,
-│                             #   feishu, wecom, irc, line, teams, google_chat,
+│                             #   whatsapp, matrix, mattermost, email, sms,
+│                             #   feishu, irc, line, teams, google_chat,
 │                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
-│                             #   signal, weixin, bluebubbles, qqbot
+│                             #   signal, weixin, bluebubbles
 │                             #   (Home Assistant: `homeassistant` catalog plugin;
-│                             #    Yuanbao: `yuanbao` Hermes Labs plugin)
+│                             #    QQ Bot: official `qqbot` plugin, installed by default;
+│                             #    Yuanbao, DingTalk, WeCom: Hermes Labs plugins)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
@@ -154,7 +156,7 @@ User input → HermesCLI.process_input()
     → prompt_builder.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
     → API call (chat_completions / codex_responses / anthropic_messages)
-    → tool_calls? → model_tools.handle_function_call() → loop
+    → tool_calls? → tools.calls.handle_function_call() → loop
     → final response → display → save to the session store
 ```
 
@@ -280,9 +282,9 @@ tools/registry.py  (no deps — imported by all tool files)
        ↑
 tools/*.py  (each calls registry.register() at import time)
        ↑
-model_tools.py  (imports tools/registry + triggers tool discovery)
+tools/schemas.py  (imports tools/registry + triggers tool discovery)
        ↑
 run_agent.py, cli.py, batch_runner.py, environments/
 ```
 
-この連なりが意味するのは、ツールの登録がエージェントの実体より前、読み込みの時点で済んでいるということです。トップレベルで `registry.register()` を呼んでいる `tools/*.py` は自動的に見つかります。取り込むファイルの一覧を手で書く必要はありません。
+この連なりが意味するのは、ツールの登録がエージェントの実体より前、読み込みの時点で済んでいるということです。`discover_builtin_tools()` は、`tools/registry.py` の `_TOOL_MODULES` に名前が挙がっているツールのモジュールを読み込みます。ツールを登録するファイルがこの一覧から漏れていると、`just check` が失敗します。

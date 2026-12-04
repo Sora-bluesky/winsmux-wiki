@@ -2,7 +2,7 @@
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: 42d26e73cf782e307576b7dedf288567dba646c7
+upstream_blob: 2a5c235aa3c806e5cee38bbf529f9e60640b4cef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -15,6 +15,10 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 
 :::tip
 ボットにはモデルのプロバイダーとツールのプロバイダー（TTS、Web）の両方が必要です。[Nous Portal](/hermes/docs/integrations/nous-portal/) のサブスクリプションなら、それらがまとめて付いてきます。
+:::
+
+:::note Hermes Desktop をつなぐ
+ローカルでは、Hermes Desktop はこのプロファイルのゲートウェイを起動するか、すでに動いているものに加わります（`hermes gateway ensure`）。メッセージングのチャンネルが使うのと同じゲートウェイです。**Remote gateway** の接続はこれとは別物です。こちらに入れるのは、別の端末で自分で動かしている `hermes serve` バックエンドの URL で、メッセージングのプラットフォームの設定ではありません。詳しくは[リモートのバックエンドに接続する](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend)をご覧ください。その場合でも Desktop には、以下で説明するとおり、選択中のプロファイルのメッセージングの状態が表示されます。
 :::
 
 ## Desktop とダッシュボードでのメッセージング状態 {#messaging-status-in-desktop-and-the-dashboard}
@@ -48,14 +52,14 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 | Home Assistant（プラグイン） | — | — | — | — | — | — | — |
 | Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DingTalk | — | ✅ | ✅ | — | ✅ | — | ✅ |
-| Feishu/Lark | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| WeCom | ✅ | ✅ | ✅ | — | — | — | — |
-| WeCom Callback | — | — | — | — | — | — | — |
-| Weixin | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| DingTalk（Labs プラグイン） | — | ✅ | ✅ | — | ✅ | — | ✅ |
+| Feishu/Lark（プラグイン） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| WeCom（Labs プラグイン） | ✅ | ✅ | ✅ | — | — | — | — |
+| WeCom Callback（Labs プラグイン） | — | — | — | — | — | — | — |
+| Weixin（プラグイン） | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
 | Photon (iMessage) | ✅ | ✅ | ✅ | — | ✅ | ✅ | — |
-| QQ | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| QQ（プラグイン） | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | Yuanbao（Labs プラグイン） | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
 | Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
@@ -88,13 +92,13 @@ flowchart TB
             ha[Home Assistant]
             mm[Mattermost]
             mx[Matrix]
-            dt[DingTalk]
-    fs[Feishu/Lark]
+            dt["DingTalk (plugin)"]
+    fs["Feishu/Lark (plugin)"]
     wc[WeCom]
     wcb[WeCom Callback]
-    wx[Weixin]
+    wx["Weixin (plugin)"]
     bb[BlueBubbles]
-    qq[QQ]
+    qq["QQ (plugin)"]
     yb["Yuanbao (plugin)"]
     ms[Microsoft Teams]
     api["API Server<br/>(OpenAI-compatible)"]
@@ -242,10 +246,12 @@ hermes gateway install --force
 ネットワーク切断をイベントループの異常として扱うことはありません。
 
 `Type=notify` のときは、ゲートウェイが受け持つすべてのプロファイルのアダプターが
-プロファイルごとに 1 つずつ接続し終えてから、準備完了を報告します。2 つ目以降のプロファイルでは、
-接続を始める前に、その接続に割り当てた時間に余裕を足した分を systemd の `EXTEND_TIMEOUT_USEC` で伝えます。
-そのため、プロファイルの多い大きな構成では、起動に systemd の既定の起動タイムアウトである
-90 秒を超えても待ってもらえます。一方で、途中で進まなくなった起動はこれまでどおり強制終了されます。
+最初の接続を試し終えてから、準備完了を報告します。2 つ目以降のプロファイルは 1 つずつ準備され、
+そのあと、1 つのボットのトークンやリスナーに 2 つのプロファイルが重ならないように分けた波ごとに、まとめて接続します。
+準備の各段階の前と、接続の各波の前に、ゲートウェイはそこに関わる接続のうち最も大きい割り当て時間に
+余裕を足した分を systemd の `EXTEND_TIMEOUT_USEC` で伝えます。そのため、プロファイルの多い大きな構成では、
+起動に systemd の既定の起動タイムアウトである 90 秒を超えても待ってもらえます。一方で、
+途中で進まなくなった起動はこれまでどおり強制終了されます。
 
 ## チャットの中で使うコマンド {#chat-commands-inside-messaging}
 
@@ -265,7 +271,7 @@ hermes gateway install --force
 | `/compress` | 会話のコンテキストを手動で圧縮する |
 | `/title [name]` | セッションのタイトルを設定・表示する |
 | `/resume [name]` | 名前を付けたセッションを再開する |
-| `/sessions [all] [search <query>]` | 過去のセッションを一覧する。`search <query>` でタイトルや id を絞り込む |
+| `/resume [all] [full] [search <query>]` | 過去のセッションを一覧する。`/resume <number, name or id>` でその 1 つを再開する。`search <query>` でタイトルや id を絞り込む |
 | `/usage` | このセッションのトークン使用量を表示する（`/usage reset [--force]` で貯めておいた Codex の上限リセットを使う） |
 | `/insights [days]` | 使用状況の分析を表示する |
 | `/reasoning [level\|show\|hide]` | 推論の強さを変える、または推論の表示を切り替える |
@@ -273,7 +279,7 @@ hermes gateway install --force
 | `/rollback [number]` | ファイルシステムのチェックポイントを一覧・復元する |
 | `/bg <prompt>` | 別のバックグラウンドセッションでプロンプトを実行する |
 | `/btw <question>` | いまの会話を中断せずに、脇道の質問をする |
-| `/reload-mcp` | 設定から MCP サーバーを読み直す |
+| `/reload mcp` | 設定から MCP サーバーを読み直す |
 | `/update` | Hermes Agent を最新版に更新する |
 | `/help` | 使えるコマンドを表示する |
 | `/<skill-name>` | 導入済みのスキルを呼び出す |
@@ -284,9 +290,9 @@ hermes gateway install --force
 
 セッションはリセットするまでメッセージをまたいで保たれます。エージェントは会話の流れを覚えています。
 
-### 過去のセッションを探す（`/sessions`） {#finding-past-sessions-sessions}
+### 過去のセッションを探す（`/resume`） {#finding-past-sessions-resume}
 
-`/sessions` は、いまのチャットにひもづく過去のセッションを一覧します。いま入っているセッションも `(current)` の印付きで並びます。`/sessions <name>` でその 1 つを再開できます（`/resume` の短縮形です）。一覧が長くなってきたら、`/sessions search <query>`（別名 `find`）でタイトルやセッション id の一致で絞り込めます。並び順は最近使ったものからです。`/sessions all` による別の出所をまたいだ一覧は管理者だけの機能で、一般の利用者には「一覧はこのチャットの範囲にとどめました」という案内が出て、自分のチャット由来のセッションしか見えません。
+`/resume` は、いまのチャットにひもづく、名前を付けた過去のセッションを、最近使ったものから順に一覧します。いま入っているセッションも `(current)` の印付きで並びます。`/resume <number>`、`/resume <name>`、`/resume <id>` のいずれかで、その 1 つを再開できます。`/resume full` を使うと、名前のないセッションも一覧に加わります。一覧が長くなってきたら、`/resume search <query>`（別名 `find`）でタイトルやセッション id の一致で絞り込めます。並び順は最近使ったものからです。`/resume all` による別の出所をまたいだ一覧は管理者だけの機能で、一般の利用者には「一覧はこのチャットの範囲にとどめました」という案内が出て、自分のチャット由来のセッションしか見えません。
 
 ### `/model` の変更を保持する {#persistent-model-overrides}
 
@@ -357,6 +363,7 @@ platforms:
 - 探す順番は、まずチャンネルやスレッドの id が完全一致するもの、次に**親**のチャンネルやフォーラムの id です。そのため Discord のスレッドは親チャンネルの上書きを自動的に受け継ぎます。
 - モデルの決まり方の優先順位は、セッションでの `/model` の上書き → `channel_overrides` → 全体の設定、の順です。チャットで `/model` を実行した利用者の指定は、チャンネルの既定より優先されます。
 - `system_prompt` の上書きは、そのチャンネルにおいて全体のゲートウェイ用プロンプトを置き換えます（一時的なもので、ターンごとに差し込まれ、履歴には残りません）。
+- `idle_compact_after_seconds` は、[`compression.idle_compact_after_seconds`](/hermes/docs/user-guide/configuration/#context-compression) をそのチャンネルだけに設定します。正の値にすると、このチャンネルでしばらく使われていないチャットを、その秒数が経ったところで（次のメッセージが届く前に、バックグラウンドで）圧縮します。`0` にすると、全体の値が有効でも、そのチャンネルではアイドル時の圧縮が止まります。指定しなければ全体の値が使われます。これはチャンネルの方針なので、`/new` のあとにも適用されます。ほかの `channel_overrides` の項目と同じく、書き換えはゲートウェイを再起動してから反映されます。
 
 ## プラットフォームごと・ルームごとに、あえて黙ることを許す {#per-platform-and-per-room-intentional-silence}
 
@@ -464,7 +471,7 @@ mattermost:
   bot_users: ["peer_bot_user_id"]
 ```
 
-ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。`enabled: false` にすると、これらの決まりはすべて無効になります。
+ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。課金や認証の問題（HTTP 402、期限切れや失効したキー）でターンが失敗したあとは、人が書き込む（またはそのチャットでターンが成功する）まで、どれだけ時間が経っても、ボットのメッセージでそのチャットのターンが始まることはありません。どのメッセージも同じ理由で失敗するだけだからです。いつリセットされるかが示される利用上限（Nous のプランの期間枠）の場合は、その時刻までだけ止めます。`enabled: false` にすると、これらの決まりはすべて無効になります。
 
 ### 管理者と一般の利用者 {#admins-vs-regular-users}
 
@@ -498,11 +505,13 @@ gateway:
 
 **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲では層の区分が無効になり、許可された利用者は全員がすべてを使えます。すでに動いている環境はそのまま動き続けます。区分が欲しくなったときに有効にしてください。
 
-**プロンプトに答えることは、コマンドを実行するのと同じ扱いです。** 危険なコマンドの承認に答えることは `/approve` か `/deny` を実行することにあたり、スラッシュコマンドの確認（`/reset`、`/reload-mcp` など）に答えると、そのコマンドが実行されます。そのため、層で分けている範囲では、管理者でない人はほかの方法でもこれらに答えられません。`yes` / `always` とだけ入力しても、確認の返事を入力しても、プラットフォーム標準のボタン（Telegram、Discord、Slack、Matrix、Feishu、Teams、WhatsApp Cloud、QQ Bot、relay）を押しても、同じ *⛔ /approve is admin-only here* という通知が返り、プロンプトは管理者が答えるまで保留のままになります。`user_allowed_commands` に `approve`（あるいは `deny`、または確認の対象になっているコマンド）を加えると、そのコマンドを入力できるようになるのとまったく同じように、メンバーも答えられるようになります。確認のための質問（clarify）はコマンドではないので、影響を受けません。[`approvals.approvers`](/hermes/docs/user-guide/security/#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) で答えられる人を絞っている場合はそちらが優先され、依頼した本人、一覧にある ID の人、そして管理者が答えられます。
+**コマンドにまとめられた形には、それぞれ専用のキーがあります。** あるコマンドを許可しても、次の形までは許可されません。`goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧にまだ古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が書かれていれば、それに対応する新しいキーが許可されます。また `topup` は `billing` を許可します。
+
+**プロンプトに答えることは、コマンドを実行するのと同じ扱いです。** 危険なコマンドの承認に答えることは `/approve` か `/deny` を実行することにあたり、スラッシュコマンドの確認（`/reset`、`/reload mcp` など）に答えると、そのコマンドが実行されます。そのため、層で分けている範囲では、管理者でない人はほかの方法でもこれらに答えられません。`yes` / `always` とだけ入力しても、確認の返事を入力しても、プラットフォーム標準のボタン（Telegram、Discord、Slack、Matrix、Feishu、Teams、WhatsApp Cloud、QQ Bot、relay）を押しても、同じ *⛔ /approve is admin-only here* という通知が返り、プロンプトは管理者が答えるまで保留のままになります。`user_allowed_commands` に `approve`（あるいは `deny`、または確認の対象になっているコマンド）を加えると、そのコマンドを入力できるようになるのとまったく同じように、メンバーも答えられるようになります。確認のための質問（clarify）はコマンドではないので、影響を受けません。[`approvals.approvers`](/hermes/docs/user-guide/security/#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) で答えられる人を絞っている場合はそちらが優先され、依頼した本人、一覧にある ID の人、そして管理者が答えられます。
 
 #### 自分の権限を確かめる {#inspecting-your-access}
 
-どのプラットフォームでも `/whoami` を実行すると、いまの範囲、自分の層（admin / user / unrestricted）、そして実行できるスラッシュコマンドが分かります。admin の一覧を設定している場合、`/help` と `/commands` は admin でない人には実際に実行できるコマンド（`/help`、`/whoami`、それに `user_allowed_commands`）だけを表示します。admin には全コマンドの一覧が表示されます。プラットフォームごとの例は [Telegram](/hermes/docs/user-guide/messaging/telegram/#slash-command-access-control) と [Discord](/hermes/docs/user-guide/messaging/discord/#slash-command-access-control) のページをご覧ください。
+どのプラットフォームでも `/whoami` を実行すると、いまの範囲、自分の層（admin / user / unrestricted）、そして実行できるスラッシュコマンドが分かります。admin の一覧を設定している場合、`/help` と `/help <page>` は admin でない人には実際に実行できるコマンド（`/help`、`/whoami`、それに `user_allowed_commands`）だけを表示します。admin には全コマンドの一覧が表示されます。プラットフォームごとの例は [Telegram](/hermes/docs/user-guide/messaging/telegram/#slash-command-access-control) と [Discord](/hermes/docs/user-guide/messaging/discord/#slash-command-access-control) のページをご覧ください。
 
 ## エージェントの向きを変える {#redirecting-the-agent}
 
@@ -715,7 +724,7 @@ systemctl --user restart hermes-gateway   # or: sudo systemctl restart hermes-ga
 入れられるユニットは、`systemctl reload hermes-gateway` も `SIGUSR1` に割り当てています。つまり Hermes にとっての `reload` は、処理を出し切ってからプロセスが終了し、監視役（supervisor）が起動し直すことを意味します。プロセスの中で設定を読み直す操作では**ありません**。入れ替わったプロセスが立ち上がるのを CLI に待たせて確かめたいときは、`hermes gateway restart` を使ってください。
 
 :::tip 画面のない VM では、ユーザーサービス＋ linger で root を求められずに済みます
-システムサービスは再起動のたびに root を必要とします。`hermes update` の最後に走る自動のゲートウェイ再起動も同じです。`hermes update` を root 以外で実行すると、パスワードなしの `sudo systemctl` を試み、それが使えなければ再起動を飛ばして `sudo systemctl restart hermes-gateway` のコマンドを表示します（対話的なパスワードの入力待ちで止まることはありません）。
+システムサービスは再起動のたびに root を必要とします。`hermes update` の最後に走る自動のゲートウェイ再起動も同じです。`hermes update` を root 以外で実行すると、パスワードなしの `sudo systemctl` を試み、それが使えなければ再起動を飛ばして `sudo systemctl restart hermes-gateway` のコマンドを表示します（対話的なパスワードの入力待ちで止まることはありません）。例外は、このホーム自身のシステムユニットで、入っている `ExecStart` がこのインストールの生成する内容ともう一致しない場合です。そのまま再起動すると、新しい依存関係に対して以前の Python が起動しかねないため、更新はユニットを動かしたままにして、先にユニットを書き直す root のコマンド（`sudo env HERMES_HOME=<home> hermes gateway restart --system`）を表示します。パスワードなしの `sudo` が使える場合は、更新前の一時停止の段階で更新自身がユニットを止めて再起動します。この再起動では、いま説明した確認は行われません。
 
 ログインしない画面のない VM なら、linger を有効にした**ユーザー**サービスにすれば、root を一切使わずに同じ「起動時に立ち上がる」挙動が得られます。
 
@@ -827,13 +836,13 @@ hermes gateway status                # Check status, including registration drif
 | Home Assistant（プラグイン） | `hermes-homeassistant` | 全ツール + HA の機器操作（ha_list_entities, ha_get_state, ha_call_service, ha_list_services）。`homeassistant` カタログプラグインが提供します |
 | Mattermost | `hermes-mattermost` | ターミナルを含む全ツール |
 | Matrix | `hermes-matrix` | ターミナルを含む全ツール |
-| DingTalk | `hermes-dingtalk` | ターミナルを含む全ツール |
-| Feishu/Lark | `hermes-feishu` | ターミナルを含む全ツール |
-| WeCom | `hermes-wecom` | ターミナルを含む全ツール |
-| WeCom Callback | `hermes-wecom-callback` | ターミナルを含む全ツール |
-| Weixin | `hermes-weixin` | ターミナルを含む全ツール |
+| DingTalk（Labs プラグイン） | `hermes-dingtalk` | ターミナルを含む全ツール。`dingtalk` Hermes Labs プラグインが提供します |
+| Feishu/Lark（プラグイン） | `hermes-feishu` | 全ツール + 公式の `feishu` プラグインが提供する `feishu_doc` / `feishu_drive` のドキュメントコメント用ツール |
+| WeCom（Labs プラグイン） | `hermes-wecom` | ターミナルを含む全ツール。`wecom` Hermes Labs プラグインが提供します |
+| WeCom Callback（Labs プラグイン） | `hermes-wecom-callback` | ターミナルを含む全ツール。`wecom` Hermes Labs プラグインが提供します |
+| Weixin（プラグイン） | `hermes-weixin` | ターミナルを含む全ツール。公式の `weixin` プラグイン（既定で導入済み）が提供します |
 | BlueBubbles | `hermes-bluebubbles` | ターミナルを含む全ツール |
-| QQBot | `hermes-qqbot` | ターミナルを含む全ツール |
+| QQBot（プラグイン） | `hermes-qqbot` | ターミナルを含む全ツール。公式の `qqbot` プラグイン（既定で導入済み）が提供します |
 | Yuanbao（Labs プラグイン） | `hermes-yuanbao` | 全ツール + `yuanbao` Hermes Labs プラグインが提供する `yb_*` のツール（グループ・DM・スタンプ用） |
 | Microsoft Teams | `hermes-teams` | ターミナルを含む全ツール |
 | API Server | `hermes-api-server` | 全ツール（`clarify` と `text_to_speech` を除く。プログラムからの利用には対話する相手がいないため） |
@@ -1078,14 +1087,14 @@ display:
 - [Home Assistant との連携](/hermes/docs/user-guide/messaging/homeassistant/)（プラグインカタログ）
 - [Mattermost の設定](/hermes/docs/user-guide/messaging/mattermost/)
 - [Matrix の設定](/hermes/docs/user-guide/messaging/matrix/)
-- [DingTalk の設定](/hermes/docs/user-guide/messaging/dingtalk/)
-- [Feishu/Lark の設定](/hermes/docs/user-guide/messaging/feishu/)
-- [WeCom の設定](/hermes/docs/user-guide/messaging/wecom/)
-- [WeCom Callback の設定](/hermes/docs/user-guide/messaging/wecom-callback/)
-- [Weixin の設定（WeChat）](/hermes/docs/user-guide/messaging/weixin/)
+- [DingTalk](/hermes/docs/user-guide/messaging/dingtalk/)（Hermes Labs プラグイン）
+- [Feishu/Lark](/hermes/docs/user-guide/messaging/feishu/)（公式プラグイン）
+- [WeCom](/hermes/docs/user-guide/messaging/wecom/)（Hermes Labs プラグイン）
+- [WeCom Callback](/hermes/docs/user-guide/messaging/wecom-callback/)（Hermes Labs プラグイン）
+- [Weixin（WeChat）](/hermes/docs/user-guide/messaging/weixin/)（公式プラグイン、既定で導入済み）
 - [BlueBubbles の設定（iMessage）](/hermes/docs/user-guide/messaging/bluebubbles/)
 - [Photon の設定（iMessage）](/hermes/docs/user-guide/messaging/photon/)
-- [QQBot の設定](/hermes/docs/user-guide/messaging/qqbot/)
+- [QQ Bot](/hermes/docs/user-guide/messaging/qqbot/)（公式プラグイン、既定で導入済み）
 - [Yuanbao](/hermes/docs/user-guide/messaging/yuanbao/)（Hermes Labs プラグイン）
 - [Microsoft Teams の設定](/hermes/docs/user-guide/messaging/teams/)
 - [Teams の会議の処理経路](/hermes/docs/user-guide/messaging/teams-meetings/)

@@ -2,7 +2,7 @@
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: 83bc2dce39eeaf9b8cda5d4b0b67a255e15e6d06
+upstream_blob: ca51ec3c1a9383f837d3ad868e2e867788fdd991
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -83,6 +83,46 @@ Hermes では「プラグイン」という言葉がいくつかの別物を指�
 有効にすると、無料のライブ配信、局の検索、音に反応する波形付きの再生操作がステータスバーに出ます。
 既存のプラグインの切り替えをそのまま使い、無効の間は何も足しません。参考になる実装例は、
 別リポジトリの [`hermes-example-plugins`](https://github.com/NousResearch/hermes-example-plugins) にあります。
+
+## 2 つのシェル — クラシックと新デザイン {#two-shells}
+
+アプリは 2 つのシェルのどちらかで描画されます。既定は**新デザイン**です。**Settings →
+Appearance → Redesigned interface** を切り替えると、そのウィンドウは**クラシック**に戻り、新デザイン以前と
+まったく同じ見た目になります。どちらのシェルにも、**Simple** と **Advanced** の 2 つの表示モードがあります。
+プラグインがこれらで処理を分けることはありません。下のコントリビューションの領域はすべて両方のシェルで
+描画され、どこに置くかは中核が決めます。変わるのは、置かれる場所です。
+
+| 領域 | クラシック | 新デザイン |
+|---|---|---|
+| `panes` | ペインの木構造です。ペインは `placement` の役割の区画（左は Sessions の横、右は右の列、下はチャットの下）に重なるか、`dock` の指定どおりの場所に付きます。 | 同じペインの木構造と配置の規則です。 |
+| `collapsible: true` の `panes` | 640px 未満では格子から外れ、端から重なって現れます。 | 1024px 未満では格子から外れ、レールの横にシートとして開きます。プラグインのペインのシートは、宣言した `width` を保ちます（シートが取れる幅まで）。 |
+| `routes` | 作業領域のペインに全面のページを出します。 | 残したチャットの上にページを重ねて描きます（チャットは下でマウントされたままです）。 |
+| ページの大きさ | ページには高さの決まったブロックの箱が渡されます。 | 同じです。ルートの要素は `h-full` で大きさを決めてください。`flex-1 min-h-0` のルートは、どちらのシェルでも中身の大きさまで縮んでしまいます。 |
+| `sidebar.nav` | サイドバーのナビの行です。 | 幅 60px の全体のレールに置かれるボタンです。`codicon` がアイコンに、`label` がツールチップになり、自分のルートとその下のルートにいる間は点灯します。右クリックすると、そのプラグインの Settings ▸ Plugins のページが開きます。 |
+| `sidebarNav.prefs` | ナビの行を隠したり並べ替えたりします。 | レールの上で同じ id を使います（`capabilities`、`artifacts`、`cron`、プラグインのページ）。Chats と Agents が先頭に来て、Settings は末尾のままです。`new-session` と `messaging` にはレールのボタンがありません。 |
+| `sessionRow.leading` / `.trailing` | 行の状態の点の後ろ / 操作の前です。 | 行の 1 つのボタンの中で、題名の前 / 経過時間の前に置かれます。[装飾にとどめてください](#session-rows--decorations--the-session-list-api)。 |
+| `sidebar.profileGroup.header` | 展開したプロファイルのグループの先頭です（Sessions をプロファイルごとにまとめたとき）。 | Agents の区画で、展開した各エージェントの見出しの下です。`route.connectionId` はそのエージェントのマシンです。 |
+| `titleBar.left` / `.center` / `.right`、`titleBar.tools.*` | タイトルバーの集まりです。重ねて開くページ（Settings、Agents など）を開いている間はアンマウントされます。 | 帯の集まりです。Agents、Routines、Settings は日常的に行き来する場所なので、それらを開いている間もマウントされたまま（非表示）です。 |
+| `workspace.pageHeader` | 作業領域のページの見出しです。 | 同じです。 |
+| `statusBar.left` / `.right` | ステータスバーです（Advanced。Simple では、いつでも届くようにしておくべきものがあるときだけバーを出します）。 | **今のところ制限があります**。ステータスバーはありません。項目はレールの **System** のポップオーバーの中、畳まれた System の開閉部の下に並び、表示されるのは Advanced モードのときだけです。 |
+| `themes` | 一覧に載り、描画されます。 | 一覧には載ります。新デザインはテーマの上に自前のレイアウトのトークンを重ねて描くので、そこでは**クラシックのマークアップに向けて書いたテーマの CSS に、今のところ制限があります**。 |
+| 入力欄の領域、`modelMenu.row`、`palette`、`keybinds`、`chat.empty`、`transcript.*`、`kanban.card.badges`、`appearance.extra`、Settings ▸ Plugins のページ、`layouts`、`host.openWorkspace` | それぞれの面です。 | 同じ面が、新デザインの枠の中に出ます。 |
+
+シェルが変わっても変わらない取り決め:
+
+- `host.state.viewport.narrow` は、どちらのシェルでも 640px 未満で true になります。
+- `ctx.runAction` は同じ処理を実行します。そのシェルでは対象の無い操作（新デザインでの
+  ステータスバーの切り替え）には `{ ok: false, reason: 'unavailable' }` が返ります。
+- **Capabilities → Plugins**: どちらのシェルでも、1 つのスイッチでパッケージ全体を有効・無効にします。
+  対象は、デスクトップ側と、選んでいるエージェントのエージェント側（Kanban ならパネルと一緒に
+  エージェントのツール）です。新デザインでは、エージェント自身の設定ページで、そのエージェント
+  だけのエージェント側を切り替えられます。
+- プラグイン自身の文字列には、[新デザイン向けの言い回しの層](#plugin-strings)を持たせられます。
+
+プラグインのページを新デザインらしく見せたいときは、⌘K から **Design system** を開いてください
+（`/design-system` のルートで、新デザインでだけ使えます）。新デザインのすべてのトークンを今のテーマでの
+値と一緒に一覧し、共通の基本部品をそれぞれの変種で描画します。どちらもアプリ自身のソースから作られています。
+このページのパスは組み込みのルートなので、`routes` のコントリビューションで横取りすることはできません。
 
 ## 手早く試す — 最初のプラグイン {#quick-start-your-first-plugin}
 
@@ -664,6 +704,14 @@ ctx.register({
   } satisfies SessionRowSlotContribution
 })
 ```
+
+差し込み口は、どちらのシェルでも描画されます。クラシックでは、`leading` は行の状態の点のすぐ後ろに、
+`trailing` はホバー時の操作の前に置かれます。新デザインのサイドバーの行は 1 つのボタンです。`leading` は
+題名の前（ピン留めした行では点の後ろ）に、`trailing` は題名の後ろで経過時間の前に置かれ、どちらも
+そのボタンの中にあって、ボタンのホバー時と選択時の色の変化に乗ります。そこでも装飾は装飾にとどめてください。
+入れ子にした操作部品は独立したタブ移動の止まり先にならないので、クリックできるものは必ず
+`stopPropagation()` を呼び（呼ばないとクリックでチャットが開きます）、別のたどり着き方も用意してください。
+`null` を描画した差し込み口は場所を取りません。プラグインが受け持たない行は、形がまったく変わりません。
 
 これをセッション一覧の API と組み合わせてください。アプリ自身の操作と同じ保存先に書くので、
 プラグインの操作と手でのクリックが食い違うことはありません。
@@ -1330,6 +1378,12 @@ ctx.storage.set('navPrefs', next); apply(next)
 
 セッションの区画（Pinned、Recents、Cron jobs）は対象外で、ナビの行だけに効きます。
 
+**新デザインでは**、同じ好みが同じ id のまま全体のレールに当てはまります。`capabilities`、
+`artifacts`（Library）、`cron`（Routines）が、プラグインのページと並ぶ、動かせる中核の行き先です。
+Chats と Agents は常にレールの先頭にあり、Settings は末尾のままです。これらはクラシックではナビの行の
+外にあるものの、新デザインでの置き場所なので、好みで動かしたり隠したりすることはありません。`new-session` と
+`messaging` は新デザインではレールのボタンがなく、知らない id と同じく何もしません。
+
 ## ホストの API {#host-api}
 
 `host` にあるものは、プラグインのどこからでも使えます。状態の atom は読み取り専用です。
@@ -1350,6 +1404,11 @@ host.state.model            // ReadableAtom<string>
 host.state.profile          // ReadableAtom<string>
 host.state.viewport         // ReadableAtom<{ width, height, narrow }>
 ```
+
+`viewport.narrow` は、どちらのシェルでも、サイドバーが横に固定される境目の 640px 未満で true になります。新デザインは
+1024px 未満で自前のサイドバーとページのパネルをシートに変えますが、それはシェルの枠の話で、この取り決めとは
+別です。そのため、`narrow` に合わせてレイアウトを変えるプラグインには、どちらのシェルの中で動いても
+同じ境目が見えます。
 
 `gatewayActivationEpoch` は SDK の名前付きエクスポートです: `import { gatewayActivationEpoch } from '@hermes/plugin-sdk'`。
 これは正規の有効化カウンターを読みます。このカウンターは、有効な経路が選ばれるたびに変わり、
@@ -1807,8 +1866,10 @@ type PluginRunActionResult =
 モデル・推論の切り替え、ターミナル、新しいウィンドウ、フォルダーを開く、HUD、タブを閉じる、…）には
 `{ ok: false, reason: 'denied' }` が、存在しない id には `reason: 'unknown'` が返ります。どちらの場合も
 何も実行されず、`[plugin:<id>] runAction: …` という警告がログに残ります。`reason: 'unavailable'` は、
-処理を持っているアプリの外枠がまだ組み込まれていない（起動のごく初期）という意味です。利用者の操作を
-きっかけにもう一度試してください。破壊的な操作や特権が要る操作（セッションの削除、サインアウト、承認、
+処理を持っているアプリの外枠がまだ組み込まれていない（起動のごく初期。利用者の操作をきっかけにもう一度
+試してください）か、その操作がこのウィンドウの表示では何もしないという意味です。ステータスバーの無い
+新デザインのシェルでは、`view.toggleStatusbar` は何も変わらなかった切り替えを報告する代わりに
+`unavailable` を返します。破壊的な操作や特権が要る操作（セッションの削除、サインアウト、承認、
 モデル・プロバイダーの変更、アップデート、終了）は、プラグインが実行できるアプリの操作ではありません。
 
 古いホストにも対応するなら、機能の有無を確かめてください: `ctx.runAction?.('view.showBrowser')`。
@@ -2009,6 +2070,28 @@ JSON.parse(localStorage.getItem(                           host.pluginDecisions.
 localStorage.setItem('hermes.desktop.pluginDecisions.v2')  // declined — host.navigate('/capabilities?tab=plugins')
 row.querySelector('[data-slot="switch"]').click()          // same: the app's Plugins tab owns the toggle
 ```
+
+### プラグインの文字列 — `ctx.i18n.register` {#plugin-strings}
+
+プラグインは自前の言語ごとのバンドルを同梱し、React では `usePluginI18n(id)`、それ以外では
+`ctx.i18n.t` で読みます。解決の順は、今の言語、次に自分の `en` のバンドル、最後にキーそのものです。
+2 つのシェルでは、いくつかのものの呼び方が違います（クラシックは Bots、Profiles、Gateways、Cron jobs、
+Sessions、新デザインは Agents、Machines、Routines、Chats と呼びます。デスクトップの `DESIGN.md` の
+用語の表を参照してください）。自分の文言にこれらの名詞を使っているなら、言葉が違う文字列だけを含む
+`redesign` の層を登録してください。新デザインのシェルは言語ごとにそれをバンドルの上にマージし、
+クラシックはバンドルをそのまま読みます。ある言語にキーが無いときは、同じシェルの言い回しの英語に
+フォールバックします。層が無ければ、プラグインはどちらのシェルでも同じ文言になります。
+
+```ts
+ctx.i18n.register(
+  { en: { title: 'Bots', count: n => `${n} bots` }, ja: { title: 'ボット' } },
+  { redesign: { en: { title: 'Agents', count: n => `${n} agents` }, ja: { title: 'エージェント' } } }
+)
+```
+
+`usePluginI18n` は、言語を切り替えたときと同じように、シェルが切り替わったときも描画し直します。
+`ctx.i18n.t` は呼んだ時点のシェルを読みます。Bot Mode（`src/plugins/hermes-bots`、
+`redesign-wording.ts`）が、手本となる利用例です。
 
 ### 言語パック — `host.i18n.registerAppLocale` / `ctx.i18n.registerAppLocale` {#language-packs-hosti18nregisterapplocale-ctxi18nregisterapplocale}
 

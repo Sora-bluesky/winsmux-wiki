@@ -2,7 +2,7 @@
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 27c7631900eba834f15d1f5ad8c69637723475a9
+upstream_blob: 8bf02815d7cace026caadfb04629892c484d42ef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -370,6 +370,11 @@ browser:
   のチャネル）、または留めたプロファイルが存在しないとき。
 - **Cookie のデータベースが読めないか壊れている**とき。メッセージにはそのデータベースの名前と
   SQLite のエラーが添えられます。
+- **ブラウザが写しで起動したときに、コピーした Cookie を消してしまう**とき。写しの暗号鍵が
+  自分のプロファイルの鍵と違うので、Cookie を復号できないためです（Windows の Chrome の app-bound な Cookie の暗号化がこうなります）。Hermes は
+  起動した写しの Cookie の中身をスナップショットと照らし合わせ、Cookie を失った写しは止めて、
+  そのことを知らせます。その状態でもサインインしたまま閲覧したいときは、デバッグ用のポートを開けて自分のブラウザを起動し、
+  `/browser connect` でそのブラウザにつないでください。
 
 macOS と Linux では、動いている Chrome が `Login Data`、`Login Data For Account`、
 `Web Data`（保存したパスワードと自動入力）を書き込みの錠で握りますが、`Cookies`

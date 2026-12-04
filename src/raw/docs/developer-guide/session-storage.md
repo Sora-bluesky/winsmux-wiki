@@ -2,7 +2,7 @@
 title: "セッションの保存領域"
 description: ""
 upstream_path: developer-guide/session-storage.md
-upstream_blob: 768537e606637b8f9be1fdb3618c5e142a0cb792
+upstream_blob: b8a03341388f197b04947b626c505a17342d560a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/session-storage
 ---
@@ -351,7 +351,9 @@ SQLite の調整用ファイルまで書き換え不可にするものではあ�
 
 上の表に出てこないバージョンは、`_reconcile_columns()` が処理した宣言的な列追加です（バージョンを上げるだけで、データ移行はありません）。
 
-宣言的な列追加では `ALTER TABLE ADD COLUMN` を try/except で包み、列がすでにある場合に備えています（何度実行しても同じ結果になります）。移行の各段階が成功するたびにバージョン番号が上がります。
+データ移行の連なりは、`schema_version` を最後に一度だけ書き込みます。FTS5 が使えない間は一度も書き込みません。一度書き込まれると、バージョンで区切った埋め直し（v16/v18/v20/v25/v33）が再び走ることはありません。これまでどおり、v16、v20、v33 はロック以外の `OperationalError` で、v18 はロック以外のあらゆる例外で、その段階を飛ばします。一方、別のプロセスが書き込みロックを握っているために起きた SQLite のロックエラーは、飛ばさずにそのまま上へ伝わります。そのため、開く処理のロック待ちのループが、バージョンを書き込む前に、期限まで開く処理全体をやり直します。FTS5 が使えない間はバージョンが書き込まれないので、そこでロックエラーが起きても今回開いたときの埋め直しを飛ばすだけで（次に開いたときにやり直されます）、開く処理が失敗することはありません。v25 のプロンプトの重複除去は、これまでどおりロックを含むあらゆる `OperationalError` で止まります。処理が届かなかった行では、インラインの `system_prompt` が読み取り時の代わりとして残ります。
+
+宣言的な列追加では `ALTER TABLE ADD COLUMN` を try/except で包み、列がすでにある場合に備えています（何度実行しても同じ結果になります）。
 
 ## 書き込み競合の扱い {#write-contention-handling}
 

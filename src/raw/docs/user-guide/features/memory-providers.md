@@ -1,15 +1,15 @@
 ---
 title: "記憶プロバイダー"
-description: "外部の記憶プロバイダーのプラグイン — Honcho、OpenViking、Mem0、Hindsight、Holographic、RetainDB、ByteRover、Supermemory"
+description: "外部の記憶プロバイダーのプラグイン — Honcho、OpenViking、Mem0、Hindsight、Holographic、Supermemory、ByteRover、RetainDB"
 upstream_path: user-guide/features/memory-providers.md
-upstream_blob: a7827a17909641403c3c5edf4ba665db4d7a3606
+upstream_blob: dad9f13df0a18d6b6fa6e2cd5b6a996d3c5b0338
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/memory-providers
 ---
 
 # 記憶プロバイダー {#memory-providers}
 
-Hermes Agent には、外部の記憶プロバイダーのプラグインが 2 つ（RetainDB と ByteRover）同梱されています。内蔵の MEMORY.md と USER.md を超えて、セッションをまたいで残る知識をエージェントに持たせるものです。Honcho、Hindsight、Supermemory、Holographic などほかのものは、[プラグインカタログ](/hermes/docs/user-guide/features/plugins/)から入れられます。外部プロバイダーは一度に**1 つ**しか動かせません。内蔵の記憶は、それと並んで常に動いています。
+外部の記憶プロバイダーのプラグインは、内蔵の MEMORY.md と USER.md を超えて、セッションをまたいで残る知識をエージェントに持たせます。これらは[プラグインカタログ](/hermes/docs/user-guide/features/plugins/)から入れます（Honcho、Hindsight、Supermemory、Mem0、OpenViking、Holographic、そして Hermes Labs の ByteRover と RetainDB のプラグイン）。外部プロバイダーは一度に**1 つ**しか動かせません。内蔵の記憶は、それと並んで常に動いています。
 
 ## すぐに使い始める {#quick-start}
 
@@ -25,9 +25,8 @@ hermes memory off        # disable external provider
 
 ```yaml
 memory:
-  provider: retaindb  # or byterover,
-                      # or honcho / hindsight / supermemory / mem0 / openviking / holographic
-                      # (plugin catalog — run `hermes plugins install <name>` first)
+  provider: honcho  # or hindsight / supermemory / mem0 / openviking / holographic / byterover / retaindb
+                    # (plugin catalog — run `hermes plugins install <name>` first)
 ```
 
 ## しくみ {#how-it-works}
@@ -606,60 +605,6 @@ Nous Research が暫定的に用意したコピー（`NousResearch/hermes-plugin
 
 ---
 
-### RetainDB {#retaindb}
-
-ハイブリッド検索（ベクトル + BM25 + 順位の付け直し）、7 種類の記憶、差分圧縮を備えたクラウドの記憶 API です。
-
-| | |
-|---|---|
-| **向いている用途** | すでに RetainDB の基盤を使っているチーム |
-| **必要なもの** | RetainDB のアカウントと API キー |
-| **データの置き場所** | RetainDB Cloud |
-| **費用** | 月額 20 ドル |
-
-**ツール（10 個）:** `retaindb_profile`（利用者の像）、`retaindb_search`（意味検索）、`retaindb_context`（作業に関係する文脈）、`retaindb_remember`（種類と重要度を付けて保存）、`retaindb_forget`（記憶の削除）、そしてファイル関連の `retaindb_upload_file`、`retaindb_list_files`、`retaindb_read_file`、`retaindb_ingest_file`、`retaindb_delete_file`
-
-**設定:**
-```bash
-hermes memory setup    # select "retaindb"
-# Or manually:
-hermes config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
-```
-
----
-
-### ByteRover {#byterover}
-
-`brv` の CLI を通した持続する記憶です。階層的な知識の木と、段階的な取り出し（あいまいな文字列検索から LLM による検索へ）を備えます。手元を基本としつつ、クラウドとの同期も任意で使えます。
-
-| | |
-|---|---|
-| **向いている用途** | 持ち運べて手元が基本の記憶を、CLI で扱いたい開発者 |
-| **必要なもの** | ByteRover の CLI（`npm install -g byterover-cli` または[導入スクリプト](https://byterover.dev)） |
-| **データの置き場所** | 手元（既定）または ByteRover Cloud（任意の同期） |
-| **費用** | 無料（手元）または ByteRover の料金（クラウド） |
-
-**ツール:** `brv_query`（知識の木を検索）、`brv_curate`（事実・判断・型を保存）、`brv_status`（CLI のバージョンと木の統計）
-
-**設定:**
-```bash
-# Install the CLI first
-curl -fsSL https://byterover.dev/install.sh | sh
-
-# Then configure Hermes
-hermes memory setup    # select "byterover"
-# Or manually:
-hermes config set memory.provider byterover
-```
-
-**主な特徴:**
-- 圧縮の直前に自動で抽出（文脈の圧縮で捨てられる前に、気づきを残します）
-- 知識の木は `$HERMES_HOME/byterover/` に置かれます（プロファイル単位）
-- SOC2 Type II 認証を受けたクラウド同期（任意）
-
----
-
 ### Supermemory {#supermemory}
 
 :::info プラグインカタログ
@@ -751,11 +696,47 @@ npx supermemory local
 
 Supermemory は以前、Hermes のツリーの中に（また pip の追加パッケージ `hermes-agent[supermemory]` として）同梱されていました。`config.yaml` にすでに `memory.provider: supermemory` があるなら、ほとんどの利用者は何もする必要がありません。
 
-- `hermes update` が、このプロバイダーを指定しているすべてのプロファイルのホームにカタログのプラグインを入れます（`security.allow_lazy_installs` が `false` でも動きます）。
+- `hermes update` が、このプロバイダーを指定しているすべてのプロファイルのホームにカタログのプラグインを入れます。ターミナルが無い場合（デスクトップアプリ、スクリプト、サービス）は、`security.allow_lazy_installs: false` のプロファイルには代わりに `hermes -p <profile> plugins install supermemory` のコマンドが示されます。
 - エージェントを最初に起動したとき（`hermes chat`、ゲートウェイ、…）にまだプラグインが無ければ、Hermes がそれを入れて `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).` と表示します。
 - `security.allow_lazy_installs: false` のときは、エージェントの起動経路が代わりに 1 行だけ記録します — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `hermes plugins install supermemory`.`` — そのうえで、`hermes plugins install supermemory` をご自身で実行します。
 
 ディスク上で変わるのは次の点です。プラグインが `~/.hermes/plugins/supermemory/` に現れ、`config.yaml` に `plugins.enabled: [supermemory]` が加わります。Supermemory の SDK はプラグイン自身のパッケージ情報から入るので、追加パッケージ `hermes-agent[supermemory]` はもう要りません。`memory.provider`、`$HERMES_HOME/supermemory.json`、`.env` の `SUPERMEMORY_*` のキー、Supermemory のアカウントに保存された記憶には手を触れません。確かめるには `hermes memory status`（プロバイダーが動いているか）と `hermes plugins list`（プラグインが入って有効になっているか）を使います。
+
+### ByteRover と RetainDB（Hermes Labs） {#byterover-and-retaindb-hermes-labs}
+
+:::caution Hermes Labs のプラグイン: サポート対象外
+ByteRover と RetainDB は以前、Hermes に同梱されていました。現在はプラグインカタログから
+[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) のプラグインとして入れます。Nous Research が作ったものですが、
+**サポート対象外**で、今後は保守されない見込みです。コミュニティからの修正は歓迎します。
+すでに `memory.provider: byterover` または `retaindb` が設定されているプロファイルには、プラグインが自動で入り
+（下にあるほかのプロバイダーと同じ移行です）、そのことを知らせる通知が一度だけ表示されます。
+cron のジョブが先に移行した場合、通知は次に CLI、TUI、デスクトップ、またはチャットのセッションを開くまで待ちます。
+`plugins.disabled` にそのプロバイダーが載っているプロファイルには手を触れません。これらのプラグインには Hermes 0.22.0
+以降が必要です。
+:::
+
+**ByteRover** — 外部の `brv` の CLI を通した持続する記憶です。階層的な知識の木と、
+段階的な取り出し（あいまいな文字列検索、続いて LLM による検索）を備え、手元を基本としつつクラウドとの同期も任意で使えます
+（`BRV_API_KEY`）。ツール: `brv_query`、`brv_curate`、`brv_status`。知識の木は
+`$HERMES_HOME/byterover/` に置かれます。
+
+```bash
+npm install -g byterover-cli          # the brv CLI (installed separately)
+hermes plugins install byterover
+hermes config set memory.provider byterover
+```
+
+**RetainDB** — クラウドの記憶 API です（有料の RetainDB アカウントと `RETAINDB_API_KEY` が必要で、自己ホストのインスタンスには `RETAINDB_BASE_URL`
+を使います）。7 種類の記憶をまたぐハイブリッド検索、利用者の像、
+記憶と忘却のツール、ファイルの保管場所を備えます。プロジェクト名はプロファイルごとに導かれます。
+
+```bash
+hermes plugins install retaindb
+hermes config set memory.provider retaindb
+echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+```
+
+---
 
 ### Memori {#memori}
 
@@ -801,9 +782,9 @@ hermes memory setup
 | **Mem0**（プラグインカタログ） | クラウド／自己ホスト | 無料／有料 | 4 | `hermes plugins install mem0` | サーバー側の LLM 抽出と、自己ホスト／OSS のモード |
 | **Hindsight**（プラグインカタログ） | クラウド／ローカル | 無料／有料 | 3 | `hermes plugins install hindsight` | 知識グラフと reflect による統合 |
 | **Holographic**（プラグインカタログ） | ローカル | 無料 | 2 | `hermes plugins install holographic` | HRR の代数と信頼度の採点 |
-| **RetainDB** | クラウド | 月額 20 ドル | 10 | `requests` | 差分圧縮 |
-| **ByteRover** | ローカル／クラウド | 無料／有料 | 3 | `brv` の CLI | 圧縮の直前の抽出 |
 | **Supermemory**（プラグインカタログ） | クラウド／自己ホスト | 無料／有料 | 4 | `hermes plugins install supermemory` | 文脈の囲い込み、セッションのグラフ取り込み、複数の入れ物 |
+| **ByteRover**（Hermes Labs、サポート対象外） | ローカル／クラウド | 無料／有料 | 3 | `hermes plugins install byterover` と `brv` の CLI | 圧縮の直前の抽出 |
+| **RetainDB**（Hermes Labs、サポート対象外） | クラウド | 有料 | 10 | `hermes plugins install retaindb` | 差分圧縮 |
 | **Memori** | クラウド | 無料／有料 | 5 | `hermes-memori` | ツールを踏まえた記憶と、構造化された呼び出し |
 
 ## プロファイルごとの分離 {#profile-isolation}
@@ -823,16 +804,20 @@ hermes memory setup
 [同梱の Supermemory から移る](#migrating-from-bundled-supermemory)を参照）、Mem0（
 [同梱の Mem0 から移る](#migrating-from-bundled-mem0)を参照）、OpenViking（
 [同梱の OpenViking から移る](#migrating-from-bundled-openviking)を参照）、Holographic（現在は itpartypattaya が保守。
-[同梱の Holographic から移る](#migrating-from-bundled-holographic)を参照）が移りました。RetainDB と
-ByteRover は 2026 年 10 月 15 日に本体から外れます。それぞれの単独のリポジトリは保守されておらず、
-新しい保守者を募っています。利用する側で変わることはありません。
+[同梱の Holographic から移る](#migrating-from-bundled-holographic)を参照）が移りました。利用する側で変わることはありません。
 プロバイダーの名前も、それが読む設定も、データの置き場所も、道具もそのままです。
 設定しているプロバイダーが Hermes に同梱されなくなったときは、`hermes update` が、そのプロバイダーを
-指定しているすべてのプロファイルにカタログのプラグインを入れます。デスクトップアプリから更新する場合は、
+指定しているすべてのプロファイルにカタログのプラグインを入れます（対象は Hermes に同梱されていたプロバイダーだけです。
+`memory.provider` がほかのカタログのプラグインを指していても、自動で入れることはありません）。デスクトップアプリから更新する場合は、
 エージェントが最初に起動したときに同じことをします。どの結果も、ターミナル、デスクトップ、
 またはメッセージングのプラットフォームでの最初の返信で必ず知らされます。導入ができなかった場合
 （`security.allow_lazy_installs: false`、オフライン、断ったとき）は、警告に実行すべき
 `hermes plugins install <name>` のコマンドがそのまま示されます。
+
+ByteRover と RetainDB は保守者が見つからなかったため、代わりに
+[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) のリポジトリへ移りました（Nous Research が作ったもので、
+サポート対象外です）。移行のしかたは同じです。`hermes update` または次回のエージェントの起動時に、どちらかを指定しているプロファイルへ
+カタログのプラグインが入り、その導入の表示に、いまはサポート対象外の Hermes Labs のプラグインであることが一度だけ添えられます。設定、データの置き場所、キーはそのまま残ります。
 
 ## 記憶プロバイダーを作る {#building-a-memory-provider}
 

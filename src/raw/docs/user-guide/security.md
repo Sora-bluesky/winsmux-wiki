@@ -2,7 +2,7 @@
 title: "セキュリティ"
 description: "セキュリティモデル、危険なコマンドの承認、利用者の認可、コンテナによる隔離、本番運用のベストプラクティス"
 upstream_path: user-guide/security.md
-upstream_blob: a2f53ee93583a96aff303f31f0c8dce6d9407c82
+upstream_blob: 3530db44a9c567db5b3607ae081ef1728a366d0e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/security
 ---
@@ -38,8 +38,8 @@ approvals:
   timeout: 300                    # seconds to wait for user response (default: 300)
   cron_mode: deny                 # deny | approve — what cron jobs do when they hit a dangerous command
   single_query_mode: deny         # deny | approve — what single-query (-q) sessions do on a dangerous command
-  unattended_mode: deny           # deny | approve — what webhook/API sessions do on a dangerous command
-  mcp_reload_confirm: true        # /reload-mcp asks before invalidating the MCP tool cache
+  unattended_mode: deny           # deny | approve — what webhook/API sessions and turns Hermes starts itself do on a dangerous command
+  mcp_reload_confirm: true        # /reload mcp asks before invalidating the MCP tool cache
   destructive_slash_confirm: true # /clear, /new, /reset, /undo prompt before discarding state
 ```
 
@@ -52,9 +52,10 @@ approvals:
 | `discord_prompt_timeout` | `300` | Discord の対話用ボタン（承認、聞き返し、更新、スラッシュコマンドの確認）を押せる状態にしておく秒数です。最小は 30 です。[Discord](/hermes/docs/user-guide/messaging/discord/) を参照してください。 |
 | `cron_mode` | `deny` | [cron ジョブ](/hermes/docs/user-guide/features/cron/)が危険なコマンドの確認を出したとき、人がいない状態でどう振る舞うかです。`deny` はそのコマンドを止めます（エージェントは別の道を探すことになります）。`approve` は cron の文脈ですべて自動承認します。 |
 | `single_query_mode` | `deny` | 一回きりの [`hermes chat -q`](/hermes/docs/user-guide/cli/) セッションが危険なコマンドの確認を出したときの振る舞いです。`-q` のセッションは 1 ターンだけ動いて終了し、確認に答える人はいません。`deny` はそのコマンドを止め（エージェントは別の道を探すことになります）、`approve` は単発クエリの文脈ですべて自動承認します。`cron_mode` と同じ考え方です。 |
-| `unattended_mode` | `deny` | 人の付いていないプログラム的なプラットフォーム（webhook、msgraph_webhook、api_server）のセッションが危険なコマンドの確認を出したときの振る舞いです。こうした窓口には `/approve` に答えられる人がいないので、承認の時間切れまで待たずに、`deny` はそのコマンドをただちに止め（エージェントは別の道を探すことになります）、`approve` は無人の文脈ですべて自動承認します。例外として、クライアントが確認カードに答えられる api_server のセッション（`/v1/runs` とストリーミングの chat completions。`POST /v1/runs/{id}/approval` で答えます）には、承認の依頼がそのまま届きます。`cron_mode` と同じ考え方です。 |
+| `unattended_mode` | `deny` | 人の付いていないプログラム的なプラットフォーム（webhook、msgraph_webhook、api_server）のセッションが危険なコマンドの確認を出したときの振る舞いです。こうした窓口には `/approve` に答えられる人がいないので、承認の時間切れまで待たずに、`deny` はそのコマンドをただちに止め（エージェントは別の道を探すことになります）、`approve` は無人の文脈ですべて自動承認します。例外として、クライアントが確認カードに答えられる api_server のセッション（`/v1/runs` とストリーミングの chat completions。`POST /v1/runs/{id}/approval` で答えます）には、承認の依頼がそのまま届きます。チャットやローカルのセッションで Hermes が自分から始めるターンにも、同じモードが効きます。[Kanban](/hermes/docs/user-guide/features/kanban/) のカードが完了して購読者を起こすとき（`notify+wake` / `wake`）、バックグラウンドのプロセスのお知らせ、非同期の委任の結果がそれにあたります。こうしたターンは誰も打ち込んでいないので、承認のカードを出すことはありません。そうしたターンに人が途中から指示（steer）を加えると、人が付いている状態に戻ります。`cron_mode` と同じ考え方です。 |
 | `approvers` | `["*"]` | メッセージングのチャットで、保留中の承認に誰が答えられるかです。`["*"]` なら、参加を認められたメンバーの誰でも答えられます。`[]` または利用者 ID の一覧にすると、依頼した本人、一覧の ID の利用者、プラットフォームの管理者だけが答えられます。[共有チャットで承認に答えられる人](#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers)を参照してください。 |
-| `mcp_reload_confirm` | `true` | true のとき、`/reload-mcp` は MCP のツール一式を組み直す前に確認します。組み直すとプロバイダー側のプロンプトキャッシュが効かなくなるため（ツールのスキーマはシステムプロンプトに入っています）、次のメッセージで入力トークンを丸ごと送り直すことになります。**常に承認** を選ぶと、このキーが `false` に変わります。 |
+| `approvers_only` | `false` | 危険なコマンドを独立して承認させるための、必要なときだけ有効にする設定です。依頼した本人を自動では信頼せず、はっきり挙げた ID の人か、チャットの範囲の管理者だけが承認できます。拒否は、参加を認められたメンバーなら引き続きできます。`approvers` には有限の一覧を使ってください（`["*"]` は使いません）。 |
+| `mcp_reload_confirm` | `true` | true のとき、`/reload mcp` は MCP のツール一式を組み直す前に確認します。組み直すとプロバイダー側のプロンプトキャッシュが効かなくなるため（ツールのスキーマはシステムプロンプトに入っています）、次のメッセージで入力トークンを丸ごと送り直すことになります。**常に承認** を選ぶと、このキーが `false` に変わります。 |
 | `destructive_slash_confirm` | `true` | true のとき、セッションを壊す種類のスラッシュコマンド（`/clear`、`/new`、`/reset`、`/undo`）は、会話の状態を捨てる前に確認します。3 択のダイアログ（今回だけ承認 / 常に承認 / 取り消し）で、Telegram、Discord、Slack では各プラットフォームの はい / いいえ ボタンを使い、それ以外ではテキストで代替します。**常に承認** を選ぶと、このキーが `false` に変わります。TUI も `/clear`、`/new`、`/reset` のダイアログでこの設定に従います。`HERMES_TUI_NO_CONFIRM=1` を立てると、設定値にかかわらずそのダイアログを飛ばします。 |
 
 | モード | 振る舞い |
@@ -86,6 +87,8 @@ YOLO モードは、いまのセッションで危険なコマンドの確認を
 ```
 
 YOLO モードは CLI でもゲートウェイのセッションでも使えます。`/yolo` が効くのは、それを入力したセッションだけです。この設定はセッションと一緒に保存されるので、再起動しても残ります。メッセージングのチャットではゲートウェイを再起動しても続き、TUI とデスクトップアプリではセッションを開き直したり再開したりしても続きます。メッセージングのプラットフォームでは、`/new` と `/resume` で始めた次の会話は承認が元に戻った状態になります。
+
+メッセージングのプラットフォームで YOLO を **入** にするには、ゲートウェイの管理者であること（`allow_admin_from` / `group_allow_admin_from`。`/approvals` と同じ確認です。管理者を設定していなければ、許可されたすべての利用者が管理者として扱われます）と、自分しかいないチャット（DM か、利用者ごとのグループセッション）であることが必要です。複数の人が共有するチャットやスレッド（共有のスレッド、`group_sessions_per_user: false` のグループ、Slack のグループ DM、ntfy のトピック、webhook のルート）では断られます。メンバー全員が確認の省略を引き継いでしまうためです。**切** にするときは、管理者や共有チャットの確認はありません。ただし送り主は `/yolo` そのものを使える必要があります（管理者か、`user_allowed_commands` / `group_user_allowed_commands` にそれが挙がっている利用者）。
 
 YOLO が有効なあいだ、確認が飛ばされていることを忘れにくいように、Hermes は 2 つの表示を出し続けます。
 
@@ -153,7 +156,7 @@ macOS では、実行される `launchctl submit` と `launchctl bootstrap` の�
 - cron ジョブが人のいない `approve` モードで動いている
 - 利用者がはっきり「常に許可」を押した
 
-この禁止リストは `--yolo` のさらに下にある床です。承認の層がコマンドを見るよりも **前** に働き、上書きするフラグはありません。いま対象になっているパターンは次のとおりです（すべてではありません。`tools/approval_detection.py::HARDLINE_PATTERNS` と同期しています）。
+この禁止リストは `--yolo` のさらに下にある床です。承認の層がコマンドを見るよりも **前** に働き、上書きするフラグはありません。いま対象になっているパターンは次のとおりです（すべてではありません。`approval/detection/patterns.py::HARDLINE_PATTERNS` と同期しています）。
 
 | パターン | 絶対禁止の理由 |
 |---|---|
@@ -185,7 +188,7 @@ approvals:
 詳しく見ていきます。
 
 - パターンは [fnmatch](https://docs.python.org/3/library/fnmatch.html) のグロブ（`*`、`?`、`[...]`）で、コマンド全体の文字列と、実行されうるコマンドの候補それぞれに対して **大文字小文字を区別せず** 照合されます。`git push --force*` は `git push --force origin main` に当たりますが、`git push origin main` には当たりません。
-- 照合は、危険パターンの検出器が使うのと同じ、正規化して難読化を解いたコマンドの変種に対しても走ります。そのため、引用符を使った単純なごまかし（`git pu""sh --force`）ではルールをすり抜けられません。
+- 照合は、危険パターンの検出器が使うのと同じ、正規化して難読化を解いたコマンドの変種に対しても走ります。そのため、引用符を使った単純なごまかし（`git pu""sh --force`）ではルールをすり抜けられません。これらの変種では、ふつうの文字だけでできたコマンドの語やオプションの語が引用符で囲まれていても、シェルが渡すとおりの形で読みます。そのため `git push '--force'`、`git reset --'hard'`、`rm "-rf" build` も、引用符なしで書いた場合と同じように捕まります（絶対禁止の床と危険なコマンドの確認も、同じ変種を読みます）。この処理では、それ以外の語や、空白、グロブ、`~`、`$`、区切り記号を含む文字列の引用符はそのまま残します。下で説明する実行候補は、これまでどおり引数の引用符を外したうえで照合されます。
 - 実行されうる候補は、書かれたパスをそのまま保ちつつ、その末尾のファイル名にも当たります。`sudo *` は `/usr/bin/sudo -n id` と `./sudo -n id` の両方を覆います。`/usr/bin/sudo *` のようにパスまで指定したルールが、`sudo` という名前のすべてのバイナリに対するルールに **なることはありません**。
 - 引用符を踏まえた解析により、変数の代入や先頭のリダイレクトのあと、`;`、`&&`、`||`、パイプ、グループ、コマンド置換、それに `if`/`then`/`else`/`do` のふつうの切り替わりの先にあるコマンドも見えるようになります。対応している起動役には `sudo`、`env`、`command`、`exec`、`nohup`、`setsid`、`time`、`nice`、`timeout`、`stdbuf`、`ionice`、`chrt`、`taskset`、`chroot` が含まれます。既知のオプションの引数は読み飛ばします。`command -v`/`-V` による検索は実行ではありません。シェルの `-c` に渡される中身は再帰的に調べます。`env -S` / `--split-string` の中に文字どおり書かれた実行ファイルと引数の文字列は、GNU 式の引用符とエスケープ（`\_` による語の区切りや `\c` による打ち切りを含みます）として読み、残りのコマンド引数を後ろに付けます。その引数の中にあるシェルの記号は、実際にシェルの `-c` がそれを受け取らないかぎりデータのままです。`env -a` / `--argv0` の値は引数であって、実行ファイル名ではありません。シェルと GNU の split-string のコメントからは、実行の候補は生まれません。
 - 追加で拾う実行候補では、語と語の **あいだ** の空白はまとめられますが、引用符の中身と引数のパスはそのまま残ります。そのため `git status` という厳密なルールは、`env git\tstatus; echo done` にも当たります（`\t` はタブを表します）。`echo 'sudo -n id'` のように引用符の中で言及しただけのものは、コマンドには格上げされません。`*sudo*` のような入力全体に対する従来のグロブは、これまでどおりどこに出てきても当たります。
@@ -214,7 +217,7 @@ approvals:
 
 ### 何が承認の対象になるか {#what-triggers-approval}
 
-次のパターンが承認の確認を出します（`tools/approval.py` で定義されています）。
+次のパターンが承認の確認を出します（`approval/gate.py` で定義されています）。
 
 | パターン | 説明 |
 |---------|-------------|
@@ -256,6 +259,31 @@ approvals:
 :::info
 **コンテナでの省略**: `docker`、`modal`、`daytona`、`vercel_sandbox` のバックエンド（または `singularity` や `sprites` のようなコンテナ型のプラグインのバックエンド）で動いているときは、コンテナそのものがセキュリティの境界になるため、危険なコマンドの検査は **飛ばされます**。コンテナの中の破壊的なコマンドは、ホストを傷つけられません。
 :::
+
+### 誰もいないときのリモートリポジトリへの書き込み {#remote-repository-writes-with-nobody-present}
+
+人が頼んだターンは、確認なしでマージ、公開、プッシュをします。人が付いているセッションや、自分で打った
+`hermes chat -q` がそうです。Hermes が自分から始めたターン（cron ジョブ、webhook/API などの人のいないプラットフォームの
+セッション、あるいは Kanban の起こし、バックグラウンドのプロセス、委任の結果によって始まったターン）は、
+`cron_mode`/`unattended_mode` が `deny` のとき、代わりに次の操作を断ります。
+
+- `gh pr merge`
+- `gh release create` / `gh release delete`、および `gh release edit`（これだけ別のルールキーです）
+- `gh api` による書き込み: `-X`/`--method` での POST、PUT、PATCH、DELETE、REST のエンドポイントに対するフィールドのフラグ（`-f`/`-F`/`--input`）、GraphQL のミューテーション
+- `main` または `master` への `git push`（`HEAD:main`、`+main`、`:main`、`--delete main` も含みます）、`git push --all` と `--mirror`。git の全体オプションを前に付けても同じです（`git --git-dir=<repo>/.git push origin main`）
+
+`-q` の実行は、Hermes のターンが起動したものでないかぎり、あなた自身の依頼として扱われます。Hermes のターンが
+（ターミナルツール、バックグラウンドのプロセス、`execute_code`、委任先から）実行した `hermes chat -q` と、すべての
+[Kanban](/hermes/docs/user-guide/features/kanban/) のワーカーは、あなたではなくそのターンの依頼です。そのため
+`single_query_mode: deny` のもとでは上の書き込みも断られ、起こされたターンが `hermes chat -q "merge PR 5"` を
+実行してマージを通すことはできません。ターミナルツールは実行するコマンドそれぞれに印を付け、`-q` は
+自分自身の環境だけを読んで、上にあるプロセスは決して見ません。そのため、自分のシェルで打った `-q` はつねに
+あなた自身の依頼です。疑似端末のもとでも、Hermes が起動したそうした `-q` は対話型のセッションを開かず、
+単発クエリとして動きます。わざと印を取り除いたコマンドは捕まえられません。
+
+ほかのブランチへのプッシュはこれまでどおり動くので、cron ジョブや起こされたターンは作業用ブランチへのプッシュを続けられます。
+人のいないジョブにこうした操作をさせたい場合は、そのルールキー（断られたときに表示されます。たとえば
+`git push to main/master (default branch)`）を `command_allowlist` に足すか、その文脈のモードを `approve` にしてください。
 
 ### `execute_code` の台本 {#execute-code-scripts}
 
@@ -318,7 +346,7 @@ approvals:
 
 それ以外の人がボタンを押したり、リアクションを付けたり、`/approve` や `/deny`、あるいは単に「yes」と送ったりすると、*Only &lt;name&gt; can answer this approval.* という知らせが返ります。コマンドは保留のままなので、依頼した本人はあとから答えられます。プラットフォームが本人だけに見える返信に対応していれば、その知らせはボタンを押した人にしか見えません。Slack のエフェメラルメッセージ、Discord のエフェメラルな返信、Telegram のコールバックのアラート、Feishu のトースト、Teams のカードの応答がそれにあたります。Matrix、WhatsApp、リレーでは、代わりにチャットに投稿されます。
 
-同じ決まりは、メンバーがほかの人の代わりに答えられてしまう、ほかの確認にも当てはまります。スラッシュコマンドの確認（`/reload-mcp` の「今回だけ承認 / 常に承認 / 取り消し」）と、エージェントからの聞き返し（選択肢のボタン、「Other」、あるいは文字で打った答え）です。ほかのメンバーがボタンを押すと同じ知らせが返り、確認は保留のままです。ほかのメンバーが打ち込んだメッセージはその人自身のメッセージとして扱われ、答えとして受け取られることはありません。
+同じ決まりは、メンバーがほかの人の代わりに答えられてしまう、ほかの確認にも当てはまります。スラッシュコマンドの確認（`/reload mcp` の「今回だけ承認 / 常に承認 / 取り消し」）と、エージェントからの聞き返し（選択肢のボタン、「Other」、あるいは文字で打った答え）です。ほかのメンバーがボタンを押すと同じ知らせが返り、確認は保留のままです。ほかのメンバーが打ち込んだメッセージはその人自身のメッセージとして扱われ、答えとして受け取られることはありません。
 
 **チャットの範囲に対してスラッシュコマンドの管理者制限（`allow_admin_from` / `group_allow_admin_from`）を設定している場合**、既定の `approvers: ["*"]` は「参加を認められたメンバーなら誰でも」という意味ではなくなります。承認に答えることは `/approve` か `/deny` を実行することであり、スラッシュコマンドの確認に答えることはそのコマンドを実行することです。そのため、そのチャットでそのコマンドを実行してよい人だけが答えられます。これはどの経路でも同じです（ボタン、リアクション、打ち込んだ `/approve`、単なる `yes` / `always`、確認への文字での返事）。答えられるのは、その範囲の管理者と、`user_allowed_commands` に `approve`（この場合は拒否もできます）、`deny`（拒否だけ）、または確認の対象のコマンドが挙がっているメンバーです。それ以外の人は、その承認のきっかけになったメッセージを送ったメンバーであっても、承認も拒否もできません。*⛔ /approve is admin-only here* という知らせが返り、確認は管理者が答えるまで保留のまま残るか、時間切れになると拒否されます。
 
@@ -336,7 +364,17 @@ approvals:
 
 選択カード（`/model`、`/reasoning`、`/fast`、それに利用上限に達したときの切り替えの提案）と、`/update` の はい / いいえ の確認は、`approvers` の設定にかかわらず、つねにそれを開いたメンバーのものです。カードを押せるのは（`/update` なら文字で答えられるのも）、そのメンバーと、そのチャットの範囲の管理者だけです。それ以外の人には同じく本人だけに見える知らせが返り、カードは開いたままです。その人が打ち込んだ文字は、ふつうのメッセージとして扱われます。そのため、管理者専用のコマンドを断られたメンバーが、代わりに管理者の開いたカードを使って適用することはできません。
 
-この設定は承認が出た時点で読まれるので、プロファイルを多重化している場合は、それぞれのプロファイル自身の `config.yaml` で決まります。ホスト側の窓口（CLI、TUI、Desktop、API サーバー）はホストとして答えるので、影響を受けません。Matrix では、独自のより厳しい `MATRIX_APPROVAL_REQUIRE_SENDER`（既定で有効）がそのまま効きます。QQBot は、もともとそのセッションの利用者からのクリックしか受け付けません。
+この設定は承認が出た時点で読まれるので、プロファイルを多重化している場合は、それぞれのプロファイル自身の `config.yaml` で決まります。ホスト側の窓口（CLI、TUI、Desktop、API サーバー）はホストとして答えるので、影響を受けません。Matrix では、独自のより厳しい `MATRIX_APPROVAL_REQUIRE_SENDER`（既定で有効）がそのまま効きます。ただし、独立した承認を求める実行の確認は例外です。QQBot は、もともとそのセッションの利用者からのクリックしか受け付けません。
+
+ほかのボットがコマンドを依頼できる共有の Matrix のルームでは、依頼した本人の身元に頼るのではなく、独立した承認を有効にしてください。
+
+```yaml
+approvals:
+  approvers: ["@operator:example.org"]
+  approvers_only: true
+```
+
+この設定が効くのは **危険なコマンドの承認** だけで、スラッシュコマンドの確認、聞き返し、ホスト側の画面での承認には効きません。そうした実行の依頼を **承認** できる（今回だけ、セッション中、常に）のは、はっきり挙げたチャットの利用者 ID の人と、その範囲の管理者だけです。依頼したというだけで本人が信頼されることはありません。一覧に挙がっている依頼者なら承認できてしまうので、ボットの ID は一覧に入れないでください。参加を認められたチャットのメンバーなら誰でも、リアクションや返信で **拒否** できます。`approvers_only: true` のときは、既定のワイルドカード `approvers: ["*"]` だけでは承認の権限は **まったく** 与えられません（はっきり設定した管理者は引き続き承認できます）。Matrix では、`MATRIX_APPROVAL_REQUIRE_SENDER` が有効でも、別に挙げた承認者はリアクションで答えられます。また、ボットどうしのループを避けるため、権限のない人による実行承認へのリアクションは黙って無視されます。打ち込んだスラッシュコマンドは、引き続きそのチャットのコマンドのアクセス方針に従います。
 
 ### 恒久的な許可リスト {#permanent-allowlist}
 
@@ -591,7 +629,7 @@ docker exec -u hermes hermes-agent hermes pairing approve telegram ABC12DEF
 
 ### Docker のセキュリティフラグ {#docker-security-flags}
 
-どのコンテナも次のフラグ付きで動きます（`tools/environments/docker.py` で定義されています）。
+どのコンテナも次のフラグ付きで動きます（`terminal_backends/docker.py` で定義されています）。
 
 ```python
 _BASE_SECURITY_ARGS = [
@@ -720,7 +758,7 @@ terminal:
     - my_custom_oauth_token.json
 ```
 
-パスは `~/.hermes/` からの相対です。ファイルはコンテナの中の `/root/.hermes/` にマウントされます。この一覧を読むのは `tools/credential_files.py` です（`terminal.credential_files`）。`terminal:` のブロックの下にありますが、読み込むのは中核のターミナルバックエンドではなく資格情報ファイルのモジュールなので、同梱の `DEFAULT_CONFIG` のひな型には含まれていません。
+パスは `~/.hermes/` からの相対です。ファイルはコンテナの中の `/root/.hermes/` にマウントされます。この一覧を読むのは `terminal_backends/credential_files.py` です（`terminal.credential_files`）。`terminal:` のブロックの下にありますが、読み込むのは中核のターミナルバックエンドではなく資格情報ファイルのモジュールなので、同梱の `DEFAULT_CONFIG` のひな型には含まれていません。
 
 [管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)でも、この一覧を設定できます。どちらから指定しても、Hermes 自身の資格情報の保管場所（`.env`、`auth.json`、`mcp-tokens/`、そのほかエージェントが読み取りを拒まれているファイル）がマウントされることはありません。そうしたものを名指しした項目は、スキルが求めた場合と同じく、警告を出して読み飛ばされます。上に挙げた Google Workspace のトークンファイルは、スキルの場合と同じく例外です。
 

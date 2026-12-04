@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: 4b6c7ddf2fec8aec595b57bd1b9becb8c4c58e1c
+upstream_blob: 48d07871238fbd6ac2b009d35c00994ffc2f3421
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -149,7 +149,7 @@ python scripts/release.py release --commit "$(git rev-parse origin/main)" --with
 | `windows-store` | オン | 署名なしの Microsoft Store バンドル。Partner Center に提出されます（Azure の署名は不要） |
 | `macos-arm64` | オン | macOS Apple Silicon の DMG と ZIP |
 | `termux` | オフ | Termux（Android aarch64）の APT パッケージ |
-| `linux` | オフ | 診断用の Linux x64 + arm64 AppImage ビルド（関門にはならず、カナリアではオン） |
+| `linux` | オフ | 診断用の Linux x64 + arm64 AppImage ビルド、インストールとチャットのスモークテスト、アップデーター用フィード（関門にはならず、カナリアではオン、安定版ではオプトイン） |
 | `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | オン | 単独のテストスイート |
 | `termux-checks` | オン | Termux の検証。`termux` がオンのときだけ実行されます |
 | `smoke` | オン | ビルドした各デスクトップパッケージのネイティブインストールとチャットのスモークテスト |
@@ -247,6 +247,86 @@ Actions の実行の中で失敗したジョブだけをすぐに再実行しま
 再試行の要求が失われた場合や、公開の変更処理の途中でクラッシュした場合は、
 次の失敗イベントか、`Stable Release Publication` を手で起動することで復旧します。
 
+ソースのインストール/更新 E2E の各系統は、自分のジョブの中でも1回だけ再試行します
+（`tests/install/e2e-assets/leg_retry.py`）。失敗した系統は、まっさらな作業ディレクトリからすべてのフェーズをやり直します。その再試行で合格した系統には、
+ログとステップの要約で `FLAKY` の印が付きます。既知の失敗（`tests/install/KNOWN_FAILURES.md`）は
+再試行されません。
+
+### 不安定なテストを免除する {#waive-a-flaky-test}
+
+テストのジョブが1つでも赤だと、ビルドがすべて通っていても `publish` はブロックされます。また赤の試行では、
+`All release acceptance checks pass` より後ろのもの（ステージング、Store への
+提出、最終関門）は何も実行されません。担当者がログを読み、テストの赤が一時的な不安定さによるものだと判断した場合は、
+実行が終わったあとで免除を記録できます。まず、
+その実行の最新の試行で失敗したジョブの正確な名前を一覧にします
+（免除にはその名前を1バイトも違えずに書く必要があります。GitHub はマトリクスの名前に `->` を使います）:
+
+```bash
+gh run view <run-id> --repo NousResearch/hermes-agent --json jobs \
+  --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | .name'
+```
+
+次に、失敗したテスト系統をその名前で1つずつ免除します:
+
+```bash
+python scripts/release.py waive --version 0.23.6 --remote origin \
+  --job 'Install and update E2E / windows: installer-script -> hermes-update (v0.23.5 -> HEAD) / e2e' \
+  --reason 'runner disk blip during npm ci; passed on rc.2'
+```
+
+`waive` が受け付けるのは、そのバージョンの未解決の試行に終了済みで赤の実行があり、
+すべての `--job` が、その実行の最新の試行で失敗したジョブの正確な名前で、
+しかもテストの呼び出し元で実際に実行されたテスト系統である場合だけです。テストの呼び出し元は `Full CI pipeline`、
+`nix`、`pm-bundle`、`termux-checks`、`windows-live`、`Install and update E2E`、
+`Bootstrap installer release identity`、`Windows signed-package acceptance`、
+`macOS arm64 signed-package acceptance` です。呼び出し元の下のどのジョブが系統にあたるかは、
+名前ではなく、チェックアウトのワークフローグラフ（`scripts/releases/workflow_jobs.py`）から
+決まります。系統とは、同じワークフローファイル内のどのジョブも `needs` に挙げていない実際のジョブ（`uses:` による呼び出しではないもの）で、
+集約ジョブ、つまり `if:` に `always()` を含むジョブは
+除きます。ほかのジョブが待っているジョブ（`Install and update E2E / Pick release
+tags`、`/ Expand combinations`、`Full CI pipeline / Python tests /
+e2e-upgrade-plan`、`termux-checks / Detect R2 credentials`）は決して免除できず、
+それが赤なら呼び出し元はブロックしたままです。展開されなかったマトリクスは何もテストしていないからです。
+グラフ上でちょうど1つのワークフロージョブに対応付けられないジョブ名も、同じくブロックします。
+集約ジョブ（`Install and update E2E / Source matrix gate`、`/ Result chart`、
+`Full CI pipeline / All required checks pass (v2)`）は名前で指定しません。その赤が許されるのは、
+呼び出し元の下にあるほかの赤がすべて免除された系統で、免除された系統の少なくとも1つが赤であり、
+さらに `Install and update E2E` では Linux、macOS、Windows のそれぞれに
+合格したソース系統がまだ残っている場合だけです（ソース関門の実行網羅の規則です。
+ある OS で実行された唯一の系統を免除すると、その OS はテストされていないことになるので、
+ブロックされたままになります）。また `waive` は、関係する各呼び出し元の失敗した系統を免除がすべて挙げるまで
+受け付けません。ビルド、署名、候補のステージング、Docker（そのテストは
+`publish-docker` が必要とするビルドの呼び出し元の中で実行されます）、デスクトップの
+スモークテスト（ステージングが必要とする候補ビルドの中で実行されます）は決して免除できず、
+要約の関門も同様です。受け付けると、試行のコミットに注釈付きタグ
+`waived-rc.<N>-vX.Y.Z-<k>` を書き込みます。これは、実行、その試行番号、ジョブ、理由、
+免除した人の GitHub ログインを記した恒久的な公開記録です。そのあと `gh run rerun <run> --failed` を実行します。
+
+その再実行では、受け入れの関門と最終関門が、自分の実行 ID に対するその試行の免除を読み、
+実行のジョブを一覧にします。赤のテスト呼び出し元が合格として扱われるのは、
+次のような積極的な証拠がある場合だけです。その下に失敗したジョブが挙がっていて、そのすべてが
+免除された系統（またはそれらが原因で赤になったその関門）であることです。免除された系統の
+再実行が再び失敗しても、合格しても同じです。下に失敗したジョブが1つも挙がっていない赤の呼び出し元、
+結論が不明なジョブ、API が返せない一覧は、ブロックします。
+ほかのジョブはすべて従来どおりに判定され、赤のテストジョブが無い実行は
+免除をまったく読みません。グラフの残り（ステージング、公開、最終関門）が
+実行され、`publish` はいつもどおり進みます。免除された系統が再実行で失敗した場合、
+ワークフロー実行の結論は `failure` のままです。そのときシーケンサーはその
+実行の最新の試行のジョブを読み、`Stable release is
+green` が合格し、一覧に少なくとも1つの赤があり、すべての赤が同じ規則で許される
+テスト呼び出し元に属する場合にだけ、緑として扱います（それ以外の赤は、要約の関門も含めて、
+赤のままです）。試行 3 のあとの再実行は試行 4 になり、シーケンサーは
+同じように受け入れます。`publish` は、免除したジョブごとに1行ずつ、リリースノートの冒頭に
+次の行を入れます: `Published with waived test: <job> (<reason>, waived by @<login>)`。
+免除はビルド、ステージング、Docker の赤には効きません。また、コードを直すには
+新しい試行が必要です。再実行で実行されるのはクレームのコードだからです。
+
+記録そのものには2つの限界があります。`waivedBy` は、`waive` を実行した人の `gh` ログインを、
+そのマシンが記録したとおりに残したものです。関門はタグを信頼するので、
+誰が免除を承認したかの独立した証明にはなりません。また、タグの push 権限を持つ人なら誰でも
+`waived-rc.*` タグを push できます。後述のタグのルールセットが `refs/tags/waived-rc.*` を対象に含めるまでは、
+リリースの承認を免除に頼らないでください。
+
 新たに push されたクレームで、ワークフローの実行がまだ観測されていないものは、1時間は未解決のまま扱われます。
 この猶予時間は、ドラフト作成と起動の手順がアトミックでないことを補うためのものです。
 1時間を過ぎても始まっていないクレームは、焼き切れと判定されます。
@@ -273,6 +353,15 @@ Windows、macOS、Termux の候補ジョブは、受け入れ前に
 変更不可のアップロードは、既存のオブジェクトのバイト列が一致する場合にだけそれを受け入れます。
 アーカイブのオブジェクト、最終タグのダイジェスト、バージョン付きの Docker タグ、読み戻し結果のいずれかが食い違ったら、
 受け入れ済みの候補を差し替えるのではなく、復旧を止めてください。
+
+候補の組み立てでダウンロードするのはメタデータだけで、数 GB のバンドルは決してダウンロードしません。そのため
+Windows のバンドルジョブは、ビルドしたばかりの署名済みのアーキテクチャごとの `.msixbundle` ファイルを調べ、
+それぞれに埋め込まれているもの（`uap13:AutoUpdate` の App Installer
+記述子）を、`windows-universal` 受領証の中に `windows-autoupdate.json` としてステージングします。
+キーは各バンドルの SHA256 です。組み立てで `windowsAutoUpdate` が記録されるのは、
+それらのダイジェストがその受領証自身のものであり、かつ両方のアーキテクチャがこの
+リリースのチャンネルフィードとバンドル URL を指している場合だけです。チャンネルにフィードを供給しないコミットのクレームでは、
+何も記録されません。
 
 候補マニフェストには、受け入れたクレームのエポックが結び付けられます。受け入れ時には、そのエポックから
 安定版の Windows 用4要素バージョンを計算し直し、形式は正しくても値が誤っている
@@ -319,9 +408,16 @@ Store の突き合わせは、フィードとエイリアスがすでに最新�
 
 デスクトップのワークフローは `jobs` 入力を受け取り、グループは `darwin-arm64`、
 `win32-arm64`、`win32-x64`、`win32-bundle`、`linux-x64`、`linux-arm64`、
-`termux` です。安定版はグループごとに1回ずつ呼び出しますが、linux の
-グループ（その診断用 AppImage ビルドを選ぶレーンはまだありません）と、`termux` や
-クレームがそのレーンを外しているほかのグループは呼び出しません。Mac のアーキテクチャと Windows のバンドルは
+`termux` です。安定版は、クレームがそのレーンを選んでいるグループごとに1回ずつ呼び出します（`termux`、
+`linux`、そのほか無効になっているレーンのグループは呼び出しません）。`linux` レーンは、
+`candidates-linux-x64` と `candidates-linux-arm64` を、`candidate-manifest` と `acceptance` の
+完全に外側で実行します。カナリアでは、両方のアーキテクチャがステージングされてスモークテストに合格すると、
+`publish-linux-updater` が `publish-canary` のあとに
+`releases/linux/canary/canary-linux{,-arm64}.yml` を一方向に公開します。オプトインの `--with linux`
+を付けた安定版のクレームでは、同じ条件で `stage-linux-evidence` が `releases/tag/<archive>/linux-evidence.json`
+を記録し、`scripts/releases/sequencer.py` は公開が成功したあとにだけ、それをもとに
+`releases/linux/stable/` を突き合わせます（証跡の受領証が無いリリースでは、
+安定版のフィードは変わりません）。Mac のアーキテクチャと Windows のバンドルは
 受領証をステージングし、各インストール系統は、自分のバイト列がステージングされた時点で
 自分の受領証から開始します。公開をブロックする合流点は `acceptance` ただ1つです。
 
@@ -339,7 +435,8 @@ Stable はこの2つの MSIX スモークテストを、アーキテクチャご
 ## タグの名前空間と受領証 {#tag-namespaces-and-receipts}
 
 試行 ref をロックとして頼る前に、
-`refs/tags/v*`、`refs/tags/rc.*`、`refs/tags/abandoned-rc.*` に対するリポジトリのルールセットを適用してください。
+`refs/tags/v*`、`refs/tags/rc.*`、`refs/tags/abandoned-rc.*`、
+`refs/tags/waived-rc.*` に対するリポジトリのルールセットを適用してください。
 作成を組織の管理者とリリース用の連携だけに限り、
 更新と削除を禁止するものです。このルールセットはまだ適用されていません。管理者が適用するまでは、
 これらのロックは自主的な運用にとどまり、push 権限を持つ人なら誰でもマーカー ref を削除したり
@@ -597,9 +694,9 @@ R2 だけを読むソースの読み手を出荷する前に、明示的で保�
   該当するソース CI のジョブは、変更されたパスにかかわらずすべて実行されます。
 - OSV の脆弱性検出は、既存の勧告扱いのポリシーを保ちます。必須の
   スキャナーの実行失敗は失敗であり、勧告扱いの検出ではありません。
-- Linux デスクトップの AppImage は診断用のカナリアビルドであり、
-  出荷済みとは主張しません。ネイティブ Linux の
-  PM バンドル、Docker、Nix、インストール/更新の確認は引き続き必須です。
+- Linux デスクトップの AppImage（カナリアと、オプトインの `--with linux` による安定版のビルド）は、
+  `DIAGNOSTIC_LANES` から外されて昇格するまでは、診断用のままで関門にはなりません。
+  ネイティブ Linux の PM バンドル、Docker、Nix、インストール/更新の確認は引き続き必須です。
 - ハウスキーピング、自動修正、コメント、スキル索引/デプロイのワークフローは、
   リリースの受け入れスイートではありません。
 

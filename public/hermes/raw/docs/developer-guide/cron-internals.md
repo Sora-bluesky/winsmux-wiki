@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "cron の内部構造"
 description: "Hermes が cron ジョブを保存し、スケジュールし、編集し、一時停止し、スキルを読み込み、届けるまでの仕組み"
 upstream_path: developer-guide/cron-internals.md
-upstream_blob: a96b681939cd8054823b4cd475b820d58beca5fb
+upstream_blob: 6baa8c376d4c2b272b1c01a52ff6bee9863015ae
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/cron-internals
 ---
@@ -298,7 +298,17 @@ create/update a cron job
     one-shot
 ```
 
-設定はすべて秘密情報ではありません（ホスト型のエージェントでは Nous が用意の段階で設定します）。
+ホスト型のインスタンスでは、この呼び出しはダッシュボードに届きます。ダッシュボードはそれを
+ゲートウェイのローカルの制御ソケット経由でゲートウェイへ渡します（`cron-fire` という命令、
+`gateway/cron_fire.py`）。そのため、API サーバーのチャンネルを切っていても予定したジョブは実行され続けます。
+この命令が実行を受け付けるのは、ゲートウェイが実際に起動したスケジューラ宛てのものだけです
+（複数のプロファイルを持つホストでは組み込みのティッカーがそれにあたり、外部からの実行は受け付けません）。
+2つ目以降のプロファイル宛ての実行は、そのプロファイル自身のボットから届けます。また、受け付けてから
+実行が終わるまでの各実行を処理中の仕事として数えるので、停止前の待ち合わせでは、まだジョブを確保している
+途中の実行も終わるまで待ちます。
+
+設定はすべて秘密情報ではありません（ホスト型のエージェントでは Nous が用意の段階で、大元の
+Hermes ホームにある `config.yaml` に設定します。どのプロファイルも `cron.chronos.*` のキーはそこから読み込みます）。
 
 | キー | 意味 |
 |---|---|
@@ -405,7 +415,7 @@ cron ジョブの結果は、対応しているどのプラットフォームに
 | DingTalk | `dingtalk` または `dingtalk:<chat_id>` | 名前だけなら DingTalk へ届きます |
 | WeCom | `wecom` または `wecom:<chat_id>` | 名前だけなら WeCom へ届きます |
 | BlueBubbles | `bluebubbles` または `bluebubbles:<chat_guid>` | 名前だけなら BlueBubbles 経由で iMessage へ届きます |
-| QQ Bot | `qqbot` または `qqbot:<chat_id>` | 名前だけなら公式 API v2 経由で QQ（Tencent）へ届きます |
+| QQ Bot（プラグイン） | `qqbot` または `qqbot:<chat_id>` | 名前だけなら `QQBOT_HOME_CHANNEL` へ届きます。公式の `qqbot` プラグイン（既定でインストール済み）が提供します |
 | Bot Chat | `bot-chat` または `bot-chat:<profile>` | 手元のプロファイルの正規の Bot Chat へ流し込みます（ボットが応答します） |
 
 前半のプラットフォームには、名前付きチャンネル（`#channel`）、トピックやスレッド、ルームや利用者の ID、グループ ID、電話番号といった、検証つきの書き方が用意されています。残りのプラットフォームは汎用の `platform:<chat_id>` の形を受け付けます（コロンの後ろの値はそのまま宛先の ID として使われます）。プラットフォーム名だけを書いた場合は、いつでもホームチャンネルへ届きます。

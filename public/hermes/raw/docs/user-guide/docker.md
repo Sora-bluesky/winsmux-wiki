@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes の Docker 設定"
 description: "Hermes Agent を Docker で動かす方法と、Docker をターミナルのバックエンドとして使う方法"
 upstream_path: user-guide/docker.md
-upstream_blob: 13dc493df32e67ca1ef473e5305cb1afc9579f1e
+upstream_blob: 187b6f925b5b00a41b6a98f8204f9caa0c4ab369
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/docker
 ---
@@ -89,7 +89,7 @@ docker run -d \
 TUI も、ローカルのバックエンドとしてこの見守られたゲートウェイを使います。メッセージングのプラットフォームを何も設定していないときも同じです。対話的に `--tui` で立ち上げると、登録済みの s6 のゲートウェイが自動で起動し、準備が整うまで待ちます。通常の名前付きプロファイルは、自分を受け持つルートのゲートウェイにつながります。`gateway.standalone: true` を明示したプロファイルは、自分用に登録された枠を使います。クライアントの起動時に、サービスを入れたり、s6 を通さずに管理外のプロセスを立てたりすることはありません。
 
 :::note 人の見ていないゲートウェイでのツールの堂々巡りの強制停止
-人が見ていないゲートウェイと cron のセッションでは、`non_interactive_hard_stop_enabled` によって、ツールの堂々巡りを強制的に止める仕組みが既定で働きます。対話的な CLI、TUI、デスクトップ、ACP のセッションでは警告だけにとどまります。人の見ていない環境でこれを外すには、そのプロファイルの `config.yaml` にこう書きます。
+人が見ていないゲートウェイと cron のセッションでは、`non_interactive_hard_stop_enabled` によって、ツールの堂々巡りのうち `same_tool_failure` を強制的に止める仕組みが既定で働きます。対話的な CLI、TUI、デスクトップ、ACP のセッションでは、この点は警告だけにとどまります。まったく同じ呼び出しの繰り返しは、どちらの場合でも、すべてのプラットフォームで別の方向へ促されます（もう一度実行されることはなく、そのターンは続きます）。人の見ていない環境でこれを外すには、そのプロファイルの `config.yaml` にこう書きます。
 
 ```yaml
 tool_loop_guardrails:
@@ -129,7 +129,7 @@ docker run -d \
   nousresearch/hermes-agent gateway run
 ```
 
-ダッシュボードは s6 が見守ります。落ちたら `s6-supervise` が少し間を置いて自動で立ち上げ直します。ダッシュボードの標準出力と標準エラーは `docker logs <container>` へ流れます（接頭辞は付きません。ゲートウェイ自身の出力はプロファイルごとの s6 のログファイルへ移ったので、下の[ログの行き先](#where-the-logs-go)を参照してください。2 つの流れがぶつかることはありません）。
+ダッシュボードは s6 が見守ります。落ちたら `s6-supervise` が立ち上げ直します。ただし、起動時の*拒否*は落ちたこととは別に扱われます。ダッシュボードが設定の致命的な誤りで終了したとき（たとえば、認証の提供元が 1 つも登録されていないのにループバック以外で待ち受けようとして、認証の関門が拒んだ場合。終了コードは 78 です）、s6 の終了スクリプトは立ち上げ直さずにサービスを止めたままにし、拒否の理由は `docker logs <container>` に出ます。止められたダッシュボードは、コンテナを再起動するまで止まったままです。設定を直してから `docker restart <container>` を実行してください。再起動で解消するかもしれない拒否（サインイン用のプラグインが読み込めなかった場合）は 1 で終了し、立ち上げ直しが続きます。ダッシュボードの標準出力と標準エラーは `docker logs <container>` へ流れます（接頭辞は付きません。ゲートウェイ自身の出力はプロファイルごとの s6 のログファイルへ移ったので、下の[ログの行き先](#where-the-logs-go)を参照してください。2 つの流れがぶつかることはありません）。
 
 | 環境変数 | 説明 | 既定 |
 |---------------------|-------------|---------|
@@ -420,7 +420,7 @@ Hermes は[複数のプロファイル](/hermes/docs/reference/profile-commands/
 - `/run/hermes-service/gateway-<name>/` に専用の s6 のサービス枠。実行時に動的に登録されるので、コンテナを作り直す必要はありません。
 - 落ちたときの自動再起動。間隔は `s6-supervise` が調整します。
 - `${HERMES_HOME}/logs/gateways/<name>/current` にプロファイルごとの回転するログ（1 MB × 10 世代）。
-- コンテナの再起動をまたいだ状態の保存。起動時の調整役が各プロファイルのディレクトリから `gateway_state.json` を読み、最後に記録された状態が `running` だったプロファイルの枠だけを立ち上げ直します。再起動しても止まったままになるのは、あなたが明示的に止めた（`hermes gateway stop`）ゲートウェイだけです。コンテナの再起動、イメージの更新、思わぬ終了では記録が `running` のまま残るので、次の起動でゲートウェイは自動で立ち上がります。
+- コンテナの再起動をまたいだ状態の保存。起動時の調整役が各プロファイルのディレクトリから `gateway_state.json` を読み、記録された実行の意図が `running` のプロファイルの枠だけを立ち上げ直します（この意図は `desired_state` で、`hermes gateway start`/`stop` が書き込みます。古いボリュームでは従来の `gateway_state` を使います。起動処理は、自分が立ち上げる枠についてそれを `desired_state` として記録するので、起動の途中で再起動しても消えません）。スタンドアロンでないプロファイルの枠は止まったままです。その意図によって立ち上がるのは、そのプロファイルをまとめて受け持つルートのゲートウェイです。再起動しても止まったままになるのは、あなたが明示的に止めた（`hermes gateway stop`）ゲートウェイだけです。コンテナの再起動、イメージの更新、思わぬ終了では記録が `running` のまま残るので、次の起動でゲートウェイは自動で立ち上がります。
 
 **ホスト**側から、バインドマウントした `~/.hermes` に対して作ったプロファイルは、ディレクトリはできても枠はできません（ホストのプロセスからはコンテナの `/run/hermes-service` に手が届かないためです）。コンテナの中で `hermes -p <name> gateway start` を実行すると、足りない枠がその場で登録されて立ち上がります。`docker restart` は要りません。これをするのは `start` だけで、しかも本物のプロファイルのディレクトリ（`SOUL.md` があるもの）に限られます。登録されていないプロファイルへの `stop`/`restart` や、打ち間違えた `-p` の名前は、これまでどおり `✗ no such gateway` で失敗します。
 
@@ -718,9 +718,19 @@ Chromium は `npx playwright install` ではなく PM を通して用意しま�
 依存）は、最初に使うときに `/opt/data/installs` の下の PM の依存の世代へ入ります。そのため、コンテナを作り直しても
 イメージを更新しても残ります。
 イメージ自身の `/opt/hermes/.venv` は書き換えられません。起動のたびに、コンテナは記録された選択を
-新しいイメージのロックに照らして解決し直してから、サービスを立ち上げます。これが失敗したとき（たとえばオフライン）は、
-イメージ自身の環境で起動し、記録された追加分は次の起動やインストールのために取っておきます。
+新しいイメージのロックに照らして解決し直してから、サービスを立ち上げます。イメージがすでに含んでいる選択なら、イメージ自身の環境で起動し、
+ボリュームにあるその複製は 1 日たった時点で片付けられます。そうでなければ作り直しますが、それはデータのボリュームに作り直すだけの空き
+（取り込むイメージの uv のキャッシュに 256 MB を足した分）があるときに限ります。作り直しが失敗したとき（たとえばオフライン）、
+空きが足りないとき、あるいは確認そのものが失敗したとき（たとえば `config.yaml` やプラグインのマニフェストが読めないとき。同じイメージでの再起動でも起こります）は、
+イメージ自身の環境で起動し、記録された追加分は取っておきます。イメージが含まない追加分やプラグインの依存は、
+そのあとの起動やインストールで作り直されるまで欠けたままになります。それらを持っていた世代は 1 日たった時点で片付けられます。
 必要に応じたインストールを断るには `security.allow_lazy_installs: false` を設定してください。以前の `lazy-packages` の重ね合わせは使いません。
+
+サービスが立ち上がる前に、コンテナはカタログの既定のプラグイン（`default: true` の項目）のうち、`/opt/data` にまだないものも入れます。
+かける時間の上限は 300 秒です。起動が待つのは、プロセスの開始時に一度だけ読まれる種類（モデルと記憶の提供元、ツール、フック、スキル、コマンド）だけです。
+既定の `category: platform` のプラグインは、ゲートウェイが起動している間に、それらのあとから裏で入ります。動いているゲートウェイは、
+各プラットフォームのプラグインが入りしだい、再起動なしでそのアダプターを立ち上げます。それぞれのインストールの結果は
+`/opt/data/logs/default-plugins.log` に残ります。`security.allow_lazy_installs: false` にしているホームでは、どれも取ってきません。
 
 イメージの出どころの記録は、ソースのマウントとデータのマウントのどちらの外でもある `/etc/hermes/image-provenance.json` にあります。
 ビルドの刻印は `/opt/hermes/install-stamp.json` にあります。
@@ -731,7 +741,7 @@ Chromium は `npx playwright install` ではなく PM を通して用意しま�
 
 PID 1 の道では、`/init` は次を行います。
 1. root として `/etc/cont-init.d/01-hermes-setup`（= `docker/stage2-hook.sh`）を実行します。UID / GID の付け替え（任意）、ボリュームの持ち主の修正、初回起動での `.env` / `config.yaml` / `SOUL.md` の用意、`HERMES_SKIP_CONFIG_MIGRATION=1` でなければ対話なしの設定の移行、同梱スキルの反映を行います。
-2. `/etc/cont-init.d/02-reconcile-profiles`（= `hermes_cli.container_boot`）を実行します。`$HERMES_HOME/profiles/<name>/` をたどり、プロファイルごとのゲートウェイの s6 のサービス枠を `/run/hermes-service/gateway-<profile>/` に作り直し、最後に記録された状態が `running` だったものだけを自動で立ち上げます（[プロファイルごとのゲートウェイ管理](#per-profile-gateway-supervision)を参照してください）。
+2. `/etc/cont-init.d/02-reconcile-profiles`（= `hermes_cli.container_boot`）を実行します。`$HERMES_HOME/profiles/<name>/` をたどり、プロファイルごとのゲートウェイの s6 のサービス枠を `/run/hermes-service/gateway-<profile>/` に作り直し、記録された実行の意図が `running` のものだけを自動で立ち上げます（[プロファイルごとのゲートウェイ管理](#per-profile-gateway-supervision)を参照してください）。
 3. 固定の `main-hermes` と `dashboard` の s6-rc のサービスを始めます。
 4. コンテナの CMD を主のプログラムとして exec します（`/opt/hermes/docker/main-wrapper.sh`）。これは `docker run` に渡された引数を次のように振り分けます。
    - 引数なし → `hermes`（既定）
@@ -783,7 +793,7 @@ docker exec -e HERMES_DOCKER_EXEC_AS_ROOT=1 hermes <cmd>
 
 - ゲートウェイが落ちても、`s6-supervise` がおよそ 1 秒待って自動で立ち上げ直します。
 - `HERMES_DASHBOARD=1` で有効にしたダッシュボードも同じ見守りの木に乗り、同じように自動で立ち上げ直されます。
-- `docker restart`、イメージの更新（`docker compose up -d --force-recreate`）、思わぬ終了があっても、動いていたゲートウェイは保たれます。cont-init の調整役が `$HERMES_HOME/profiles/<name>/gateway_state.json` を読み、最後に記録された状態が `running` なら枠を立ち上げ直します。`stopped` が記録され、再起動しても止まったままになるのは、明示的な `hermes gateway stop` だけです。再起動や更新のときにコンテナや s6 が送る SIGTERM は「まだ動いている」として扱われ、自動で立ち上がります。
+- `docker restart`、イメージの更新（`docker compose up -d --force-recreate`）、思わぬ終了があっても、動いていたゲートウェイは保たれます。cont-init の調整役が `$HERMES_HOME/profiles/<name>/gateway_state.json` を読み、記録された実行の意図が `running` なら枠を立ち上げ直します。`stopped` が記録され、再起動しても止まったままになるのは、明示的な `hermes gateway stop` だけです。再起動や更新のときにコンテナや s6 が送る SIGTERM は「まだ動いている」として扱われ、自動で立ち上がります。
 - プロファイルごとのゲートウェイのログは `$HERMES_HOME/logs/gateways/<profile>/current` に残り（`s6-log` が回転させます）、調整役の動きは起動のたびに `$HERMES_HOME/logs/container-boot.log` へ書き足されます。振り分けの全体像は[ログの行き先](#where-the-logs-go)を参照してください。
 
 コンテナの中の `hermes status --full` は `Manager: s6 (container supervisor)` と表示します。見守り役の生の様子を見たいときは `/command/s6-svstat /run/hermes-service/gateway-<name>` を使ってください（`/command/` が PATH に入るのは見守りの木のプロセスだけなので、`docker exec` から呼ぶときは絶対パスで渡します）。

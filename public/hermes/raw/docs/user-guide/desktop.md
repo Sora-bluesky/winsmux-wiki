@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Desktop"
 description: "ネイティブの Hermes デスクトップアプリ。ストリーミングされるツール出力、横並びのプレビュー、ファイルブラウザ、音声、cron、プロファイル、スキル、設定を備えた、Hermes と話すための作り込まれた環境です。macOS・Windows・Linux に対応します。"
 upstream_path: user-guide/desktop.md
-upstream_blob: bf8e02cae151a8735642a1c48b2f9485bd9dfc2c
+upstream_blob: 7a4d68beeda030220f7a9f266524ff023d259a37
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/desktop
 ---
@@ -12,7 +12,7 @@ sources:
 
 Hermes デスクトップアプリは、CLI やゲートウェイで動くのと**同じ**エージェントをそのまま包んだネイティブアプリです。設定も API キーもセッションもスキルもメモリも共通です。別製品でも簡易版のクローンでもなく、同じ Hermes Agent のコアと設定を使い、それを現代的に設計された UI から動かします。ターミナルで `hermes` を使ったことがあるなら、そこで整えたものはすでにここにありますし、ここでやったことはそちらにも現れます。
 
-動作環境は **macOS（Apple Silicon）・Windows・Linux** です。パッケージ版は macOS と Windows に対応しています。それぞれのパッケージに必要な OS のバージョンと、ほかの環境で使うインストーラーは [Platform Support](/hermes/docs/getting-started/platform-support/) にまとめてあります。
+動作環境は **macOS（Apple Silicon）・Windows・Linux** です。パッケージ版は macOS（DMG/ZIP）と Windows（Microsoft Store と `.appinstaller` の MSIX）に対応しています。Linux の AppImage は、canary と、`--with linux` で明示的に対象に含めた安定版のリリースでビルドされていますが、まだどのダウンロードページにも載っていません。それぞれのパッケージに必要な OS のバージョンと、ほかの環境で使うインストーラーは [Platform Support](/hermes/docs/getting-started/platform-support/) にまとめてあります。
 
 :::tip どれがどのインターフェース？
 Hermes には同じエージェントと話すフロントエンドがいくつかあります。
@@ -28,13 +28,67 @@ Hermes には同じエージェントと話すフロントエンドがいくつ�
 
 [Hermes Desktop の製品ページ](https://hermes-agent.nousresearch.com/desktop)からデスクトップ版のパッケージをダウンロードするか、[Hermes Desktop のインストール手順](/hermes/docs/getting-started/installation/)に従ってください。手順には、パッケージごとに必要な OS と、古い環境で使うインストーラーが書いてあります。
 
-Linux では、まず [ソースからのインストール手順](/hermes/docs/getting-started/installation/#linux--macos--wsl2) に従ってください。ソースから Hermes を入れたら、次を実行します。
+Linux では、[ソースからのインストール手順](/hermes/docs/getting-started/installation/#linux--macos--wsl2) に従って、次を実行します。
 
 ```bash
 hermes desktop
 ```
 
-いま使っている設定・キー・セッション・スキルがそのまま使われます。
+いま使っている設定・キー・セッション・スキルがそのまま使われます。自分でビルドした AppImage も、これらをそのまま使います。AppImage の動かし方は [Desktop packages on macOS, Windows, and Linux](/hermes/docs/getting-started/installation/#desktop-packages-on-macos-windows-and-linux) にあります。
+
+## セットアップガイド {#setup-guide}
+
+**Redesigned interface** を有効にしていると、初回のセットアップはチャットではなくガイドの形で進みます。
+外観と、任意で送る利用状況の計測を選び、続いてモデルへの接続を確かめます。
+すでに動いているプロバイダーはそのまま使われます。使える環境では、お試しの会話を始めなくても無料のモデルを選べますし、
+自分のプロバイダーをつなぐこともできます。
+
+ガイドは再読み込みしても続きから再開します。Finish を押すとふつうのチャットの下書きが開き、最初の
+メッセージを送った時点で会話が作られます。Skip を押しても、いまのワークスペースはそのまま残ります。
+セットアップをやり直すには **Settings → Advanced → Run again** を使います（インストールの
+管理者が無効にしている場合は使えません）。**Redesigned interface** を切ると、
+従来の会話形式のセットアップに戻ります。
+
+## エージェントのワークスペース {#agent-workspace}
+
+刷新されたワークスペースは、新しいインストールでも既存のインストールでも既定になっています。New session、ピン留めしたチャット、
+エージェントごとにまとめられたチャットの横に、全体のナビゲーションレールが並びます。
+このレイアウトに Hermes Portal のスキンは要りません。保存してあるスキン（独自のスキンも含みます）と、
+ライト／ダーク／システムの外観は、レイアウトとは関係なくそのまま効きます。
+レールからは Chats、Agent settings（既存の Profiles のビュー）、Capabilities、
+Library（Artifacts）、Routines（Scheduled jobs）を開けます。Capabilities は、Skills、Connectors、Plugins、Tools を扱う
+既存のページを開きます。下端の歯車は、既存の設定やユーティリティの一覧を開きます。
+これらの近道は、それぞれの行き先でいま選んでいるプロファイルとゲートウェイの範囲を保ちます。全体のレールは、
+セッションを隠していても見えたままです。セッションが出るのは Chats だけで、ほかの全体のページは
+その場所を使います。Chats に戻っても、サイドバーを出すか隠すかの設定はそのまま保たれます。
+
+ページを追加するプラグインを有効にしていると、そのページはレールの Routines の下に並びます。
+ページを選べば開きます。プラグインの設定は Capabilities の Plugins タブで管理します。ピン留めしたチャットは
+Pinned にまとまり、エージェントの下に重ねて出ることはありません。ピン留めの行にはプロファイル名が、
+エージェントの下の行には経過時間が表示されます。
+エージェントはゲートウェイごとにまとまっていて、エージェントの名前かアバターをクリックするとその Bot Chat が開きます。
+設定するときは、別に用意された設定の操作を使います。New session では、エージェントが2つ以上あるときに
+相手を選べます。Start blank は、いまのゲートウェイの既定のエージェントを使います。
+
+サイドバーでは、Bots タブとゲートウェイ／プロファイルの選択の代わりに、ゲートウェイごとにまとめたエージェントが並びます。
+どのエージェントにも、その正規の **Bot Chat** が付いています。レイアウトを変えても、プロファイル、会話、ピン留めが
+移されたり、名前が変わったり、消されたりすることはありません。元に戻したいときは、**Settings → Appearance → Advanced → Redesigned interface**
+（従来の画面では **Appearance → Window layout → Redesigned interface**）を切れば従来のシェルに戻り、入れれば刷新されたワークスペースに戻ります。
+Settings が読み込まれる前に刷新されたシェルが失敗する場合は、クラッシュ画面の **Switch back to classic**、
+起動失敗の画面の **Start in classic** を使うか、Webapp を `?shell=classic` 付きで開いてください（
+ネイティブアプリには URL バーがありません）。最後の手段として、`~/.hermes/ui-preferences.json` に
+`"hermes.desktop.agentShell.v1": "false"` を設定する方法もあります。
+
+全体の **Capabilities** では、使える機能と導入済みの機能を見て回れます。どの機能をエージェントが使えるかは、
+エージェントの設定で決めます。エージェントの **Tools** は On と Off に分かれ、
+認証情報とエンドポイントは **Advanced** の下にあります。導入やアカウントの操作は、
+これまでどおりページに表示されているプロファイルとゲートウェイに向かい、
+エージェントの間で認証情報を黙って共有することはありません。既存の会話は、それぞれのツールをそのまま使い続けます。
+
+刷新されたコンポーザーでは、モデルと推論の操作が入力欄の上に、
+添付・マイク・Send が下に並びます。ゲートウェイの状態メニューは、接続できているかと
+推論できる状態かを分けて表示します。Simple モードではつなぎ直しと最近の
+動きを出し、Advanced ではシステムの詳細、再起動、ログが加わります。
 
 ## ブラウザからデスクトップのワークスペースを使う {#use-the-desktop-workspace-from-a-browser}
 
@@ -336,13 +390,16 @@ YAML を書く代わりに、きちんとした UI からプロバイダー・�
 - **VS Code Marketplace のテーマ** — 組み込みのテーマのプリセットに加えて、外観の設定には VS Code Marketplace をその場で検索する機能があります。好きなカラーテーマを選べば、アプリがダウンロードし、変換し、デスクトップのテーマとして導入します。同じ取り込み機能はコマンドパレット（*Install theme*）からも使え、取り込んだテーマは外観の設定から削除できます。
 - **端末をスリープさせない** — **Settings → Advanced → Keep computer awake** は端末が眠るのを止めるので、長時間や一晩がかりのエージェントの作業が止まりません（画面が暗くなることはあります）。**While working** はターンの実行中だけ端末を起こしたままにし、作業が終わるか失敗すれば通常どおりスリープさせます。**Always** は Hermes を開いているあいだずっと起こしたままにします。誰もモードを選んでいない端末では **While working** が既定です。**Off** にしていて、時間で入るスリープがターンを中断した場合は、復帰したときに Hermes が **Keep awake while working** を一度だけ勧めます。ふたを閉じたりスリープを選んだりすれば端末は眠りますし、バッテリーで動いているときは Windows が独自のタイムアウトで眠らせることもあります。これは端末ごとの設定です。
 
-初回のセットアップは統一されたオーバーレイのデザインシステムで作り直されました。**Choose provider later** を選べば、プロバイダーの設定を飛ばして先にアプリへ入れます。
+[セットアップガイド](#setup-guide)は、チャットを作らずに飛ばしたり再開したりできます。**Redesigned interface** を切っている場合も、従来の会話形式のセットアップはこれまでどおり使えます。
 
 #### 表示の設定の保存場所 {#where-your-display-preferences-live}
 
 表示の設定は、コンピューターごとに1つ、Hermes のルートのホームにある `ui-preferences.json` に保存されます（既定では `~/.hermes/ui-preferences.json`。`HERMES_HOME` を独自に指定している場合はそのホームのルートで、プロファイルのフォルダになることはありません）。対象は、テーマとライト／ダークのモード、セッション一覧の密度とサイドバーのレイアウト、ステータスバーに出す項目、トランスクリプトとツールの表示、サウンド、キーバインド、保存したレイアウト、モデル選択のお気に入り、そしてすでに見たか飛ばしたヒント・ツアー・初回のオンボーディングです。そのコンピューター上のデスクトップアプリと、そのコンピューターが配信する [Webapp](#use-the-desktop-workspace-from-a-browser) を開くすべてのブラウザが、同じファイルを読み書きします。どこかで変えると、ほかにも伝わります。デスクトップアプリのウィンドウには数秒以内に、Webapp のタブにはフォーカスが戻ったとき、または10秒ほどのうちに届きます。テーマ、モード、密度など、開いているウィンドウがもともとウィンドウ間でそろえている設定はすぐに描き直され、それ以外は次にウィンドウやタブを読み込んだときに反映されます。これは、別のデバイス、プライベートウィンドウ、同じ Webapp の別のアドレス（`127.0.0.1`、LAN のアドレス、`webapp.public_url`）でも同じです。
 
 このファイルはコンピューターに属するもので、ゲートウェイへの接続やプロファイルに属するものではありません。リモートのゲートウェイや、いくつものゲートウェイにつないだデスクトップアプリも、自分のコンピューターの設定を使い続けます。もともとプロファイルごとの設定（あるプロファイル用に選んだテーマなど）は、ファイルの中でもプロファイルごとのままです。認証情報、サインイン、許可した権限、下書き、ウィンドウごとの状態（開いているタブ、ペインの配置、スクロール位置、拡大率）はこのファイルには書き込まれず、それぞれのウィンドウやブラウザに残ります。アプリやブラウザが初めてこのファイルに出会ったとき（あるいはファイルが見つからなかったとき）は、自分が持っていてファイルにない設定を書き加え、ファイルにすでにある値はそのまま採用します。既存の値を上書きすることはなく、ファイルにないからといって手元の設定が消されることもありません。アプリやブラウザが自分で補った既定値（たとえば `voice.auto_tts` から引き継いだ読み上げ）は書き加えられないので、別の場所で選んだ設定を置き換えてしまうことはありません。ファイルが壊れた場合は、新しいファイルの隣に `ui-preferences.json.corrupt-<timestamp>` として残され、開いているすべてのウィンドウとタブが自分の設定を新しいファイルへ書き戻します。ファイルはあるのに読めない場合（たとえばパーミッションが変わったとき）は、変更はそれぞれのウィンドウで保留され、読めるようになった時点で保存されます。
+
+初回のセットアップの進み具合は別に保存されます。`onboarding.run` と `onboarding.step` は
+`ui-preferences.json` ではなく、ルート（既定）のプロファイルの `config.yaml` に置かれます。
 
 #### プロファイルごとの設定: 「Applies to」の範囲 {#per-profile-settings-the-applies-to-scope}
 
@@ -440,7 +497,7 @@ Routines のペインもコンポーザーの中間処理もその場で解除�
 
 アプリはバックグラウンドで更新を確認し、用意ができたらワンクリックで更新できるようにします。
 
-**同梱版のデスクトップアプリ**（署名済みの macOS の `Hermes Agent.app`、Windows の `.appinstaller` の MSIX、Microsoft Store 版）では、更新でパッケージのアプリと同梱の実行環境が一緒に置き換わります。ダウンロードの大きさと、手元でのインストールにかかる時間は [同梱デスクトップアプリの更新](/hermes/docs/getting-started/updating/#bundled-desktop-updates) にあります。
+**同梱版のデスクトップアプリ**（署名済みの macOS の `Hermes Agent.app`、Linux の AppImage、Windows の `.appinstaller` の MSIX、Microsoft Store 版）では、更新でパッケージのアプリと同梱の実行環境が一緒に置き換わります。対応している直接ダウンロード版（Linux の AppImage、macOS の Squirrel/Zip、Windows の `.appinstaller` の MSIX。Microsoft Store 版とソースのチェックアウトは対象外）では、更新が見つかると、アプリを動かしたままバックグラウンドで次のリリースを黙ってダウンロードして準備し、操作ボタンを **Restart to update** に変えるので、適用は数秒で済みます。これを止めるには **Settings → About → Prepare updates in the background** を切ります（または Electron の `userData` ディレクトリにある `updates.json` に `"backgroundPrestage": false` を設定します。既定は `true` です）。ダウンロードの大きさと、手元でのインストールにかかる時間は [同梱デスクトップアプリの更新](/hermes/docs/getting-started/updating/#bundled-desktop-updates) にあります。
 
 **ソースからビルドしたデスクトップアプリ**では、バックグラウンドの確認は、GitHub の API にブランチの先頭を尋ねます。匿名の GitHub へのリクエストは**ネットワークアドレスごと**に1時間 60 回までなので、共有の回線（オフィスの NAT、VPN、プロキシ）では、この端末がほとんど使っていなくても `GitHub API rate limit reached` と報告されることがあります。1時間 5,000 回の枠を使うために、確認は次の順で最初に見つかった資格情報を使います。
 
@@ -520,7 +577,7 @@ hermes config set desktop.manage_launcher_entry false
 
 接続にまつわるものはすべて1つの設定ページ、**Settings → Gateways** にあります。（古いビルドでは **Gateway** と **Connections** の別々のページに分かれていました。いまは統合され、古い `?tab=connections` のディープリンクは統合後のページへ転送されます。）
 
-**Settings → Gateways → Connection mode** に、ローカルのゲートウェイ以外の選択肢が並びます。
+**Settings → Gateways → Primary gateway → Connection mode** に、ローカルのゲートウェイ以外の選択肢が並びます。
 
 - **Remote gateway** — 自分で動かしている `hermes serve` のバックエンドの URL を入れてサインインします。この節のこれ以降で扱うのはこのモードです。
 - **Hermes Cloud** — Hermes Cloud に一度サインインして、アカウントにあるエージェントから選びます。URL を貼る必要はありません。アプリがエージェントを見つけ（アカウントが複数の組織にまたがる場合は組織の選択も出ます）、1つにつなぐとセッションが自動的にそちらへ移ります。つながっている間、ステータスバーにクラウドの接続が表示されます。
@@ -529,7 +586,7 @@ hermes config set desktop.manage_launcher_entry false
 
 ### 複数接続の登録簿 {#the-multi-connection-registry}
 
-同じ **Settings → Gateways** のページの下のほうにある **Registered gateways** は、アプリが知っているすべての Hermes ゲートウェイ（ローカルのランタイム、いくつでもあるリモートのゲートウェイ（LAN、Tailscale、インターネット）、Hermes Cloud のインスタンス、SSH のホスト）を名前付きの一覧として管理し、まとめて1か所に保存します。サイドバーのプロファイルのレールの右端にあるプラグのボタン（**Connect another Hermes gateway…**）か、**⌘K → Gateways** から開けます。統合されたエージェントの名簿、`@name-device` の呼び名、環境全体の更新、プラグイン SDK の機能まで含めた案内は [Connecting Desktop to Many Hermes Instances](/hermes/docs/user-guide/multi-connection-desktop/) にあります。
+**Settings → Gateways → Saved connections** にある登録簿は、アプリが知っているすべての Hermes ゲートウェイ（ローカルのランタイム、いくつでもあるリモートのゲートウェイ（LAN、Tailscale、インターネット）、Hermes Cloud のインスタンス、SSH のホスト）を名前付きの一覧として管理し、まとめて1か所に保存します。サイドバーのプロファイルのレールの右端にあるプラグのボタン（**Connect another Hermes gateway…**）か、**⌘K → Gateways** から開けます。統合されたエージェントの名簿、`@name-device` の呼び名、環境全体の更新、プラグイン SDK の機能まで含めた案内は [Connecting Desktop to Many Hermes Instances](/hermes/docs/user-guide/multi-connection-desktop/) にあります。
 
 - **接続にはそれぞれ固有の名前が要ります**（「Homelab」「Work laptop」のような端末の名前）。同じプロファイル名が複数の登録済みゲートウェイにあるとき、画面上では `@profile-device` の形（例: `@research-homelab`）で区別されます。
 - **ゲートウェイは Sessions サイドバーから切り替えます。** ゲートウェイが2つ以上登録されると名前付きのゲートウェイ選択が現れ、登録簿がどれだけ大きくなっても、ゲートウェイがプロファイルのように見えてしまうことはありません。隣のプロファイルのレールにはそのゲートウェイのエージェントだけが並び、そこで最後に使ったプロファイルを覚えています。プロファイルが多いときは、そちらだけが独立して畳まれます。
@@ -551,7 +608,7 @@ hermes config set desktop.manage_launcher_entry false
 
 **バックエンドがどこにあるかでプロバイダーを選んでください。**
 
-- **OAuth（Nous Portal） — 自分の端末の外から届くものにはこちらを推奨します。** ログインは Nous のアカウントに照らして検証されるので、VPS、公開されたホスト、そのほかどんなリモートのバックエンドにも向いています。`hermes dashboard register`（または Portal の [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) のページ）でダッシュボードを登録して OAuth のクライアントを用意し、アプリから **Sign in with Nous Research** でサインインします。自前の ID プロバイダーを動かしているなら、自己ホストの OIDC プロバイダーでも同じように使えます。
+- **OAuth — 自分の端末の外から届くものにはこちらを推奨します。** VPS、公開されたホスト、そのほかのリモートのバックエンドに向けた、ブラウザでサインインする経路で、特定の ID プロバイダーには縛られません。よく使われるホスト型の選択肢は Nous Research です。`hermes dashboard register`（または Portal の [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) のページ）でダッシュボードを登録して OAuth のクライアントを用意します。自己ホストの OIDC プロバイダーでも同じように使えます。
 - **ユーザー名とパスワード — ローカルや信頼できるネットワークでのみ。** バックエンドが同じ信頼できる LAN にあるか、VPN（Tailscale など）越しにしか届かないときの、いちばん手軽な選択肢です。外部の ID プロバイダーを使わずに共有の資格情報1組で守るだけなので、**公開インターネットに晒したダッシュボードには使わないでください**。そこでは OAuth を選んでください。
 
 この節の残りではユーザー名とパスワードの経路を示します。信頼できるネットワークでいちばん早く立ち上げられるからです。OAuth の経路については [Web Dashboard → Default provider: Nous Research](/hermes/docs/user-guide/features/web-dashboard/#default-provider-nous-research) を参照してください。
@@ -588,24 +645,60 @@ hermes serve --host 0.0.0.0 --port 9119
 バックエンドを systemd のサービスとして動かしますか？ ユニットに `EnvironmentFile=%h/.hermes/.env` を与えて、起動時に資格情報が環境へ入るようにしてください。
 
 :::warning
-バックエンドはあなたの `.env`（API キーや秘密情報）を読み書きし、エージェントのコマンドを実行できます。上に示した**ユーザー名とパスワード**の構成は信頼できるネットワーク向けです。パスワードで守っただけのバックエンドを、公開インターネットへ直接晒さないでください。VPN の内側に置きます。[Tailscale](https://tailscale.com/) がすっきりした選択肢です。端末の tailscale の IP に割り当て（`--host <tailscale-ip>`）、リモートの URL には `http://<tailscale-ip>:9119` を使えば、自分の tailnet からしか届きません。公開インターネット越しにバックエンドへ届かせたいなら、代わりに **OAuth（Nous Portal）**のプロバイダーを使ってください。
+バックエンドはあなたの `.env`（API キーや秘密情報）を読み書きし、エージェントのコマンドを実行できます。上に示した**ユーザー名とパスワード**の構成は信頼できるネットワーク向けです。パスワードで守っただけのバックエンドを、公開インターネットへ直接晒さないでください。VPN の内側に置きます。[Tailscale](https://tailscale.com/) がすっきりした選択肢です。端末の tailscale の IP に割り当て（`--host <tailscale-ip>`）、リモートの URL には `http://<tailscale-ip>:9119` を使えば、自分の tailnet からしか届きません。公開インターネット越しにバックエンドへ届かせたいなら、代わりに OAuth の ID プロバイダーを使ってください。
 :::
 
 ### アプリ側で {#in-the-app}
 
-**Settings → Gateways → Remote gateway** を開きます。
+つなぐ方法は2つあり、どちらも **Settings → Gateways** にあります。
 
-1. **Remote URL** — `http://<backend-host>:9119`（リバースプロキシを前に置いているなら `/hermes` のようなパスの接頭辞も使えます）
-2. **Sign in** — バックエンドがどのプロバイダーを掲げているかをアプリが見分けて、ボタンを合わせます。ユーザー名とパスワードのバックエンドなら、資格情報の入力欄を開く **Sign in** のボタンが出ます（手順1の資格情報を入れてください）。OAuth のバックエンドなら **Sign in with `<provider>`**（例: *Sign in with Nous Research*）が出て、そのプロバイダーのブラウザでのサインインが走ります。どちらでも、最終的にアプリはバックエンドに対して認証済みのセッションを持ちます。
-3. **Save and reconnect** — デスクトップの画面をリモートのバックエンドへ切り替えます。セッションは自動的に更新され、`HERMES_DASHBOARD_BASIC_AUTH_SECRET` を設定してあれば再起動をまたいでもサインインしたままです。
+**保存した接続を追加する** — **Saved connections → Add connection** を開き、**Remote gateway** を選びます。
 
-UI を使わずに、アプリを起動する前に環境変数 `HERMES_DESKTOP_REMOTE_URL` でバックエンドの URL を設定することもできます（アプリ内の設定より優先されます）。サインインは引き続き Gateways の設定パネルから行います。
+1. 固有の **Name** と **Gateway URL** を入れます。たとえば
+   `http://<backend-host>:9119` です（リバースプロキシの `/hermes` のようなパスの接頭辞も
+   使えます）。
+2. **Authentication** で、**Session token**（既定）か **Sign in** を選びます。
+   操作はこの2つだけで、フォームにユーザー名やパスワードの入力欄はありません。
+   - **Session token** — REST と WebSocket のアクセスに使うダッシュボードのセッショントークンを
+     貼り付けます。保存済みの接続を編集するときは、欄を空のままにすれば
+     既存のトークンが保たれます。
+   - **Sign in** — 入力したゲートウェイの URL に、どのプロバイダーを掲げているかをアプリが問い合わせ、
+     それに合わせて操作のラベルを変えます。ユーザー名とパスワードのバックエンドなら
+     ただの **Sign in** ボタン（「This gateway uses a username and
+     password」）が出ます。押すとバックエンドの `/login` ページがアプリの
+     ウィンドウで開くので、手順1の資格情報を入れてください。OAuth のバックエンドなら
+     **Sign in with `<provider>`**（例: *Sign in with Nous Research*）が出て、
+     そのプロバイダーのブラウザでのサインインが走ります。問い合わせに失敗したりプロバイダーが
+     返ってこなかったりした場合、ラベルは **Sign in with your identity provider** のままです。
+3. **Sign in** を選んだ場合はサインインを済ませてから、
+   **Save connection** を押します。保存した行の **Test** で、HTTP と
+   WebSocket の両方の脚を確かめられます。
 
-:::note プロファイルごとのリモートのホスト
-リモートのゲートウェイのホストは[プロファイル](/hermes/docs/user-guide/profiles/)ごとに設定されるので、プロファイルごとに別のリモートのバックエンドを向かせる（あるいはローカルのままにする）ことができます。プロファイルを切り替えると、アプリがつなぐリモートのホストも切り替わります。
+**メインのバックエンドを切り替える** — **Primary gateway → Connection mode → Remote gateway**
+は、保存した接続を増やすのではなく、アプリ自身のバックエンドを置き換えます。
+**Remote URL** を入れると、アプリがそこに問い合わせて、合う操作を自動で出します（認証のゲートがある
+バックエンドなら **Sign in** / **Sign in with `<provider>`** のボタン、そうでなければ
+**Session token** の欄）。そのあと **Test remote** と **Save and reconnect** を押します。
+
+対話なしで設定するには、アプリを起動する前に `HERMES_DESKTOP_REMOTE_URL` と `HERMES_DESKTOP_REMOTE_TOKEN` を**両方**設定します。この組はセッショントークンの認証でつなぎ、保存した接続より優先されます。Gateways のパネルには **env override** のバッジが出て、接続の操作は読み取り専用になるので、このモードではアプリ内でサインインできません。URL だけを設定するとエラーになります。
+
+:::warning 通信の安全性
+サインインは本人であることを証明するだけで、接続を暗号化するわけではありません。信頼できるプライベートなネットワークの外から届くバックエンドでは、リバースプロキシなどを使って、有効な TLS 証明書を付けた HTTPS（チャットのソケットには WSS）の後ろにダッシュボードを置いてください。素の `http://` の URL は、ループバック、LAN、VPN 越しにしか届かない（Tailscale など）バックエンドに限って使ってください。
+:::
+
+:::note 保存した接続とプロファイルの範囲
+保存した接続は端末単位で保存され、プロファイルを切り替えても、保存されたゲートウェイの URL や認証の方法は変わりません。ただし1つの[プロファイル](/hermes/docs/user-guide/profiles/)だけを、プロファイルのレールの **Connect to a remote host…** のメニュー項目から、別のリモートのバックエンドに向けることもできます。このプロファイルごとの上書きは、そのプロファイルでは優先されます。このメニュー項目が出るのは、登録されたゲートウェイが1つだけのときです。保存した接続を追加すると隠れ、それ以降はリモートを保存した接続として管理します。
 :::
 
 ### 困ったときは {#troubleshooting}
+
+- **サインインが 401 や「Invalid credentials」で失敗する** — ユーザー名かパスワードが、バックエンドの `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` / `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` と一致していません。バックエンドは、知らないユーザーでもパスワード違いでも同じ一般的なエラーを返すので（どちらが違うかは分かりません）、両方を確かめてください。ゲートが効いているかは `curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'` で確認できます。`true` が返り、`"basic"` が含まれているはずです。
+- **サインインのラベルが「Sign in with your identity provider」になっている** — プロバイダーの問い合わせに失敗したか、ゲートウェイがプロバイダーを1つも掲げていません。これは表示上の代わりの文言であって、認証を素通りさせるものではありません。バックエンドは引き続きサインインを求め、アプリはゲートウェイがパスワード認証だと推測せずに、汎用の ID プロバイダーでのサインインの経路を保ちます。URL と届くかどうかを確かめてから、やり直してください。
+- **ユーザー名とパスワードの入力を求められると思っていた** — **Session token** ではなく **Sign in** を選び、入力したゲートウェイがパスワード方式のプロバイダーだけを掲げているか確かめてください（組み込みのプロバイダーなら、`/api/status` の `auth_providers` に `"basic"` が含まれます）。そうであれば操作は汎用の **Sign in** のままで、押すとバックエンドの `/login` ページがアプリのウィンドウで開きます。掲げているプロバイダーに1つでもパスワード方式でないものがあれば、プロバイダー名の付いたサインインの経路が使われます。
+- **再起動のたびにサインアウトされる** — `HERMES_DASHBOARD_BASIC_AUTH_SECRET` に固定の値を設定してください。これがないと、トークンの署名鍵が起動のたびに作り直され、すべてのセッションが無効になります。
+- **接続を拒否される／タイムアウトする** — バックエンドが `127.0.0.1`（既定）に割り当てられているか、ファイアウォールか VPN がポートを塞いでいます。`0.0.0.0` か tailscale の IP に割り当て、信頼できるネットワークに対してポートを開けてください。
+
+同じ構成を Web ダッシュボードの側から見たものは [Web Dashboard → Connecting Hermes Desktop to a remote backend](/hermes/docs/user-guide/features/web-dashboard/#connecting-hermes-desktop-to-a-remote-backend) にあります。環境変数の一覧は [Environment Variables → Web Dashboard & Hermes Desktop](/hermes/docs/reference/environment-variables/#web-dashboard--hermes-desktop) にまとめてあります。
 
 ### Windows ARM64 でウィンドウのコンテキストが使えない {#window-context-unavailable-on-windows-arm64}
 
@@ -619,13 +712,6 @@ UI を使わずに、アプリを起動する前に環境変数 `HERMES_DESKTOP_
 バックエンドを替えても、macOS の画面の権限を与えても、Windows のバインディングがないことは
 解決しません。列挙はデスクトップアプリを動かしているコンピューターの上で行われるからです。なお、この
 診断は ARM64 でのネイティブなウィンドウ列挙に対応するものではありません。
-
-- **サインインが 401 や「Invalid credentials」で失敗する** — ユーザー名かパスワードが、バックエンドの `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` / `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` と一致していません。バックエンドは、知らないユーザーでもパスワード違いでも同じ一般的なエラーを返すので（どちらが違うかは分かりません）、両方を確かめてください。ゲートが効いているかは `curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'` で確認できます。`true` が返り、`"basic"` が含まれているはずです。
-- **「Sign in」のボタンが出ず、代わりにセッショントークンを求められる** — バックエンドのユーザー名とパスワードのプロバイダーが働いていません。`/api/status` の `auth_providers` に `"basic"` が並ばないはずです。ユーザー名とパスワード（またはパスワードのハッシュ）の両方が `~/.hermes/.env` に設定されていること、そしてダッシュボードのプロセスが実際にそれを読み込んでいることを確かめてください。
-- **再起動のたびにサインアウトされる** — `HERMES_DASHBOARD_BASIC_AUTH_SECRET` に固定の値を設定してください。これがないと、トークンの署名鍵が起動のたびに作り直され、すべてのセッションが無効になります。
-- **接続を拒否される／タイムアウトする** — バックエンドが `127.0.0.1`（既定）に割り当てられているか、ファイアウォールか VPN がポートを塞いでいます。`0.0.0.0` か tailscale の IP に割り当て、信頼できるネットワークに対してポートを開けてください。
-
-同じ構成を Web ダッシュボードの側から見たものは [Web Dashboard → Connecting Hermes Desktop to a remote backend](/hermes/docs/user-guide/features/web-dashboard/#connecting-hermes-desktop-to-a-remote-backend) にあります。環境変数の一覧は [Environment Variables → Web Dashboard & Hermes Desktop](/hermes/docs/reference/environment-variables/#web-dashboard--hermes-desktop) にまとめてあります。
 
 ## デスクトップアプリを拡張する {#extending-the-desktop-app}
 
@@ -732,6 +818,8 @@ SHA の固定）と import の許可リストであって、隔離ではあり�
 
 ローカルの Hermes のバックエンドのプロセスが、準備が整ったあとで終了した場合、Desktop は自分でそれを起動し直し、**Hermes stopped working in the background** の知らせを出します。代わりが立ち上がればチャットもつなぎ直されます。`HERMES_HOME/logs/desktop.log` には終了コードとバックエンドの最後の出力（`Hermes backend exited (1)` に続く `Recent backend output:`）が記録されるので、アプリが自力で立ち直った場合でも、死んだ理由はログに残ります。起動し直すたびに数秒で死に続けるなら、原因はバックエンド自身です。その末尾のトレースバックを見てください。2分のうちにこうした再起動が3回続くと、Desktop は繰り返しをやめて **keeps crashing** の知らせを出します。原因を直したら、アプリを起動し直してください。
 
+ローカルのゲートウェイに一度つながったあとは、つなぎ直しの途中でランタイムの確認に失敗しても、初回のセットアップが開き直されることはありません。**Reconnect gateway** を使い、失敗が続くなら `desktop.log` を確かめてください。
+
 ### 失敗したターンは、どの層で失敗したかを示します {#failed-turns-name-the-failing-layer}
 
 ターンが失敗すると、チャットには汎用のエラートーストではなく、**どの層が
@@ -739,6 +827,11 @@ SHA の固定）と import の許可リストであって、隔離ではあり�
 認証、課金、ゲートウェイ、ローカルのランタイム、ディスクのいずれかです。
 カードには、その失敗に合った復旧の操作が並びます。
 
+- **View plans** — サインインしている Nous アカウントが無料モデルの上限に達したとき、
+  チャットを離れずにブラウザで **Manage Subscription** を開きます。
+  アップグレードしたらチャットに戻り、**Send previous prompt** を選ぶと
+  続きから進められます。戻っただけで勝手に送り直されることはありません。待つほうを選ぶなら、
+  リセットの時刻が表示されていれば **Send when it resets** を選びます。同じカードから取り消せます。
 - **Retry** — 失敗したターンをその場でやり直します（やり直しても
   同じ失敗を必ず繰り返す場合、たとえばコンテンツポリシーによる拒否では出ません）。
   レート上限や利用上限の応答が、上限の解ける時刻を示しているとき

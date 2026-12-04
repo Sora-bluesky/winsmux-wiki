@@ -2,7 +2,7 @@
 title: "Matrix"
 description: "Hermes Agent を Matrix のボットとして設定する"
 upstream_path: user-guide/messaging/matrix.md
-upstream_blob: d5db1ba2e4eb4daec520828126bc4baa3524d506
+upstream_blob: 0eb4c25cfbfb0d0497f7d582e58b9f8d0330c110
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
 ---
@@ -27,7 +27,7 @@ Hermes は Synapse・Conduit・Dendrite・matrix.org など、どの Matrix ホ�
 | **ルーム** | 既定では、Hermes は `@mention` されたときだけ応答します。`MATRIX_REQUIRE_MENTION=false` を設定するか、`MATRIX_FREE_RESPONSE_ROOMS` にルーム ID を足すと、メンションなしで応答するルームになります。ルームへの招待は自動で受け入れます。あえて 2 人で作ったルームも DM として扱われるので（上を参照）、`MATRIX_ALLOWED_ROOMS`、`MATRIX_REQUIRE_MENTION`、`MATRIX_FREE_RESPONSE_ROOMS` を黙って素通りします。普通のルームとして動かしたい場合は、3 人目を入れてください。 |
 | **スレッド** | Hermes は Matrix のスレッド（MSC3440）に対応します。スレッド内で返信すると、Hermes はそのスレッドの文脈をルーム本体の流れから切り離して保ちます。ボットがすでに参加しているスレッドでは、メンションは要りません。 |
 | **自動スレッド化** | 既定では、Hermes はルームで応答するたびにスレッドを自動で作ります。会話が混ざらないようにするためです。`MATRIX_AUTO_THREAD=false` で無効にできます。DM のメッセージでもスレッドを自動で作りたい場合は `MATRIX_DM_AUTO_THREAD=true`（既定は false）を設定します。これは、DM で `@mentioned` されたときだけスレッドを開く `MATRIX_DM_MENTION_THREADS` とは別物です。参加者が 2 人以下のルームは DM として扱われるので（上を参照）、`MATRIX_AUTO_THREAD` ではなく `MATRIX_DM_AUTO_THREAD` に従います。 |
-| **コマンド** | Matrix のクライアントが送ってくれるなら、Hermes は通常の `/commands` を受け付けます。クライアントが `/` をローカルのコマンド用に押さえている場合は、代わりに `!commands` を使ってください。Hermes は既知の `!command` の別名を `/command` として扱います。 |
+| **コマンド** | Matrix のクライアントが送ってくれるなら、Hermes は通常の `/commands` を受け付けます。クライアントが `/` をローカルのコマンド用に押さえている場合は、代わりに `!help` を使ってください。Hermes は既知の `!command` の別名を `/command` として扱います。 |
 | **操作用のボタン代わり** | 危険なコマンドの承認と `/model` の選択には、Matrix のリアクションを使えます。承認のリアクションは、その操作を求めた本人だけに限ることもできます。 |
 | **思考とツールの動き** | ゲートウェイの進捗表示を有効にすると、Matrix ではスレッド内の編集できる欄で思考とツールの動きを見せます。ルーム本体の流れが更新であふれません。 |
 | **複数人がいるルーム** | 既定では、Hermes はルームの中でも利用者ごとにセッションの履歴を分けます。同じルームで話す 2 人が 1 つの記録を共有することは、明示的に切り替えないかぎりありません。 |
@@ -333,6 +333,21 @@ MATRIX_PROCESS_NOTICES=true
 10 分間途絶えるまで続きます。行き来のやり取りが必要な運用では、`config.yaml` で
 `gateway.bot_loop_guard.bot_replies_expect_reply: true` を設定します（それでも往復は `max_hops` までで、既定は 4 回です）。
 
+### ゲートウェイが止まっている間に送られたメッセージ {#messages-sent-while-the-gateway-is-offline}
+
+起動時には、既定で古いイベントを捨てます。そのとき、接続のたびに WARNING を 1 回だけログに出し、捨てた件数とその古さの範囲を記録します（`Matrix: initial sync skipped N message(s) older than startup …`。E2EE を使っている場合は、同期のあとに復号されたイベントについて `decrypted backlog skipped …` の行がもう 1 行出ます）。止まっていた間のメッセージも拾いたい場合は、`config.yaml` で有効にします（単位は秒で、0〜86400 の範囲に収められます。既定は `0` です）。
+
+```yaml
+platforms:
+  matrix:
+    extra:
+      catch_up_window_seconds: 3600
+```
+
+再起動すると、プロファイルごとに保存された同期カーソルをもとに、時間枠の中の古いメッセージが対象になります。ルームごとに新しいものから 20 件まで、全体では 100 件までです。ルーム・無視パターン・メンションの通常の規則はそのまま適用されます。初めての起動では保存されたカーソルがないので、履歴は再生されません。キャッチアップ（止まっていた間の分の回収）から除外されるのは、自分のアカウントが送ったメッセージ、保存されたチェックポイントより古いイベント（5 秒の誤差は許容します）、そしてその境目以降に自分のアカウントが参加または再参加したことが状態やタイムラインに含まれるルームです。直前のメンバー状態が `join` のままの表示名やアバターの変更は、参加とはみなしません。直前のメンバー状態がない場合は本当の参加とみなし、そのルームは飛ばします（取りこぼす側に倒した、安全な判断です）。
+
+長く止まっていたあとの、途中で切られたタイムラインはログに記録されますが、その抜けは取り戻せません。カーソルは処理に回す前に保存されるので、まとめて処理している途中で落ちると、メッセージは重複せず失われる側になります。カーソルを読んだり進めたりするのはゲートウェイだけです。ゲートウェイが止まっている間に cron の配信や `hermes send` を行っても、止まっている間のメッセージはゲートウェイの次回の起動まで残ります。ホームサーバーがキャッチアップの同期に回数制限をかけた場合、Hermes は間を空けてやり直します。それより長く制限が続くときは、カーソルを残したまま接続が失敗し、ゲートウェイの再接続でもう一度試みます。あわせて Telegram の [drop_pending_on_cold_boot](/hermes/docs/user-guide/messaging/telegram/) と Discord の [missed_message_backfill](/hermes/docs/user-guide/messaging/discord/) も見てください。
+
 ルーム全体への通知の送信は既定で無効です。`@room` で全員を呼び出してよいとはっきり
 決めたボットでないかぎり、`MATRIX_ALLOW_ROOM_MENTIONS=false` のままにしてください。
 
@@ -371,12 +386,14 @@ Hermes は Matrix のエンドツーエンド暗号化に対応しているの�
 
 ### 必要なもの {#requirements}
 
-E2EE には、暗号化用の追加をそろえた `mautrix` ライブラリと、C 言語のライブラリ `libolm` が要ります。
+E2EE には、暗号化用の追加をそろえた `mautrix` ライブラリ（`[matrix-e2ee]` extra）と、C 言語のライブラリ `libolm` が要ります。
 
 ```bash
-# Request the declared Matrix dependencies
-python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+# Request the E2EE closure (mautrix[encryption] → python-olm; Linux only)
+hermes pm install --extra matrix-e2ee
 ```
+
+E2EE を `optional` か `required` に設定している場合（`MATRIX_E2EE_MODE`、または `config.yaml` にあるプロファイルの `platforms.matrix.e2ee_mode`）、ゲートウェイはアダプターの接続時にもこれを入れますし、`hermes update` でも追加されます。どちらも、アダプターが接続に使うのと同じ E2EE のモードをもとに判断します。`[matrix]` extra だけなら、暗号化なしの素のクライアントになります。`python-olm` を解決することはないので、E2EE を切った配備では暗号関連の依存は何も入らず、C++ のツールチェーンも要りません。`python-olm` が wheel を配布しているのは Linux の Python 3.11/3.12 向けだけです。それ以外の環境では同梱の libolm をコンパイルするので、`cmake` と C++ コンパイラが必要です。
 
 `libolm` もシステムに入れておく必要があります。
 
@@ -500,7 +517,7 @@ Hermes は起動時にこの状態を見つけると E2EE を有効にせず、`
 :::
 
 :::info
-`mautrix[encryption]` が入っていない、または `libolm` が見当たらない場合、ボットは自動で暗号化なしのクライアントに切り替わります。ログに警告が出ます。
+`mautrix[encryption]`（`[matrix-e2ee]` extra）を入れられない、または `libolm` が見当たらない場合、`optional` モードではログに警告を出して暗号化なしのクライアントに切り替わり、`required` モードではエラーを出して Matrix のアダプターを起動しません。`MATRIX_E2EE_MODE=off`（既定）なら何も入らず、警告も出ません。
 :::
 
 ## ホームルーム {#home-room}
@@ -554,8 +571,8 @@ MATRIX_ALLOWED_ROOMS="!abc123def456:matrix.example.org,!opsroom789:matrix.exampl
 ## Matrix でのコマンド {#commands-in-matrix}
 
 Hermes は、ほかのメッセージ用のプラットフォームで使えるゲートウェイのコマンドを
-Matrix でも同じように使えます。`/commands`・`/model`・`/stop`・`/queue`・
-`/steer`・`/goal`・`/subgoal`・`/bg`・`/btw`・`/tasks`・
+Matrix でも同じように使えます。`/help`・`/model`・`/stop`・`/queue`・
+`/steer`・`/goal`・`/bg`・`/btw`・`/tasks`・
 `/yolo` などです。
 
 Matrix のクライアントによっては、先頭の `/` を自分のローカルなコマンド用に押さえていて、
@@ -563,7 +580,7 @@ Matrix のクライアントによっては、先頭の `/` を自分のロー�
 安全な別名として `!` を使います。
 
 ```text
-!commands
+!help
 !model
 !model gpt-5.5 --provider openrouter
 !queue continue with the next task
@@ -585,6 +602,8 @@ Hermes が `!command` を読み替えるのは、そのコマンドがゲート�
 ### ルームには参加するのに、すべてのメッセージを黙って捨てる（時計のずれ） {#bot-joins-rooms-but-silently-drops-every-message-clock-skew}
 
 **原因**: 動かしている機械のシステム時計が実際の時刻より進んでいます。Matrix のアダプターは、最初の同期で再送されるイベントを無視するために、起動時から 5 秒の猶予による絞り込み（`event_ts < startup_ts - 5`）をかけます。時計が進んでいると、受信するイベントがすべて「起動より古い」と見えてしまい、メッセージの処理に届く前に捨てられます。ボットはつながっているのに、いつまでも返事をしません。[#12614](https://github.com/NousResearch/hermes-agent/issues/12614) を見てください。
+
+止まっていた間のメッセージのキャッチアップは、起動時のイベントのうち選ばれたものを捨てる対象から外すだけです。時計のずれが直るわけではありません。
 
 **現れ方**: ゲートウェイのログに `Matrix: dropped N live events as 'too old' more than 30s after startup` が出ます。
 

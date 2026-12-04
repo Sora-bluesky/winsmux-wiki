@@ -2,7 +2,7 @@
 title: "プロファイルのコマンド早見表"
 description: ""
 upstream_path: reference/profile-commands.md
-upstream_blob: 7baf4a26a3e2e5bea9659f447f18537ed47895c3
+upstream_blob: ce939264d16db72941cbb21a758606a9f1425ca7
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/profile-commands
 ---
@@ -86,7 +86,7 @@ hermes profile create <name> [options]
 |-------------------|-------------|
 | `<name>` | 新しいプロファイルの名前。ディレクトリ名として使える文字（英数字、ハイフン、アンダースコア）にしてください。 |
 | `--clone` | いま使っているプロファイルから `config.yaml`、`.env`、`SOUL.md`、スキル、手入れされた `memories/MEMORY.md` / `memories/USER.md`、そして有効な `memory.provider` 自身の設定（`<provider>/` または `<provider>.json`。例: `hindsight/config.json`）をコピーします。セッション、`state.db`、cron ジョブはコピーしません。 |
-| `--clone-all` | いま使っているプロファイルからすべて（設定、記憶、スキル、プラグイン）をコピーします。プロファイルごとの履歴（セッション、`state.db`、バックアップ、状態のスナップショット、復元ポイント）は除きます。cron ジョブも同じく除かれ、元のプロファイルに結びついたまま残ります（複製先が引き継ぐと、同じジョブが二重に走ってしまうためです）。コピー元が既定のプロファイルの場合は、その端末に固有のローカルモデル関連のディレクトリ（`models/`、`runtimes/`、`node/`）も除きます。`hermes backup` が除外するのと同じディレクトリです。 |
+| `--clone-all` | いま使っているプロファイルからすべて（設定、記憶、スキル、プラグイン）をコピーします。プロファイルごとの履歴（セッション、`state.db`、バックアップ、状態のスナップショット、復元ポイント）は除きます。cron ジョブも同じく除かれ、元のプロファイルに結びついたまま残ります（複製先が引き継ぐと、同じジョブが二重に走ってしまうためです）。コピー元が既定のプロファイルの場合は、その端末に固有のローカルモデル関連のディレクトリ（`models/`、`runtimes/`、`node/`）も除きます。`hermes backup` が除外するのと同じディレクトリです。あわせて、`~/.hermes` の直下にあるホスト側の `portal-recovery/` と `lost+found/` も除きます（Hermes Cloud の復旧用スナップショットと、ボリュームの `lost+found/` で、エージェントからは読めないことがよくあります）。 |
 | `--clone-from <profile>` | いま使っているプロファイルではなく、指定したプロファイルから設定・スキル・SOUL をコピーします。`--clone-all` と一緒に使わない限り、`--clone` を指定したのと同じ扱いになります。 |
 | `--no-alias` | ラッパースクリプトを作りません。 |
 | `--description "<text>"` | このプロファイルが得意なことを 1〜2 文で書きます。かんばんの割り振りが、プロファイル名だけで推測するのではなく、役割を見てタスクを配るために使います。あとから `hermes profile describe` で足してもかまいません。`<profile_dir>/profile.yaml` に保存されます。 |

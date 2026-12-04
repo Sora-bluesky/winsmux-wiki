@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp"
 description: "内蔵の Baileys ブリッジを使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp.md
-upstream_blob: 2063ca407f7376e166ac6f33987bed0615978cdf
+upstream_blob: 2fec8d9632dabfdc078466904175be87459e9797
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp
 ---
@@ -30,7 +30,7 @@ WhatsApp は Business API の外にある第三者製のボットを公式には
 :::
 
 :::warning WhatsApp Web のプロトコルの更新
-WhatsApp は Web のプロトコルをときどき更新します。そのたびに第三者のブリッジが一時的に動かなくなることがあります。その場合、Hermes 側でブリッジの依存を更新します。WhatsApp の更新のあとにボットが止まったら、Hermes を最新版にしてから連携をやり直してください。
+WhatsApp は Web のプロトコルをときどき更新します。そのたびに第三者のブリッジが一時的に動かなくなることがあります。その場合、Hermes 側でブリッジの依存を更新します。WhatsApp の更新のあとにボットが止まったら、まず Hermes を最新版にしてください。再接続が 405 で繰り返される場合、それはアカウントがログアウトしたのではなく、WhatsApp が WhatsApp Web のビルドを受け付けなかったことを意味します。連携をやり直す前に [WhatsApp Web のバージョン](#whatsapp-web-version) を見てください。
 :::
 
 ## 複数のプロファイル {#multiple-profiles}
@@ -274,6 +274,44 @@ hermes whatsapp
 
 ---
 
+## WhatsApp Web のバージョン {#whatsapp-web-version}
+
+ブリッジは WhatsApp Web のクライアントとして接続するので、WhatsApp がまだ受け付けている WhatsApp Web のビルドを名乗る必要があります。初期状態では、接続するたびにビルドを調べます。Baileys が公開しているバージョンと web.whatsapp.com の両方に問い合わせ、新しいほうを使います。どちらからも答えがないときは、今回の起動中にすでに見つけたいちばん新しいビルドを使い回します。まだ一度も答えを得ていないときは Baileys に同梱されたビルドを使いますが、これは WhatsApp にいちばん断られやすいビルドです。
+
+WhatsApp がビルドを受け付けないと、接続は **405** で閉じられます。405 はログアウトではありません。Hermes がこれを理由にセッションを消すことはありません。
+
+- **ゲートウェイ:** `bridge.log` には、接続のたびと 405 のたびに、使ったビルドとその出どころが記録されます
+  （`WhatsApp refused WhatsApp Web 2.3000.1023456789 (automatic lookup) (405, 3 in a row)`）。どのバージョンの問い合わせ先からも答えがなく、
+  前回の問い合わせの答えや Baileys に同梱されたビルドを使った場合も、出どころの表示でわかります。
+  405 が続くと、試す間隔を 3 秒から最大 5 分まで広げながら、そのたびにビルドを調べ直します。そのため、問い合わせ先が新しいビルドを
+  返すようになれば、ブリッジは自分で立ち直ります。ブリッジの `/health` は `waVersion`、`waVersionSource`、`versionRefusals` を返します。
+- **連携**（`hermes whatsapp`、ダッシュボード）: 来ることのない QR コードを待ち続けるのではなく、WhatsApp が接続を閉じたときのコードと
+  試したビルドを示して、すぐに止まります。
+
+自動で調べても 405 が続くなら、まず Hermes を更新してください（`hermes update`）。緊急の手段として、
+プロファイルの `config.yaml` でビルドを固定することもできます。
+
+```yaml
+# ~/.hermes/config.yaml (or ~/.hermes/profiles/<name>/config.yaml)
+whatsapp:
+  web_version: "2.3000.1023456789"   # three dot-separated numbers; "" or absent = automatic
+```
+
+- 固定した値は自動で調べた結果より優先され、問い合わせも省かれるので、バージョンの問い合わせ先がどれもつながらないときにも使えます。
+  config.yaml で WhatsApp の設定を書ける場所ならどこからでも読み込まれます
+  （`whatsapp:`、`platforms.whatsapp`、`gateway.platforms.whatsapp`。それぞれ
+  `extra:` の下でも構いません）。優先の順はゲートウェイと同じで、`platforms.whatsapp.extra` の下の値がいちばん優先されます。
+  連携とゲートウェイは、いつも同じ値を読みます。
+- 固定はそのプロファイルだけに効きます。ほかのプロファイルは、それぞれの値か自動で調べた結果を使い続けます。
+- 値の形が正しくないと、WhatsApp への接続（ゲートウェイの状態は `whatsapp_web_version_invalid`）や
+  連携は、求められる形を示したエラーで止まります。推測したビルドで接続することはありません。
+- 変更は、ゲートウェイのブリッジには次にゲートウェイを再起動したとき（`hermes gateway restart`）、
+  連携には次に `hermes whatsapp` かダッシュボードから連携するときに反映されます。
+- WhatsApp が受け付ける最低のビルドを次に引き上げると、固定した値は古くなります。自動で調べて
+  再びつながるようになったら、固定を外してください。
+
+---
+
 ## 音声メッセージ {#voice-messages}
 
 Hermes は WhatsApp の音声にも対応しています。
@@ -290,7 +328,7 @@ whatsapp:
   send_read_receipts: false                 # Mark accepted inbound messages as read (blue ticks)
 ```
 
-`send_read_receipts` が `true` のとき、アダプターは個別・グループ・メンションの絞り込みを通ったメッセージを既読にします。弾かれたメッセージ（許可リストにない相手からのものなど）は既読になりません。プライバシーへの配慮から初期状態では無効です。この設定を変えると、ほかのブリッジの設定（個別のメッセージとグループの方針、許可リスト、メンションの設定、使い方、`reply_prefix`、デバッグ、持ち主のメッセージの転送、メッセージの長さ、分割して送る間隔、送信のタイムアウト、メディアのキャッシュのディレクトリ）やブリッジの `package.json` を変えたときと同じように、次に接続するときブリッジの子プロセスが立ち上げ直されます。連携をやり直す必要はありません。
+`send_read_receipts` が `true` のとき、アダプターは個別・グループ・メンションの絞り込みを通ったメッセージを既読にします。弾かれたメッセージ（許可リストにない相手からのものなど）は既読になりません。プライバシーへの配慮から初期状態では無効です。この設定を変えると、ほかのブリッジの設定（個別のメッセージとグループの方針、許可リスト、メンションの設定、使い方、`reply_prefix`、`web_version`、デバッグ、持ち主のメッセージの転送、メッセージの長さ、分割して送る間隔、送信のタイムアウト、メディアのキャッシュのディレクトリ）やブリッジの `package.json` を変えたときと同じように、次に接続するときブリッジの子プロセスが立ち上げ直されます。連携をやり直す必要はありません。
 
 Hermes が送ったメッセージが届いたか、読まれたかは `gateway.log` に記録されます。状態が変わるたびに1行ずつ書かれます（`server_ack`、`delivered`、`read`、`played`、または WhatsApp のエラーコード付きの `error`）。グループでは、相手ごとの受信や既読の知らせがそれぞれ `recipient=` 付きの別の行になります。連携している電話で人が打ち込んだメッセージは記録されません。
 
@@ -405,11 +443,14 @@ platforms:
 | 症状 | 対処 |
 |---------|----------|
 | **QR コードが読み取れない** | 端末の幅が足りているか確かめます（60 桁以上）。別の端末も試してください。読み取るアカウントが正しいか（個人用ではなくボットの番号か）も確認します。 |
+| **連携が「WhatsApp closed the connection before linking (405 …)」で止まる** | WhatsApp が QR コードを出す前に接続を断りました（405 はたいてい、この WhatsApp Web のビルドが受け付けられなかったことを意味します）。もう一度 `hermes whatsapp` を実行してください。繰り返すなら `hermes update` を実行してやり直すか、[`whatsapp.web_version`](#whatsapp-web-version) で今のビルドに固定します。 |
+| **`bridge.log` に「WhatsApp refused WhatsApp Web … (405 …)」が繰り返し出る** | セッションは問題ないので、連携し直さないでください。`hermes update` を実行するか、[`whatsapp.web_version`](#whatsapp-web-version) で今のビルドに固定してからゲートウェイを再起動します。 |
 | **QR コードの期限が切れる** | QR コードはおよそ 20 秒ごとに作り直されます。時間切れになったら `hermes whatsapp` をやり直してください。 |
 | **セッションが残らない** | `~/.hermes/platforms/whatsapp/session` があり、書き込めるか確かめます。コンテナで動かしているなら、消えない場所として割り当ててください。 |
 | **知らないうちにログアウトされる** | WhatsApp は長く使われていない端末の連携を解除します。電話の電源を入れ、通信につないだままにしてください。必要なら `hermes whatsapp` で連携し直します。 |
-| **ブリッジが落ちる、再接続を繰り返す** | ゲートウェイを再起動し、Hermes を更新します。WhatsApp のプロトコルの変更でセッションが無効になっていたら連携し直してください。 |
-| **WhatsApp の更新後にボットが動かない** | Hermes を更新して最新のブリッジにしてから、連携し直します。 |
+| **ブリッジが落ちる、再接続を繰り返す** | ゲートウェイを再起動し、Hermes を更新します。405 で繰り返しているなら [WhatsApp Web のバージョン](#whatsapp-web-version) を見てください。連携し直すのは、セッションがログアウトしたとログに出ている場合だけです。 |
+| **WhatsApp の更新後にボットが動かない** | Hermes を更新して最新のブリッジにします。連携し直すのは、セッションがログアウトしたとログに出ている場合だけです。 |
+| **`bridge.log` に「WhatsApp cannot decrypt incoming messages … (Bad MAC)」と出る** | 接続そのものは保たれていますが、連携済みのセッションで、相手から届くメッセージを復号できなくなっています（`Bad MAC` / `No session record` が繰り返し出ていて、それ以降一度も復号できていない状態です）。ダッシュボードとデスクトップアプリでは、WhatsApp がこのメッセージ付きで `retrying` と表示され、ブリッジの `/health` は `decrypt` の項目付きで `healthy: false` を返します。ダッシュボードから連携し直すか、`hermes whatsapp` を実行してください。メッセージがまた復号できれば、警告は自然に消えます。 |
 | **macOS で端末では node が動くのに「Node.js not installed」と出る** | launchd のサービスはシェルの PATH を引き継ぎません。`hermes gateway install` を実行していまの PATH を plist に取り込み直し、`hermes gateway start` を実行してください。詳しくは [ゲートウェイのサービスの説明](/hermes/docs/user-guide/messaging/#macos-launchd) を見てください。 |
 | **メッセージが届かない** | `WHATSAPP_ALLOWED_USERS` に送信者の番号が入っているか確かめます（国番号付き、`+` や空白は入れません）。全員を許可するなら `*` にします。`.env` に `WHATSAPP_DEBUG=true` を書いてゲートウェイを再起動すると、`bridge.log` に生のメッセージの動きが出ます。 |
 | **知らない相手にペアリングのコードを返してしまう** | 許可していない個別のメッセージを黙って無視したいなら、`~/.hermes/config.yaml` に `whatsapp.unauthorized_dm_behavior: ignore` を設定します。 |

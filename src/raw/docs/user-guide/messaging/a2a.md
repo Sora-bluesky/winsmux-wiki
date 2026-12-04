@@ -2,7 +2,7 @@
 title: "A2A（エージェント間連携）"
 description: ""
 upstream_path: user-guide/messaging/a2a.md
-upstream_blob: 2dd70b3c02a45f55c6f60c51c9f9253f3d0920e8
+upstream_blob: 351a044751a8898fe51c89c998f5c13f364471f9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/a2a
 ---
@@ -124,6 +124,7 @@ a2a_agents:
 - **送信時の伏せ字化** — 返信からは、認証情報らしい文字列（API キー、JWT、トークン）が取り除かれます。
 - **監査ログ** — やり取りはすべて `~/.hermes/a2a_audit.jsonl` に追記されます。
 - **ループ防止** — コンテキストごとにターン数の上限があり、2 つのエージェントが延々と応酬するのを止めます。
+- **相手の Agent Card の署名**（A2A v1.0 §8.4） — `A2A_TRUSTED_SIGNERS` に信頼する公開鍵の JWKS を設定するまでは無効です。設定すると、そのどの鍵でも署名を検証できない相手のカードは、`a2a_discover`、`a2a_call`、`a2a_orchestrate` で拒否されます。ただし、カードを乗っ取った攻撃者は署名ごと取り除くこともできます。そのため、署名のないカードや取得できないカードも拒否したい場合は `A2A_REQUIRE_CARD_SIGNATURE=true` を設定してください。これを設定しなければ、署名のないカードはそのまま受け入れられます。
 
 ## 設定の早見表 {#configuration-reference}
 
@@ -140,6 +141,8 @@ a2a_agents:
 | `A2A_RATE_LIMIT` | `60` | 識別名ごとの 1 分あたりのリクエスト数 |
 | `A2A_MAX_PINGPONG_TURNS` | `5` | コンテキストごとのループ防止のターン上限（最大 20） |
 | `A2A_REPLY_TIMEOUT` | `300` | エージェントの返事を待つ秒数です。取り残されたタスクの掃除は、この時間が過ぎるまで（下限は 300 秒）タスクを失敗扱いにせず、リクエストがまだそのタスクを待っている間も失敗扱いにしません |
+| `A2A_TRUSTED_SIGNERS` | _(未設定)_ | 相手の Agent Card に署名してよい公開鍵の JWKS（JSON を直接書くか、ファイルのパスを指定）。設定すると、そのどの鍵でも署名を検証できないカードは拒否されます |
+| `A2A_REQUIRE_CARD_SIGNATURE` | `false` | カードに署名がない相手や、カードを取得できない相手も拒否します（その場合、設定済みの URL に切り替えて呼び出すことはありません） |
 | `A2A_PUSH_SECRET` | ベアラートークン | プッシュ通知の署名に使う HMAC の秘密鍵 |
 | `A2A_ADVERTISED_TOOLSETS` | 登録済みのすべて | Agent Card に載せるスキルを絞ります |
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "対応プラットフォーム"
 description: "Hermes Agent が対応している OS、配布方法、機能の一覧"
 upstream_path: getting-started/platform-support.md
-upstream_blob: caaf456500b2bbe67972ec99454cf8ce7219b2ec
+upstream_blob: 22f95f799bb94dca043572bf563bd0a0c0883480
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/platform-support
 ---
@@ -22,7 +22,7 @@ Hermes Agent は多くのプラットフォームと配布方法に対応して�
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **macOS**（Apple Silicon）                                                     | [Hermes Desktop](https://hermes-agent.nousresearch.com/), [`install.sh`](/hermes/docs/getting-started/installation/) | macOS のデスクトップ版のバンドル（`Hermes Agent.app`）には、Apple Silicon（`arm64`）の **macOS 13 Ventura 以降** が必要です。Intel の Mac と macOS 12 以前では [`install.sh`](/hermes/docs/getting-started/installation/#linux--macos--wsl2) を使います。 |
 | [**Windows 10 / 11**](/hermes/docs/user-guide/windows-native/)（x86_64, aarch64） | [Microsoft Store / MSIX 版デスクトップアプリ](/hermes/docs/user-guide/windows-native/), [`install.ps1`](/hermes/docs/getting-started/installation/) | デスクトップ版のバンドル（Microsoft Store と `.appinstaller` の MSIX、x64 または ARM64）には **Windows 11 22H2 以降（`10.0.22621.0`）** が必要です。Windows 10 と 22H2 より前の Windows 11 では [`install.ps1`](/hermes/docs/getting-started/installation/#windows-native) か [WSL2](/hermes/docs/user-guide/windows-wsl-quickstart/) を使います。任意の依存関係には[アーキテクチャごとの制限](/hermes/docs/user-guide/windows-native/)があります。 |
-| **Linux / [WSL2](/hermes/docs/user-guide/windows-wsl-quickstart/)**（x86_64, aarch64） | [`install.sh`](/hermes/docs/getting-started/installation/)                                                           | 最新の Ubuntu と WSL2 でテストしています。glibc と systemd があり、Filesystem Hierarchy Standard に沿ったディストリビューションなら、おおむね問題なく動くはずです。 |
+| **Linux / [WSL2](/hermes/docs/user-guide/windows-wsl-quickstart/)**（x86_64, aarch64） | [`install.sh`](/hermes/docs/getting-started/installation/) | 最新の Ubuntu と WSL2 でテストしています。glibc と systemd があり、Filesystem Hierarchy Standard に沿ったディストリビューションなら、`install.sh` はほぼ問題なく動きます。デスクトップ版の AppImage を使うには、`x86_64` では **Ubuntu 22.04 / Debian 12（`glibc 2.35`）**（CUDA/ROCm のローカルエンジンを使う場合は `glibc 2.38`）、`arm64` では **Ubuntu 24.04 / Debian 13（`glibc 2.39`）** が必要です。ただし、まだどのダウンロードページにも載っていません（[詳細](/hermes/docs/getting-started/installation/#desktop-packages-on-macos-windows-and-linux)）。 |
 | [**Docker コンテナ**](/hermes/docs/user-guide/docker/)（x86_64, aarch64） | [`docker pull`](/hermes/docs/user-guide/docker/)                                                                           | Docker で導入した場合は `hermes update` を使えません。更新するには新しいイメージを実行します。                                                                  |
 
 ---
@@ -58,8 +58,11 @@ Termux の APT パッケージは**既定ではビルドされません**。
 Termux を含まないリリースでは、Termux の APT チャンネルは前のリリースのままです。
 以前からあるブートストラップ用のインストーラー `Hermes-Setup.dmg` は Apple Silicon 向けにしかビルドされていないため、
 Intel の Mac では「この Mac には対応していません」と表示されます。
-Linux のデスクトップ版の AppImage は、canary タグで診断用の成果物としてビルドされていますが、まだどのリリースでも配布していません。
-ローカルでの AppImage のビルドと、Linux ネイティブのパッケージマネージャー向けバンドルの確認は用意されています。
+Linux のデスクトップ版の AppImage（`x86_64` は Ubuntu 22.04 / Debian 12 の `glibc 2.35+` 向けで、任意の CUDA/ROCm エンジンには `glibc 2.38+` が必要です。`arm64` は Ubuntu 24.04 / Debian 13 の `glibc 2.39+` 向けです）は、canary タグでビルドし、インストールが通るかを簡単に確かめるテスト（スモークテスト）も行っています。
+canary でアプリ内アップデーターのフィード（`releases/linux/canary/canary-linux{,-arm64}.yml`）が更新されるのは、両方のアーキテクチャでビルドが成功し、そのスモークテストにも通ったときだけです。通らなかった場合、フィードは前の canary のままです。
+`release.py release --with linux` を付けて作った安定版のリリースが `releases/linux/stable/stable-linux{,-arm64}.yml` を更新するのは、リリースが公開された後で、しかも安定版のシーケンサーの照合（reconcile）で、両方のアーキテクチャが通ったことを記録したレシートが見つかったときだけです。それ以外の場合、安定版のフィードはそのままです。
+Linux が既定のリリース判定に加わるまでは、既定の方法で作った安定版のリリースでは Linux のフィードは変わりません。
+Linux の AppImage を載せているリリースのダウンロードページはまだないため、Linux では引き続き [`install.sh`](/hermes/docs/getting-started/installation/#linux--macos--wsl2) でインストールします。
 
 ## 非対応 {#unsupported}
 

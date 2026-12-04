@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent クイックスタート"
 description: "Hermes Agent との最初の会話まで。インストールからおしゃべりできるまで 5 分"
 upstream_path: getting-started/quickstart.md
-upstream_blob: 18d454ef20cdbe9f1a24faa68ca2d74f8c54ed27
+upstream_blob: e4722804275165893f7dc464fbfb316f249849d9
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/quickstart
 ---
@@ -142,7 +142,7 @@ Blank Slate は `platform_toolsets.cli` の一覧と `agent.disabled_toolsets` �
 | **Tencent TokenPlan** | Anthropic 形式の接続先で使う Tencent の Hy のモデル | `TOKENPLAN_API_KEY` を設定 |
 | **Ollama Cloud** | 運用込みで提供される Ollama のモデル | `OLLAMA_API_KEY` を設定 |
 | **LM Studio** | OpenAI 互換の API を出す手元のデスクトップアプリ | `LM_API_KEY` を設定（既定以外なら `LM_BASE_URL` も） |
-| **Qwen OAuth** | Qwen Portal のブラウザー OAuth。API キーは不要 | `hermes model` → Qwen OAuth |
+| **Qwen OAuth** | 提供終了（無料枠は 2026-04-15 に終了）。代わりに Alibaba Cloud（Token Plan / Coding Plan）か Qwen Cloud を使ってください | すでに持っている Qwen CLI のトークンでのみ使えます |
 | **Kilo Code** | KiloCode が提供するモデル | `KILOCODE_API_KEY` を設定 |
 | **OpenCode Zen** | 選び抜かれたモデルを従量課金で使う | `OPENCODE_ZEN_API_KEY` を設定 |
 | **OpenCode Go** | オープンなモデルを月 10 ドルの購読で使う | `OPENCODE_GO_API_KEY` を設定 |

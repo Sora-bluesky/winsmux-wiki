@@ -2,7 +2,7 @@
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: e52e824e0fd37a4f0daa4bc5128ffd99b8b2dd96
+upstream_blob: 7f500c6510c4b850723746ab86e0d2786b84649b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
@@ -213,6 +213,18 @@ class AcmeProfile(ProviderProfile):
         """
         return None
 
+    def runtime_base_url(self, *, api_key, default, env_url):
+        """Return a credential-derived endpoint, or None to defer to the bundled
+        profile, then to env/default routing if the bundled profile also defers.
+
+        default is the registry endpoint; env_url is the base-URL override, or
+        an empty string. Credential-pool env
+        seeding and turn-boundary refresh use this hook for selected bundled
+        providers, not for every profile. Re-registering a bundled provider
+        without overriding the hook retains its bundled routing.
+        """
+        return None
+
     def create_client(self, **client_kwargs):
         """Supply your own client object instead of the shared openai.OpenAI.
         Default returns None (= use the standard client). Override when the
@@ -307,7 +319,7 @@ class AcmeProfile(ProviderProfile):
 | `normalize_model_id()` | モデルのプロバイダー固有の ID を返します（別名、一覧の修復） | `None`（共通の正規化） |
 | `ambient_credentials` | 資格情報が環境にもともと備わっているものです。自動検出はされず、設定されていなければ補助のフォールバックでは飛ばされます | `False` |
 | `resolve_api_key_secret()` | プロバイダー自身が決める `(runtime_api_key, source)` です | `None`（環境変数／プールの順での解決） |
-| `runtime_base_url()` | 資格情報から導くベース URL です | `None`（環境変数か既定値） |
+| `runtime_base_url()` | 資格情報から導くベース URL です | `None`（同梱のプロファイル、その次に環境変数か既定値） |
 | `prepare_pool_entry()` | 選ばれたプールの行の秘密情報を、実行時のキーに変えます | 秘密情報をそのまま使う |
 | `seed_pool_credentials(suppressed_sources, explicitly_configured)` | プロバイダーが自分で用意するプールの行 `{source, access_token, base_url, label}` です。`suppressed_sources` にある出所は飛ばします（素の値なので、`plugins.isolation: host` のもとでも動きます）。上書きすると、環境変数からの共通の行の用意を置き換えます（用意するものが無ければ `[]` を返します） | 上書きしなければ環境変数からの共通の行の用意 |
 | `remove_credential_source()` | `hermes auth remove` のための `(sources_to_suppress, hints)` です | `None`（共通の削除） |
@@ -443,6 +455,18 @@ class MyAgentProfile(ProviderProfile):
 
 クラス属性は、プロファイルの `process_*` のフィールドと揃えておいてください。ほかの種類の `session/update` を描画するには、`_handle_server_message(msg, *, process, cwd, text_parts, reasoning_parts, allow_file_requests=True)` を上書きします（それ以外の種類については `super()` を呼んでください）。`hermes_cli.auth.resolve_external_process_provider_credentials(name)` は、`fetch_models()` での問い合わせに使えるよう、解決済みの `command`/`args`/`base_url` を返します。
 
+### 1 つのプロファイルで複数のログインを使う（資格情報のプール） {#several-logins-in-one-profile-credential-pool}
+
+エージェント CLI は、ログインの情報を Hermes の外（設定ディレクトリ、キーチェーンの項目、長期間有効なトークン）に持っています。そのため既定では、1 つのプロファイルにつきログインは 1 つです。利用者が自分の複数のログインを 1 つのプロファイルにまとめられるようにするには、`add` の手順でログインごとに資格情報のプールの行を 1 つずつ保存する `auth_handler` を用意してください（`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`）。行の `access_token` には、あなたの CLI に対してそのログインを指し示すものなら何でも入れられます。トークンでも、`my-cli-config-dir:/home/u/.my-cli-work` のような参照でもかまいません。あとは中核が、プール自身の仕組みを使って処理します。
+
+| 場面 | 中核がすること |
+|---|---|
+| すべてのクライアント | メインのエージェント、ローテーションのあとに作り直されるそのクライアント、補助クライアント（タイトル付け、圧縮、画像認識）は、プールの行を渡して `create_client(api_key=<row>, command=..., args=...)` を呼びます。実行時の処理はプールの選択の仕組みで行を選びます（そのため `credential_pool_strategies` が効きます）。補助クライアントは、メインのエージェントの行がローテーションに入っているあいだはその行を使い、そうでなければプールが次に渡すはずの行を、プールを進めずに読み取って使います。プールが空のときは、`api_key` は仮の値（プロバイダー ID）になり、クライアントは既定のログインのまま動きます。一方、すべての行が休止中かサインアウト済みのプールは、代わりにリクエストを拒否します（`AuthError` で、コードは最も早い復帰時刻を示す `model_rate_limited`、またはサインインし直すよう促すメッセージ）。そのため、CLI が既定のログイン（別のアカウントか、ログインなし）に戻ってしまうことはありません。その場合、補助的な作業は自分の `fallback_chain` か、メインのフォールバック先のプロバイダーに移ります。`agent.credential_pool_plugin.external_process_pool_key(name)` は、中核が起動しないプロセス（設定時の問い合わせ、`/usage`）のために同じ行を返し、行が無ければ `None` を返します。プラグインは、これを読み込めるかどうかで、この仕組みを備えた Hermes かどうかを見分けることもできます。 |
+| 利用上限 | `status_code = 429` のエラー（`body` に UNIX 秒の `resets_at` があれば、その時刻まで休止させます）はその行を休止させ、1 回再試行したあと、次のリクエストから次の行に切り替えます（拒否されたプランの期間の `anthropic-ratelimit-unified-*` ヘッダーを、エラーが `response.headers` として持っている場合は、すぐに切り替えます）。`status_code = 402` のときはすぐに切り替えます。既定の `fill_first` の方式は、休止になるまで最初の行を使い続けるので、1 つのアカウントでプロンプトキャッシュが温まったまま保たれます。`round_robin` と `least_used` は、実行時の解決のたびに次の行へ進みます（ターンごとではありません。セッションは休止になるまで同じ行を使い続け、1 回きりの実行では解決が複数回起きることもあります）。どの行を選んだかは認証ストアのロックのもとで保存されるので、同時に動いているほかのプロセスでも同じように次へ進みます。 |
+| サインアウト | `status_code = 401` で `body = {"type": "invalid_token"}` のエラー（プールで終了扱いになる理由ならどれでも同じ）は、その行をローテーションから外します。`hermes auth list` は、`hermes auth reset <name> <row>` を実行するまで、その行をサインアウト済みとして表示します。 |
+
+`hermes auth list/remove/reset/priority` は、引き続き中核が受け持ちます。行はプロファイルごとに持ちます。名前付きのプロファイルが、API キーのプールで使われるルートの `auth.json` へのフォールバックを通して、エージェント CLI の行を読むことはありません（`hermes_cli.auth_plugin_providers.pool_is_per_profile`）。ローテーションはリクエストとリクエストのあいだで起きる（中核が新しいクライアントを作る）ので、1 つのクライアントは作られてから使い終わるまで、同じログインを使い続けます。
+
 `agent.copilot_acp_client.CopilotACPClient` は、以前の GitHub Copilot 向けの起動の既定値を持つ、`ACPClient` の非推奨の別名です。このモジュールは、これに固定している一覧掲載のプラグインのために、以前に公開していたものをすべて残しています（`ACP_MARKER_BASE_URL`、以前の非公開のヘルパー、`Popen` を差し替えるための `subprocess`）。そのいずれかの名前に最初にアクセスすると、プロセスごとに 1 回だけ警告が出ます。代わりに `ACPClient` を継承してください（`placeholder_model` には自分の仮の ID を設定します）。この別名は、少なくとも 2 回のマイナーリリースのあいだ残ります。
 
 ### API キーを使わないプラグインを選択画面に出す {#picker-rows-for-non-api-key-plugins}
@@ -482,7 +506,8 @@ models.dev が知らない一覧のために、`model_aliases`（`{"sonnet": "cl
 |---|---|
 | `plugins/model-providers/openrouter/` | プロバイダーの優先設定を持つ集約型。モデル一覧が公開されています |
 | `plugins/model-providers/google/` | `thinking_config` の変換（ネイティブ形式と OpenAI 互換の入れ子形式の両方） |
-| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、トップレベルの `reasoning_effort` |
+| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、トップレベルの `reasoning_effort`、キーの接頭辞で決める `runtime_base_url` |
+| `plugins/model-providers/zai/` | `runtime_base_url` で地域ごとのエンドポイントを探り、うまくいった結果をキャッシュできます |
 | `plugins/model-providers/qwen-oauth/` | メッセージの正規化、`cache_control` の差し込み、VL の高解像度対応 |
 | `plugins/model-providers/nous/` | 出所を示すタグ、「無効なときは推論を送らない」 |
 | `plugins/model-providers/custom/` | Ollama の `num_ctx` と `think: false` の癖 |
@@ -554,7 +579,7 @@ register_provider(ProviderProfile(name="myprovider", api_mode="mydialect", ...))
 |---|---|---|
 | `api_key` | 1 つの環境変数が固定の API キーを持ちます | ほとんどのプロバイダー |
 | `oauth_device_code` | デバイスコードによる OAuth の流れです | Nous Portal。ツリー外のプラグインは `auth_handler` 経由 |
-| `oauth_external` | 利用者は別の場所でサインインし、トークンが `auth.json` に入ります | Anthropic OAuth、MiniMax OAuth、Qwen Portal、Nous Portal |
+| `oauth_external` | 利用者は別の場所でサインインし、トークンが `auth.json` に入ります | Anthropic OAuth、MiniMax OAuth、Nous Portal。Qwen Portal（従来の方式です。以前のバージョンの Qwen CLI が作った `~/.qwen/oauth_creds.json` を読みます） |
 | *プラグインが定義した値* | それ以外の値です。ログインと更新はプロバイダー自身が持ちます（`auth_handler`、`refresh_credential`、後述の資格情報のフック）。認証の登録簿の行が異なる場合は、`registry_auth_type` でその行を指定します | たとえば [`github-copilot` の labs プラグイン](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot)の `copilot` |
 | `aws_sdk` | AWS SDK の資格情報の連鎖（IAM ロール、プロファイル、環境変数） | `bedrock` プラグインのみ |
 | `external_process` | エージェントが起動するサブプロセスが認証を担います（[外部プロセスのプロバイダー](#external-process-acp-providers)を参照） | ツリー外の ACP プラグイン（たとえば `github-copilot` の labs プラグインの `copilot-acp`） |

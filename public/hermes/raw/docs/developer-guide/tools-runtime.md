@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールの実行基盤"
 description: "ツールの登録簿、ツールセット、振り分け、ターミナル環境の動き"
 upstream_path: developer-guide/tools-runtime.md
-upstream_blob: 54da8906603bd0904cd2d087bfe00e0439833808
+upstream_blob: d07e7a47caaef2abc3a5c6d5447b3e1ce683238a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime
 ---
@@ -15,16 +15,17 @@ Hermes のツールは自分自身を登録する関数で、ツールセット�
 主なファイル:
 
 - `tools/registry.py`
-- `model_tools.py`
-- `toolsets.py`
+- `tools/schemas.py`
+- `tools/calls.py`
+- `tools/toolsets.py`
 - `tools/terminal_tool.py`
-- `tools/environments/*`
+- `terminal_backends/*`
 
 ## ツールの登録のしかた {#tool-registration-model}
 
 各ツールのモジュールは、読み込まれた時点で `registry.register(...)` を呼びます。
 
-ツールのモジュールを読み込んで見つけ出し、モデルに渡すスキーマの一覧を組み立てるのは `model_tools.py` の役目です。
+ツールのモジュールを読み込んで見つけ出し、モデルに渡すスキーマの一覧を組み立てるのは `tools/schemas.py` の役目です。ツールの呼び出しを 1 回分実行するのは `tools/calls.py` です。
 
 ### `registry.register()` の動き {#how-registryregister-works}
 
@@ -50,26 +51,24 @@ registry.register(
 
 ### 探索: `discover_builtin_tools()` {#discovery-discoverbuiltintools}
 
-`model_tools.py` が読み込まれると、`tools/registry.py` の `discover_builtin_tools()` が呼ばれます。この関数は `tools/*.py` のファイルを AST 解析で走査し、最上位に `registry.register()` の呼び出しがあるモジュールを見つけて読み込みます。
+`tools/schemas.py` が読み込まれると、`tools/registry.py` の `discover_builtin_tools()` が呼ばれます。この関数は、組み込みツールのモジュールを並べた一覧 `_TOOL_MODULES` に名前のあるモジュールを、順番にすべて読み込みます。
 
 ```python
 # tools/registry.py (simplified)
-def discover_builtin_tools(tools_dir=None):
-    tools_path = Path(tools_dir) if tools_dir else Path(__file__).parent
-    for path in sorted(tools_path.glob("*.py")):
-        if path.name in {"__init__.py", "registry.py", "mcp_tool.py"}:
-            continue
-        if _module_registers_tools(path):  # AST check for top-level registry.register()
-            importlib.import_module(f"tools.{path.stem}")
+_TOOL_MODULES = ("tools.browser_cdp_tool", "tools.clarify_tool", ...)
+
+def discover_builtin_tools():
+    for name in _TOOL_MODULES:
+        importlib.import_module(name)
 ```
 
-この自動探索のおかげで、新しいツールのファイルは何もしなくても拾われます。手で一覧を保守する必要はありません。AST の判定は最上位の `registry.register()` だけを対象にする（関数の中の呼び出しは見ない）ので、`tools/` にある補助モジュールが読み込まれることはありません。
+起動時にファイルを走査することはありません。`just check` に含まれる `scripts/check_tool_discovery.py` が `tools/` の下で管理されているファイルをすべて解析し、最上位で `registry.register()` を呼ぶモジュールが一覧に漏れている場合や、一覧にあるモジュールが何も登録しない場合に失敗します。`tools/` にある補助モジュールは一覧に載っておらず、読み込まれることもありません。
 
 読み込みのたびに、そのモジュールの `registry.register()` が実行されます。任意扱いのツールで起きたエラー（画像生成に必要な `fal_client` が無い場合など）は捕まえてログに残すだけで、ほかのツールの読み込みは止まりません。
 
 中心となるツールの探索が終わると、MCP のツールとプラグインのツールも探されます。
 
-1. **MCP のツール** — `tools.mcp_tool_discovery.discover_mcp_tools()`（窓口の `tools.mcp_tool` から再公開）が MCP サーバーの設定を読み、外部サーバーのツールを登録します。
+1. **MCP のツール** — `tools.mcp.discovery.discover_mcp_tools()`（窓口の `tools.mcp.client` から再公開）が MCP サーバーの設定を読み、外部サーバーのツールを登録します。
 2. **プラグインのツール** — `hermes_cli.plugins.discover_plugins()` が利用者・プロジェクト・pip のプラグインを読み込み、その中にツールを登録するものがあれば加わります。
 
 ## ツールが使えるかの判定（`check_fn`） {#tool-availability-checking-checkfn}
@@ -109,7 +108,7 @@ if entry.check_fn:
 
 ### `get_tool_definitions()` による絞り込み {#how-gettooldefinitions-filters-tools}
 
-入口となるのは `model_tools.get_tool_definitions(enabled_toolsets, disabled_toolsets, quiet_mode)` です。
+入口となるのは `tools.schemas.get_tool_definitions(enabled_toolsets, disabled_toolsets, quiet_mode)` です。
 
 1. **`enabled_toolsets` が渡された場合** — そのツールセットのツールだけが対象になります。各ツールセット名は `resolve_toolset()` で解決され、複合のツールセットは個々のツール名に展開されます。
 
@@ -138,7 +137,7 @@ Model response with tool_call
     ↓
 agent loop (`agent/conversation_loop.py`, via `run_agent.py`'s `AIAgent` facade)
     ↓
-model_tools.handle_function_call(name, args, task_id, user_task)
+tools.calls.handle_function_call(name, args, task_id, user_task)
     ↓
 [Agent-loop tools?] → handled directly by agent loop (todo, memory, session_search, delegate_task)
     ↓
@@ -148,7 +147,7 @@ registry.dispatch(name, args, **kwargs)
     ↓
 Look up ToolEntry by name
     ↓
-[Async handler?] → bridge via _run_async()
+[Async handler?] → bridge via run_async()
 [Sync handler?]  → call directly
     ↓
 Return result string (or JSON error)
@@ -179,7 +178,7 @@ Return result string (or JSON error)
 
 ### 非同期のつなぎ {#async-bridging}
 
-ツールのハンドラが非同期の場合、`_run_async()` が同期の振り分け経路へつなぎます。
+ツールのハンドラが非同期の場合、`run_async()` が同期の振り分け経路へつなぎます。
 
 - **CLI の経路（動いているループが無い）** — 常設のイベントループを使い、キャッシュした非同期クライアントを生かしておきます
 - **ゲートウェイの経路（ループが動いている）** — 使い捨てのスレッドを立てて `asyncio.run()` を実行します
@@ -187,7 +186,7 @@ Return result string (or JSON error)
 
 ## DANGEROUS_PATTERNS による承認の流れ {#the-dangerouspatterns-approval-flow}
 
-ターミナルのツールには、`tools/approval.py` で定義された危険なコマンドの承認の仕組みが組み込まれています。
+ターミナルのツールには、`approval/gate.py` で定義された危険なコマンドの承認の仕組みが組み込まれています。
 
 1. **パターンの定義** — `DANGEROUS_PATTERNS` は `(regex, description)` の組の一覧で、壊す方向の操作を網羅します。
    - 再帰的な削除（`rm -rf`）
@@ -228,9 +227,9 @@ Return result string (or JSON error)
 - PTY モード
 - 危険なコマンドの承認コールバック
 
-`tools/process_registry_checkpoint.py` は、動作中プロセスのチェックポイントと、
+`terminal_backends/process_registry_checkpoint.py` は、動作中プロセスのチェックポイントと、
 PID を取り違えないプロセスの引き取りを受け持ちます。終了したプロセスの出力は別扱いで、
-`tools/process_registry_results.py` がプロファイルの `logs/process-results/` の下に、
+`terminal_backends/process_registry_results.py` がプロファイルの `logs/process-results/` の下に、
 1 プロセスにつき 1 通の受領記録を、秘匿処理をかけたうえで一括で書き込みます。
 共有の PID チェックポイントを書き換えて別の親の結果を上書きすることはできません。
 レジストリは完了イベントを解放する前に受領記録を保存し、一度きりの待ち受けはそのイベントを待ちます。

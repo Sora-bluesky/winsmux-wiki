@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: cf20d043143aaf0112aebe744e14d2cede0b6dec
+upstream_blob: 9498339dabb7c35123cb500c264619a126e3249e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -104,10 +104,10 @@ Hermes は `plugin.json`、Agent Skills のフロントマター、固定され�
 }
 ```
 
-サーバー名は `mcp.json` のエントリと一致している必要があります。`untrusted` にすると、そのサーバーへのツール呼び出しのうち `readOnlyHint: true` の注記がないものはすべて、先に利用者に確認を求めます（ツールごとに Once、Session、Always のいずれかで答えます）。
+サーバー名は `mcp.json` のエントリと一致している必要があります。`untrusted` にすると、そのサーバーへのツール呼び出しはすべて、先に利用者に確認を求めます（ツールごとに Once、Session、Always のいずれかで答えます）。untrusted のサーバーでは、サーバー側が宣言した `readOnlyHint: true` の注記は信頼されません。
 答えられる人がいない場面（cron や無人での実行）では、安全側に倒して失敗します。
 指定できる値はほかに既定の `full` だけなので、パッケージは権限を狭めることはできても、広げることはできません。
-同じ名前のサーバーが `config.yaml` にあると、trust を含めてパッケージ側のエントリを置き換えます。ただし、パッケージが宣言した費用と支出上限（後述）は、そのエントリが自分で設定しない限り引き継がれます。この拡張は、ほかのハーネスでは無視されます。
+同じ名前のサーバーが `config.yaml` にある場合（`hermes mcp add` や OAuth のサインインが書き込むエントリなど）、パッケージのコマンドや URL は置き換えられますが、`untrusted` の指定と、宣言された費用と支出上限（後述）は引き継がれます。権限が広がるのは、そのエントリに `trust: full` を明示したときだけです。この拡張は、ほかのハーネスでは無視されます。
 `trust` は、同じサーバーエントリの中で `app`、`requires`、`liveness` と並べて書けます（[アプリケーションの宣言](/hermes/docs/developer-guide/plugins/application-declarations/) を参照）。
 
 ツールがお金やクレジットを消費するサーバーは、呼び出し1回ごとの費用と、チャットごとの予算を宣言できます。
@@ -141,7 +141,7 @@ Hermes は `plugin.json`、Agent Skills のフロントマター、固定され�
 `tool_costs`、`spend_limit`、`cost_unit` キーに対応します（
 [ツールの費用と支出上限](/hermes/docs/user-guide/features/mcp/#tool-costs-and-spend-limits) を参照）。
 費用はサーバーについての事実なので、利用者が同じ名前で書いた
-`config.yaml` のエントリ（利用者が trust を広げるときに使うもの）があっても、そのエントリがそのキーを自分で設定しない限り残ります。利用者の `spend_limit` は優先され、`0` にすれば上限を外せます。
+`config.yaml` のエントリがあっても、そのエントリがそのキーを自分で設定しない限り残ります。利用者の `spend_limit` は優先され、`0` にすれば上限を外せます。
 
 長時間動くサーバーは、Hermes 専用のツール呼び出しの `timeout`（秒）を `plugin.json` で宣言することもできます。ほかのサーバーの既定値は変わりません。
 
@@ -278,7 +278,75 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 | `hermes_state_common.TITLE_SOURCE_DERIVED`, `TITLE_SOURCE_LLM` | `sessions.title_source` に保存される値 |
 | `hermes_state_wal`（モジュール全体。例: `apply_wal_with_fallback`） | `sqlite_support` |
 
-これらは `hermes_state` と同じ期間に従います。v0.26 までサポートされ、削除されるのは早くても v0.27.0 です。移動したほかの名前は引き継がれません。プラグインは、いまのうちに `session_rules.turns` と `sqlite_support` から import するようにしてください。
+これらは `hermes_state` と同じ期間に従います。v0.26 までサポートされ、削除されるのは早くても v0.27.0 です。プラグインは、いまのうちに `session_rules.turns` と `sqlite_support` から import するようにしてください。
+
+#### ピン留めされたカタログのプラグインのために残している移動済みモジュール {#moved-modules-kept-for-pinned-catalog-plugins}
+
+いくつかの内部モジュールは、その処理を受け持つパッケージへ移されました。ピン留めされたカタログのプラグインはそれらを以前のモジュール名で import するため、下の以前の名前はどれも引き続き import でき、新しい名前と同じモジュールオブジェクトを返します。
+
+| 以前のモジュール | 現在のモジュール |
+|---|---|
+| `tools.ansi_strip` | `utils.text` |
+| `tools.approval_detection` | `approval.detection.patterns` |
+| `tools.approval_floors` | `approval.floors` |
+| `tools.approval_prompt` | `approval.prompt` |
+| `tools.approval_smart` | `approval.smart` |
+| `tools.async_delegation` | `agent.subagents.background` |
+| `tools.bot_desktop` とそのサブモジュール | `bots.desktop` |
+| `tools.bot_live_delivery` | `bots.live_delivery` |
+| `tools.browser_session_cdp` | `browser.session_cdp` |
+| `tools.browser_session_lifecycle` | `browser.session_lifecycle` |
+| `tools.delegate_tool` | `agent.subagents.spawn` |
+| `tools.delegate_tool_config` | `agent.subagents.config` |
+| `tools.delegate_tool_registry` | `agent.subagents.registry` |
+| `tools.delegation_live_log` | `agent.subagents.live_log` |
+| `tools.credential_files` | `terminal_backends.credential_files` |
+| `tools.env_passthrough` | `terminal_backends.env_passthrough` |
+| `tools.environments.base_output` | `terminal_backends.environment_output` |
+| `tools.environments.file_sync` | `terminal_backends.file_sync` |
+| `tools.environments.local` | `terminal_backends.local` |
+| `tools.environments.local_env_policy` | `terminal_backends.local_env_policy` |
+| `tools.environments.path_utils` | `terminal_backends.path_utils` |
+| `tools.environments.remote_common` | `terminal_backends.remote_common` |
+| `tools.file_tools_paths` | `terminal_backends.workspace_paths` |
+| `tools.hook_output_spill` | `agent.hook_output_spill` |
+| `tools.interrupt` | `tools.context` |
+| `tools.mcp_oauth_manager` | `tools.mcp.auth.coordinator` |
+| `tools.mcp_tool` | `tools.mcp.client` |
+| `tools.mcp_tool_common` | `tools.mcp.common` |
+| `tools.mcp_tool_config` | `tools.mcp.config` |
+| `tools.mcp_tool_handlers` | `tools.mcp.handlers` |
+| `tools.mcp_tool_schema` | `tools.mcp.schema` |
+| `tools.mcp_tool_scope` | `tools.mcp.scope` |
+| `tools.path_security` | `utils.path_safety` |
+| `tools.process_registry` | `terminal_backends.process_registry` |
+| `tools.process_registry_awaiting` | `agent.completion_notices.awaiting` |
+| `tools.send_message_targets` | `gateway.outbound.targets` |
+| `tools.send_message_tool` | `gateway.outbound.send` |
+| `tools.terminal_scope` | `terminal_backends.terminal_scope` |
+| `tools.terminal_tool_lifecycle` | `terminal_backends.lifecycle` |
+| `tools.thread_context` | `tools.context` |
+| `tools.threat_patterns` | `approval.threat_patterns` |
+| `tools.tool_search` | `tools.deferral` |
+| `tools.tool_search_validation` | `tools.deferral` |
+| `tools.transcription_cloud` | `speech.transcription.cloud` |
+| `tools.transcription_tools` | `speech.transcription.transcriber` |
+| `tools.tts_text_normalize` | `speech.synthesis.text_normalize` |
+| `tools.tts_tool_providers` | `speech.synthesis.providers` |
+| `tools.voice_live` | `speech.voice.live` |
+| `tools.voice_mode` | `speech.voice.mode` |
+| `tools.voice_mode_transcript` | `speech.voice_mode_transcript` |
+| `toolsets` | `tools.toolsets` |
+
+いくつかの名前は、残っているモジュールから別の場所へ移されました。ピン留めされたカタログのプラグインはそれらを以前のモジュールから import するため、そのモジュールからは引き続きそれらの名前を取り出せます。
+
+| 名前 | 以前のモジュール | 現在のモジュール |
+|---|---|---|
+| `_platform_default_toolset` | `hermes_cli.tools_config` | `tools.toolsets` |
+| `get_tool_definitions` | `model_tools` | `tools.schemas` |
+| `handle_function_call` | `model_tools` | `tools.calls` |
+
+これらのモジュールは、どちらの名前でも内部向けのものです。どちらも公開プラグイン API には載っておらず、中にある名前はどのリリースでも変わる可能性があります。以前のモジュール名と名前の書き方も同じ期間に従います。v0.26 までサポートされ、削除されるのは早くても v0.27.0 です。移動したほかの名前は引き継がれません。
 
 #### ピン留めされたカタログのプラグインを壊すコアの PR {#core-prs-that-break-a-pinned-catalog-plugin}
 
@@ -347,7 +415,7 @@ provides_hooks:
 
 `register()` が登録するツールは、すべて `provides_tools` に並べてください。このフィールドは、利用者が入れたプラグインのツールを読み込むかどうかを**決めません**。プラグインを有効にすれば、宣言の有無にかかわらず `register()` が登録したものはすべて使えます。このフィールドが実際に効くのは次の場面です。
 
-- **`hermes plugins validate`**: 登録されたツールが一覧と一致しないと「declared tools」の検査が失敗し、カタログへの受け入れが止まります。
+- **`hermes plugins validate`**: 登録されたツールが一覧と一致しないと「declared tools」の検査が失敗し、カタログへの受け入れが止まります。「built-in tool collisions」の検査は、コアがすでに提供している名前を宣言または登録すると失敗します。例外は1つだけです。コアがまだ同梱しているプラットフォームと同じ名前の `kind: platform` プラグインは、そのコア上で登録しない限り、そのプラットフォーム自身のツール（その `hermes-<platform>` ツールセットにある追加分で、共有のコアツールは含みません）を宣言できます。これにより、1つのマニフェストで、そのプラットフォームを同梱するコア（プラグインは身を引きます）にも、同梱しなくなったコアにも対応できます。
 - **カタログの表示**: カタログやダッシュボード / Desktop の Plugins ページに出る「N tools」の表示と、ツール名での検索に使われます。
 - **ダッシュボードの認証の案内**: 「needs auth」の表示と `hermes auth <name>` コマンドの案内には、宣言したツールの利用可否チェックだけが使われます。
 - **同梱の `kind: platform` プラグインのみ**: アダプターの読み込みを後回しにしたまま、CLI/TUI のセッションで `tools.py` を読み込むかどうかを、このフィールドが切り替えます。[外向きのクライアントツール](/hermes/docs/developer-guide/adding-platform-adapters/#outbound-client-tools-provides_tools)を参照してください。
@@ -489,6 +557,19 @@ oauth:
     authorize_params: {access_type: offline, prompt: consent}  # Google issues a refresh token only with these
 ```
 
+Google より厳しい認可サーバー向けに、省略可能なフィールドが2つあります。
+
+- `redirect_port`（1024–65535）と `redirect_path`（既定は `/callback`）は、ループバックのリダイレクト先を
+  `http://127.0.0.1:<port><path>` に固定します。アプリの設定に登録したとおりのリダイレクト URI しか
+  受け付けない IdP（Linear、QuickBooks）向けです。`redirect_port` を省くと、サインインのたびに OS が空いているポートを選びます。
+- `redirect_host: localhost` は、リダイレクト URI に `127.0.0.1` ではなく `http://localhost:<port><path>` を
+  書き込みます。リダイレクト URI に IP アドレスを使えない IdP（QuickBooks）向けです。待ち受けは引き続き `127.0.0.1` だけです。
+  QuickBooks が `localhost` へのリダイレクトを受け付けるのは開発用（サンドボックス）のキーだけです。
+  本番用のキーには公開された HTTPS のリダイレクトが必要で、ループバックでのサインインではそれを用意できません。
+- `scope_separator: ","` は、スコープをスペースではなくカンマでつなぎます。認可エンドポイントが
+  `scope=read,write` の形を求める IdP（Linear）向けです。許可されたスコープは、
+  IdP がどちらの区切りで返しても読み取れます。
+
 ユーザーはターミナルから `hermes auth add gemini-voice:google`（プラグインのキー、コロン、エントリの `id`）を実行して、一度だけサインインします。これはモデルプロバイダー用のヘルパーが行うのと同じ PKCE ログインで、`127.0.0.1` へのループバックのリダイレクトを使い、Hermes がリモートのホストで動いているときは SSH トンネルのヒントを出します。IdP が許可したスコープが宣言より少なければ、何も保存されません。`hermes auth status|refresh|logout
 gemini-voice:google` で、許可の表示・更新・削除ができます。許可は有効なプロファイルの `auth.json` に保存されます。Hermes は使うときに残り時間が2分を切っていれば更新し、ゲートウェイや cron の下でサインインを始めることはありません。
 
@@ -559,13 +640,13 @@ def create_document(title: str) -> dict:
 | `python_dependencies` | list of str | 宣言した Python の要件（例: `"requests>=2.0,<3"`）。インストール時には同意を求める。有効化すると、既存の core・追加パッケージ・有効なプラグインの和集合とあわせて、候補を PM に受け入れる。準備が成功すると、環境と設定がトランザクションとして反映される。失敗したときは、以前の選択と有効なプラグインの集合がそのまま残る。同意しなかった場合、インストールしたプラグインは無効のままになる。上限を固定すること。 |
 | `python_runtime` | str | `external` — プラグインが自身のインタプリタ/venv を管理する（サイドカーパターン）。Hermes は何もインストールせず、既存の `pyproject.toml` にも触れない。 |
 | `config_schema` | mapping | `plugins.entries.<id>.settings` 以下のキーを記述する JSON-schema 風の説明: `api_url: {type: str, default: "", description: "...", required: false}`。読み込み時に検証され、不一致はキー名と期待する型を示す実用的な警告としてログに出る — 読み込みエラーにはならない。型は `str`、`int`、`float`、`bool`、`list`、`dict`（と JSON-schema の別名）、`secret`。Desktop の Plugins タブの設定フォームも駆動する — [Desktop の設定フォーム](#settings-form-in-the-desktop) を参照。 |
-| `config_keys` | list | プラグインのコードが読み取る、Hermes 自身の設定セクション内のドット区切りのパス（例: `memory.retaindb`）。各パスはそのパス自体と、その下にあるすべてのキーを対象にします。そのため `hermes config get/set` は、そのキーに「not a recognized config key」という警告を出さずに、正しいキーとして扱います。ただし、そうなるのはプラグインがアクティブなとき（有効化されているか、`memory.provider` で選ばれているとき）だけです。パスは少なくとも2階層の深さが必要です。また、Hermes がすでに定義しているパスは無視されるので、この宣言のせいでセクション内のほかの場所のタイプミスが見逃されることはありません。自分のプラグインだけで使う設定は `config_schema` に書いてください。この項目は、プラグインが読み取るコアのセクションに限って使います。ポータブルな `plugin.json` パッケージでは、`extensions."com.nousresearch.hermes".config_keys` の下に書きます。 |
+| `config_keys` | list | プラグインのコードが読み取る、Hermes 自身の設定セクション内のドット区切りのパス（例: `memory.mem0`）。各パスはそのパス自体と、その下にあるすべてのキーを対象にします。そのため `hermes config get/set` は、そのキーに「not a recognized config key」という警告を出さずに、正しいキーとして扱います。ただし、そうなるのはプラグインがアクティブなとき（有効化されているか、`memory.provider` で選ばれているとき）だけです。パスは少なくとも2階層の深さが必要です。また、Hermes がすでに定義しているパスは無視されるので、この宣言のせいでセクション内のほかの場所のタイプミスが見逃されることはありません。自分のプラグインだけで使う設定は `config_schema` に書いてください。この項目は、プラグインが読み取るコアのセクションに限って使います。ポータブルな `plugin.json` パッケージでは、`extensions."com.nousresearch.hermes".config_keys` の下に書きます。 |
 | `license` | str | SPDX 形式のライセンス id（例: `MIT`）。 |
 | `homepage` | str | プロジェクトの URL。 |
 | `tags` | list of str | 自由形式の発見用タグ（例: `[gateway, telegram]`）。 |
 | `provides_locales` | list | 言語パックの宣言です。id（`- pl`）か `{id, endonym, rtl}` の対応を並べると、ローダーがその `locales/<id>[.tui\|.desktop].yaml` を自動で登録します。[言語パックを同梱する](#ship-a-language-pack) を参照してください。 |
 | `requires_auth` | list of str | プラグインが Hermes を通して使う、サインイン先のプロバイダー（現在は `openai-codex`）。`credentialed_provider_request` に必要です。インストール時と `hermes plugins show` に表示されます。[ユーザーの Codex サインインを使う](#use-the-users-codex-sign-in-core-made-requests) を参照してください。 |
-| `oauth` | list of mappings | プラグインが Hermes を通して使う OAuth クライアント。`id`、`authorize_url`、`token_url`、`scopes`、`client_id_env`、省略可能な `client_secret_env`、`hosts`、省略可能な `authorize_params` を持ちます。`hermes auth add <plugin>:<id>` でサインインし、`credentialed_provider_request` を通して使います。[自前の OAuth クライアントを使う](#use-your-own-oauth-client-google-and-other-apis) を参照してください。 |
+| `oauth` | list of mappings | プラグインが Hermes を通して使う OAuth クライアント。`id`、`authorize_url`、`token_url`、`scopes`、`client_id_env`、省略可能な `client_secret_env`、`hosts`、省略可能な `authorize_params`、`scope_separator`、`redirect_port`、`redirect_path`、`redirect_host` を持ちます。`hermes auth add <plugin>:<id>` でサインインし、`credentialed_provider_request` を通して使います。[自前の OAuth クライアントを使う](#use-your-own-oauth-client-google-and-other-apis) を参照してください。 |
 
 ```yaml
 # plugin.yaml — manifest v2 example
@@ -850,7 +931,7 @@ def register(ctx):
 
 **`register()` が行うこと:**
 - 起動時に必ず1回だけ呼ばれます
-- `ctx.register_tool()` はあなたのツールをレジストリに置きます — モデルはすぐにそれを認識します
+- `ctx.register_tool()` はあなたのツールをレジストリに置きます — モデルはすぐにそれを認識します。プラグインのツールセットは、利用者が `hermes tools` で選択を保存するまで、すべてのプラットフォームで有効です。一部のプラットフォームでしか動かないツールには `default_platforms=("feishu",)` を渡してください。そうすると、そのツールセットは既定でそのプラットフォームでは有効、ほかでは無効になります（ほかのプラットフォームで利用者が有効にした場合は、有効のまま残ります）。既定値はツールセットごとに決まります。対象が絞られるのは、その中のすべてのツールが `default_platforms` を指定しているとき（対象はそれらの和集合）だけで、指定のないツールが1つでもあれば、そのツールセットはどこでも有効のままです
 - `ctx.register_hook()` はライフサイクルイベントを購読します
 - `ctx.register_cli_command()` は CLI サブコマンド（例: `hermes my-plugin <subcommand>`）を登録します
 - `ctx.register_command()` はセッション内のスラッシュコマンド（例: CLI / ゲートウェイのチャット内で `/myplugin <args>`）を登録します — 下の [スラッシュコマンドを登録する](#register-slash-commands) を参照してください
@@ -903,6 +984,25 @@ def register(ctx):
 state はプロファイルスコープで、アトミックに置き換えられ、複数の書き手に対して安全で、プラグインごとに 10 MiB に制限されます。ポータブルパッケージは、`PLUGIN_DATA` として同じディレクトリを共有します。ネイティブプラグインは、衝突耐性のある Windows 安全な名前空間を受け取ります。既存の state が壊れている場合は、それが報告され、保持されます。
 
 設定と state は所有者が異なります: 設定は `config.yaml` にあるユーザーに見える振る舞いであり、state は `<HERMES_HOME>/plugin-data/` にあるプラグイン所有のランタイムデータです。どちらの API も、他プラグインの名前空間を公開しません。
+
+### プロセス内で使う有効期限の締め切り {#process-local-expiry-deadlines}
+
+コンピューターがスリープしている間にも期限切れにする必要がある、一時的なトークンやキャッシュの有効期間には、
+`hermes_time.deadline_clock()` を使ってください。この時計は、Linux、macOS、Windows のシステムのサスペンド中も
+進みます。対応するネイティブの時計がない環境では、Python の単調時計（monotonic clock）を使います。
+たとえば次のようにします。
+
+```python
+from hermes_time import deadline_clock
+
+expires_at = deadline_clock() + ttl_seconds
+# On later cache reads:
+expired = deadline_clock() >= expires_at
+```
+
+それぞれの締め切りは、作るときも確かめるときも、この同じ時計を使ってください。起点（エポック）は決まっていません。
+これらの値を `ctx.state` に保存したり、`time.time()` や `time.monotonic()` と比べたりしないでください。
+実行時間の計測やウォッチドッグに使う既存の時計は、それぞれ従来どおりの意味のまま動きます。
 
 ### Desktop の設定フォーム {#settings-form-in-the-desktop}
 
@@ -1209,6 +1309,17 @@ def wait_before_retry(response, fallback=5.0):
     time.sleep(fallback if seconds is None else seconds)
 ```
 
+### Hermes と同じキーでメインエンドポイントの呼び出しの料金を求める {#price-a-main-endpoint-call-with-the-key-hermes-uses}
+
+Hermes は、カスタムの OpenAI 互換エンドポイント上のモデルの料金を、そのエンドポイントの `/models` 一覧から求めます。キーが必要なエンドポイント（LiteLLM や、`--api-key` を付けた vLLM）は、そのキーがないとこの一覧を返しません。observability のエクスポーターのように呼び出しの料金を自分で計算するプラグインは、`agent.aux_accounting.main_endpoint_pricing_key(base_url)` から、Hermes 自身の料金計算が送るのと同じキーを受け取れます。キーが返るのは `base_url` が設定済みのメインエンドポイント（`model.base_url`）のときだけなので、保存されたキーがほかのホストへ送られることはありません。認証情報のソース（`key_cmd`）がそのエンドポイントを受け持っているときや、設定を読めないときは `None` を返すので、その場合はキーなしで料金を求めてください。この関数はリクエストごとに呼んでください。そのとき応答しているプロファイルの設定を読むためです。
+
+```python
+from agent.aux_accounting import main_endpoint_pricing_key
+
+def pricing_key(base_url):
+    return main_endpoint_pricing_key(base_url) or ""
+```
+
 ### Hermes の User-Agent ヘッダーを送る {#send-the-hermes-user-agent-header}
 
 `hermes_cli.version_info.hermes_user_agent(product)` は、プラグインが送るリクエストの `User-Agent` ヘッダーに使う `<product>/<Hermes version>`（たとえば `Hermes-Agent/0.23.1`）を返します。引数には、相手のサービスがあなたの連携を識別するのに使っている製品名を渡します。既定値は `hermes-cli` です。モジュールの読み込み時ではなく、リクエストを組み立てる場所で呼んでください。ソースのチェックアウトから動かしている場合は、バージョンを git から読み取るためです。
@@ -1218,6 +1329,20 @@ from hermes_cli.version_info import hermes_user_agent
 
 def request_headers(api_key):
     return {"Authorization": f"Bearer {api_key}", "User-Agent": hermes_user_agent("Hermes-Agent")}
+```
+
+### Hermes が解決した認証情報で xAI を呼ぶ {#call-xai-with-the-credentials-hermes-resolves}
+
+`hermes_cli.auth_xai.resolve_xai_http_credentials()` は、xAI への直接の HTTP 呼び出しに使う `{"provider", "api_key", "base_url"}` を返します。サインイン済みの xAI の OAuth アカウントを優先し、なければ `XAI_API_KEY` を使います。どちらもプロファイルのシークレットの範囲を通して読み取ります。`HERMES_XAI_BASE_URL` / `XAI_BASE_URL` が設定されていれば、`base_url` はそれに従います。ベアラートークンは、その URL にだけ送ってください。API キーで課金されるエンドポイントには `prefer_api_key=True` を渡します。401 が返ったあとは `force_refresh=True, api_key_hint=<rejected bearer>` を渡すと、そのベアラーを発行したアカウントが更新されます。この関数は認証ストアをロックしたり、ネットワーク越しにトークンを更新したりすることがあるため、`is_available()` では代わりに `has_xai_credentials()` を使います。これはキーと保存済みのトークンを確かめるだけで、`auth.json` を読む以外の I/O は行いません。
+
+```python
+from hermes_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
+
+def is_available():
+    return has_xai_credentials()
+
+def bearer():
+    return resolve_xai_http_credentials().get("api_key", "")
 ```
 
 ### 言語パックを同梱する {#ship-a-language-pack}
@@ -1541,13 +1666,13 @@ kanban のライフサイクルフックは、board の DB 変更がコミット
 | `on_session_delete` | `session_retention.py` `emit_session_deleted` |
 | `on_session_open` | `gateway/session_open.py` `_Open._deliver` |
 | `on_skill_lifecycle` | `tools/skill_usage.py` `_emit_skill_lifecycle` |
-| `subagent_start` | `tools/delegate_tool.py` `_build_child_agent` |
-| `subagent_stop` | `tools/delegate_tool_results.py` `_fire_subagent_stop_hooks` |
+| `subagent_start` | `agent/subagents/spawn.py` `_build_child_agent` |
+| `subagent_stop` | `agent/subagents/results.py` `_fire_subagent_stop_hooks` |
 | `pre_gateway_dispatch` | `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_pre_gateway_dispatch_hook`。webhook とリレーからの受信では `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `post_gateway_admission` | `gateway/run_inbound_consumer.py` `run_post_admission_hook`、`gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `agent_loop_stopped` | `gateway/run_agent_cache.py` `GatewayAgentCacheMixin._interrupt_and_clear_session`、`tui_gateway/session_lifecycle.py` `_interrupt_session_turn` |
-| `pre_approval_request` / `post_approval_response` | `tools/approval_context.py` `_fire_approval_hook`。呼び出し元は `tools/approval.py`、`tools/approval_prompt.py`、`tools/approval_gateway_wait.py`、`tools/approval_smart.py`、`tools/file_tools_write_guards.py` |
-| `on_human_input_request` / `on_human_input_resolved` | `tools/human_input_hooks.py` `human_input_request` |
+| `pre_approval_request` / `post_approval_response` | `approval/context.py` `_fire_approval_hook`。呼び出し元は `approval/gate.py`、`approval/prompt.py`、`approval/gateway_wait.py`、`approval/smart.py`、`tools/file_tools_write_guards.py` |
+| `on_human_input_request` / `on_human_input_resolved` | `approval/human_input_hooks.py` `human_input_request` |
 | `on_session_prompt` / `on_session_prompt_settled` | `gateway/session_prompt_hooks.py`。呼び出し元は `gateway/session_authority.py` `SessionAuthority.register_approval` / `register_clarify`、`gateway/session_pending_controls.py`（プロンプトが `PendingControls.pending` から外れるとき）、`gateway/session_server_requests.py` `_ask` |
 | `on_room_member_activity` | `tui_gateway/hosted_room_member_activity.py` `emit_room_member_activity` |
 | `pre_transcription` | `tools/transcription_command.py` `_apply_pre_transcription_hook` |
@@ -1805,13 +1930,14 @@ def register(ctx):
 
 登録すると、ユーザーはどのセッションでも `/mystatus` と入力できます。このコマンドは自動補完、`/help` の出力、Telegram のボットメニューに表示されます。
 
-**シグネチャ:** `ctx.register_command(name: str, handler: Callable, description: str = "", args_hint: str = "")`
+**シグネチャ:** `ctx.register_command(name: str, handler: Callable, description: str = "", args_hint: str = "", argument_mode: str | None = None, busy_policy: str | None = None)`
 
 | パラメータ | 型 | 説明 |
 |-----------|------|-------------|
 | `name` | `str` | 先頭のスラッシュを除いたコマンド名（例: `"lcm"`、`"mystatus"`） |
 | `handler` | `Callable[[str], str \| None]` | 生の引数文字列と、ハンドラーが宣言した呼び出し元セッションのキーワード（下記参照）で呼ばれる。`async` でもよい。 |
 | `description` | `str` | `/help`、自動補完、Telegram のボットメニューに表示される |
+| `busy_policy` | `str \| None` | `"dispatch"` を指定すると、組み込みの `/btw` と同じように、セッションのターンがまだ実行中でもコマンドを実行します。既定では、従来の CLI はターンが終わるまでプラグインのコマンドを保留し、メッセージングのチャットでは追加のメッセージと同じように扱います。TUI と Desktop は、もともとすべてのプラグインコマンドをすぐに実行します。これを選んだハンドラーは、すぐに処理を返し、実行中のターンには手を出さないでください（[セッションのフォーク](/hermes/docs/developer-guide/plugin-llm-access/#from-a-slash-command)を始める、状態を投稿する、など）。従来の CLI とメッセージングのチャットでは、同じ名前の `quick_commands` エントリがあると、ターンの合間と同じようにターンの途中でもその名前を受け持ち、ターンが終わるのを待ちます。 |
 
 **`register_cli_command()` との主な違い:**
 
@@ -1832,6 +1958,7 @@ def register(ctx):
 | `session_key` | 呼び出し元チャットのルーティングキーです。 |
 | `platform` | コマンドがどこから来たかです。`telegram`、`discord`、…、`local`（ゲートウェイが持つ CLI / Desktop のセッション）、`cli`、`tui`、`desktop`。 |
 | `source` | ゲートウェイがコマンドをディスパッチしたときは、アダプターから得た `gateway.session.SessionSource`（`user_id`、`chat_id`、`chat_type`、`thread_id` など）です。それ以外は `None` です。 |
+| `side_question_token` | [`ctx.side_question` / `ctx.fork_session`](/hermes/docs/developer-guide/plugin-llm-access/#from-a-slash-command) で使う、呼び出し元セッションの稼働中のエージェントを借りるための権利です。使えないとき（稼働中のエージェントがまだない、同意済みのプラグインが読み込まれていない）は `None` です。これを発行すると会話全体が取り込まれるため、受け取れるのはこの名前を**明示して**宣言したハンドラーだけです（`**kwargs` だけでは受け取れません）。 |
 
 メッセージングプラットフォーム、従来の CLI、TUI、Desktop のどの画面からもこれらが渡されます。同期ハンドラーはゲートウェイのエグゼキューターで動き、非同期ハンドラーは await されます。これは以前と同じです。
 
@@ -1875,6 +2002,8 @@ def _handle_where(raw_args: str) -> str:
 | Telegram、Discord、Slack | 選択肢ごとのボタン（と「Other」）が付いたカード |
 | そのほかのメッセージングプラットフォーム | 番号付きの一覧。ユーザーは番号かラベルで返信します |
 | 従来の CLI、Ink TUI、Desktop | clarify の選択画面 |
+
+エージェントの作業中に動くコマンド（`busy_policy="dispatch"`）は、エージェント自身の `clarify` の質問が開いている間にも尋ねられます。従来の CLI はそれらを1つずつ表示し、各回答は尋ねた側へ戻ります。コマンドの `clarify` リクエストは、その `slash.exec` が送った `ask_owner` トークンを `owner` として持っているためです。
 
 選択肢は文字列（ラベルと値を兼ねます）か、dict `{"value", "label", "description"}` で書きます。description はラベルの後ろに表示されます。値やラベルを入力した場合も、大文字・小文字を問わずその選択肢が選ばれます。ユーザーがキャンセルしたとき、選択肢にないものを入力したとき、clarify の待ち時間（`agent.clarify_timeout`）が過ぎたときは、`ask_choice` は `None` を返します。尋ねる相手がいない場面でも `None` を返します。フック、cron ジョブ、非同期のハンドラー（待つと、答えを届けるイベントループが止まってしまうため）がそうです。その場合、ハンドラーは文字で使い方を返す動作に戻ります。
 
@@ -2116,6 +2245,17 @@ def register(ctx):
     ctx.register_hook("pre_tool_call", guard)
 ```
 
+### ルートの Hermes ホームの設定を読む {#read-the-root-hermes-homes-config}
+
+設定の中には、プロファイルではなくマシンそのものを表すものがあります。たとえば、ホストの公開コールバック URL や、マネージドサービスに対するそのホストの身元です。こうした設定はルートの `config.yaml` に置き、`hermes_cli.config_effective.load_root_config()` で読んでください。この関数は、呼び出し元がどのプロファイルで動いていても、ルートのホームのマージ済みの設定（既定値を含む）を返します。多重化された `/p/<profile>/` へのリクエストや、`-p <name>` で起動したプロセスでも同じです。`${VAR}` の参照は、呼び出し元のプロファイルではなくルート自身の `.env` で解決され、外部のシークレットソースは実行されません。マネージドワーカーが持っているのは、そのセッションの固定された設定だけです。ルートのホームのセッションならその設定が返り、名前付きのプロファイルを担当するワーカーは、そのプロファイルの設定をルートのものとして返す代わりに `RootConfigUnavailable` を送出します。
+
+```python
+from hermes_cli.config import cfg_get
+from hermes_cli.config_effective import load_root_config
+
+callback_url = cfg_get(load_root_config(), "myplugin", "callback_url", default="")
+```
+
 ### ジョブを1回だけ予約し、cron の配信先を読み取る {#schedule-a-job-once-and-read-where-cron-delivers-it}
 
 `cron.plugin_api` は、cron ジョブを直接扱うプラグインのコード向けです。`ctx` を持たないコード（ダッシュボードのルートや、単独で動くプロセス）からも使えます。どちらの関数も、cron 自身が実行するのと同じコードを呼び出します。
@@ -2244,7 +2384,6 @@ def register(ctx):
 | `slack` | `slack_bolt.AsyncApp` | `app.event()` / `app.action()` / `app.command()` |
 | `matrix` | Matrix クライアント | イベントコールバック |
 | `teams` | Teams の `App` | `on_message` / `on_card_action` デコレータ |
-| `dingtalk` | `DingTalkStreamClient` | 他のストリームトピック向けの `register_callback_handler` |
 | `feishu` | lark_oapi クライアント | API 呼び出し、イベントルーティング |
 | `line`、`api_server`、`msgraph_webhook` | aiohttp の `web.Application` | `router.add_get/post` — カスタムルート（ルーターが固まる前に配線される） |
 | その他すべて（whatsapp、signal、irc、email、sms、ntfy、wecom、weixin、bluebubbles、yuanbao など） | `None` | 接続時のフック。`adapter` ハンドルを通じて動作する |
@@ -2320,6 +2459,15 @@ install`/`enable`、Desktop やダッシュボードからのインストール�
 インストールの各入口は、まさにこの内訳を報告します。`hermes plugins install/enable` は、動いている
 ゲートウェイに合図を送ったあと（コントロールソケットの `reload-plugins` 動詞）にこれを表示し、`plugins.manage install/toggle/update` は `activation` と
 `gateway_reloaded` を返します（`restart_required` が true になるのは、どのゲートウェイも応答しなかったときだけです）。
+
+CLI からインストールしたときは、動いているダッシュボード / Desktop のバックエンドにも、指定したプロファイルでプラグインを読み込むよう依頼します。
+この有効化の POST は、ダッシュボードへのログインが必要な設定でも、バックエンドがすでに持っているプロセスの認証情報を受け付けます。
+ただし、その認証情報でほかの保護されたエンドポイントが使えるようになるわけではありません。ブラウザーからのリクエストには引き続きダッシュボードへのログインが必要で、
+有効化の処理もプラグイン名とプロファイルのホームを引き続き検証します。
+
+バックエンドへの有効化リクエストが失敗すると、有効化の結果に `backend_error` が含まれ、CLI はその失敗を別に報告します。
+ゲートウェイの再読み込みが成功しても、ダッシュボード / Desktop のバックエンドがプラグインを読み込んだとは限りません。
+`backend_error` だけでは `restart_required` は変わりません。バックエンドの依存関係が足りない場合は、これまでどおり変わります。
 
 :::tip
 このガイドは**一般的なプラグイン**（ツール、フック、スラッシュコマンド、CLI コマンド）を扱っています。以下の節では、専門化されたプラグインの種類ごとに執筆のパターンを概観します。それぞれのリンク先に、フィールド一覧と例を含む完全なガイドがあります。

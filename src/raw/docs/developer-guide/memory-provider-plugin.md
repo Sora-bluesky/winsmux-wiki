@@ -2,7 +2,7 @@
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: 2eaae99d9679fafe7bc35151cc73f7c68c9da88a
+upstream_blob: db2af93dd1a3779eabacd1aeef9ee249efc2c11a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -338,9 +338,12 @@ MEMORY.md/USER.md の保存先は `agent_context="subagent"` では読み込ま�
 
 プロバイダーが受け取る内容は、宣言した API のバージョンによって変わります。
 バージョン 1 のプロバイダー（暗黙の既定であり、これまでのすべてのプロバイダー）は
-これまでどおりの取り決めのままで、生のメッセージ一覧をそのまま受け取ります。
+これまでどおりの、生のメッセージを受け取る取り決めのままです。ただし Hermes が先に、
+ホスト側で表示のためだけに持っているデータ（表示を控えたプロンプトや、プラグインの
+カードのテキストや指示など）を取り除きます。
 バージョン 2 のチェックポイント対応プロバイダーは、代わりに整えられた直接の証拠を
-受け取ります。つまり、ユーザーとアシスタントのテキスト行だけです。ツールの実行結果、
+受け取ります。こちらでも、同じようにホスト側の表示用データは取り除かれます。
+中身は、ユーザーとアシスタントのテキスト行だけです。ツールの実行結果、
 システムメッセージ、アシスタントメッセージの `tool_calls` の中身（本文の言葉は
 残ります）、それ以前の圧縮要約は、ホスト側で取り除かれます。以前の要約は、
 プロセスを再起動しても残る `_compressed_summary` という印で見分けられるので、
@@ -410,7 +413,9 @@ def get_config_schema(self):
 
 ### プロバイダー自身が管理する保存先 {#provider-owned-storage}
 
-`config_schema.py` の既定は `storage=STORAGE_FLAT_JSON` で、設定パネルのために本体が
+`config_schema.py` は、使う型（`ProviderConfigSchema`、`ProviderField`、`KIND_*` と
+`STORAGE_*` の定数）を `plugins.memory.config_schema` から import します。これは、このファイルが import してよい唯一の Hermes のモジュールです。
+既定は `storage=STORAGE_FLAT_JSON` で、設定パネルのために本体が
 `$HERMES_HOME/<name>/config.json` を読み書きします。設定が独自の構成になっているプロバイダー
 （1 つのファイルに複数のプロファイルを持つ、設定の隣に OAuth トークンを置くなど）は `storage=STORAGE_PROVIDER` を宣言し、
 次の 2 つのメソッドを実装します。この場合、本体がそのファイルを開くことはありません。

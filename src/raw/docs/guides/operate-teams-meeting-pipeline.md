@@ -2,14 +2,14 @@
 title: "Teams 会議パイプラインを運用する"
 description: "Microsoft Teams 会議パイプラインの運用手順、公開前チェック、運用者用ワークシート"
 upstream_path: guides/operate-teams-meeting-pipeline.md
-upstream_blob: 674a3c1c77bf6d0db0133c17da44d651eae0063e
+upstream_blob: ca6f626178674b5ba97b7203c0f3909640ff0fa3
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/operate-teams-meeting-pipeline
 ---
 
 # Teams 会議パイプラインを運用する {#operate-the-teams-meeting-pipeline}
 
-このページは、[Teams の会議](/hermes/docs/user-guide/messaging/teams-meetings/) で機能を有効にし終わったあとに読んでください。
+このページは、カタログプラグインの `teams-pipeline` をインストールし（`hermes plugins install teams-pipeline --enable`）、[Teams の会議](/hermes/docs/user-guide/messaging/teams-meetings/) で機能を有効にし終わったあとに読んでください。
 
 ここで扱う内容は次のとおりです。
 
@@ -158,6 +158,11 @@ hermes teams-pipeline show <job-id>
 ```bash
 hermes teams-pipeline run <job-id>
 ```
+
+`run` は会議データを取り直し、保存済みのジョブをもう一度要約して、その結果をジョブストアに書き込みます。
+このときパイプラインの設定は空で、届け先（シンク）も使わないため、要約はどこにも
+配信されません。このコマンドには自動テストがなく、実際のテナントで
+動かした実績もまだありません。
 
 ### 会議データの取得を試しに動かす {#dry-run-meeting-artifact-fetches}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ペット（Petdex のマスコット）"
 description: "CLI・TUI・デスクトップアプリを通じて、エージェントの動きに反応する動くマスコットを迎え入れる"
 upstream_path: user-guide/features/pets.md
-upstream_blob: 4bc99085398aa3f6ff4bc460cd07fe8e305a0bca
+upstream_blob: aaf84232c0a82265175f50487cee01fde1c40d68
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/pets
 ---
@@ -107,11 +107,11 @@ CLI と TUI では、セッションを抜けずにペットを扱えます。
 TUI では `/pet list` が対話的な選択画面を重ねて開き、デスクトップアプリでは
 Cmd+K のペットパレットが開きます。
 
-## ペットを作る（`/hatch`） {#generating-a-pet-hatch}
+## ペットを作る（`/pet hatch`） {#generating-a-pet-pet-hatch}
 
 ギャラリーにある出来合いのペットを導入するだけでなく、Hermes は文章での説明から **まったく新しいペットを作り出す** こともできます。スプライトを生成する仕組みを自前で持っています。
 
-- CLI と TUI: `/hatch <description>`（別名 `/generate-pet`）、または `hermes pets` から生成の流れに入ります。
+- CLI と TUI: `/pet hatch <description>`、または `hermes pets` から生成の流れに入ります。
 - デスクトップアプリ: 図鑑のような **generate** の画面。動く卵、孵化の演出、下書きの選択画面が付いています。
 
 生成は次の 2 段階で、費用が膨らまないようにしてあります。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "認証情報プール"
 description: "プロバイダごとに複数の API キーや OAuth トークンをまとめておき、自動で切り替えてレート制限から復帰します。"
 upstream_path: user-guide/features/credential-pools.md
-upstream_blob: fe4038ec0fa34aa05c06a08467cfec8552a9ce4d
+upstream_blob: 81ad121fd38937fd4d3098e75cc78f2641f32477
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-pools
 ---
@@ -29,7 +29,8 @@ Your request
   → Pick key from pool (round_robin / least_used / fill_first / random)
   → Send to provider
   → 429 rate limit?
-      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached")?
+      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached", or a Claude plan
+        window the response marks `rejected`)?
           → Rotate to next pool key immediately (no retry — the cap won't clear on retry)
       → Generic / transient 429?
           → Retry same key once (transient blip)
@@ -147,7 +148,8 @@ Nous では `auth refresh` が使えるのは、ログインで作られる `dev
 ## 切り替えの方針 {#rotation-strategies}
 
 優先度の位置は 0 から数え、プールの端を超える値は端に丸められます。画面で指定する対象は
-1 から数えた番号、項目の ID、または他と見分けられる完全一致のラベルです。`auth add --priority` は、
+1 から数えた番号、項目の ID、または他と見分けられる完全一致のラベルです。数字だけの対象は常に番号として扱われるため、
+ラベルが「2」の認証情報は項目の ID で指定する必要があります。`auth add --priority` は、
 認証し直して更新された既存の項目を置くときにも使えます。Anthropic では手で追加した認証情報を
 自動で取り込んだものより前に置くため、この規則で位置が変わったときは実際の位置が報告されます。他の方針では
 優先度よりそちらが優先されることがあり、並べ直しても、すでに動いているセッションが持っている認証情報は割り当て直されません。
@@ -194,13 +196,29 @@ hermes auth priority openai-codex work-seat 0 # ...and back to the front later
 
 | エラー | 動き | 待機時間 |
 |-------|----------|----------|
-| **429 レート制限** | 同じキーで 1 回だけやり直します（一時的なものとみなす）。続けて 2 回目の 429 が出たら次のキーへ切り替えます | 1 時間 |
+| **429 レート制限** | 同じキーで 1 回だけやり直します（一時的なものとみなす）。続けて 2 回目の 429 が出たら次のキーへ切り替えます。利用上限による 429 や、Claude の契約枠が拒否（rejected）になった 429 では、すぐに切り替えます（下を参照） | 種類によって決まります。プロバイダが示した再開時刻まで、枠を使い切ったなら 1 時間、一時的な絞り込みなら 30 秒〜5 分（下を参照） |
 | **402 課金・上限** | ただちに次のキーへ切り替えます | 1 時間 |
 | **401 認証切れ** | まず OAuth トークンの更新を試みます。更新に失敗したときだけ切り替えます | 5 分 |
-| **400 Codex のモデル利用資格**（`The '<model>' model is not supported when using Codex with a ChatGPT account.`） | 拒まれたモデルについてだけこのキーを外し、次のキーへ切り替えます。ほかのモデルは同じキーを使い続けます。それ以外の 400 で切り替えが起きることはありません | `hermes auth reset` まで（モデルごと。利用資格は契約の性質であって、時間で開く枠ではありません） |
+| **400 Codex のモデル利用資格**（`The '<model>' model is not supported when using Codex with a ChatGPT account.`） | 拒まれたモデルについてだけこのキーを外し、次のキーへ切り替えます。ほかのモデルは同じキーを使い続けます。それ以外の 400 で切り替えが起きることはありません | `hermes auth reset` を実行するか、新しいトークンでログインし直すまで（モデルごと。利用資格は契約の性質であって、時間で開く枠ではありません）。モデルを指定しない呼び出し側からは、このキーは引き続き使えるものとして見えます |
 | **キーをすべて使い切った** | 設定してあれば `fallback_model` へ回します | — |
 
-プロバイダから `reset_at` の時刻が返ってきた場合は、上の既定の待機時間より優先されます。
+### レート制限で外されたキーが休む時間 {#how-long-a-rate-limited-key-sits-out}
+
+キーを外すことになったレート制限は、どれも応答そのもの（ヘッダー、本文のフィールド、エラーの文面）をもとに 3 つの種類のどれかに分けられます。
+種類は待機時間と一緒に `auth.json` に保存されるので、再起動しても、別の Hermes のプロセスから見ても、
+同じタイマーが続きます。
+
+| 種類 | プロバイダが返した内容 | 待機時間 |
+|------|------------------------|----------|
+| **再開時刻あり** | 制限が解ける時刻。`Retry-After`、`x-ratelimit-reset*`、`anthropic-ratelimit-*-reset` のヘッダー、本文のフィールド（`resets_at`、`resets_in_seconds`、OpenRouter の `metadata.headers.X-RateLimit-Reset`）、または `resets in 8 hours`、`try again in 2h 13m`、`Please retry in 33.5s`、`reset after 3s`、`resets at 3:00 PM` のような文面 | その時刻まで |
+| **枠の使い切り** | 利用量、クレジット、クォータ、支出についての文言（`usage limit reached`、`You exceeded your current quota`、`402`）があり、時刻が示されていないもの | 1 時間 |
+| **一時的な絞り込み** | 枠についての文言も時刻もない、ただの `429`（`Rate limit exceeded`、`Too many requests`）、キーを外すことになった過負荷（`Overloaded`）、そして `anthropic-ratelimit-unified-status` が `allowed` になっている Claude の 429 | 同じキーで繰り返すたびに 30 秒、2 分、5 分と延びます。15 分間絞り込みを受けなかったキーは、また 30 秒から数え直します |
+
+そのため、短い間にリクエストが集中しただけで、複数のキーを持つプールが 1 時間まるごと使えなくなることはなくなりました。一方、
+本当に枠を使い切ったキーは、枠が戻るまで外れたままです。プールにキーが 1 つしかないときは切り替える先がないので、
+絞り込みによる待機が 60 秒を超えることはありません。
+
+プロバイダから `reset_at` の時刻が返ってきた場合は、上の既定の待機時間より優先されます。ただし、モデルごとの 429 による待機が 8 日を超えることはなく、モデルごとの利用枠による待機も 32 日を超えることはありません。`hermes auth list` は、いま有効なモデルごとの待機時間をすべて、それぞれの認証情報の下に表示します。
 
 `has_retried_429` のフラグは API 呼び出しが成功するたびに戻るので、一時的な 429 が 1 回出ただけで切り替えが起きることはありません。
 
@@ -215,6 +233,10 @@ hermes auth priority openai-codex work-seat 0 # ...and back to the front later
 一般的な 429 が返っても、その認証情報が待機に入るのは *そのモデルだけ* です。同じキーはほかの Claude モデルに
 これまでどおり使われ、`ANTHROPIC_API_KEY` や借りてきた Claude Code のトークンも、同じモデル単位の待機時間に
 従います。請求まわり（`402`、利用上限）と認証（`401`）の失敗は、いままでどおり認証情報そのものを外します。
+Claude のサブスクリプションで、使い切った契約枠を示す 429（`anthropic-ratelimit-unified-status: rejected`、枠の名前は
+`anthropic-ratelimit-unified-representative-claim` に入ります）が返ったときは、使い切った席でやり直さず、最初の 429 で切り替えます。
+アカウント全体の枠（`five_hour`、`seven_day`）なら、その枠の `anthropic-ratelimit-unified-reset` まで、すべてのモデルについて
+認証情報そのものを外します。モデルの系統ごとの枠（`seven_day_opus` など）なら、そのモデルだけを外します。
 
 **切れた OAuth のログインは、休ませるのではなく報告します。** 更新用のトークンが完全に
 拒まれたとき（`invalid_grant`、`invalid_token`、`refresh_token_reused` — トークンが取り消されたか、
@@ -240,6 +262,10 @@ Codex CLI からの取り込みを対話的に提案します。1 つのログ�
 認証情報が待機中か隔離中の状態で CLI を起動すると、起動時にその失敗が表示され、待機なら残りの待機時間が、
 切れているなら `hermes auth add <provider>` でのログインし直しが併せて示されます。初回起動の
 「No inference provider is configured yet」のウィザードが出るのは、解決の仕組みが設定を何も見つけられなかったときだけです。
+
+## エージェント CLI のプロバイダ（1 つのプロファイルで複数のログイン） {#agent-cli-providers-several-logins-in-one-profile}
+
+エージェントの CLI を動かすプロバイダのプラグイン（たとえば Claude Code を動かす Claude Subscription DirectSDK プラグイン）も、同じやり方でその CLI のログインをプールにまとめられます。`hermes auth add <provider>` はログインごとに 1 行を保存し（何を 1 行とするかはプラグインが決めます。CLI の設定ディレクトリの場合も、長く使えるトークンの場合もあります）、リクエスト、補助の呼び出し、切り替えのたびに、選ばれた行が CLI へ渡されます。利用上限のエラーが出ると、そのログインは再開時刻まで外され、次のリクエストは次のログインを使います。サインアウトしたログインは `hermes auth list` に `signed out (left rotation; sign in again)` と表示され、選択から飛ばされます。`credential_pool_strategies` もほかのプールと同じように効きます。ただし選択が進むのはターンごとではなく、実行時の解決のたびです（会話は、始めたときのログインが外されるまでそれを使い続けます。1 回だけの実行では、解決が複数回起きることもあります）。解決のたびに結果が保存されるので、`least_used` と `round_robin` はセッション、1 回だけの実行、プロセスをまたいで負荷を均等にします。とはいえ、これらのプロバイダでは既定の `fill_first` のままにしておいてください。別のアカウントへ切り替えるたびに、その先ではプロンプトキャッシュが空の状態から始まるからです。すべてのログインが待機中かサインアウト済みのときは、CLI を既定のログインで動かすのではなく、いちばん早い再開時刻を示してそのターンを断ります。`fallback_chain` を設定してある補助タスク（タイトル付け、圧縮）は、代わりにその予備を使います。サインアウトしたログインはプールに残り続けます（切れた API キーのように 1 日で片付けられることはありません）。そのため、もう一度サインインするか `hermes auth remove` で取り除くまで、そのプロファイルは断り続けます。これらのログインは、追加したプロファイルのものです。API キーと違って、名前付きプロファイルがルートのプロファイルの行に頼ることはないので、そのプロファイル自身のログイン（とプラグインのプロファイル分離の設定）がそのまま効きます。
 
 ## 独自エンドポイントのプール {#custom-endpoint-pools}
 
@@ -268,6 +294,8 @@ hermes auth add Together.ai --api-key sk-together-second-key
   }
 }
 ```
+
+組み込みのプロバイダと同じ名前の独自エンドポイント（`OpenRouter`、`zai`）を作っても、その名前が乗っ取られることはありません。`hermes auth add OpenRouter` はこれまでどおり組み込みの `openrouter` のプールを対象にし、独自エンドポイントを指すには `custom:openrouter` と書く、という注意を表示します。
 
 独自エンドポイント向けに追加したキー（`hermes auth add` またはダッシュボードの認証情報プールから追加したもの）には、入力したときのエンドポイントのアドレスが記録されます。キーが送られるのは、その接続先（スキーム、ホスト、ポート）だけです。エンドポイントのアドレスを変えると、プールに入っていたキーは新しいアドレスへ引き継がれません。Desktop とダッシュボードの編集画面は、元のキーを使い回さずに、新しいアドレス用のキーを尋ねます（キーを使わないときは、空欄にすると明示します）。アドレスを記録するしくみができる前に追加したキーは、最初に使われたときに、そのエンドポイントのアドレスに結び付けられます。組み込みのプロバイダのキー（たとえば `providers.deepseek` の項目に対する `DEEPSEEK_API_KEY`）がその項目で使われるのは、そのプロバイダ自身のアドレスへ送るときだけです。ただし、項目がその変数を `key_env` として指定している場合（たとえば `key_env: DEEPSEEK_API_KEY`）は別です。キーを渡さなかったときは、Hermes が項目ごとに警告を 1 回だけ記録します。これは、その項目を使う委譲先のサブエージェント（`delegation.provider: deepseek`）や補助タスクにも当てはまります。アドレスなしで組み込みのプロバイダのプールに追加したキーは、そのプロバイダ自身のアドレス用として扱われ、同じ名前の項目に使われることはありません。接続先として区別するのはスキーム、ホスト、ポートだけです。同じホストでパスだけが違う 2 つのエンドポイント（`https://gw.example/tenantA/v1` と `https://gw.example/tenantB/v1`）は同じ接続先とみなされるので、プールのキーを互いに使えます。
 

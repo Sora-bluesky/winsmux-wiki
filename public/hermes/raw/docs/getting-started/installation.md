@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "インストール"
 description: "デスクトップ版パッケージ、ソースからのインストーラー、Docker、Nix、Termux の APT パッケージで Hermes Agent を導入する"
 upstream_path: getting-started/installation.md
-upstream_blob: ca083a9309fb989d3603d06bef53643a29094d2f
+upstream_blob: cea816c0c98a2e469da8d6974e0591f527c71753
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/installation
 ---
@@ -23,10 +23,16 @@ Hermes Agent は 2 分もかからずに動く状態になります。
 :::
 
 ## 手早く導入する {#quick-install}
-### macOS / Windows のデスクトップ版パッケージ {#desktop-packages-on-macos-or-windows}
+### macOS・Windows・Linux のデスクトップ版パッケージ {#desktop-packages-on-macos-windows-and-linux}
 
-お使いのプラットフォーム向けのパッケージを
-[Hermes の公式サイト](https://hermes-agent.nousresearch.com/)からダウンロードします。
+macOS 版または Windows 版のパッケージを
+[Hermes の公式サイト](https://hermes-agent.nousresearch.com/)からダウンロードします。Linux 向けの AppImage は、
+canary 版と、`--with linux` を指定したときだけ作られる安定版リリースでビルドされていますが、まだどのダウンロードページにも
+載っていません。載るまでは、Linux では [`install.sh`](#linux--macos--wsl2) で Hermes をインストールするか、
+`scripts/build-bundle.sh` を使って AppImage を自分でビルドしてください（
+[デスクトップ版のビルドガイド](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md)を参照）。
+手元でビルドしたものは、特定のコミットから一度だけ作ったビルドです。CLI のコマンド名は
+`hermes-<short-sha>` になり、自動では更新されません。
 
 - **Windows（Windows 11 22H2 / `10.0.22621.0` 以降、x64 または ARM64）:**
   Microsoft Store から入れるか、`.appinstaller` ファイルをダウンロードして Windows アプリ インストーラーで開きます。
@@ -35,6 +41,19 @@ Hermes Agent は 2 分もかからずに動く状態になります。
 - **macOS（macOS 13 Ventura 以降、Apple Silicon `arm64`）:** DMG を開き、
   `Hermes Agent.app` をアプリケーションフォルダーにコピーします。ZIP 版の配布物には、
   アプリ内のアップデーターが使う署名済みのアプリが入っています。
+- **Linux（AppImage、`x86_64` または `arm64`）:** `.AppImage` ファイルに実行権限を付けて
+  （`chmod +x HermesBundled-*.AppImage`）起動します。`x86_64` では **Ubuntu 22.04 /
+  Debian 12（`glibc 2.35`）** 以降（任意で使える CUDA/ROCm のローカル推論エンジンには `glibc 2.38` が必要です）、
+  `arm64` では **Ubuntu 24.04 / Debian 13（`glibc 2.39`）** 以降が必要です。
+  ビルドごとに、FUSE マウントから初めて起動したとき、AppImage は同梱の `agent-payload` を
+  `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
+  （`XDG_DATA_HOME` が未設定なら `~/.local/share/hermes/bundles/`）に展開します。そのため、AppImage を終了したあとも
+  CLI のシンボリックリンク（`~/.local/bin/`）とバックグラウンドのゲートウェイを使い続けられます。
+  展開済みの AppImage はコピーを作らず、その場でペイロードを実行します（下の注記を参照）。毎日の canary 版は、
+  両方の AppImage がインストールのスモークテストに通ったときだけ、Linux のアプリ内アップデーターの配信フィードを更新します。
+  `--with linux` 付きで切り出した安定版リリースがフィードを進めるのは公開後で、しかも安定版のシーケンサーによる
+  突き合わせで、両方が通ったことを記録したレシートが見つかった場合に限ります。
+  そうでなければ、安定版のフィードは元のままです。
 
 パッケージ版には、エージェント本体、Python、対応する依存パッケージ、ビルド済みの
 画面一式が同梱されています。初回起動時にこの基本の実行環境をビルドすることはありません。ただし、プロバイダーへの接続や
@@ -52,6 +71,7 @@ Hermes Agent は 2 分もかからずに動く状態になります。
 :::note デスクトップ版の対応 OS と代わりの入れ方
 - **macOS のデスクトップ版:** **Apple Silicon（`arm64`）の macOS 13 Ventura 以降** が必要です。Intel（x86_64）の Mac と macOS 12 Monterey 以前はデスクトップ版の対象外なので、下の [CLI / ソースからのインストーラー（`install.sh`）](#linux--macos--wsl2) を使ってください。
 - **Windows のデスクトップ版（Microsoft Store と `.appinstaller` の MSIX）:** **Windows 11 22H2 以降（`10.0.22621.0`）** の x64 または ARM64 が必要です。Windows 10 や 22H2 より前の Windows 11 では、下の [Windows 用のソースインストーラー（`install.ps1`）](#windows-native) か [WSL2](/hermes/docs/user-guide/windows-wsl-quickstart/) を使ってください。
+- **Linux のデスクトップ版 AppImage:** `x86_64` では **Ubuntu 22.04 / Debian 12（`glibc 2.35+`）**（CUDA/ROCm のローカルエンジンには `glibc 2.38+` が必要）、`arm64` では **Ubuntu 24.04 / Debian 13（`glibc 2.39+`）** が必要です。あわせて FUSE（`libfuse2` / FUSE 3）か `--appimage-extract-and-run` も必要です。`--appimage-extract-and-run` で起動すると、アプリは一時的に展開した場所から動き、その場所は終了時に削除されます（`NO_CLEANUP` を設定した場合を除く）。そのため、終了後は CLI のリンクとバックグラウンドのゲートウェイが動かなくなります。古い glibc のシステム、musl のディストリビューション、ヘッドレスのサーバーでは、下の [`install.sh`](#linux--macos--wsl2) を使ってください。
 :::
 
 ### Hermes Desktop を使わない場合 {#without-hermes-desktop}
@@ -121,7 +141,8 @@ musl の Linux）では、Hermes は代わりに `PATH` 上のシステムの `c
 |---|---|---|---|
 | POSIX 用のソーススクリプト | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` のラッパー | `~/.hermes/` |
 | Windows 用のソーススクリプト | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
-| デスクトップ版パッケージ | インストールしたアプリのパッケージ内 | パッケージ同梱のランチャー、Windows ではアプリ実行エイリアス | プラットフォームごとの既定の Hermes データディレクトリ |
+| デスクトップ版パッケージ（macOS / Windows） | インストールしたアプリのパッケージ内 | パッケージ同梱のランチャー、Windows ではアプリ実行エイリアス | プラットフォームごとの既定の Hermes データディレクトリ |
+| Linux の AppImage 版パッケージ | ビルドごとに FUSE マウントで初めて起動したときに、`agent-payload` を `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`（既定は `~/.local/share/hermes/bundles/`）に展開。展開済みの AppImage はその場で実行 | `~/.local/bin/` 内のシンボリックリンク: `hermes`（安定版）、`hermes-canary`（canary 版）、`hermes-<short-sha>`（手元でのビルドやその他のコミットビルド） | `~/.hermes/` |
 | Docker | `/opt/hermes/` | イメージのエントリーポイントと `hermes` のシム | マウントした `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 内のシンボリックリンク | `~/.hermes/` |
 

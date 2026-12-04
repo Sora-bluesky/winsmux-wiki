@@ -2,7 +2,7 @@
 title: "Microsoft Graph webhook リスナー"
 description: "Microsoft Graph の変更通知（会議・予定表・チャットなど）を Hermes で受け取る"
 upstream_path: user-guide/messaging/msgraph-webhook.md
-upstream_blob: 25b359690d525db1f211b573ad56e18e944597fb
+upstream_blob: 46f98d04474c0f9a6d4b888cc25934f2aee7a869
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/msgraph-webhook
 ---
@@ -11,7 +11,7 @@ sources:
 
 `msgraph_webhook` というゲートウェイプラットフォームは、受信専用のイベントリスナーです。「Teams の会議が終わった」「このチャットに新しいメッセージが届いた」「この予定が更新された」といった、Microsoft Graph からの**変更通知**を Hermes が受け取るための仕組みです。`teams` プラットフォーム（利用者が話しかけるチャットボット）とは役割が違い、こちらは人ではなく M365 が「何かが起きた」と Hermes に伝えてくるものです。
 
-いまのところ主な使い手は Teams の会議要約パイプラインです。会議の文字起こしができたと Graph が知らせ、パイプラインがそれを取得し、Hermes が要約を Teams へ投稿します。ほかの Graph リソース（`/chats/.../messages`、`/users/.../events`）も同じリスナーを使い、それらを消費する側はそれぞれの PR で入ってきます。
+いまのところ主な使い手は Teams の会議要約パイプラインで、公式のカタログプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) として提供されています（`hermes plugins install teams-pipeline --enable` で導入して有効にできます）。会議の文字起こしができたと Graph が知らせ、パイプラインがそれを取得し、Hermes が要約を Teams へ投稿します。リスナー自体は本体（コア）に残っており、プラグインはプラグイン用のプラットフォームハンドラー API（`ctx.register_platform_handler("msgraph_webhook", ...)`）を通じてリスナーにつながります。ほかの Graph リソース（`/chats/.../messages`、`/users/.../events`）も同じリスナーを使い、それらを消費する側はそれぞれの PR で入ってきます。
 
 ## 前提条件 {#prerequisites}
 
@@ -133,7 +133,7 @@ MSGRAPH_WEBHOOK_ALLOWED_SOURCE_CIDRS="52.96.0.0/14,52.104.0.0/14"
 |---------|---------------|
 | Graph の購読検証に失敗する | 公開 URL に到達できること、`/msgraph/webhook` のパスが一致していること、`validationToken` 付きの GET に対して 10 秒以内にトークンをそのまま `text/plain` で返していること。 |
 | 通知は POST されるのに何も取り込まれない | `client_state` が購読の登録時の値と一致しているか。値がずれていたら `openssl rand -hex 32` をやり直して購読を作り直します。`accepted_resources` に Graph が送ってくるリソースパスが含まれているかも確認します。 |
-| すべての通知が 403 になる | `clientState` の不一致です（偽装か、別の値で購読を登録している）。`hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` で購読を作り直してください（パイプラインのランタイムの PR に同梱されています）。 |
+| すべての通知が 403 になる | `clientState` の不一致です（偽装か、別の値で購読を登録している）。`hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` で購読を作り直してください（`teams-pipeline` プラグインが必要です）。 |
 | `0.0.0.0` ではリスナーが起動を拒否する | `allowed_source_cidrs` に Microsoft の現在の webhook 送信元レンジを設定するか、トンネルやリバースプロキシの後ろで Hermes を `127.0.0.1` / `::1` にバインドしてください。 |
 | リスナーは起動するのに `curl http://localhost:8646/health` が返ってこない | ポートの取り合いです。`ss -tlnp \| grep 8646` を確認し、必要なら `port:` を変えてください。 |
 | Microsoft からの本物の Graph リクエストが 403 になる | 送信元 IP の許可リストが狭すぎます。Microsoft の現在の送信元レンジを含むように広げてください。まだトンネル経路を確かめている段階なら、Hermes はループバックにバインドして、外部への公開はトンネルに任せます。 |
