@@ -137,7 +137,9 @@ const robots = `User-agent: *
 Allow: /
 
 Sitemap: ${site}/sitemap-index.xml
+Sitemap: ${site}/sitemap-docs.xml
 `;
+// sitemap-docs.xml は一時的（astro.config.mjs の docs-noindex-sitemap）。消すときはこの行も消す
 await writeFile(join(root, 'public/robots.txt'), robots);
 
 console.log(`synced ${copied.length} raw files + llms.txt`);
