@@ -1,6 +1,6 @@
 // @ts-check
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -190,6 +190,25 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'always',
   integrations: [
+    // 一時的な訳ページのサイトマップ（robots.txt から参照）。訳はメインのサイトマップから外したので、
+    // Google が読み直して noindex を処理するまで別に出す。GSC で訳ページの大半が「noindex タグによって除外」になったら、これと robots.txt の行を消す（2026-12-05）
+    {
+      name: 'docs-noindex-sitemap',
+      hooks: {
+        'astro:build:done': ({ dir, pages }) => {
+          const urls = pages
+            .map((p) => `/${p.pathname}`.replace(/\/+$/, '') + '/')
+            .filter((p) => p.startsWith('/hermes/docs/'))
+            .sort();
+          const body = urls.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
+          writeFileSync(
+            new URL('sitemap-docs.xml', dir),
+            `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+          );
+          process.stderr.write(`sitemap-docs: ${urls.length} urls\n`);
+        },
+      },
+    },
     // ルートは /hermes/ を canonical に指している。正規化先ではない URL を
     // サイトマップに載せるとクロールの一枠を無駄にするので外す
     sitemap({

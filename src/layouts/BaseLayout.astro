@@ -92,17 +92,7 @@ const crumbHref = (i: number): string | null => {
 const crumbs = crumbSegs.slice(0, -1).map((s, i) => ({ label: CRUMB_LABELS[s] ?? s, href: crumbHref(i) }));
 const showCrumbs = crumbSegs.length > 0;
 // JSON-LD（標準スキーマのみ。WebSite + パンくず、about は運営者の Person）
-const creatorSameAs = [
-  'https://sora-bluesky.com/',
-  'https://profile.google.com/@sora_biz',
-  'https://x.com/sora_biz',
-  'https://www.youtube.com/@sora_biz',
-  'https://www.instagram.com/sora.bluesky.dev/',
-  'https://sorabiz.substack.com/',
-  'https://winsmux.dev/',
-  'https://zenn.dev/sora_biz',
-  'https://github.com/Sora-bluesky',
-];
+// 運営者の sameAs は sora-bluesky.com の Person だけに置く（正本を1か所にして食い違いを防ぐ・2026-12-05）。ここは同じ @id で参照するだけ
 const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
@@ -115,7 +105,6 @@ const jsonLd: Record<string, unknown>[] = [
       '@id': 'https://sora-bluesky.com/#person',
       name: 'そら',
       url: 'https://sora-bluesky.com/',
-      sameAs: creatorSameAs,
     },
   },
 ];
@@ -138,7 +127,6 @@ if (Astro.url.pathname === '/hermes/about/') {
     name: 'そら',
     url: 'https://sora-bluesky.com/',
     jobTitle: 'プロダクトマネージャー',
-    sameAs: creatorSameAs,
   });
 }
 const pageIndex = PAGES.findIndex((p) => p.path === Astro.url.pathname);
