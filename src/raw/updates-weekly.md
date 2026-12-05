@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-05、対象期間 = 2026-11-29 〜 2026-12-05（JST）
+生成日 = 2026-12-06、対象期間 = 2026-11-30 〜 2026-12-06（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -16,9 +16,18 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 変わったページ
 
+- 2026-12-05 [ゲートウェイのコマンド対応状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-command-parity/)
+- 2026-12-05 [Hermes プラグインを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/)
+- 2026-12-05 [共有バンドルビルド](https://wiki.winsmux.dev/hermes/docs/developer-guide/shared-bundle-builds/)
+- 2026-12-05 [安定版リリースの受け入れと昇格](https://wiki.winsmux.dev/hermes/docs/developer-guide/stable-releases/)
+- 2026-12-05 [ツールの実行基盤](https://wiki.winsmux.dev/hermes/docs/developer-guide/tools-runtime/)
+- 2026-12-05 [CLIコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/cli-commands/)
+- 2026-12-05 [スラッシュコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/slash-commands/)
+- 2026-12-05 [ブラウザの自動操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/browser/)
+- 2026-12-05 [Hermes の管理画面](https://wiki.winsmux.dev/hermes/docs/user-guide/features/web-dashboard/)
+- 2026-12-05 [ローカルモデル](https://wiki.winsmux.dev/hermes/docs/user-guide/local-models/)
+- 2026-12-05 [Windows（ネイティブ）ガイド](https://wiki.winsmux.dev/hermes/docs/user-guide/windows-native/)
 - 2026-12-04 [コントリビュート](https://wiki.winsmux.dev/hermes/docs/developer-guide/contributing/)
-- 2026-12-04 [Hermes プラグインを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/)
-- 2026-12-04 [安定版リリースの受け入れと昇格](https://wiki.winsmux.dev/hermes/docs/developer-guide/stable-releases/)
 - 2026-12-04 [Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/)
 - 2026-12-04 [Teams Meeting Pipeline — Teams の会議のまとめ、ジョブの再実行、Graph の購読](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/)
 - 2026-12-04 [Dynamic Workflow — 計画をコードに持たせた並列展開、反証による検証、段階ごとの投入](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow/)
@@ -32,7 +41,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-04 [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
 - 2026-12-04 [cron の内部構造](https://wiki.winsmux.dev/hermes/docs/developer-guide/cron-internals/)
 - 2026-12-04 [デスクトップのプラグイン SDK（@hermes/plugin-sdk）](https://wiki.winsmux.dev/hermes/docs/developer-guide/desktop-plugin-sdk/)
-- 2026-12-04 [ゲートウェイのコマンド対応状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-command-parity/)
 - 2026-12-04 [ゲートウェイの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-internals/)
 - 2026-12-04 [ゲートウェイの監視](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-monitoring/)
 - 2026-12-04 [ゲートウェイのセッションライフサイクル](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-session-lifecycle/)
@@ -43,9 +51,7 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-04 [プラグインの公開 API](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/public-api/)
 - 2026-12-04 [Relay 共有メトリクス](https://wiki.winsmux.dev/hermes/docs/developer-guide/relay-shared-metrics/)
 - 2026-12-04 [セッションの保存領域](https://wiki.winsmux.dev/hermes/docs/developer-guide/session-storage/)
-- 2026-12-04 [共有バンドルビルド](https://wiki.winsmux.dev/hermes/docs/developer-guide/shared-bundle-builds/)
 - 2026-12-04 [ソース版の更新の仕上げを誰が受け持つか](https://wiki.winsmux.dev/hermes/docs/developer-guide/source-update-completion/)
-- 2026-12-04 [ツールの実行基盤](https://wiki.winsmux.dev/hermes/docs/developer-guide/tools-runtime/)
 - 2026-12-04 [インストール](https://wiki.winsmux.dev/hermes/docs/getting-started/installation/)
 - 2026-12-04 [Nix と NixOS のセットアップ](https://wiki.winsmux.dev/hermes/docs/getting-started/nix-setup/)
 - 2026-12-04 [対応プラットフォーム](https://wiki.winsmux.dev/hermes/docs/getting-started/platform-support/)
@@ -60,19 +66,16 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-04 [外部サービス連携](https://wiki.winsmux.dev/hermes/docs/integrations/)
 - 2026-12-04 [Nous Portal](https://wiki.winsmux.dev/hermes/docs/integrations/nous-portal/)
 - 2026-12-04 [LLM とモデルプロバイダ](https://wiki.winsmux.dev/hermes/docs/integrations/providers/)
-- 2026-12-04 [CLIコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/cli-commands/)
 - 2026-12-04 [環境変数](https://wiki.winsmux.dev/hermes/docs/reference/environment-variables/)
 - 2026-12-04 [MCP 設定の早見表](https://wiki.winsmux.dev/hermes/docs/reference/mcp-config-reference/)
 - 2026-12-04 [パッケージ管理](https://wiki.winsmux.dev/hermes/docs/reference/package-management/)
 - 2026-12-04 [プロファイルのコマンド早見表](https://wiki.winsmux.dev/hermes/docs/reference/profile-commands/)
-- 2026-12-04 [スラッシュコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/slash-commands/)
 - 2026-12-04 [組み込みツール一覧](https://wiki.winsmux.dev/hermes/docs/reference/tools-reference/)
 - 2026-12-04 [ツールセット一覧](https://wiki.winsmux.dev/hermes/docs/reference/toolsets-reference/)
 - 2026-12-04 [CLI 画面](https://wiki.winsmux.dev/hermes/docs/user-guide/cli/)
 - 2026-12-04 [Hermes Agent の設定](https://wiki.winsmux.dev/hermes/docs/user-guide/configuration/)
 - 2026-12-04 [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
 - 2026-12-04 [Hermes の Docker 設定](https://wiki.winsmux.dev/hermes/docs/user-guide/docker/)
-- 2026-12-04 [ブラウザの自動操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/browser/)
 - 2026-12-04 [同梱のプラグイン](https://wiki.winsmux.dev/hermes/docs/user-guide/features/built-in-plugins/)
 - 2026-12-04 [Codex App-Server ランタイム（任意）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/codex-app-server-runtime/)
 - 2026-12-04 [認証情報プール](https://wiki.winsmux.dev/hermes/docs/user-guide/features/credential-pools/)
@@ -94,7 +97,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-04 [プラグイン](https://wiki.winsmux.dev/hermes/docs/user-guide/features/plugins/)
 - 2026-12-04 [ツール検索](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tool-search/)
 - 2026-12-04 [ツールとツールセット](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tools/)
-- 2026-12-04 [Hermes の管理画面](https://wiki.winsmux.dev/hermes/docs/user-guide/features/web-dashboard/)
 - 2026-12-04 [A2A（エージェント間連携）](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/a2a/)
 - 2026-12-04 [DingTalk](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/dingtalk/)
 - 2026-12-04 [Discord](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/discord/)

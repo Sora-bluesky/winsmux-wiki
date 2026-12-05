@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: e1464b5658d7a54f4e5c8362bcb976344a417113
+upstream_blob: 0078b861a924126f65870b44cb3197d5e202aa12
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -330,8 +330,10 @@ ChatGPT のプランに GPT-6.2 が含まれていない場合は、代わりに
 
 直接 API では、コンテキストウィンドウが 1,050,000 トークン、入力の上限が 922,000 トークン、出力の最大が 128,000
 トークンです。Codex では代わりにアカウントのカタログにあるウィンドウを使い、オフライン時の既定値は、OpenAI の Codex カタログに基づいて
-Astra が 272,000、Sol が 500,000 です。Hermes は、どちらのモデルについても、選択画面用の `-900k` や `-pro` の派生を
-勝手に作ることはしません。
+Astra が 272,000、Sol が 500,000 です。ChatGPT のサブスクリプションでは、必要なときだけ選べる
+`gpt-6.2-sol-900k` と `gpt-6.2-astra-900k` を選択画面で選ぶと、手元で扱うウィンドウがアカウントのカタログにある
+上限（現時点では 872,000）まで広がります。この接尾辞が OpenAI へ送られることはありません。選択画面に `-pro`
+の派生はありません。
 
 `/fast` はどちらのモデルにも対応しています。Fast は米国と EU での処理に対応し、Ultrafast は米国での処理にのみ
 対応します。Codex では Ultrafast は引き続きアカウントごとに利用が制限されています。直接 API の費用の見積もりは、実際に提供された

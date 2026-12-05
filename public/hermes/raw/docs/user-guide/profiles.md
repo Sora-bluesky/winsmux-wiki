@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロファイル: 複数のエージェントを動かす"
 description: ""
 upstream_path: user-guide/profiles.md
-upstream_blob: 36b284b006a1f58895678df36c88fc11e052a339
+upstream_blob: 30490cbb636b19d144f4f7044e2e19670236ca04
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profiles
 ---
@@ -32,7 +32,7 @@ sources:
 - **エージェント**は、その設定と状態を使って実際に動いている Hermes のアシスタントです。
   「Hermes Agent」は製品そのものの名前でもあります。
 
-- **Bot Mode のボット**は、デスクトップの [Bot Mode](/hermes/docs/user-guide/bot-mode/) の一覧に、
+- **Bot Mode のボット**は、デスクトップアプリと Web アプリの [Bot Mode](/hermes/docs/user-guide/bot-mode/) の一覧に、
   アイコン付きの名前と消えない Bot Chat を持つ形で並んだプロファイルです。
   同じプロファイルには CLI からも変わらず入れます。ボットはすべてプロファイルですが、
   プロファイルがすべてボットになるわけではありません。Bot Mode が一覧での見せ方

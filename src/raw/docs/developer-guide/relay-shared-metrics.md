@@ -2,7 +2,7 @@
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: a23a8cb13168b103aa4f5c1cf63bd275082547aa
+upstream_blob: e7a08c73be3d5ae5215011ac35d6451769b5d079
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -678,7 +678,7 @@ IA のカウンターを除いて1日の報告を1回だけ送り直し、既存
 | `hermes.tool_output_truncation.count` | ツール（同梱のツール名、それ以外は `mcp` / `plugin`）、切り詰めの有無（`yes`/`no`）、元のサイズの区分（文字数: `lt_1k` … `gte_500k`） | どのツールが、そのまま載せておけないほど大きな出力を出すか。ツール結果1つにつき1行です。ツールが自分で出力を切った場合（ターミナル、`execute_code`、MCP の先頭・末尾の切り詰め。このときサイズは元の大きさです）や、結果ごとの上限やターンごとの予算でディスクへ逃がした場合は `yes` です。 |
 | `hermes.tool_overhead.count` | 有効なツール数の区分、ツールのスキーマのトークン数の区分（`0`、`lt_2k` … `gte_40k`）、実行面 | ツールの定義を持ち歩くことにどれだけかかるか。閉じた対話的な会話1つにつき1行で、その会話で有効だったツールと、その定義が各リクエストに加えるトークン数の Hermes 自身による見積もりです。 |
 | `hermes.tool_enabled_unused.count` | ツールセット（Hermes が同梱しているツールセット。MCP サーバー、プラグイン、ユーザーのツールセットは `custom`）、使用の有無（`yes`/`no`） | 既定のツールセットのうち、負担だけかかって使われていないのはどれか。閉じた対話的な会話ごとに、有効なツールセット1つにつき1行です（同梱のツールセットの数が上限です）。 |
-| `hermes.cache_break.count` | プロバイダー、モデル、原因（`compression`、`model_switch`、`toolset_change`、`system_prompt_rebuild`、`provider_reported_miss`、`cache_expired`） | Hermes が温まったプロンプトキャッシュをどれくらいの頻度で、なぜ捨てているか。`compression` は想定どおりのものです。`model_switch`、`toolset_change`（会話の途中でツールの配列が変わった）、`system_prompt_rebuild`（続いている会話で、保存したバイト列を使い回さずにシステムプロンプトを作り直した）は、Hermes が把握している原因です。`provider_reported_miss` は、同じモデルで温まった読み取りの直後に、Hermes が把握している原因なしに、主の呼び出しがキャッシュ済みトークンを0と読んだものです。`cache_expired` は、同じことが5分以上のアイドルのあとに起きたものです。把握している原因は、ミスとして重ねて数えません。 |
+| `hermes.cache_break.count` | プロバイダー、モデル、原因（`compression`、`model_switch`、`toolset_change`、`system_prompt_rebuild`、`provider_reported_miss`、`cache_expired`）、prefix_diverged_at（`none`、`tools`、`system`、`user`、`assistant`、`tool`、`model`、`other`、`truncated`、`unknown`、`not_measured`） | Hermes が温まったプロンプトキャッシュをどれくらいの頻度で、なぜ捨てているか。`compression` は想定どおりのものです。`model_switch`、`toolset_change`（会話の途中でツールの配列が変わった）、`system_prompt_rebuild`（続いている会話で、保存したバイト列を使い回さずにシステムプロンプトを作り直した）は、Hermes が把握している原因です。`provider_reported_miss` は、同じモデルで温まった読み取りの直後に、Hermes が把握している原因なしに、主の呼び出しがキャッシュ済みトークンを0と読んだものです。`cache_expired` は、同じことが5分以上のアイドルのあとに起きたものです。把握している原因は、ミスとして重ねて数えません。`prefix_diverged_at` は、キャッシュの効かない読み取りを Hermes 自身が引き起こしたかどうかを示します（対象は `provider_reported_miss` と `cache_expired` で、Hermes が自分で知らせた原因では `not_measured` です）。値は、前回応答を得たリクエストと比べて最初に違っていたプロンプトの部分（ツールの配列、システムプロンプト、ロールごとのメッセージ）の種類です。リクエストが短くなった場合は `truncated`、Hermes が前回のプロンプトをそのまま全部送り直していた場合（プロバイダー側がキャッシュを捨てた）は `none`、比べる前回のリクエストがない場合は `unknown` になります。Hermes が比べるのは各部分の16バイトのダイジェストだけで、プロンプトの本文、ロールの並び、位置は送りません。 |
 <!-- ---- end v5 efficiency ---- -->
 
 <!-- ---- v5 engagement ---- -->

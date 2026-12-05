@@ -47,9 +47,9 @@
       "translatedAt": "2026-11-30T22:44:24.090Z"
     },
     "developer-guide/context-compression-and-caching.md": {
-      "blob": "b311a56b61d224133ce1397dad74dc6f5c818414",
+      "blob": "f53b2e62651ffc6b8730586cb6d89295f2244f06",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.556Z"
+      "translatedAt": "2026-12-05T22:54:23.244Z"
     },
     "developer-guide/context-engine-plugin.md": {
       "blob": "cc77e98af9ef3a2346cb782187a9bf8a90a98186",
@@ -72,9 +72,9 @@
       "translatedAt": "2026-12-04T04:31:05.575Z"
     },
     "developer-guide/desktop-plugin-sdk.md": {
-      "blob": "ca51ec3c1a9383f837d3ad868e2e867788fdd991",
+      "blob": "fa54dae0360545e6f51981f1e3596eb7e0454943",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.569Z"
+      "translatedAt": "2026-12-05T22:54:23.252Z"
     },
     "developer-guide/egress-internals.md": {
       "blob": "b20f63702a069a384abdac60a135ac777c515931",
@@ -392,14 +392,14 @@
       "translatedAt": "2026-12-04T04:31:05.546Z"
     },
     "integrations/providers.md": {
-      "blob": "e1464b5658d7a54f4e5c8362bcb976344a417113",
+      "blob": "0078b861a924126f65870b44cb3197d5e202aa12",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.549Z"
+      "translatedAt": "2026-12-05T22:54:23.255Z"
     },
     "reference/cli-commands.md": {
-      "blob": "e7e0b845d6e4bb52b1ea1572d8f75378b3b17047",
+      "blob": "668af7eb43206a576b1674c20ad586165288e5a1",
       "status": "translated",
-      "translatedAt": "2026-12-04T22:48:06.299Z"
+      "translatedAt": "2026-12-05T22:54:23.261Z"
     },
     "reference/cli-symbols.md": {
       "blob": "a4881bbfd7d33b1fa8345a581ab0a05840084bbb",
@@ -457,9 +457,9 @@
       "translatedAt": "2026-12-04T04:31:05.601Z"
     },
     "user-guide/bot-mode.md": {
-      "blob": "297a2603c50f5ce3555743b6f0dfdd0050871d7d",
+      "blob": "4590d144cbbdb10d0ac21898cf0db3e088a32da0",
       "status": "translated",
-      "translatedAt": "2026-11-14T23:10:16.634Z"
+      "translatedAt": "2026-12-05T22:54:23.263Z"
     },
     "user-guide/checkpoints-and-rollback.md": {
       "blob": "c3c3382dcbc54455623dd75138c261ad95b3776a",
@@ -472,24 +472,24 @@
       "translatedAt": "2026-12-04T04:31:05.472Z"
     },
     "user-guide/configuration.md": {
-      "blob": "078f013daf44346361685c838a9df765ef47f970",
+      "blob": "9c280c7a1ad42a83b15cd0606f493df3771dcc08",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.483Z"
+      "translatedAt": "2026-12-05T22:54:23.271Z"
     },
     "user-guide/configuring-models.md": {
-      "blob": "3e15fe3b8a97ddeaa7bfd996c3fd5f90849770d9",
+      "blob": "ace0a250cc1f17ed7e73fd7ac338a546548ad5c9",
       "status": "translated",
-      "translatedAt": "2026-11-04T22:47:46.101Z"
+      "translatedAt": "2026-12-05T22:54:23.274Z"
     },
     "user-guide/desktop.md": {
-      "blob": "7a4d68beeda030220f7a9f266524ff023d259a37",
+      "blob": "3d5c7b873caf277b1e804b31e2a1a5dece2dda64",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.475Z"
+      "translatedAt": "2026-12-05T22:54:23.277Z"
     },
     "user-guide/docker.md": {
-      "blob": "187b6f925b5b00a41b6a98f8204f9caa0c4ab369",
+      "blob": "75200a71afb8a19b6dc16a48d84e97e9844e8f2d",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.494Z"
+      "translatedAt": "2026-12-05T22:54:23.279Z"
     },
     "user-guide/egress/index.md": {
       "blob": "90ccbb8a05e663ba816b4ac1e8bef7bca32eed5b",
@@ -632,14 +632,14 @@
       "translatedAt": "2026-12-04T04:31:05.518Z"
     },
     "user-guide/features/loops.md": {
-      "blob": "7f92b3ae810bd126fd84eb4a94642f152dd3de99",
+      "blob": "831d5758c9b4004b4099832ded3a382881d67400",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.526Z"
+      "translatedAt": "2026-12-05T22:54:23.280Z"
     },
     "user-guide/features/lsp.md": {
-      "blob": "d580741915982a10bd08f2585ec681a6512df8fa",
+      "blob": "f5a9a05575552db50baf67b916357a0473b8f51d",
       "status": "translated",
-      "translatedAt": "2026-10-17T22:47:14.261Z"
+      "translatedAt": "2026-12-05T22:54:23.281Z"
     },
     "user-guide/features/mcp.md": {
       "blob": "03d09cb2e94b005a65a3f8c1631cf404feac9f77",
@@ -742,9 +742,9 @@
       "translatedAt": "2026-09-25T22:58:06.429Z"
     },
     "user-guide/features/web-dashboard.md": {
-      "blob": "a039b5eeda5ea23d1953e04af0ebf8b3cd830368",
+      "blob": "fca7ad7277674723962601b7c0579d5762b3de47",
       "status": "translated",
-      "translatedAt": "2026-12-04T22:48:06.317Z"
+      "translatedAt": "2026-12-05T22:54:23.284Z"
     },
     "user-guide/features/web-search.md": {
       "blob": "1288ee9e391d6030261ecdaa456021ed935d01af",
@@ -962,9 +962,9 @@
       "translatedAt": "2026-11-14T23:10:16.679Z"
     },
     "user-guide/profiles.md": {
-      "blob": "36b284b006a1f58895678df36c88fc11e052a339",
+      "blob": "30490cbb636b19d144f4f7044e2e19670236ca04",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.487Z"
+      "translatedAt": "2026-12-05T22:54:23.286Z"
     },
     "user-guide/secrets/bitwarden.md": {
       "blob": "64ec7cdcf6523c7159371dbe2c0f045459836de5",
@@ -1032,9 +1032,9 @@
       "translatedAt": "2026-10-23T22:51:08.216Z"
     },
     "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md": {
-      "blob": "3b8fb28b9154fb0241f24e9a8cda8170f160e000",
+      "blob": "04ed1d3a6451720bfaad31f379053dd009ee4bb3",
       "status": "translated",
-      "translatedAt": "2026-12-04T05:42:23.956Z"
+      "translatedAt": "2026-12-05T22:54:23.287Z"
     },
     "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-opencode.md": {
       "blob": "c458d8d33eb51ab12551ee1ac9271f2b650740b7",
@@ -2246,9 +2246,9 @@
       "translatedAt": "2026-11-09T22:51:09.720Z"
     },
     "developer-guide/relay-shared-metrics.md": {
-      "blob": "a23a8cb13168b103aa4f5c1cf63bd275082547aa",
+      "blob": "e7a08c73be3d5ae5215011ac35d6451769b5d079",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.580Z"
+      "translatedAt": "2026-12-05T22:54:23.290Z"
     },
     "developer-guide/state-db-recovery.md": {
       "blob": "cb70aaae1e7af943e51e2b78e2cccbc8abdfae91",
@@ -2391,9 +2391,9 @@
       "translatedAt": "2026-09-28T22:47:58.504Z"
     },
     "developer-guide/plugins/catalog-submission.md": {
-      "blob": "2746e1260f3775700ac1aa5d368864e790713785",
+      "blob": "b6c12410170f4f8a13bee2c19d5dce8c56d33cbb",
       "status": "translated",
-      "translatedAt": "2026-12-04T04:31:05.573Z"
+      "translatedAt": "2026-12-05T22:54:23.291Z"
     },
     "user-guide/skills/optional/productivity/productivity-first-task.md": {
       "blob": "9153daa48b2bc88a21d7ceb9956a8709951c6060",
@@ -2531,9 +2531,9 @@
       "translatedAt": "2026-11-14T23:10:16.686Z"
     },
     "user-guide/backup-and-transfer.md": {
-      "blob": "ea1de8c7ee88e3ff42a2d2568e3ad805ba9a0d74",
+      "blob": "507d0e976a27dae63b27028e8bc0ecfa381ff589",
       "status": "translated",
-      "translatedAt": "2026-11-16T22:50:21.907Z"
+      "translatedAt": "2026-12-05T22:54:23.292Z"
     },
     "integrations/nemo-relay.md": {
       "blob": "3ebdc819fecbd0c4aa9766e970be0b3424dbbf85",
@@ -2541,5 +2541,5 @@
       "translatedAt": "2026-11-17T23:02:10.590Z"
     }
   },
-  "snapshotCommit": "5736dd0e09f5513e7e941436cdc1452a8620e7a1"
+  "snapshotCommit": "30cd82e62d700a24fded01580e7ce019dca160be"
 }

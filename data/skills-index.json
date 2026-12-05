@@ -1,5 +1,5 @@
 {
-  "sha": "5736dd0",
+  "sha": "30cd82e",
   "date": "2026-12-05",
   "skills": [
     {
@@ -63,7 +63,7 @@
       "name": "Hermes Agent",
       "description": "Use, configure, theme, extend, and orchestrate Hermes Agent",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/",
-      "date": "2026-12-03",
+      "date": "2026-12-05",
       "source": "bundled"
     },
     {

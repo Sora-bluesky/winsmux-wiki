@@ -1,15 +1,16 @@
 ---
 title: "モデルと料金"
-description: "Nous Portal で使える全 412 モデルの価格一覧（100万トークンあたりの米ドル）"
+description: "Nous Portal で使える全 404 モデルの価格一覧（100万トークンあたりの米ドル）"
 raw: /hermes/raw/models.md
 ---
 
 # モデルと料金
 
-Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0）。価格は 100万トークンあたりの米ドル。取得日 2026-12-04。正本: https://portal.nousresearch.com/models
+Nous Portal で使える全 404 モデル（TEXT 362 / EMBEDDINGS 42 / OTHER 0）。価格は 100万トークンあたりの米ドル。取得日 2026-12-05。正本: https://portal.nousresearch.com/models
 
 | モデル | 種別 | コンテキスト | Portal 価格（/1M） | 定価（/1M） | 割引 |
 |---|---|---|---|---|---|
+| Tinsel Alpha `stealth/tinsel-alpha` | text | 1049K | 入 $0 / 出 $0 | 入 - / 出 - | 無料 |
 | Qwen: Qwen4 35B A3B `qwen/qwen4-35b-a3b` | text | 1049K | 入 $0.06 / 出 $0.36 | 入 - / 出 - | - |
 | Cohere: Embed Multilingual v3 `cohere/embed-multilingual-v3.0` | embeddings | 1K | 入 $0.1 / 出 $0 | 入 - / 出 - | - |
 | Cohere: Embed English v3 `cohere/embed-english-v3.0` | embeddings | 1K | 入 $0.1 / 出 $0 | 入 - / 出 - | - |
@@ -197,7 +198,7 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | Anthropic: Claude Sonnet Latest `~anthropic/claude-sonnet-latest` | text | 1000K | 入 $2 / 出 $10 | 入 - / 出 - | - |
 | Qwen: Qwen3.5 Plus 2026-04-20 `qwen/qwen3.5-plus-20260420` | text | 1000K | 入 $0.3 / 出 $1.8 | 入 - / 出 - | - |
 | Qwen: Qwen3.6 Flash `qwen/qwen3.6-flash` | text | 1000K | 入 $0.1875 / 出 $1.125 | 入 - / 出 - | - |
-| Qwen: Qwen3.6 35B A3B `qwen/qwen3.6-35b-a3b` | text | 262K | 入 $0.12 / 出 $0.9 | 入 - / 出 - | - |
+| Qwen: Qwen3.6 35B A3B `qwen/qwen3.6-35b-a3b` | text | 262K | 入 $0.107 / 出 $0.805 | 入 - / 出 - | - |
 | Qwen: Qwen3.6 27B `qwen/qwen3.6-27b` | text | 262K | 入 $0.25 / 出 $2 | 入 - / 出 - | - |
 | OpenAI: GPT-5.5 Pro `openai/gpt-5.5-pro` | text | 1050K | 入 $24 / 出 $144 | 入 $30 / 出 $180 | 20% |
 | DeepSeek: DeepSeek V4 Flash 0423 `deepseek/deepseek-v4-flash` | text | 1049K | 入 $0.09 / 出 $0.18 | 入 - / 出 - | - |
@@ -254,7 +255,6 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | NVIDIA: Nemotron 3 Nano 30B A3B `nvidia/nemotron-3-nano-30b-a3b` | text | 262K | 入 $0.06 / 出 $0.24 | 入 - / 出 - | - |
 | OpenAI: GPT-5.2 Pro `openai/gpt-5.2-pro` | text | 400K | 入 $16.8 / 出 $134.4 | 入 - / 出 - | - |
 | OpenAI: GPT-5.2 `openai/gpt-5.2` | text | 400K | 入 $1.4 / 出 $11.2 | 入 - / 出 - | - |
-| Mistral: Devstral 2 2512 `mistralai/devstral-2512` | text | 262K | 入 $0.4 / 出 $2 | 入 - / 出 - | - |
 | Relace: Relace Search `relace/relace-search` | text | 256K | 入 $1 / 出 $3 | 入 - / 出 - | - |
 | Z.ai: GLM 4.6V `z-ai/glm-4.6v` | text | 131K | 入 $0.3 / 出 $0.9 | 入 - / 出 - | - |
 | OpenAI: GPT-5.1-Codex-Max `openai/gpt-5.1-codex-max` | text | 400K | 入 $1 / 出 $8 | 入 - / 出 - | - |
@@ -265,7 +265,7 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | Mistral: Ministral 3 3B 2512 `mistralai/ministral-3b-2512` | text | 131K | 入 $0.1 / 出 $0.1 | 入 - / 出 - | - |
 | Mistral: Mistral Large 3 2512 `mistralai/mistral-large-2512` | text | 262K | 入 $0.5 / 出 $1.5 | 入 - / 出 - | - |
 | Mistral: Mistral Large 3 2512 (batch) `mistralai/mistral-large-2512:batch` | text | 262K | 入 $0.25 / 出 $0.75 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek V3.2 `deepseek/deepseek-v3.2` | text | 164K | 入 $0.26 / 出 $0.38 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek V3.2 `deepseek/deepseek-v3.2` | text | 164K | 入 $0.28 / 出 $0.42 | 入 - / 出 - | - |
 | Anthropic: Claude Opus 4.5 `anthropic/claude-opus-4.5` | text | 200K | 入 $4 / 出 $20 | 入 - / 出 - | - |
 | Thenlper: GTE-Base `thenlper/gte-base` | embeddings | 1K | 入 $0.005 / 出 $0 | 入 - / 出 - | - |
 | Thenlper: GTE-Large `thenlper/gte-large` | embeddings | 1K | 入 $0.01 / 出 $0 | 入 - / 出 - | - |
@@ -311,9 +311,9 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | OpenAI: GPT-5 Mini `openai/gpt-5-mini` | text | 400K | 入 $0.2 / 出 $1.6 | 入 - / 出 - | - |
 | OpenAI: GPT-5 Nano `openai/gpt-5-nano` | text | 400K | 入 $0.04 / 出 $0.32 | 入 - / 出 - | - |
 | OpenAI: GPT-5 Nano (batch) `openai/gpt-5-nano:batch` | text | 400K | 入 $0.02 / 出 $0.16 | 入 - / 出 - | - |
-| OpenAI: gpt-oss-120b `openai/gpt-oss-120b` | text | 131K | 入 $0.024 / 出 $0.1496 | 入 - / 出 - | - |
+| OpenAI: gpt-oss-120b `openai/gpt-oss-120b` | text | 131K | 入 $0.072 / 出 $0.288 | 入 - / 出 - | - |
 | OpenAI: gpt-oss-120b (batch) `openai/gpt-oss-120b:batch` | text | 131K | 入 $0.0237 / 出 $0.1088 | 入 - / 出 - | - |
-| OpenAI: gpt-oss-20b `openai/gpt-oss-20b` | text | 131K | 入 $0.136 / 出 $0.288 | 入 - / 出 - | - |
+| OpenAI: gpt-oss-20b `openai/gpt-oss-20b` | text | 131K | 入 $0.024 / 出 $0.104 | 入 - / 出 - | - |
 | OpenAI: gpt-oss-20b (batch) `openai/gpt-oss-20b:batch` | text | 131K | 入 $0.0192 / 出 $0.0896 | 入 - / 出 - | - |
 | Anthropic: Claude Opus 4.1 `anthropic/claude-opus-4.1` | text | 200K | 入 $12 / 出 $60 | 入 - / 出 - | - |
 | Mistral: Codestral 2508 `mistralai/codestral-2508` | text | 256K | 入 $0.3 / 出 $0.9 | 入 - / 出 - | - |
@@ -341,7 +341,6 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | Google: Gemma 3 12B `google/gemma-3-12b-it` | text | 131K | 入 $0.05 / 出 $0.15 | 入 - / 出 - | - |
 | Cohere: Command A `cohere/command-a` | text | 256K | 入 $2.5 / 出 $10 | 入 - / 出 - | - |
 | Google: Gemma 3 27B `google/gemma-3-27b-it` | text | 131K | 入 $0.08 / 出 $0.45 | 入 - / 出 - | - |
-| Mistral: Saba `mistralai/mistral-saba` | text | 33K | 入 $0.2 / 出 $0.6 | 入 - / 出 - | - |
 | Qwen: Qwen-Plus `qwen/qwen-plus` | text | 1000K | 入 $0.26 / 出 $0.78 | 入 - / 出 - | - |
 | DeepSeek: DeepSeek V3 `deepseek/deepseek-chat` | text | 164K | 入 $0.2574 / 出 $1.0287 | 入 - / 出 - | - |
 | Cohere: Command R7B (12-2024) `cohere/command-r7b-12-2024` | text | 128K | 入 $0.0375 / 出 $0.15 | 入 - / 出 - | - |
@@ -350,7 +349,6 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | Amazon: Nova Micro 1.0 `amazon/nova-micro-v1` | text | 128K | 入 $0.035 / 出 $0.14 | 入 - / 出 - | - |
 | Amazon: Nova Pro 1.0 `amazon/nova-pro-v1` | text | 300K | 入 $0.8 / 出 $3.2 | 入 - / 出 - | - |
 | OpenAI: GPT-4o (2024-11-20) `openai/gpt-4o-2024-11-20` | text | 128K | 入 $2 / 出 $8 | 入 - / 出 - | - |
-| Mistral Large 2407 `mistralai/mistral-large-2407` | text | 131K | 入 $2 / 出 $6 | 入 - / 出 - | - |
 | Qwen2.5 72B Instruct `qwen/qwen-2.5-72b-instruct` | text | 33K | 入 $0.36 / 出 $0.4 | 入 - / 出 - | - |
 | Cohere: Command R (08-2024) `cohere/command-r-08-2024` | text | 128K | 入 $0.15 / 出 $0.6 | 入 - / 出 - | - |
 | Cohere: Command R+ (08-2024) `cohere/command-r-plus-08-2024` | text | 128K | 入 $2.5 / 出 $10 | 入 - / 出 - | - |
@@ -362,13 +360,7 @@ Nous Portal で使える全 412 モデル（TEXT 370 / EMBEDDINGS 42 / OTHER 0�
 | OpenAI: GPT-4o-mini (2024-07-18) `openai/gpt-4o-mini-2024-07-18` | text | 128K | 入 $0.12 / 出 $0.48 | 入 - / 出 - | - |
 | OpenAI: GPT-4o `openai/gpt-4o` | text | 128K | 入 $2 / 出 $8 | 入 - / 出 - | - |
 | OpenAI: GPT-4o (2024-05-13) `openai/gpt-4o-2024-05-13` | text | 128K | 入 $4 / 出 $12 | 入 - / 出 - | - |
-| Mistral: Mixtral 8x22B Instruct `mistralai/mixtral-8x22b-instruct` | text | 66K | 入 $2 / 出 $6 | 入 - / 出 - | - |
-| Mistral Large `mistralai/mistral-large` | text | 128K | 入 $2 / 出 $6 | 入 - / 出 - | - |
-| OpenAI: GPT-3.5 Turbo (older v0613) `openai/gpt-3.5-turbo-0613` | text | 4K | 入 $0.8 / 出 $1.6 | 入 - / 出 - | - |
-| OpenAI: GPT-3.5 Turbo 16k `openai/gpt-3.5-turbo-16k` | text | 16K | 入 $2.4 / 出 $3.2 | 入 - / 出 - | - |
-| OpenAI: GPT-4 `openai/gpt-4` | text | 8K | 入 $24 / 出 $48 | 入 - / 出 - | - |
 | Upstage: Solar Mini 4.5 (free) `upstage/solar-mini-4-5:free` | text | 524K | 入 $0 / 出 $0 | 入 - / 出 - | 無料 |
-| StepFun: Step 3.7 Flash (free) `stepfun/step-3.7-flash:free` | text | 256K | 入 $0 / 出 $0 | 入 - / 出 - | 無料 |
 | OpenAI: GPT-6 Astra Fast `openai/gpt-6-astra-fast` | text | 1050K | 入 $16 / 出 $80 | 入 $20 / 出 $100 | 20% |
 | OpenAI: GPT-6 Astra Flex `openai/gpt-6-astra-flex` | text | 1050K | 入 $4 / 出 $20 | 入 $5 / 出 $25 | 20% |
 | OpenAI: GPT-6 Astra Pro Fast `openai/gpt-6-astra-pro-fast` | text | 1050K | 入 $16 / 出 $80 | 入 $20 / 出 $100 | 20% |

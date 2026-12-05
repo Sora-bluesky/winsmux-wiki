@@ -2,7 +2,7 @@
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: ca51ec3c1a9383f837d3ad868e2e867788fdd991
+upstream_blob: fa54dae0360545e6f51981f1e3596eb7e0454943
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -113,7 +113,7 @@ Appearance → Redesigned interface** を切り替えると、そのウィンド
 - `host.state.viewport.narrow` は、どちらのシェルでも 640px 未満で true になります。
 - `ctx.runAction` は同じ処理を実行します。そのシェルでは対象の無い操作（新デザインでの
   ステータスバーの切り替え）には `{ ok: false, reason: 'unavailable' }` が返ります。
-- **Capabilities → Plugins**: どちらのシェルでも、1 つのスイッチでパッケージ全体を有効・無効にします。
+- **Hermes Market → Plugins**（新デザイン。Bot Mode なら **Agents** など）/ **Capabilities → Plugins**（クラシック。Bot Mode なら **Bots**）: 1 つのスイッチでパッケージ全体を有効・無効にします。
   対象は、デスクトップ側と、選んでいるエージェントのエージェント側（Kanban ならパネルと一緒に
   エージェントのツール）です。新デザインでは、エージェント自身の設定ページで、そのエージェント
   だけのエージェント側を切り替えられます。
@@ -1569,7 +1569,7 @@ cron、かんばんなど）。`host.requestProfile` は `host.profileRoutes()` 
 占めている状態です（区画に 1 つしかないペインもこれに当たります）。id は
 コントリビューションの範囲でのペインの id、つまり `<pluginId>:<paneId>` です。atom は id ごとに
 記憶されるので、描画の中で呼んでも問題ありません。ペインが見えている間だけ関連する UI を登録する、
-といった使い方ができます。Bot Mode の Cronjobs のペインが参考例で、Bots のペインがサイドバーの
+といった使い方ができます。クラシックのシェルでは、Bot Mode の Cronjobs のペインが参考例で、Bots のペインがサイドバーの
 タブを取っている間だけ登録し、利用者が Sessions に戻ると登録を解きます。古いデスクトップでは
 機能の有無を確かめ（`typeof host.paneVisibility === 'function'`）、無ければ常に登録したままの
 挙動に落としてください。

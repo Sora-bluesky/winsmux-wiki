@@ -2,7 +2,7 @@
 title: "モデルの設定"
 description: ""
 upstream_path: user-guide/configuring-models.md
-upstream_blob: 3e15fe3b8a97ddeaa7bfd996c3fd5f90849770d9
+upstream_blob: ace0a250cc1f17ed7e73fd7ac338a546548ad5c9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
 ---
@@ -56,7 +56,7 @@ Main model の行で **Change** をクリックします。
 
 速度は推論の深さ（reasoning effort）とは別の設定です。対応しているサブスクリプションのモデルでは、**Fast** を選ぶと Priority を、**Ultrafast** を選ぶと Ultrafast 枠を要求します。片方を選ぶともう片方は解除されます。選んだ速度はモデルごとに記憶され、新しいチャットにも引き継がれます。プロファイルの既定値は **Settings → Model → Main model → Speed**（`agent.service_tier`: `normal`、`fast`、`ultrafast` のいずれか）にあり、Ultrafast はそれを提供するモデルにだけ表示されます。サブスクリプションの場合は、アカウントの Codex カタログがそのモデルに Ultrafast を載せているときだけ表示されます。古い設定が残っている場合は **Use standard speed** で解除できます。リクエストが受け付けられても、要求した枠で OpenAI が処理したとは限りません。
 
-**GPT-6.1 Sol-900k** の選択肢は、Hermes が、条件を満たす GPT-6.1 Sol のモデルを見つけたときにそれをもとに作ります。`-900k` という接尾辞は手元でコンテキストの大きさを選ぶためのもので、OpenAI に送るモデル ID からは取り除かれます。Hermes は使えるコンテキストの上限をアカウントのカタログにある最大値までに抑えます。Codex が自分の予約分を差し引いた結果、実際に使えるコンテキストをもっと小さく報告することもあります。新しいモデルが出てこない場合は **Refresh models** を使ってください。モデルの取得に失敗したときは、互換性のための短期間だけ有効な手がかりを使い、それを取得に成功したアカウントのカタログとしてキャッシュすることはありません。
+Hermes は、アカウントの Codex カタログでより大きな最大ウィンドウが公開されているモデル（`max_context_window` が `context_window` より大きいもの）すべてに、`-900k` の選択肢（たとえば **GPT-6.2 Sol-900k**）を作ります。そのため、新しいモデルにも Hermes を更新しなくてもこの選択肢が付きます。カタログを読み取れない場合は、既知のモデルの一覧（GPT-6.2 Sol と Astra、GPT-6.1 Sol と Terra、GPT-6 と GPT-5.6 の各ティア）に切り替えます。CLI、TUI、メッセージングの `/model` のモデル選択では、これが独立した 1 行として並びます。デスクトップアプリではモデルは 1 つだけ表示され、その **Options** の中に、Thinking、Fast、Daybreak と並んで **900K context** のスイッチが出ます（ラベルには 872K のように、アカウントで実際に使える量が表示されます）。サブエージェントの経路を編集する画面では、**Context: Standard / Extended** として選べます。`-900k` という接尾辞は手元でコンテキストの大きさを選ぶためのもので、OpenAI に送るモデル ID からは取り除かれます。Hermes は使えるコンテキストの上限をアカウントのカタログにある最大値までに抑えます。Codex が自分の予約分を差し引いた結果、実際に使えるコンテキストをもっと小さく報告することもあります。新しいモデルが出てこない場合は **Refresh models** を使ってください。モデルの取得に失敗したときは、互換性のための短期間だけ有効な手がかりを使い、それを取得に成功したアカウントのカタログとしてキャッシュすることはありません。
 
 ### セッションの途中での切り替えと、コンテキストの警告 {#mid-session-switches-and-context-warnings}
 

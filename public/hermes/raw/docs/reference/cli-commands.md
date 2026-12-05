@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: e7e0b845d6e4bb52b1ea1572d8f75378b3b17047
+upstream_blob: 668af7eb43206a576b1674c20ad586165288e5a1
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -1150,6 +1150,7 @@ hermes import <zipfile> [options]
 | `-f`, `--force` | 既存インストールの確認プロンプトをスキップします。 |
 | `--keep-host` | このエージェントをバックアップの内容で置き換えますが、ホスト側で用意された設定（Hermes Cloud エージェントの Nous Portal へのサインインとプラットフォームの設定）は残します。最初にこのエージェントのフルバックアップを取り、取り消し用の復元ポイントにします。詳しくは後述します。 |
 | `--messaging-off` | `--keep-host` と併用: バックアップ側で動くはずだったメッセージングボットは、トークンと設定を保ったまま、すべてオフの状態で移されます。詳しくは後述します。 |
+| `--routines-paused` | `--keep-host` と併用: バックアップに含まれるスケジュール済みのジョブは、すべて一時停止した状態で移されます。詳しくは後述します。 |
 
 :::warning
 実行中のプロセスとの競合を避けるため、インポート前にゲートウェイを停止してください。Docker イメージ内（Hermes Cloud）で `--keep-host` を使う場合は、ゲートウェイの一時停止と再起動をコマンド自身が行います。
@@ -1168,6 +1169,8 @@ Settings ▸ [Backup & Transfer](/hermes/docs/user-guide/backup-and-transfer/) �
 結果は統合ではなく置き換えです。ルートのホームと、バックアップに含まれる各プロファイルでは、バックアップにないファイルは削除されます。バックアップに `auth.json`、`.env`、`config.yaml` がない場合、エージェント側のファイルにはホストが管理する部分だけが残ります。データベース、ログ、ゲートウェイの実行時の記録はそのまま残ります。エージェントにしかないプロファイルは一切変更されません（インポート時に一覧表示されます）。バックアップの書き込み先のフォルダがシンボリックリンクだった場合は、何かを書き込む前にインポートを中止します。メッセージングボットのトークンも引き継がれます。1つのボットトークンに応答できるのは、同時に動いている1つの Hermes だけなので、古い端末のゲートウェイを停止するか、`--messaging-off` を付けてください。
 
 `--messaging-off`（Desktop からの移行では常に付きます）を付けると、すべてのメッセージングボットがオフの状態で移されます。ルートのホームと、バックアップに含まれる各プロファイルで、バックアップ側では動くはずだったボット（`platforms.<id>.enabled: true`、または `enabled` の設定がなく `.env` にトークンがあるもの）には、復元された `config.yaml` に `platforms.<id>.enabled: false` が書き込まれます。これは **Messaging** ページでオン・オフを切り替えるスイッチと同じものです。トークン、許可リスト、その他の設定は変更されずに移され、オンにするまでゲートウェイはそのボットを接続しません。インポート時には `Messaging switched off: Telegram, Discord` と表示されます。受信用のエンドポイント（`api_server`、`webhook`）には手を付けません。取り消しのときはこのフラグを付けないので、エージェント自身のボットは元どおりに戻ります。
+
+`--routines-paused`（Desktop からの移行では常に付きます）を付けると、すべてのスケジュール済みのジョブが一時停止した状態で移されます。そのため、ルーティン（たとえば朝のブリーフィング）は移行元のコンピューターで動き続け、こちらでは動きません。ルートのホームと、バックアップに含まれる各プロファイルで、実行できる状態のジョブはすべて `hermes cron pause` と同じ方法で一時停止されます。これは復元されたジョブの一覧を所定の場所に置く前に行うので、このエージェントのスケジューラが実行できる状態のコピーを目にすることは一度もありません。すでに一時停止していたジョブや完了済みのジョブは、そのままの状態で移されます。エージェントにしかないプロファイルのジョブは変更されません。インポート時には `Routines paused: 2`（一時停止したジョブの数。該当するジョブがなければ何も表示しません）と、プロファイルごとのジョブ名が表示されます。古いコンピューターでジョブを一時停止したら、**Routines** ページか `hermes cron resume <job>` で各ジョブを再開してください。この方法で一時停止したコピーは次の予定時刻から再開し、一時停止中に実行されなかった分を後から取り戻すことはありません（予定時刻が過ぎた1回限りのジョブは一時停止したままになります）。取り消しのときはこのフラグを付けません。
 
 ゲートウェイの処理が出し切られたら、何かを書き込む前に、ホームの外にあるメモリプロバイダのファイルも含めてエージェントを `backups/pre-transfer-<time>.zip` にバックアップし、`Undo point: <path>` と表示します。保持されるのは直近の3つです。エージェントを元に戻すには `hermes import <that zip> --force --keep-host` を実行します。同じ置き換えのルールで復元されるので、移行で追加されたファイル（バックアップのスケジュール済みジョブ、スキル、持ち込まれたプロファイル）は再び消えます。復元が途中で失敗した場合、次の `--keep-host` でのインポート（再試行）は、途中まで復元されたエージェントをバックアップし直すのではなく、最初の復元ポイントをそのまま使います。
 
@@ -1196,7 +1199,7 @@ Docker イメージ内では `state.db` をゲートウェイが持っている�
 ```bash
 hermes import ~/hermes-backup-20260423.zip           # Prompts before overwriting existing config
 hermes import ~/hermes-backup-20260423.zip --force   # Overwrite without prompting
-hermes import ~/hermes-backup-20260423.zip --keep-host --messaging-off   # Replace a cloud agent, keep its Nous sign-in, bots arrive off
+hermes import ~/hermes-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused
 ```
 
 ## `hermes logs` {#hermes-logs}
@@ -1854,6 +1857,8 @@ hermes serve [options]
 **チャットをホストする手段としては非推奨です:** Hermes Desktop、Webapp、モバイルアプリでサポートされるバックエンドはゲートウェイです。ターミナルから起動すると、コマンドは準備完了の行の後に stderr へ一度だけその旨を表示します（`--help` にも記載されています）。準備完了とポート使用中のセンチネルは引き続き最初の行に出力され、起動を断る場合はこれまでどおりの内容を表示します。また、アプリが自分のために起動するバックエンド（`--isolated` を付けた場合や、`HERMES_DESKTOP` が設定されている場合）は、この通知を表示しません。
 
 Hermes の**バックエンドサーバー**を起動します — [デスクトップアプリ](/hermes/docs/user-guide/desktop/)やリモートクライアントが接続する JSON-RPC/WebSocket ゲートウェイです。これは `hermes dashboard` が実行するのと同じサーバーですが、**ヘッドレス**です: ブラウザ UI を一切開きません。デスクトップアプリは自前で `hermes serve` バックエンドを起動します。リモートホストでヘッドレスなバックエンドが欲しいときは、このコマンドを直接使ってください。下の `hermes dashboard` と同じ `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` のオプションを受け付けます（ループバック以外へのバインドは同じ認証ゲートを起動します）。`[web]` エクストラが必要です。埋め込みの Chat ソケットは、POSIX ホストではさらに `[pty]` を必要とします。
+
+クライアントが `/api/ws` で開いたチャットは、同じプロファイルのゲートウェイで動きます。そのゲートウェイが動いていなければ、serve が起動します。このゲートウェイはプロファイルのスケジュール済みのジョブと設定済みのメッセージングプラットフォームも動かし、そうした処理があるときは serve が終了した後も動き続けます。以前のように serve 自身のプロセスで動かすには、`dashboard.sessions: legacy` を設定してください（[詳細](/hermes/docs/user-guide/features/web-dashboard/#dashboard-chats-run-in-the-gateway-dashboardsessions)）。`hermes dashboard` でも同じです。
 
 **ポートの競合:** 要求されたポート（既定 `9119`）が別のプロセス（例: 2つ目の `hermes serve` やゲートウェイ）に既に取られている場合、このコマンドは機械可読なセンチネル行 `BACKEND_PORT_IN_USE port=<port>` を stdout に、想定される保持者を名指しした人間向けのヒントを出力し、一般的なエラーの代わりにコード **75**（`EX_TEMPFAIL`）で終了します — スクリプトやデスクトップアプリが「ポートが使用中」と「バックエンドが壊れている」を区別できるようにするためです。`--port 0` を渡すと、空いているエフェメラルポートにバインドします（起動に成功すると、`HERMES_BACKEND_READY port=<port>` で選ばれたポートを知らせます）。ポートを使っているのがこのプロファイル自身のゲートウェイである場合（ゲートウェイがそのアドレスで Webapp を配信するようになったホスト）は、ヒントがその旨に加えて、そのアドレスでは Web Dashboard のページではなく Webapp が配信されること、古いコマンドはそのポートでは起動できないこと（`--port <other>` を付ければゲートウェイと並べて動かせます）を伝え、終了コードは代わりに **78**（`EX_CONFIG`）になります。再試行してもポートが空くことはないためです。バックエンドの移行によって古いバックエンドが役目を終えた後（ホームに `backend_migration.json` がある場合）は、OS が2つ目のバインドを許す環境でも（macOS では、ゲートウェイの `*:<port>` と並べて `127.0.0.1:<port>` をバインドできます）、古いコマンドは同じく終了コード 78 で終わります。そのため、ゲートウェイのポートでゲートウェイと並んで動くことはありません（バインドの前にゲートウェイへ問い合わせるのは、この場合だけです）。センチネル行は引き続き最初に出力されます。ゲートウェイへの問い合わせはポートが使用中だとわかってから行うので、ポートが空いていれば以前とまったく同じように起動します。スーパーバイザーは、止めるよう指示しない限り、78 で終わった古いコマンドも再起動します。systemd のユニットには `RestartPreventExitStatus=78` が必要です（指定しないと、`Restart=always` は 75 と同じように 78 も再試行します）。`KeepAlive` を設定した launchd のジョブは、どのような終了でも起動し直すので、アンロードして無効にしてください（`launchctl bootout` と `launchctl disable`）。Windows では、これを起動しているタスクスケジューラのタスクを無効にするか、スタートアップフォルダの項目を削除してください。
 

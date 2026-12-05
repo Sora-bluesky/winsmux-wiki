@@ -1,15 +1,15 @@
 ---
 title: "LSP — 意味を読み取る診断"
-description: "本物の言語サーバー（pyright、gopls、rust-analyzer など）を、write_file と patch の書き込み後チェックにつなぎます。"
+description: "本物の言語サーバー（ty、tsrs、gopls、rust-analyzer など）を、write_file と patch の書き込み後チェックにつなぎます。"
 upstream_path: user-guide/features/lsp.md
-upstream_blob: d580741915982a10bd08f2585ec681a6512df8fa
+upstream_blob: f5a9a05575552db50baf67b916357a0473b8f51d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/lsp
 ---
 
 # Language Server Protocol (LSP) {#language-server-protocol-lsp}
 
-Hermes は、pyright、gopls、rust-analyzer、typescript-language-server、clangd
+Hermes は、ty、tsrs、gopls、rust-analyzer、clangd
 など 20 種類以上の言語サーバーをそのままバックグラウンドの
 子プロセスとして動かし、そこから返る意味レベルの診断を、`write_file` と
 `patch` のあとに走るチェックへ流し込みます。エージェントがファイルを
@@ -41,10 +41,11 @@ LSP が動くかどうかは、**git のワークスペースかどうか**で�
 1. Hermes が書き込みを実行し、新しい内容を言語サーバーへ送ります。
    書き込みが判定を待つのは、ツール呼び出し全体がおよそ 80 ms に
    収まっているあいだだけです。
-2. サーバーが対応していれば、Hermes は判定を直接求めます。
-   TypeScript（`typescript-language-server`）は同期の診断要求に答え、
-   pyright はドキュメント単位の取得（pull）に答えます。温まったサーバーなら
-   たいてい 10〜90 ms で返ってきます。判定に診断が含まれていれば、Hermes は
+2. サーバーが対応していれば、Hermes は判定を直接求めます（ドキュメント単位の
+   取得（pull）か、同期の診断要求です）。Python と TypeScript の初期設定の
+   チェッカーである ty と tsrs はネイティブの実行ファイルで、温まった状態の編集なら
+   たいてい 20 ms 未満で返ってくるので、判定は書き込みそのものの結果に間に合います。
+   判定に診断が含まれていれば、Hermes は
    編集前の内容に対する判定と比べて、新しく出てきたものだけを残します。
 3. その時間内に届いた判定は、ツールの結果の `lsp_diagnostics` に入ります。
    それより遅い判定（サーバーが温まっていない、ファイルがとても大きいなど）は、
@@ -54,6 +55,9 @@ LSP が動くかどうかは、**git のワークスペースかどうか**で�
    最大 5 秒それを待ちます。見つかった問題は、答えを受け入れる前に新しい
    メッセージとしてモデルに渡るので、1回きりの `hermes chat -q` の実行でも
    ちゃんと目に入ります。それより前のメッセージが書き換えられることはありません。
+   遅れて届いた判定は、そのあいだに `write_file` / `patch` 以外のもの（シェルの
+   コマンド、スクリプト、エディタ）がファイルを変えていた場合には捨てられます。
+   エージェントの手元にもうないコードについての判定になってしまうからです。
 
 同じファイルがチェックの終わる前にもう一度編集された場合、新しいほうのチェックは
 前の編集の基準に対して走ります。最初の編集で入った誤りは、2回目の編集で
@@ -120,7 +124,9 @@ lsp.trusted_workspaces` と記録され、`hermes lsp status` はそれらのサ
 
 | サーバー | 信頼されていないワークスペースでの動き |
 |---|---|
+| ty | `untrustedWorkspace: true` で動きます（uv のプロジェクト連携は使いません） |
 | pyright | `VIRTUAL_ENV` か Hermes が管理する Python を使います。プロジェクトの `.venv`/`venv` は使いません |
+| tsrs | 変わりません。tsserver のプラグインを読み込まず、型定義の自動取得（type acquisition）もせず、プロジェクトのコードも実行しないためです |
 | typescript-language-server | `tsserver.path` をサーバーと同じ場所にある TypeScript に固定します。それが無ければ起動しません |
 | svelte-language-server | `isTrusted: false` で動きます（`svelte.config.js` も、プロジェクトの `svelte`/`prettier` も読みません） |
 | bash-language-server, yaml-language-server, dockerfile-ls, intelephense | 変わりません。プロジェクトのコードを実行しないためです（yaml-language-server は、ファイルが指定する JSON スキーマを取りに行くことがあります） |
@@ -146,8 +152,8 @@ lsp:
 
 | 言語 | サーバー | 自動インストール |
 |----------|--------|--------------|
-| Python | `pyright-langserver` | npm |
-| TypeScript / JavaScript / JSX / TSX | `typescript-language-server` | npm |
+| Python | `ty`（Astral）、次に `pyright-langserver` | pip（ty）、npm（pyright） |
+| TypeScript / JavaScript / JSX / TSX | `tsrs`（Rust で書かれた TypeScript 7 のチェッカー）、次に `typescript-language-server` | npm |
 | Vue | `@vue/language-server` | npm |
 | Svelte | `svelte-language-server` | npm |
 | Astro | `@astrojs/language-server` | npm |
@@ -156,7 +162,7 @@ lsp:
 | C / C++ | `clangd` | 手動（LLVM） |
 | Bash / Zsh | `bash-language-server` | npm |
 | YAML | `yaml-language-server` | npm |
-| Lua | `lua-language-server` | 手動（GitHub のリリース） |
+| Lua | 入っていれば `emmylua_ls`、なければ `lua-language-server` | 手動（GitHub のリリース） |
 | PHP | `intelephense` | npm |
 | Laravel Blade（`.blade.php`） | `laravel-lsp` | 手動（composer） |
 | OCaml | `ocaml-lsp` | 手動（opam） |
@@ -174,6 +180,38 @@ lsp:
 | Kotlin | `kotlin-language-server` | 手動 |
 | Java | `jdtls` | 手動 |
 | PowerShell | `PowerShellEditorServices`（`pwsh` がホスト） | 手動（リリースの zip） |
+
+サーバーが二つ挙がっている言語では、ふだんは一つ目がファイルを受け持ちます。
+一つ目が止められている（`lsp.servers.ty.disabled: true`）、インストールできない、
+またはそのプロジェクトで失敗した（落ちた、時間切れになった）ときは、二つ目が引き継ぎます。
+`lsp.servers.<id>.command` でサーバーの実行ファイルを決め打ちすると、そのサーバーが
+第一候補になります。つまり `lsp.servers.pyright.command: [...]` と書けば、そのプロジェクトは
+pyright のままです。二つ目のサーバーを止めると、その言語そのものが止まります。
+`lsp.servers.typescript.disabled: true` は tsrs も止め、
+`lsp.servers.pyright.disabled: true` は ty も止めます。
+
+速いチェッカーは、古いほうに頼っているプロジェクトでは身を引くので、
+そうしたプロジェクトはこれまでとまったく同じようにチェックされます。
+
+- tsrs は TypeScript 7 を実装していて、TypeScript 6 で非推奨になったオプションは
+  すべて取り除かれています。`tsconfig.json`（またはそれが extends や references で
+  たどる設定）で `baseUrl`、`outFile`、`downlevelIteration`、
+  `ignoreDeprecations`、`target: es5`、`moduleResolution: node`/`node10`/`classic`、
+  `module: amd`/`umd`/`system`/`none` を指定しているか、`esModuleInterop`、
+  `allowSyntheticDefaultImports`、`alwaysStrict` を切っているプロジェクトには、
+  typescript-language-server が使われます。
+- ty は pyright の設定を読まないので、`pyrightconfig.json`、`[tool.pyright]`、
+  `[tool.basedpyright]` のいずれかがあるプロジェクトには pyright が使われます。
+  ただし、ty の設定（`ty.toml` か `[tool.ty]`）もあれば ty のままです。
+
+ty と tsrs は、このリポジトリで実際に測って選びました。ty は pyright と同じ仕込んだエラーを
+およそ 4 分の 1 のメモリ（1.07 GB に対して 275 MB）で見つけ、編集への応答は 400 ms ではなく
+17 ms でした。tsrs は 55 万行の Desktop アプリを 36 秒ではなく 0.6〜1.3 秒でチェックし、
+メモリは 2.5 GB ではなく約 1 GB、編集への応答は約 20 ms でした。
+
+Python では、名前が `Mixin` で終わるクラスの中の `self` について、属性がないという報告は
+表示しません。その属性を定義しているホスト側のクラスがチェッカーからは見えないため、
+報告はほぼいつも的外れで、モデルが属性をでっち上げて「直して」しまうからです。
 
 「手動」となっているものは、その言語でふつうに使われているツール管理の
 仕組み（rustup、ghcup、opam、brew など）でサーバーを入れてください。
@@ -219,7 +257,7 @@ Hermes はこれを `laravel-lsp lsp`（標準入出力）として起動しま�
 `hermes lsp status` には `manual-only` と表示されます。
 
 一部のサーバーは、npm が自動では引いてこない相棒のパッケージと一緒に
-入れる必要があります。`typescript-language-server` と
+入れる必要があります。`typescript-language-server`（TypeScript の予備のサーバー）と
 `@vue/language-server` は、同じ `node_modules` の木から `typescript` の
 SDK を読み込める必要があります。`hermes lsp install typescript` や
 `hermes lsp install vue-language-server` を実行したとき、あるいは初回利用で
@@ -403,14 +441,14 @@ lsp:
 
 言語サーバーは、**最初に必要になったときに起動します**。まだ `.py`
 ファイルを扱ったことのないプロジェクトで Python のファイルを編集すると、
-そこで pyright が立ち上がります。起動にかかる時間はたいてい 1〜3 秒です
+そこで ty が立ち上がります。起動にかかる時間はたいてい 1〜3 秒です
 （まっさらなプロジェクトの rust-analyzer は 10 秒以上かかることも
 あります）。同じワークスペースでの次の編集からは、動いているサーバーを
 そのまま使い回します。
 
 診断が何も出ないきれいな書き込みでは、LSP の層が足す時間は数ミリ秒です。
 診断が出るときの待ち時間は `wait_timeout` 秒までで、実際には
-pyright や tsserver なら数十ミリ秒、索引を作っている最中の rust-analyzer
+ty や tsrs なら数十ミリ秒、索引を作っている最中の rust-analyzer
 なら数秒というところです。1 回の編集で待つのは二度（差分を取るための
 編集前の控えと、編集後の見直し）なので、まったく答えを返さないサーバーでも
 1 回の編集にかかるのは最大で `2 × wait_timeout` です。
@@ -454,7 +492,7 @@ pyright や tsserver なら数十ミリ秒、索引を作っている最中の r
 隣り合ったほかのルートへの働きは続けます。
 
 複数のルートを持つワークスペースに対応しているサーバー（いまのところ
-pyright）は、Hermes のプロセスごとに **1 つのプロセス**として動きます。
+ty と pyright）は、Hermes のプロセスごとに **1 つのプロセス**として動きます。
 最初の Python のプロジェクトがそれを立ち上げ、そのあとのプロジェクトの
 ルート — たとえば、並行して動くサブエージェントが編集している、隣り合った
 git の作業ツリーなど — は、もう一つ立ち上げるのではなく、同じサーバーに
@@ -489,7 +527,9 @@ lsp:
 サーバーによっては、診断そのものは外部のコマンドに任せる薄い包み紙に
 なっています。この手のサーバーは問題なく起動して要求も受け取りますが、
 肝心の相棒の実行ファイルがないとエラーを一つも出しません。よくあるのは
-`bash-language-server` で、診断を `shellcheck` に任せています。
+`bash-language-server` で、診断を `shellcheck` に任せています。PATH に
+`shellcheck` がなければ、Hermes はこのサーバーをそもそも起動しません。
+起動してもメモリを使うだけになるからです。
 `hermes lsp status` に `Backend warnings` の欄が出たら、名前の挙がっている
 ツールを OS のパッケージ管理から入れてください。
 
