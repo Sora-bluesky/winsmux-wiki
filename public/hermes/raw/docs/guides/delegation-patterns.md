@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "委任と並行作業"
 description: "サブエージェントへの委任をいつどう使うか。並行しての調査、コードレビュー、複数ファイルの作業の型"
 upstream_path: guides/delegation-patterns.md
-upstream_blob: 44c402ab41e3d5a3bdc7cb0e25bc58b3442f403e
+upstream_blob: 8e5edc34abc6796de5e074d87d6978fc9480a16e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns
 ---
@@ -224,7 +224,7 @@ delegation:
 
 - **端末は別々** — サブエージェントはそれぞれ自分の端末のセッションを持ちます。セッションは親の作業ディレクトリーから始まり、そのあと `cd` で移動した先はサブエージェントごとに別々に保たれます（別のチェックアウトで作業させたいときは `delegation.worktree_isolation` が必要です）
 - **会話の履歴は渡らない** — サブエージェントに見えるのは、親が `delegate_task` を呼ぶときに渡した `goal` と `context` だけです
-- **既定では 250 回まで繰り返す** — 単純な作業をたくさん走らせるときは、`config.yaml` の `delegation.max_iterations` を小さくすると費用を抑えられます
+- **既定では繰り返しの回数に上限がない** — 子ごとに上限を設けたいときは、`config.yaml` の `delegation.max_iterations` に正の整数を指定します（たとえば、単純な作業をたくさん走らせるときに費用を抑える目的で）。行き詰まった子を止めるのは繰り返しの回数ではなく、一定時間動きがないことを検知する仕組みです
 - **やり通す保証はない** — 最上位の委任は裏で走り、あとから結果を返しますが、呼び出したセッションと Hermes のプロセスに結び付いたままです。セッションを閉じる、`/stop`、`/new`、プロセスの再起動のいずれかで、途中の作業が取り消されたり宙に浮いたりします。それらをまたいで残ってほしい作業には `cronjob_manage` を使ってください。`terminal(background=true, persist_on_release=true)` はセッションを閉じても続きますが、ゲートウェイやホストが止まると終わります。
 
 ---

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: e7a08c73be3d5ae5215011ac35d6451769b5d079
+upstream_blob: 8e2836564a25879265e62a1f84eb1d799c2c061f
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -573,6 +573,10 @@ interface**）。メトリクスの ID には `simplified_sidebar` という名�
 | `ia.check_in.*` | タスクが完了したチャットが2つになったあと、使い始めたばかりの人の新しいチャットに出る問いかけ（"How's Hermes going so far?"）: 回答の `going_well` か `could_be_better`、`dismissed`、通知トレイから開き直した `reopened`、または選んだ提案（`try_video`、`try_weekly`、`open_tour`）。決まったコードだけで、自由記述は求めず、送りもしません。 |
 | `ia.developer_view.*` | 返答に長いコードブロックがあったチャットでの、開発者ビューのおすすめ: `offered`、`previewed`（プレビューの行にホバーまたはフォーカスした）、`accepted`（オンにした）、`declined`（Not now）。 |
 | `ia.alias_search.*` | コマンドパレットのクエリが、クラシックの言葉（`sessions`、`profiles`、`artifacts`、"cron jobs" を含む `cron`、`gateways`）のどれかと完全に一致したもの。パレットを開くごとに1回です。コードはその言葉の系統を表し、クエリそのものは記録しません。 |
+| `ia.sign_in.*` | 無料枠のサインインのダイアログ: `shown`（バックエンドが決まったタイミングで出す提案か、Sign in ボタンで開いた）、試行の始まり方（`from_offer`、`from_button`。失敗したあとのやり直しは新しい始まりとは数えません）、`completed`、または失敗した理由を表す決まったコード（`failed_busy`、`failed_error`、`failed_timed_out`、`failed_unavailable`、`failed_unreachable`）。アカウント、そのアドレス、デバイスコード、エラーの文言は含めません。アカウント自体のサインイン方法はアカウントのページで選ぶもので、アプリには届きません。 |
+| `ia.first_result.*` | 使い始めたばかりの人が最初に得た成果: `instance_ready`（セットアップの画面が出ていない状態で接続した。本人のタスクがまだ1つも完了していない時点のもので、ページの読み込み1回につき1回）、`message`（タスクが完了する前に送った最初のメッセージ。ページの読み込み1回につき1回）、`task_finished`（本人のタスクが初めて完了したチャット）、`proactive`（まだ何も届いていなかった Inbox に、完了したルーティンの実行が初めて届いた。Inbox の通知を出すウィンドウが数えます）。「最初」かどうかは、アプリがすでに持っている状態から読み取ります。収集を明示的にオフにしていた間に過ぎた「最初」は使い切ったものとして扱い、あとで参加しても数えません。 |
+| `ia.sticking.*` | `first_routine`: 一覧が空のときに Routines シートで作ったルーティン。保存を始めた時点の同意とプロファイルの下で数えます。`first_skill`: スキルを作った `skill_manage` の呼び出しのうち、エージェントが作ったスキル（由来が `agent`）の数が、その呼び出しで作ったスキルの数以下になっているもの（数え方は一覧の表示と同じく、スキルが宣言した名前ごとです）。数えるのはフォーカスしているプロファイルのライブのストリームだけで、スキルの一覧は収集がオンの間だけ読み、由来を持たない古いバックエンドでは何も数えません。ルーティンやスキルの名前と中身は含めません。 |
+| `ia.update.*` | Desktop の更新: トーストの `offered`（新たに表示したもの。表示済みのトーストを確認し直しただけの場合は含みません）と `opened`（"See what's new"。トーストの ✕ はすでに friction の `notice_dismissed` として数えています）、続いて端末ごとの適用の `started` と、その終わり方（`finished`: 更新処理がウィンドウを閉じたあとの再起動への引き継ぎを含み、引き継ぎが拒否された場合は `failed`。`manual`: コマンドの実行や再インストールを本人に任せた。`failed`）。Webapp のタブで新しいビルドが出たとき: `web_offered`、`web_refresh`（Refresh now）、`web_later`。 |
 
 `via=state` は、観測や非同期の結果を利用者のクリックと区別します。
 これらの観測は連打（rage click）の検出には使いません。報告は引き続き1日ごとの

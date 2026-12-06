@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-05",
+  "fetchedAt": "2026-12-06",
   "source": "https://inference-api.nousresearch.com/v1/models",
   "count": 404,
   "counts": {
@@ -2269,8 +2269,8 @@
       "name": "Qwen: Qwen3.6 35B A3B",
       "type": "text",
       "ctx": 262144,
-      "inPerM": 0.107,
-      "outPerM": 0.805,
+      "inPerM": 0.12,
+      "outPerM": 0.9,
       "listInPerM": null,
       "listOutPerM": null,
       "discount": null,

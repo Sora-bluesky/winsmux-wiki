@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップ版を複数の Hermes につなぐ"
 description: ""
 upstream_path: user-guide/multi-connection-desktop.md
-upstream_blob: e13c58f3be439a920e12ab75d992ee7e942970ca
+upstream_blob: 8729f3f0ee17f89e19b65ef41669be0dcb722763
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/multi-connection-desktop
 ---
@@ -48,7 +48,7 @@ every Hermes gateway it can reach through remote, SSH, or Cloud connections.」*
 |---|---|---|
 | **Local** | 「The Hermes runtime managed by this app.」（このアプリが管理する Hermes ランタイム） | 自動 |
 | **Remote gateway** | 「A Hermes gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.」（HTTP(S) で届く Hermes ゲートウェイ。LAN、Tailscale、インターネット経由） | セッショントークンまたはサインイン |
-| **SSH** | 「A Hermes install reached over SSH.」（SSH 越しに届く Hermes）。アプリがトンネルを開き、ダッシュボードを起動します | SSH 鍵と引き継いだトークン |
+| **SSH** | 「A Hermes install reached over SSH.」（SSH 越しに届く Hermes）。アプリがトンネルを開き、ホストのゲートウェイにつなぎます（必要ならゲートウェイを起動します） | SSH 鍵とリクエストごとのゲートウェイチケット |
 | **Hermes Cloud** | 「A hosted instance discovered through your Hermes Cloud account.」（Hermes Cloud アカウントから見つかるホスト型インスタンス） | ポータルへのサインイン |
 
 知っておきたい決まりごとがあります。
@@ -146,8 +146,10 @@ Hermes Cloud のパネルには、ポータルでの探索からサインアウ�
          フーム自体にユーザー名やパスワードの欄はありません。
    - *SSH のときだけ:*
      - **SSH host** — `user@host:22` の形でまとめて書く1つの欄です（ユーザーと
-       ポートは省略できます）。認証には自分の SSH 鍵が使われ、アプリはトンネル越しに
-       ダッシュボードのトークンを引き継ぎます。リモートでの確認処理はそのアカウントのログイン
+       ポートは省略できます）。認証には自分の SSH 鍵が使われます。アプリはトンネル越しに
+       ホストのゲートウェイからリクエストごとのチケットを受け取ります。非公開の `serve --isolated` の
+       方式を使い続けるホスト（下記参照）では、そのダッシュボードのトークンを引き継ぎます。
+       リモートでの確認処理はそのアカウントのログイン
        シェルで動きます。ログインシェルが `zsh` の場合、確認処理の見張り役はプロセスグループ
        全体を終了させられないため、固まった確認処理の孫プロセスがリモートに残ることがあります
        （bash/sh のリモートでは回収されます）。
@@ -157,6 +159,21 @@ Hermes Cloud のパネルには、ポータルでの探索からサインアウ�
        いなくて、**Test** が *「Hermes is not installed on the remote host」*
        （リモートのホストに Hermes が入っていません）と出すときに設定してください。
        欄を空にすれば自動検出に戻ります。
+
+     Linux や macOS のホストで、そこにある Hermes に `hermes gateway tickets` があれば、
+     アプリはそのホストで非公開の `hermes serve --isolated` を起動する代わりに、ホスト自身の
+     ゲートウェイにつなぎます（`hermes gateway attach --start`）。このときチャットはホストの
+     ゲートウェイの中で動きます。デスクトップを終了したり SSH の接続が切れたりしても動き続け、
+     デスクトップがつなぎ直したときにまた引き継がれます。このコマンドがない古い Hermes と、
+     すべての Windows のホストでは、これまでどおり非公開の `serve --isolated` の方式が使われます。
+     ホストのゲートウェイにつないでいる場合、名前付きのプロファイルを開くたびに、そのプロファイルとして
+     つないだ専用の SSH 接続が用意されるので、チャットや設定はそのプロファイルのものになります。
+     ホストがつなげるかどうかに答えない場合（たとえば確認処理が固まったとき）や、ホストの
+     ゲートウェイが接続を拒んだり時間内に起動しなかったりした場合は、別の方式に切り替えず、
+     接続は失敗します。そのときは起動画面と **Settings → Gateways** に、ゲートウェイ自身が
+     示した理由と、続けてその対処法が表示されます。すべての SSH 接続で非公開の
+     `serve --isolated` の方式を使い続けたいときは、`--no-ssh-gateway-attach` を付けて
+     デスクトップを起動してください。
 5. **Save connection** を押します（やめるときは **Cancel**）。
 6. 追加された行の **Test** を押し、*「Reachable」* が出るのを待ちます。
 
@@ -169,7 +186,8 @@ instance itself is not touched — you can add it again any time.」*（イン�
 ここで説明したことは、相手のマシンでバックエンドが実際に起動していて、届く状態に
 なっていなければ動きません。デスクトップアプリはそこにつなぎに行くだけで、代わりに
 起動してくれるわけではありません（SSH の接続だけは例外で、ゲートウェイはすべてつながったままに
-なるため、デスクトップの起動時にアプリがトンネルを開いてダッシュボードを起動します）。
+なるため、デスクトップの起動時にアプリがトンネルを開いてホストのゲートウェイにつなぎます。
+つなげないホストでは、非公開のダッシュボードを起動します）。
 バックエンド側の準備 — 認証プロバイダー、
 ループバック以外のアドレスへの割り当て、Tailscale の使い方 — については
 [リモートのバックエンドにつなぐ](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend)
@@ -323,7 +341,9 @@ Bot Mode も同じ合わせた名簿をゲートウェイごとにまとめて�
 
 - **Local** はアプリ自身の更新の仕組みで更新されます（Settings → Updates と同じ流れです）。
 - **Remote** と **SSH** の接続には、それぞれのバックエンド経由で自分自身を更新するよう
-  伝えます。更新は *そのマシンの上で* 走ります。
+  伝えます。更新は *そのマシンの上で* 走ります。ホストのゲートウェイにつないでいる SSH の接続は、
+  注記とともに飛ばされます。デスクトップはそのゲートウェイを止めたり再起動したりしないので、
+  ホストで `hermes update` を実行してください。ゲートウェイが戻ればデスクトップがつなぎ直します。
 - **Hermes Cloud** のインスタンスは *「Managed by Hermes Cloud」* という注記とともに
   飛ばされます。バージョンの管理はプラットフォーム側が行うからです。
 

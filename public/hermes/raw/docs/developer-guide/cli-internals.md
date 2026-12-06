@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLI の内部構造"
 description: "hermes_cli の成り立ち — スラッシュコマンドの振り分け、設定の読み込み、スキンエンジン、トランザクション方式の更新パイプライン、プロセス同定のルール"
 upstream_path: developer-guide/cli-internals.md
-upstream_blob: 510507aa2bf296c9000b7d27fa0fc308c7f9d601
+upstream_blob: 47040fa8c039a1ec48b796fea63dff5ffbe2e0d7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/cli-internals
 ---
@@ -67,7 +67,7 @@ sources:
   autostash の復元が衝突して退避したままになったときです。このときレシートは `partial` になり `user_action` が付きます。
   利用者にしか当て直せない変更は、ほかの何もやり直してくれないからです（#122557）。
 - **Report**: 実行のたびに、機械で読める記録（レシート）を ROOT ホームの
-  `logs/update_receipts/` に書き込みます（固定したプロファイルのホームには書きません。`update.log` も同じです）。`latest.json` が最新を指し、
+  `logs/update_receipts/` に書き込みます（固定したプロファイルのホームには書きません。`update.log` も同じです）。`latest-update.json` が最新を指し（`latest.json` は PM の同期も指します）、
   手順、理由**付き**のスキップ、再起動の結果、計画、フリートのスナップショット、`followups` を含みます。レシートは最初から
   `outcome: "running"` としてディスクにあり、段階の区切りごとに書き直されます。次の更新は、プロセスがもう残っていない `running` の記録を
   `interrupted` とし、そのことを表示します。読む側（`hermes logs update`、デバッグ用のまとめ、ダッシュボードの状態表示、pm のレシート）も ROOT ホームを使います。

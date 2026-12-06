@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes の管理画面"
 description: "設定、API キー、MCP サーバー、メッセージ連携の紐付け、Webhook、ゲートウェイ、記憶、認証情報、セッション、ログ、集計、定時実行、スキルをブラウザから管理する画面です"
 upstream_path: user-guide/features/web-dashboard.md
-upstream_blob: fca7ad7277674723962601b7c0579d5762b3de47
+upstream_blob: 5f500d7e5f96f17d143daf10f5a035c5cf7e491b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard
 ---
@@ -586,6 +586,8 @@ hermes gateway migrate --backends --status [--json]   # state of the last or ong
 試し実行の最後の数行と、**Move** の札とその確認の画面が、何かが変わる前にこのことを伝えます。
 `hermes update` のお知らせは、そのアドレスが Webapp を返すようになることを伝え、試し実行を案内します。
 
+Hermes Cloud が動かしているエージェント（Portal が `HERMES_HOSTING=nous_cloud` を設定します）は、決して移されません。試し実行、`--apply`（`--force-interrupt` を付けた場合も含みます）、**Move** の札はどれも「This agent is run by Hermes Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here.」と答え、何も変えません（終了コード 6）。`--restore` と `--status` はいつもどおり使えます。
+
 #### 管理画面を残す・元に戻す {#keeping-or-restoring-the-dashboard}
 
 - **管理画面をそのアドレスに残したいなら、移さないでください。** ひとりでに移ることはありません。移行が走るのは、
@@ -866,7 +868,7 @@ You → /reload
 
 ### PUT /api/config {#put-apiconfig}
 
-新しい設定を保存します。中身は `{"config": {...}}` です。
+新しい設定を保存します。中身は `{"config": {...}}` です。中身は保存済みのファイルの上に深く重ね合わされる（deep merge）ので、中身に含めなかったキーはそのまま残ります。キーを取り除くには、そのキーのパスを `"unset"` に加えます。たとえば `{"config": {}, "unset": [["personalities", "poet"]]}` のようにします。取り除けるのは `personalities` か `agent.personalities` の項目1つだけで、それ以外のパスを指定すると要求全体が断られます（422）。取り除くパスは重ね合わせの前に消されるので、ある項目を取り除きつつ `config` でその項目を送ると、その項目が置き換わります。キーのパスの各部分は、YAML のキーと文字どおりに照らし合わされます（`"42"` は引用符なしの `42:` に一致します）。`GET /api/status` はそれらの塊を `config_unset` として一覧にします（パッケージで管理されたインストールでは空です）。この項目を持たないバックエンドでは、キーを取り除けません。パッケージで管理されたインストール（NixOS）では、保存はすべて 409 で断られます。Hermes はその `config.yaml` を書かないからです。
 
 ### GET /api/env {#get-apienv}
 
@@ -1538,6 +1540,8 @@ def register(ctx):
 ログインのページには登録されたしくみがすべて並びます。いくつも重ねられ、利用者は `/login` でどれかを選びます。
 
 身元の基盤の側で合鍵が取り消されないしくみのために、ログアウトを補う任意の仕掛けが2つあります。アクセストークンが更新の合鍵より長く有効なままになりうるなら、`revoke_access_session(access_token=...)` を上書きしてください（ログアウトのときには、アクセストークンの合鍵も一緒に渡されます）。一度使った更新の合鍵が有効なまま残るなら、`refresh_reuse_detection = False` を設定してください。こうしておくと、関門が更新の繰り返しに備えて30秒だけ覚えておく控えから、ログアウトですでに取り消された入れ替えの結果が返されることはありません。
+
+ゲートウェイの Webapp がサインインの関門の内側にあるとき、トークンがそれだけで通用する（`Authorization: Bearer` のヘッダーや、ソケットの `?token=` で渡す）のは、その待ち受け口でのブラウザーのログインがそのトークンを持ちえない場合に限られます。そのため、ブラウザーのログインの合鍵に入ったトークンで Webapp のサインアウトをすり抜けることはできません。当てはまるのは3種類です。その待ち受け口がネイティブアプリのサインインに渡したトークン、配備のセッショントークン（`HERMES_DASHBOARD_SESSION_TOKEN`。セッショントークンのしくみが登録されている間に限ります。`X-Hermes-Session-Token` のヘッダーでも通用し、こちらを確かめるのはそのしくみだけです）、そして、しくみの身元の基盤がネイティブアプリに直接発行したトークンです。最後の種類のしくみは、`issued_to_native_app(token=...)` を上書きして、そうしたトークンに True を返すようにします。そうすると、そのトークンを受け入れられるのは同じしくみの `verify_session` だけになり（ほかのしくみが通しても何の保証にもなりません）、更新の道は変わらずそのトークンを断ります。また、例外を投げた仕掛けは「いいえ」と答えたものとして扱われます。同梱の Nous のしくみは、Portal の機械用のパス（Hermes Desktop の `hdk_` やモバイルの `hmb_` のセッションの `sid`、または Hermes のインストールのログインから派生したトークンの `act` の主張）のうち、自分の Portal の URL と `client_id` に宛てて発行されたものに True を返し、ブラウザーのログインの（`acg_`）トークンには決して True を返しません。別の Portal や機械に宛てて発行されたパスを断るときは、警告を一度だけ記録に残します。既定では False を返します。
 
 `single_account = True` を設定するのは、しくみそのものが2つ以上のアカウントを決して通さないとき（設定した資格情報が1つだけの場合や、このクライアントについてほかのアカウントをすべて断る身元の基盤の場合）だけにしてください。設定しないままだと、Hermes は起動時、`hermes doctor`、デスクトップ版の Web Access の面で、しくみが通した人は誰でも持ち主として振る舞うと警告します（[Hermes ひとつに持ち主はひとり](#one-owner-per-hermes)）。
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セキュリティ"
 description: "セキュリティモデル、危険なコマンドの承認、利用者の認可、コンテナによる隔離、本番運用のベストプラクティス"
 upstream_path: user-guide/security.md
-upstream_blob: 3530db44a9c567db5b3607ae081ef1728a366d0e
+upstream_blob: 9f0de506318692e7c959dcc1f6590fb18c4126d4
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/security
 ---
@@ -51,9 +51,9 @@ approvals:
 | `mode` | `smart` | 危険なシェルコマンドに対する承認の方針です。下の表を参照してください。 |
 | `timeout` | `300` | 承認の返事を待つ秒数です。これを過ぎると時間切れになります。 |
 | `discord_prompt_timeout` | `300` | Discord の対話用ボタン（承認、聞き返し、更新、スラッシュコマンドの確認）を押せる状態にしておく秒数です。最小は 30 です。[Discord](/hermes/docs/user-guide/messaging/discord/) を参照してください。 |
-| `cron_mode` | `deny` | [cron ジョブ](/hermes/docs/user-guide/features/cron/)が危険なコマンドの確認を出したとき、人がいない状態でどう振る舞うかです。`deny` はそのコマンドを止めます（エージェントは別の道を探すことになります）。`approve` は cron の文脈ですべて自動承認します。 |
-| `single_query_mode` | `deny` | 一回きりの [`hermes chat -q`](/hermes/docs/user-guide/cli/) セッションが危険なコマンドの確認を出したときの振る舞いです。`-q` のセッションは 1 ターンだけ動いて終了し、確認に答える人はいません。`deny` はそのコマンドを止め（エージェントは別の道を探すことになります）、`approve` は単発クエリの文脈ですべて自動承認します。`cron_mode` と同じ考え方です。 |
-| `unattended_mode` | `deny` | 人の付いていないプログラム的なプラットフォーム（webhook、msgraph_webhook、api_server）のセッションが危険なコマンドの確認を出したときの振る舞いです。こうした窓口には `/approve` に答えられる人がいないので、承認の時間切れまで待たずに、`deny` はそのコマンドをただちに止め（エージェントは別の道を探すことになります）、`approve` は無人の文脈ですべて自動承認します。例外として、クライアントが確認カードに答えられる api_server のセッション（`/v1/runs` とストリーミングの chat completions。`POST /v1/runs/{id}/approval` で答えます）には、承認の依頼がそのまま届きます。チャットやローカルのセッションで Hermes が自分から始めるターンにも、同じモードが効きます。[Kanban](/hermes/docs/user-guide/features/kanban/) のカードが完了して購読者を起こすとき（`notify+wake` / `wake`）、バックグラウンドのプロセスのお知らせ、非同期の委任の結果がそれにあたります。こうしたターンは誰も打ち込んでいないので、承認のカードを出すことはありません。そうしたターンに人が途中から指示（steer）を加えると、人が付いている状態に戻ります。`cron_mode` と同じ考え方です。 |
+| `cron_mode` | `deny` | [cron ジョブ](/hermes/docs/user-guide/features/cron/)が危険なコマンドの確認を出したとき、人がいない状態でどう振る舞うかです。`deny` はそのコマンドを止めます（エージェントは別の道を探すことになります）。`approve` は cron の文脈ですべて自動承認します。ただし、その cron の実行が `-q` のセッションでもあり、その `single_query_mode` が `deny` の場合は別です。文脈が重なるときは、どれか 1 つでも `deny` なら止まります。 |
+| `single_query_mode` | `deny` | 一回きりの [`hermes chat -q`](/hermes/docs/user-guide/cli/) セッションが危険なコマンドの確認を出したときの振る舞いです。`-q` のセッションは 1 ターンだけ動いて終了し、確認に答える人はいません。`deny` はそのコマンドを止め（エージェントは別の道を探すことになります）、`approve` は単発クエリの文脈ですべて自動承認します。ただし、その実行が cron ジョブでもあって `cron_mode` が `deny` の場合や、cron の外で、人のいないプラットフォームで動いているか Hermes が自分から始めたターンの中にあり、`unattended_mode` が `deny` の場合は別です。文脈が重なるときは、どれか 1 つでも `deny` なら止まります。`cron_mode` と同じ考え方です。 |
+| `unattended_mode` | `deny` | 人の付いていないプログラム的なプラットフォーム（webhook、msgraph_webhook、api_server）のセッションが危険なコマンドの確認を出したときの振る舞いです。こうした窓口には `/approve` に答えられる人がいないので、承認の時間切れまで待たずに、`deny` はそのコマンドをただちに止め（エージェントは別の道を探すことになります）、`approve` は無人の文脈ですべて自動承認します。ただし、その実行が `-q` のセッションでもあり、その `single_query_mode` が `deny` の場合は別です。cron ジョブは、こうしたプラットフォームの上でも `unattended_mode` ではなく `cron_mode` に従います。例外として、クライアントが確認カードに答えられる api_server のセッション（`/v1/runs` とストリーミングの chat completions。`POST /v1/runs/{id}/approval` で答えます）には、承認の依頼がそのまま届きます。チャットやローカルのセッションで Hermes が自分から始めるターンにも、同じモードが効きます。[Kanban](/hermes/docs/user-guide/features/kanban/) のカードが完了して購読者を起こすとき（`notify+wake` / `wake`）、バックグラウンドのプロセスのお知らせ、非同期の委任の結果がそれにあたります。こうしたターンは誰も打ち込んでいないので、承認のカードを出すことはありません。そうしたターンに人が途中から指示（steer）を加えると、人が付いている状態に戻ります。`cron_mode` と同じ考え方です。 |
 | `approvers` | `["*"]` | メッセージングのチャットで、保留中の承認に誰が答えられるかです。`["*"]` なら、参加を認められたメンバーの誰でも答えられます。`[]` または利用者 ID の一覧にすると、依頼した本人、一覧の ID の利用者、プラットフォームの管理者だけが答えられます。[共有チャットで承認に答えられる人](#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers)を参照してください。 |
 | `approvers_only` | `false` | 危険なコマンドを独立して承認させるための、必要なときだけ有効にする設定です。依頼した本人を自動では信頼せず、はっきり挙げた ID の人か、チャットの範囲の管理者だけが承認できます。拒否は、参加を認められたメンバーなら引き続きできます。`approvers` には有限の一覧を使ってください（`["*"]` は使いません）。 |
 | `mcp_reload_confirm` | `true` | true のとき、`/reload mcp` は MCP のツール一式を組み直す前に確認します。組み直すとプロバイダー側のプロンプトキャッシュが効かなくなるため（ツールのスキーマはシステムプロンプトに入っています）、次のメッセージで入力トークンを丸ごと送り直すことになります。**常に承認** を選ぶと、このキーが `false` に変わります。 |
@@ -156,6 +156,7 @@ macOS では、実行される `launchctl submit` と `launchctl bootstrap` の�
 - `approvals.mode: off` になっている
 - cron ジョブが人のいない `approve` モードで動いている
 - 利用者がはっきり「常に許可」を押した
+- 内部の呼び出し元があらかじめ確認済みとして渡したコマンドである（`terminal(force=True)`。TUI のリモートパスの補完で使われます）
 
 この禁止リストは `--yolo` のさらに下にある床です。承認の層がコマンドを見るよりも **前** に働き、上書きするフラグはありません。いま対象になっているパターンは次のとおりです（すべてではありません。`approval/detection/patterns.py::HARDLINE_PATTERNS` と同期しています）。
 
@@ -195,6 +196,7 @@ approvals:
 - 追加で拾う実行候補では、語と語の **あいだ** の空白はまとめられますが、引用符の中身と引数のパスはそのまま残ります。そのため `git status` という厳密なルールは、`env git\tstatus; echo done` にも当たります（`\t` はタブを表します）。`echo 'sudo -n id'` のように引用符の中で言及しただけのものは、コマンドには格上げされません。`*sudo*` のような入力全体に対する従来のグロブは、これまでどおりどこに出てきても当たります。
 - **YAML の引用符について:** パターンは必ず引用符で囲んでください。先頭が裸の `*` だと YAML のエイリアスと解釈されて読み込みに失敗します。`{`、`!`、`: ` にも YAML 上の意味があります。シェル寄りの中身には、シングルクォートがいちばん安全です。
 - 利用者が定義した拒否ルールは、隔離されたコンテナも含めてすべてのターミナルのバックエンドに、バックエンド固有の承認の近道より前に適用されます。
+- あらかじめ確認済みの内部コマンド（`terminal(force=True)`）は承認の層（確認、smart の承認、許可リスト、`cron_mode` / `single_query_mode` / `unattended_mode` による拒否）を飛ばしますが、床は飛ばしません。拒否ルール、絶対禁止リスト、`sudo -S` の防護は引き続き効きます。また、絶対禁止の走査で最後まで読み切れないほど長い、または複雑なコマンドは、YOLO や `approvals.mode: off` のときと同じく拒否されます。隔離されたコンテナの中では、そこで動く他のコマンドと同じく、拒否ルールだけが効きます。
 - 拒否されたコマンドは、やり直したり言い換えたりしないようにという BLOCKED エラーをエージェントに返します。何も実行されません。
 
 承認まわりの他の設定と同じく、変更はすぐ効きます（設定のキャッシュは更新時刻で管理されています）。セッションを開き直す必要はありません。
@@ -452,6 +454,7 @@ Proposed command_allowlist additions (from approval history, last 90 days):
 | 種類 | 例 |
 |----------|----------|
 | OS の資格情報の保管場所 | `~/.ssh/`（鍵、`authorized_keys`）、`~/.aws/`、`~/.kube/`、`/etc/sudoers`、`~/.netrc` |
+| デバイスとカーネルの疑似ファイルシステム | `/dev/`、`/proc/`、`/sys/`。指定されたままのパスと、それが解決された先のファイルの両方で判定するので、`/dev/null` へのシンボリックリンクも拒否されます（Docker、SSH、Modal のようなコンテナやリモートのバックエンドでは、バックエンド側にあるシンボリックリンクはたどりません）。`/dev/shm` は、ふつうの作業用の場所として書き込めるままです。削除や移動のどれかが拒否されるパッチは、その中の操作を 1 つも適用しません。デバイスやカーネルのファイルにどうしても書き込む必要があるときは、ターミナルツールを使ってください。 |
 | Hermes の秘密情報の保管場所 | HERMES_HOME 配下（有効なプロファイル、`profiles/` 配下のすべてのプロファイル、全体の root）の `.env`、`.anthropic_oauth.json`、`auth/google_oauth.json`、google-workspace スキルの `google_token.json`、`google_client_secret.json`、`google_oauth_pending.json`、Bitwarden と 1Password のキャッシュ（`bws_cache.json`、`bws_cache.enc.json`、`op_cache.json`）、Photon サイドカーのトークン（`photon-sidecar.json`）、`vault/`、`browser-profile/`、`mcp-tokens/`、`pairing/`。制御用のファイル（`auth.json`、`config.yaml`、`webhook_subscriptions.json`）は読み取りが拒否されますが、書き込みはできます。 |
 | Windows の NT / デバイス名前空間のパス | `\??\...`、`\\.\...`、`\\?\UNC\...`、`\\?\GLOBALROOT...` — どのプラットフォームでも、読み取りも書き込みも拒否されます。Windows では、こうしたパスを *解決するだけ* で（たとえば `\??\UNC\host\share`）外向きの SMB 認証が走り、利用者の NTLM ハッシュが漏れることがあります。これらの接頭辞は、ふつうのパス正規化も回避します。ふつうの長いローカルパス（`\\?\C:\...`）や素の UNC 共有（`\\server\share`）は影響を受けません。 |
 

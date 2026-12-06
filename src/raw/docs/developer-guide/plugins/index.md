@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 1f47ab8ab511cc63e6c270f75e43c77edbcf4cb2
+upstream_blob: dd502855cff6f3963e837af3c0c8c80ef7486798
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -2258,7 +2258,7 @@ callback_url = cfg_get(load_root_config(), "myplugin", "callback_url", default="
 
 ### ジョブを1回だけ予約し、cron の配信先を読み取る {#schedule-a-job-once-and-read-where-cron-delivers-it}
 
-`cron.plugin_api` は、cron ジョブを直接扱うプラグインのコード向けです。`ctx` を持たないコード（ダッシュボードのルートや、単独で動くプロセス）からも使えます。どちらの関数も、cron 自身が実行するのと同じコードを呼び出します。
+`cron.plugin_api` は、cron ジョブを直接扱うプラグインのコード向けです。`ctx` を持たないコード（ダッシュボードのルートや、単独で動くプロセス）からも使えます。このモジュールの関数は、cron 自身が実行するのと同じコードを呼び出します。
 
 `ensure_named_job(name, *, prompt, schedule, repeat=None, deliver=None, enabled_toolsets=None, home=None)` は、名前がちょうど `name` である保存済みのジョブ（`hermes cron list` が保存するのと同じ形の、ジョブの dict）を返します。その名前のジョブがなければ作成します。
 
@@ -2270,7 +2270,9 @@ callback_url = cfg_get(load_root_config(), "myplugin", "callback_url", default="
 
 `ctx.cron_delivery_platforms(job_id=None)` と `delivery_platforms(job_id=None, *, home=None)` は、cron がいまの時点でジョブの出力を配信するプラットフォームを、小文字の名前のタプルとして、cron の順序で重複なく返します。`()` は、そのジョブがどこにも配信しない（`local`）ことを表します。答えるのはジョブの通常の配信先（`deliver`）についてで、失敗の通知の送り先を決める `failure_deliver` の上書きは参照しません。`job_id=None` の場合は、いま発火している cron の回について、その回が始まった時点の設定で答えます。実行中にジョブストアへ保存された編集や削除で答えが変わることはありません。cron の回の外（または委任された子）では `None` を返します。`job_id` を明示すると、いまストアにある保存済みのジョブについて事前に確かめられます（その id のジョブが保存されていなければ `None` を返します）。`plugins.isolation: host` のもとでは、フックは cron の回が結び付いていないプラグインホストのプロセスで動きます。そのため、フックからは `ctx.cron_delivery_platforms()` を呼んでください。これは呼び出したフックのコンテキストでゲートウェイの中で動き、どちらの分離モードでも機能します。`delivery_platforms(job_id, home=...)` は、コードが `ctx` を持たないときや、別のプロファイルを対象にするときに使います。どちらも cron 自身の解決処理を使うので、`all`、ホームチャンネルへの `origin` のフォールバック、`bot-chat` は cron の規則に従います。チャット ID、スレッド ID、トークンは返しません。cron がすでに出力をあなたのプラットフォームへ配信している場合に、自前の通知を省くために使ってください。どちらも cron が配信するときと同じ処理を行います。`all` の場合は、ホームチャンネルが環境変数で設定されていないプラットフォームごとに、ゲートウェイの設定を1回ずつ読みます。呼ぶのは1回の実行につき1回にとどめ、答えを保持しておいてください。
 
-`cron.plugin_api` のどちらの関数も `home` を受け取ります。これはプロファイルの Hermes ホームで、`~` と環境変数は1回だけ展開されます。`delivery_platforms` は、`home` が `None` でないときは `job_id` の明示が必要で、指定がなければ `ValueError` を送出します。発火しているジョブの配信先を調べるには、両方の引数を省略してください。その場合、調べる対象は発火したプロファイルのままです。`home` を明示すると、呼び出しはそのプロファイルのホーム、cron ストア、シークレット（その `.env`。したがってホームチャンネルも含みます）、設定（スケジュールに使うタイムゾーン）で実行されます。終わったあとは、例外が発生した場合も含めて、呼び出し元の値が元に戻されます。シークレットは、すでにアクティブなプロファイルを指定した場合でも、そのプロファイル自身のファイルから読み込まれます。プロセス自身のものではないプロファイルが外部のシークレットソースを設定している場合は、最初の呼び出しでそのソースが実行されます。Hermes がそのプロファイルの処理を始めるときと同じ動きです。プロセス自身のプロファイルでは、呼び出しはソースを実行しません。そのプロファイルの `.env` と、このプロセスがすでに読み込んだ外部の値を読むだけなので、それらを読み込んでいない単独のプロセスからは見えません。既存のディレクトリでない `home` が作成されることはありません。その場合、`ensure_named_job` は `FileNotFoundError` を送出し、`delivery_platforms` は `None` を返します。ホストされたアクティビティはプロファイルの代わりに動けないため、`home` を結び付ける必要がある呼び出しはそこで例外を送出します。`home=None` ではアクティブなプロファイルが使われます。
+`ensure_named_job` と `delivery_platforms` は `home` を受け取ります。これはプロファイルの Hermes ホームで、`~` と環境変数は1回だけ展開されます。`delivery_platforms` は、`home` が `None` でないときは `job_id` の明示が必要で、指定がなければ `ValueError` を送出します。発火しているジョブの配信先を調べるには、両方の引数を省略してください。その場合、調べる対象は発火したプロファイルのままです。`home` を明示すると、呼び出しはそのプロファイルのホーム、cron ストア、シークレット（その `.env`。したがってホームチャンネルも含みます）、設定（スケジュールに使うタイムゾーン）で実行されます。終わったあとは、例外が発生した場合も含めて、呼び出し元の値が元に戻されます。シークレットは、すでにアクティブなプロファイルを指定した場合でも、そのプロファイル自身のファイルから読み込まれます。プロセス自身のものではないプロファイルが外部のシークレットソースを設定している場合は、最初の呼び出しでそのソースが実行されます。Hermes がそのプロファイルの処理を始めるときと同じ動きです。プロセス自身のプロファイルでは、呼び出しはソースを実行しません。そのプロファイルの `.env` と、このプロセスがすでに読み込んだ外部の値を読むだけなので、それらを読み込んでいない単独のプロセスからは見えません。既存のディレクトリでない `home` が作成されることはありません。その場合、`ensure_named_job` は `FileNotFoundError` を送出し、`delivery_platforms` は `None` を返します。ホストされたアクティビティはプロファイルの代わりに動けないため、`home` を結び付ける必要がある呼び出しはそこで例外を送出します。`home=None` ではアクティブなプロファイルが使われます。`agent_scheduling_allowed` も同じ `home` を受け取りますが、それが原因で例外を送出することはありません。既存のディレクトリでない `home` や、結び付けられないもの（ホストされたアクティビティの中の場合も含みます）では `False` を返します。
+
+`ctx.cron_agent_scheduling_allowed()` と `agent_scheduling_allowed(*, home=None)` は、プロファイルが `cron.allow_agent_scheduling: true` を設定しているときだけ `True` を返します。これは、cron の回に `cronjob` ツールセットを渡すかどうかを決めるときに cron が読む設定です。設定がないかオフのときは `False` を返します。プロファイルの設定を読み込めないか解析できないとき（最後に正常だった設定のコピーで代用されることはありません）や、`cron` セクションがマッピングでないときも同様です。cron の回の中で動くツールやフックが `ensure_named_job` で後続のジョブを予約する前に、これを確認してください。そうすれば、エージェントによる予約をオフにしているプロファイルで、あなたのプラグインを経由して cron ジョブが連鎖するのを防げます。どちらも対象のプロファイル自身の設定だけを読みます。`home=None` ならアクティブなプロファイルの設定を、`home` を明示すればそのプロファイルの設定を読みます。`ctx.cron_agent_scheduling_allowed()` は、呼び出したスレッドでどのプロファイルがアクティブであっても、あなたのプラグインを所有するプロファイルの設定を読みます。既存のディレクトリでない `home` や、`config.yaml` のないプロファイルでは `False` を返します。`plugins.isolation: host` のもとでは、`ctx.cron_agent_scheduling_allowed()` はゲートウェイの中で動きます。
 
 ```python
 from cron.plugin_api import AmbiguousJobReference, ensure_named_job
@@ -2279,12 +2281,26 @@ def register(ctx):
     def on_post_llm_call(**kwargs):
         if "push" in (ctx.cron_delivery_platforms() or ()):
             return  # cron delivers this run's output through push already
+        if ctx.current_cron_execution() is not None and not ctx.cron_agent_scheduling_allowed():
+            return  # this profile does not let cron runs schedule more cron jobs
         try:
             ensure_named_job("follow-up", prompt="Check on the deploy.", schedule="in 30m")
         except AmbiguousJobReference:
             pass  # the user has two jobs with that name; leave them alone
 
     ctx.register_hook("post_llm_call", on_post_llm_call)
+```
+
+### 動いているゲートウェイでプロファイルのプラットフォームを同期する {#reconcile-a-profiles-platforms-in-a-running-gateway}
+
+プラグインがプロファイルのプラットフォーム設定を変更したあと（たとえば、デバイスのペアリングや解除を行うダッシュボードのルート）、`hermes_cli.gateway_platform_live.reconcile_running_gateway_platforms(profile_name, home, *, timeout=15.0)` を呼ぶと、そのプロファイルを担当している動作中のゲートウェイに、次の再起動を待たずにいますぐそのプロファイルのアダプターを起動・再起動・停止するよう依頼できます。ダッシュボードでメッセージングの設定を保存したときや `hermes config set` が呼んでいるのも、この関数です。`profile_name` はプロファイルの名前（既定のプロファイルなら `"default"`）、`home` はその Hermes ホームで、`str` か `Path` で渡します（`~` と環境変数は展開され、相対パスは絶対パスに直されます）。多重化ゲートウェイが担当しているプロファイルは、どのプロファイルがそのゲートウェイをホストしていても、そのゲートウェイを通じて同期されます。それ以外のプロファイルは、そのプロファイル自身のゲートウェイを通じて同期されます。戻り値はゲートウェイの応答の dict（`changed`、`started`、`restarted`、`stopped`、`pending`、`platforms` などのキー）です。どのゲートウェイも応答しなかったときや、ゲートウェイが古くてこのリクエストに対応していないときは `None` を返します。ゲートウェイが動いていなくても例外は送出しません。`timeout` はコントロールソケットでの操作1回ごとのソケットタイムアウトで、全体の所要時間の上限ではありません。少しずつゆっくり応答するゲートウェイの場合や、リクエストの前に多重化ゲートウェイを探す時間が加わる場合は、それより長くかかることがあります。非同期のコードからは、ワーカースレッドで呼んでください。
+
+```python
+from hermes_cli.gateway_platform_live import reconcile_running_gateway_platforms
+
+def after_pairing(profile_name: str, home: str) -> bool:
+    answer = reconcile_running_gateway_platforms(profile_name, home, timeout=5.0)
+    return bool(answer and answer.get("changed"))
 ```
 
 ### 自動化のブループリントを追加する {#add-automation-blueprints}

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: db2af93dd1a3779eabacd1aeef9ee249efc2c11a
+upstream_blob: 6e5c0ddbe708e97dfe09a39743255c7e36cee1ef
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -138,6 +138,7 @@ class MyMemoryProvider(MemoryProvider):
 | `resumed` | このセッション ID で以前のターンが実行されていた場合は `True` です（エージェントが保存済みの会話記録の続きから動く場合です。たとえば `--resume`、再起動後のゲートウェイのチャット、開き直した Desktop/TUI のセッションなど）。新しいセッション ID では `False` です（サブエージェント、cron での実行、新しいチャットなど）。コピーした履歴から始まる `/branch` の子は `True` です。プロセスの途中で行う `/resume` は、これではなく `on_session_switch()` を通じて届きます。 |
 | `message_count` | このセッション ID にすでに保存されているメッセージの数。TUI や Desktop では送信中のプロンプトも数に入ることがあるため、新しいチャットでも `resumed` が `False` のまま `1` になることがあります。 |
 | `agent_workspace`, `agent_context` | 実行時のエージェントの範囲。`agent_workspace` は `hermes` です。`agent_context` はスケジューラーからの実行なら `cron`、`delegate_task` で生まれた子なら `subagent`、それ以外は `primary` になります。primary 以外の値のときは自動での書き込みを飛ばしてください。 |
+| `notice_callback` | クレジット切れや認証情報の拒否などで、プロバイダーがそのセッションで一時停止したり機能が制限されたりしたときに、`AgentNotice`（`agent.credits_tracker.AgentNotice`）を渡して一度だけ呼び出します。`AIAgent` の組み立てでは毎回渡されます（`kwargs.get` で読み、`None` の場合にも備えてください。古い Hermes では渡されず、`MemoryManager.initialize_all()` を直接呼んだ場合も渡されないことがあります）。呼び出した時点で、有効なドライバーの通知の受け取り先につながります。通知はためておかれないため、受け取り先がつながっていないときに出した通知は失われます。ゲートウェイの利用面では、組み立てのあとにターンごとに受け取り先をつなぎます。そのため、セッションの途中で起きた機能の制限は届きますが、`initialize()` の実行中に出した通知は届きません。`plugins.isolation: host` の設定では、コールバックは呼び出し可能な参照として境界を越えて渡され、同じように動きます。受け取る側がすでになくなっている場合（新しいターンに置き換えられた場合など）は、コールバックを呼んでも何も起きません。 |
 
 省略可能なキーは `kwargs.get(...)` で読んでください。古い Hermes のバージョンでは、新しく加わったキー（`resumed`、
 `message_count`）が渡されません。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "サブエージェントへの委任"
 description: "delegate_task で独立した子エージェントを起動し、作業を並行して進めます"
 upstream_path: user-guide/features/delegation.md
-upstream_blob: a4607cd000a70be9f7bc8a2f3a7ed219e8a3d1e6
+upstream_blob: cda7ffa6b93d0718d5fea265f8cc378e72830d3f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation
 ---
@@ -398,19 +398,21 @@ auxiliary:
 
 ## 繰り返しの上限 {#max-iterations}
 
-サブエージェントにはそれぞれ、ツールを呼ぶターンを何回まで取れるかの上限（既定は 250）があります。この上限は `config.yaml` で全体に設定し、すべての子に効きます。`delegate_task` の呼び出しごとのパラメータではありません。
+サブエージェントには、メインのエージェントの `agent.max_turns` とまったく同じく、**既定では繰り返しの上限がありません**。子はタスクを終えるまで動き続けます。以前の有限の既定値（250、その前は 50）では、長くかかる委任の作業が途中で打ち切られていました。進まなくなった子は、これまでどおり[無活動の見張り](#child-timeout)（心拍の停滞監視と、有効にした場合の `child_timeout_seconds`）が捕まえるので、上限がないからといって子がいつまでも止まったままになることはありません。
+
+すべての子に上限をかけたいときは、`config.yaml` で `delegation.max_iterations` を設定してください。指定できる値は `agent.max_turns` と同じで、正の整数ならそれが上限になり、`null`、`"unlimited"`、`"none"`、`"inf"`、`0`、`-1` のどれかなら上限なしになります。`delegate_task` の呼び出しごとのパラメータではありません。
 
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  max_iterations: 60   # lower it for fleets of simple tasks, raise it for long investigations
+  max_iterations: 60   # optional cap, e.g. for cost control on fleets of simple tasks
 ```
 
-予算を使い切った子は `exit_reason: max_iterations` と `truncated: true` を付けて返るので、親は予算切れで止まったのか、タスクを終えたのかを見分けられます。
+上限を設定した子が予算を使い切ると `exit_reason: max_iterations` と `truncated: true` を付けて返るので、親は予算切れで止まったのか、タスクを終えたのかを見分けられます。
 
 ## 子のタイムアウト {#child-timeout}
 
-既定では、サブエージェントに**実時間のタイムアウトはありません**。子が失敗するのは、実際にやっていることが原因のとき — API のエラー、ツールのエラー、繰り返しの予算切れ — だけで、委任の層のストップウォッチで死ぬことはありません。以前のリリースには固い上限（300 秒、のちに 600 秒）があり、それが正当に忙しい子を作業の途中で殺し続けていました。深いコードレビュー、大きく広げた調査、推論の遅いモデルは、ずっと着実に進んでいるのに 10 分を超えることがふつうにあります。
+既定では、サブエージェントに**実時間のタイムアウトはありません**。繰り返しの上限もありません。子が失敗するのは、実際にやっていることが原因のとき — API のエラー、ツールのエラー、自分で設定した繰り返しの上限に達したとき — だけで、委任の層のストップウォッチで死ぬことはありません。以前のリリースには固い上限（300 秒、のちに 600 秒）があり、それが正当に忙しい子を作業の途中で殺し続けていました。深いコードレビュー、大きく広げた調査、推論の遅いモデルは、ずっと着実に進んでいるのに 10 分を超えることがふつうにあります。
 
 本当に詰まっている子は、上限を設定していてもいなくても、どの実行環境でも見つけられます。心拍の停滞監視が、子ごとに進んでいるしるし（API の呼び出し、ツールの開始、活動時刻の更新）を見ています。進み具合が完全に止まったまま停滞のしきい値を超えた子は — 応答の合間なら 450 秒、ツールの中にいるなら 1200 秒 — 中断され、その待ちは**打ち切られます**。親には `status: "timeout"` の項目が返り、そのエラーには `Subagent stopped making progress after N API call(s) — no activity for 450s (heartbeat stale threshold); the pending worker was abandoned.` と書かれます。ゲートウェイの無反応監視が後ろにいない一度きりの実行（`hermes chat -Q`、Bot Chat の一度きりの実行、cron）でも待ちは終わるので、動かなくなった子がそのターンやセッションの占有をいつまでも握り続けることはなくなりました。モデルの応答待ちは進んでいるうちに入ります。サブエージェントはプロバイダを待っている間も活動の時計を更新するので、遅いローカルモデルや長い前処理の応答が止まっていると見なされることはありません。
 
@@ -800,7 +802,7 @@ git ではないディレクトリ、docker / ssh / modal のバックエンド�
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  max_iterations: 250                       # Max turns per child (default: 250)
+  # max_iterations: null                    # Max turns per child (default: null = unlimited; a positive int caps)
   # max_concurrent_children: 10             # Parallel children per batch (default: 10)
   # independent_completions: false          # true = each task/group returns as it finishes (default: one message per call)
   # gateway_mode: auto                      # auto | inline | background (see Messaging chats without interim messages)

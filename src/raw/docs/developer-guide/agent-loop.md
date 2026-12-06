@@ -2,7 +2,7 @@
 title: "エージェントループの内部"
 description: "AIAgent の実行、API モード、ツール、コールバック、フォールバックの挙動を詳しくたどる"
 upstream_path: developer-guide/agent-loop.md
-upstream_blob: 85283bf787748f6257a29fb46a6b5846412e9ee9
+upstream_blob: 296e3da51e4e664c2240d06f0eac9c8fdde0abac
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/agent-loop
 ---
@@ -186,7 +186,7 @@ for each tool_call in response.tool_calls:
 エージェントは `IterationBudget` で反復回数を数えています。
 
 - 既定値: 500 回（`agent.max_turns` で変えられます）
-- エージェントごとに別々の上限を持ちます。サブエージェントは `delegation.max_iterations`（既定値 250）で頭打ちになる独自の上限を持つので、親とサブエージェントを合わせた合計は親の上限を超えることがあります
+- エージェントごとに別々の上限を持ちます。サブエージェントは `delegation.max_iterations` から決まる独自の上限を持ちます。この値は `agent.max_turns` と同じ `resolve_turn_limit` で読み取られます（既定値は無制限で、正の整数を指定するとその回数が上限になります）。そのため、親とサブエージェントを合わせた合計は親の上限を超えることがあります
 - 100% に達すると、エージェントは止まり、そこまでにやった作業のまとめを返します
 
 ### フォールバックのモデル {#fallback-model}

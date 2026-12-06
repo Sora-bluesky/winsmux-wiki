@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.md
-upstream_blob: 9c280c7a1ad42a83b15cd0606f493df3771dcc08
+upstream_blob: dd5df1e12e3a07e25b2372a82896019d32da1817
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -1431,6 +1431,8 @@ agent:
 ```
 
 `agent.max_turns` は**既定で無制限**です。回数の上限は、解決する問題より多くの問題（作業の途中で知らせもなく打ち切られる）を起こしていたので、Hermes は初期状態では会話のターンを最後まで実行します。上限を設けるには正の整数を設定してください。「無制限」であることを明示したいときは、次のどの書き方でも使えます（大文字と小文字は区別しません）: `"none"`、`"null"`、`"unlimited"`、`"infinite"`、`"infinity"`、`"inf"`、`0`、`-1`（これらは `sys.maxsize` という目印の値に変換されるので、ループが回数を理由に終わることはありません）。
+
+サブエージェントにも同じ考え方が当てはまります。`delegation.max_iterations` は**既定で無制限**で、`agent.max_turns` とまったく同じ値を受け付けます（正の整数を設定すると子ごとの上限になり、上に挙げた書き方はどれも無制限を意味します）。作業が進まなくなった子は、回数の上限ではなく、動きが止まったことを検知する仕組み（ハートビートが途絶えていないかを見る監視と、有効にした場合は `delegation.child_timeout_seconds`）によって止められます。詳しくは [サブエージェントへの委任 → 最大反復回数](/hermes/docs/user-guide/features/delegation/#max-iterations) を参照してください。
 
 `agent.budget_warning_ratio` は、通常の会話でも委任された会話でも、既定では無効です。有限の `max_turns` と一緒に、`0` より大きく `1` より小さい値を設定すると、Hermes はそのしきい値に達したあと、モデルから見えるチェックポイントの通知を1つ、最新のツールの結果に追記します。この通知は会話のターンごとに改めて有効になり、各エージェントがそれぞれ持つ反復回数の上限を基準にします。追記先は現在のツールの結果の末尾だけで、それより前のターンには追記しません。ユーザーやシステムのメッセージを新たに作って足すこともなく、上限に達したときの既存の猶予の呼び出しも変えません。ディスパッチャーが管理するかんばんのワーカーには、既定で90%の時点で、ツールがまだ使えるうちに、完了に向けたチェックポイントの通知が届きます（比率を明示すると、このしきい値が変わります）。この通知が求めるのは、検証済みの完了か、あとに残る進捗のコメントです。まだ終わっていないのに成功と報告させるものではありません。
 
@@ -3310,6 +3312,7 @@ delegation:
   #   extra_body:                           # Merged into the request's extra_body — e.g. OpenRouter routing hints:
   #     provider:
   #       sort: throughput
+  max_iterations: null                      # Tool-calling turns per child; null = unlimited (default), same values as agent.max_turns, a positive int caps.
   max_concurrent_children: 10               # Parallel children per batch and concurrent background units (floor 1, no ceiling).
   prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when the first child's response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
   worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.

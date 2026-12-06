@@ -2,7 +2,7 @@
 title: "プラグインの公開 API"
 description: "プラグインが import してよい Hermes のモジュールと名前の一覧です。それ以外の Hermes の import には hermes plugins validate が警告を出します"
 upstream_path: developer-guide/plugins/public-api.md
-upstream_blob: a269e2b37ae55c25479101c66dcc8501984d9ca5
+upstream_blob: 5c6146f1d7c6f61c261498bc8fb610429a6e6d33
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/public-api
 ---
@@ -191,6 +191,7 @@ sources:
 | `hermes_cli.plugin_session` | `turn_client` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `turn_origin` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `session_viewers` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
+| `hermes_cli.plugin_session` | `webhook_delivery_platforms` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `session_source` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：セッションがどう作成されたか、委任された子セッションとフォーク |
 | `hermes_cli.plugin_session` | `in_delegated_child` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：セッションがどう作成されたか、委任された子セッションとフォーク |
 | `hermes_cli.plugin_session` | `fork_origin` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：セッションがどう作成されたか、委任された子セッションとフォーク |
@@ -216,6 +217,7 @@ sources:
 | `hermes_cli.profiles_run_elsewhere` | `clear_profile_run_elsewhere` | user-guide/multi-profile-gateways.md § プラグインが別の場所で動かすプロファイル |
 | `hermes_cli.profiles_run_elsewhere` | `run_elsewhere` | user-guide/multi-profile-gateways.md § プラグインが別の場所で動かすプロファイル |
 | `cron.plugin_api` | モジュール全体 | plugins/index.md § ジョブを一度だけ登録し、cron の配信先を読み取る |
+| `hermes_cli.gateway_platform_live` | `reconcile_running_gateway_platforms` | plugins/index.md § 実行中のゲートウェイで、プロファイルのプラットフォーム設定を反映する |
 | `agent.bounded_response` | `read_streaming_error_body` | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
 | `agent.gemini_model_family` | モジュール全体 | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
 | `agent.gemini_urls` | モジュール全体 | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |

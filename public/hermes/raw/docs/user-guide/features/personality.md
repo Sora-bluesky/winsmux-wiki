@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "人格と SOUL.md"
 description: "グローバルな SOUL.md、組み込みの人格、独自のペルソナ定義で Hermes Agent の人格を自分好みにします"
 upstream_path: user-guide/features/personality.md
-upstream_blob: 7037af11bdf630bb343411ddd7e9161a084c55c3
+upstream_blob: 898b0d43c1eeae9d9fb9129f26260bb78c8037f5
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/personality
 ---
@@ -230,6 +230,8 @@ agent:
 ```text
 /personality codereviewer
 ```
+
+デスクトップアプリなら、ファイルを編集しなくても同じことができます。エージェントの **Settings › Chat** を開き、Personality のメニューで **Custom…** を選んで、名前とシステムプロンプトを入力してください（説明は入れなくてもかまいません）。作った人格はそのエージェントの `config.yaml` の `personalities:` に保存され、新しいチャットで使われるように選ばれます。自分で作った人格を選んでいるあいだは、設定の横に **Edit**（編集）と **Delete**（削除）が表示されます。
 
 選んだ内容は名前として `display.personality` に保存されます。人格が `agent.system_prompt` に触れることはありません。こちらは自分で書くシステムプロンプト専用の項目で、人格を何も選んでいないときにだけ効きます。
 

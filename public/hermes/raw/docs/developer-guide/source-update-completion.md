@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ソース版の更新の仕上げを誰が受け持つか"
 description: ""
 upstream_path: developer-guide/source-update-completion.md
-upstream_blob: 76c35a516261d5659adb3761bbd883d777d08eb3
+upstream_blob: 9bd1b6c9a8c3286ec149ebbcf11efa3cfb76a9a8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/source-update-completion
 ---
@@ -80,8 +80,8 @@ Windows のゲートウェイの再開は、コミット地点のあとで 1 回
 （子が応答しなかった場合）も、例外を出さずに同じ形で報告します。過去の引き継ぎ用の
 仕上げ（`update_finish`）も、失敗を後続作業として記録し、終了状態を保ちます。
 
-受領記録は、実行が開いているあいだも失われません。`begin_update_receipt` が、その実行専用のアーカイブファイルと
-`latest.json` に `outcome: "running"` として書き込み、段階の境目ごとに
+受領記録は、実行が開いているあいだも失われません。`begin_update_receipt` が、その実行専用のアーカイブファイル、
+`latest-update.json`、`latest.json` に `outcome: "running"` として書き込み、段階の境目ごとに
 更新するので、強制終了された更新も自分の記録を残します。次の更新は、プロセスがもう存在しない
 `running` の記録を `interrupted` とし（最後の段階の名前を添えます）、それを報告します。
 受領記録と `update.log` への写しは、ルートのホーム
