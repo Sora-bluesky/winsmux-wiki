@@ -1,6 +1,898 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "entries": [
+    {
+      "date": "2026-12-09",
+      "sha": "357634e",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/adding-platform-adapters",
+          "title": "プラットフォームアダプターを追加する",
+          "url": "/hermes/docs/developer-guide/adding-platform-adapters/"
+        },
+        {
+          "id": "developer-guide/architecture",
+          "title": "アーキテクチャ",
+          "url": "/hermes/docs/developer-guide/architecture/"
+        },
+        {
+          "id": "developer-guide/browser-vault-plugin",
+          "title": "ブラウザ保管庫プラグイン",
+          "url": "/hermes/docs/developer-guide/browser-vault-plugin/"
+        },
+        {
+          "id": "developer-guide/chronos-managed-cron-contract",
+          "title": "Chronos managed-cron の契約",
+          "url": "/hermes/docs/developer-guide/chronos-managed-cron-contract/"
+        },
+        {
+          "id": "developer-guide/cli-internals",
+          "title": "CLI の内部構造",
+          "url": "/hermes/docs/developer-guide/cli-internals/"
+        },
+        {
+          "id": "developer-guide/config-backend",
+          "title": "設定バックエンドの境界層",
+          "url": "/hermes/docs/developer-guide/config-backend/"
+        },
+        {
+          "id": "developer-guide/context-compression-and-caching",
+          "title": "コンテキストの圧縮とキャッシュ",
+          "url": "/hermes/docs/developer-guide/context-compression-and-caching/"
+        },
+        {
+          "id": "developer-guide/contributing",
+          "title": "コントリビュート",
+          "url": "/hermes/docs/developer-guide/contributing/"
+        },
+        {
+          "id": "developer-guide/creating-skills",
+          "title": "スキルを作る",
+          "url": "/hermes/docs/developer-guide/creating-skills/"
+        },
+        {
+          "id": "developer-guide/cron-internals",
+          "title": "cron の内部構造",
+          "url": "/hermes/docs/developer-guide/cron-internals/"
+        },
+        {
+          "id": "developer-guide/delegation-provider-plugin",
+          "title": "委任プロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/delegation-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/desktop-plugin-sdk",
+          "title": "デスクトップのプラグイン SDK（@hermes/plugin-sdk）",
+          "url": "/hermes/docs/developer-guide/desktop-plugin-sdk/"
+        },
+        {
+          "id": "developer-guide/egress-internals",
+          "title": "送信プロキシの内部構造",
+          "url": "/hermes/docs/developer-guide/egress-internals/"
+        },
+        {
+          "id": "developer-guide/gateway-classic-cli",
+          "title": "従来型のゲートウェイクライアント",
+          "url": "/hermes/docs/developer-guide/gateway-classic-cli/"
+        },
+        {
+          "id": "developer-guide/gateway-internals",
+          "title": "ゲートウェイの内部",
+          "url": "/hermes/docs/developer-guide/gateway-internals/"
+        },
+        {
+          "id": "developer-guide/gateway-local-sessions",
+          "title": "gateway のローカルセッション",
+          "url": "/hermes/docs/developer-guide/gateway-local-sessions/"
+        },
+        {
+          "id": "developer-guide/gateway-monitoring",
+          "title": "ゲートウェイの監視",
+          "url": "/hermes/docs/developer-guide/gateway-monitoring/"
+        },
+        {
+          "id": "developer-guide/gateway-ssh-clients",
+          "title": "SSH 経由のゲートウェイ: クライアント向けの取り決め",
+          "url": "/hermes/docs/developer-guide/gateway-ssh-clients/"
+        },
+        {
+          "id": "developer-guide/hosted-profile-owners",
+          "title": "ローカルのエージェント所有者をまたぐホスト型ルーム",
+          "url": "/hermes/docs/developer-guide/hosted-profile-owners/"
+        },
+        {
+          "id": "developer-guide/memory-provider-plugin",
+          "title": "メモリープロバイダープラグイン",
+          "url": "/hermes/docs/developer-guide/memory-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/model-provider-plugin",
+          "title": "モデルプロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/model-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/multiplexing-gateway",
+          "title": "Multiplexing Gateway の内部構造",
+          "url": "/hermes/docs/developer-guide/multiplexing-gateway/"
+        },
+        {
+          "id": "developer-guide/observer-hooks",
+          "title": "オブザーバーフック",
+          "url": "/hermes/docs/developer-guide/observer-hooks/"
+        },
+        {
+          "id": "developer-guide/plugin-llm-access",
+          "title": "プラグインからの LLM 呼び出し",
+          "url": "/hermes/docs/developer-guide/plugin-llm-access/"
+        },
+        {
+          "id": "developer-guide/plugins/application-declarations",
+          "title": "アプリケーション宣言",
+          "url": "/hermes/docs/developer-guide/plugins/application-declarations/"
+        },
+        {
+          "id": "developer-guide/plugins/catalog-submission",
+          "title": "プラグインカタログへの登録申請",
+          "url": "/hermes/docs/developer-guide/plugins/catalog-submission/"
+        },
+        {
+          "id": "developer-guide/plugins",
+          "title": "Hermes プラグインを作る",
+          "url": "/hermes/docs/developer-guide/plugins/"
+        },
+        {
+          "id": "developer-guide/plugins/public-api",
+          "title": "プラグインの公開 API",
+          "url": "/hermes/docs/developer-guide/plugins/public-api/"
+        },
+        {
+          "id": "developer-guide/programmatic-integration",
+          "title": "外部プログラムからの連携",
+          "url": "/hermes/docs/developer-guide/programmatic-integration/"
+        },
+        {
+          "id": "developer-guide/relay-connector-contract",
+          "title": "Relay ↔ Connector 契約",
+          "url": "/hermes/docs/developer-guide/relay-connector-contract/"
+        },
+        {
+          "id": "developer-guide/secret-source-plugin",
+          "title": "シークレットソースプラグイン",
+          "url": "/hermes/docs/developer-guide/secret-source-plugin/"
+        },
+        {
+          "id": "developer-guide/session-storage",
+          "title": "セッションの保存領域",
+          "url": "/hermes/docs/developer-guide/session-storage/"
+        },
+        {
+          "id": "developer-guide/source-update-completion",
+          "title": "ソース版の更新の仕上げを誰が受け持つか",
+          "url": "/hermes/docs/developer-guide/source-update-completion/"
+        },
+        {
+          "id": "developer-guide/stable-releases",
+          "title": "安定版リリースの受け入れと昇格",
+          "url": "/hermes/docs/developer-guide/stable-releases/"
+        },
+        {
+          "id": "developer-guide/state-db-recovery",
+          "title": "state.db の復旧",
+          "url": "/hermes/docs/developer-guide/state-db-recovery/"
+        },
+        {
+          "id": "developer-guide/terminal-environment-plugin",
+          "title": "ターミナル環境プロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/terminal-environment-plugin/"
+        },
+        {
+          "id": "developer-guide/tools-runtime",
+          "title": "ツールの実行基盤",
+          "url": "/hermes/docs/developer-guide/tools-runtime/"
+        },
+        {
+          "id": "developer-guide/worktree-ui-dev",
+          "title": "worktree から TUI とデスクトップアプリを動かす",
+          "url": "/hermes/docs/developer-guide/worktree-ui-dev/"
+        },
+        {
+          "id": "getting-started/installation",
+          "title": "インストール",
+          "url": "/hermes/docs/getting-started/installation/"
+        },
+        {
+          "id": "getting-started/learning-path",
+          "title": "学習パス",
+          "url": "/hermes/docs/getting-started/learning-path/"
+        },
+        {
+          "id": "getting-started/nix-setup",
+          "title": "Nix と NixOS のセットアップ",
+          "url": "/hermes/docs/getting-started/nix-setup/"
+        },
+        {
+          "id": "getting-started/official-domains",
+          "title": "公式ドメインとフィッシング対策",
+          "url": "/hermes/docs/getting-started/official-domains/"
+        },
+        {
+          "id": "getting-started/platform-support",
+          "title": "対応プラットフォーム",
+          "url": "/hermes/docs/getting-started/platform-support/"
+        },
+        {
+          "id": "getting-started/quickstart",
+          "title": "Hermes Agent クイックスタート",
+          "url": "/hermes/docs/getting-started/quickstart/"
+        },
+        {
+          "id": "getting-started/updating",
+          "title": "更新とアンインストール",
+          "url": "/hermes/docs/getting-started/updating/"
+        },
+        {
+          "id": "guides/automate-with-cron",
+          "title": "cron であらゆる作業を自動化する",
+          "url": "/hermes/docs/guides/automate-with-cron/"
+        },
+        {
+          "id": "guides/aws-bedrock",
+          "title": "AWS Bedrock",
+          "url": "/hermes/docs/guides/aws-bedrock/"
+        },
+        {
+          "id": "guides/azure-foundry",
+          "title": "Microsoft Foundry",
+          "url": "/hermes/docs/guides/azure-foundry/"
+        },
+        {
+          "id": "guides/cron-troubleshooting",
+          "title": "定期実行がうまくいかないとき",
+          "url": "/hermes/docs/guides/cron-troubleshooting/"
+        },
+        {
+          "id": "guides/desktop-native-signin",
+          "title": "デスクトップアプリのネイティブサインイン（RFC 8252）",
+          "url": "/hermes/docs/guides/desktop-native-signin/"
+        },
+        {
+          "id": "guides/github-pr-review-agent",
+          "title": "チュートリアル: GitHub の PR をレビューするエージェント",
+          "url": "/hermes/docs/guides/github-pr-review-agent/"
+        },
+        {
+          "id": "guides/google-gemini",
+          "title": "Hermes Agent と Gemini",
+          "url": "/hermes/docs/guides/google-gemini/"
+        },
+        {
+          "id": "guides/google-vertex",
+          "title": "Google Vertex AI",
+          "url": "/hermes/docs/guides/google-vertex/"
+        },
+        {
+          "id": "guides/migrate-from-openclaw",
+          "title": "OpenClaw から移ってくる",
+          "url": "/hermes/docs/guides/migrate-from-openclaw/"
+        },
+        {
+          "id": "guides/oauth-over-ssh",
+          "title": "SSH / リモートホスト越しの OAuth",
+          "url": "/hermes/docs/guides/oauth-over-ssh/"
+        },
+        {
+          "id": "guides/pipe-script-output",
+          "title": "スクリプトの出力をメッセージングプラットフォームへ流す",
+          "url": "/hermes/docs/guides/pipe-script-output/"
+        },
+        {
+          "id": "guides/run-hermes-with-nous-portal",
+          "title": "Nous Portal で Hermes Agent を動かす",
+          "url": "/hermes/docs/guides/run-hermes-with-nous-portal/"
+        },
+        {
+          "id": "guides/run-nemotron-3-ultra-free",
+          "title": "Hermes Agent で Nemotron 3 Ultra を無料で動かす",
+          "url": "/hermes/docs/guides/run-nemotron-3-ultra-free/"
+        },
+        {
+          "id": "guides/secure-hermes-on-a-work-machine",
+          "title": "個人の端末や仕事用の端末で Hermes を動かす",
+          "url": "/hermes/docs/guides/secure-hermes-on-a-work-machine/"
+        },
+        {
+          "id": "guides/troubleshooting-agent-quality",
+          "title": "トラブル対処: エージェントが前より賢くなくなった気がするとき",
+          "url": "/hermes/docs/guides/troubleshooting-agent-quality/"
+        },
+        {
+          "id": "guides/webhook-github-pr-review",
+          "title": "Webhook で GitHub の PR に自動でコメントする",
+          "url": "/hermes/docs/guides/webhook-github-pr-review/"
+        },
+        {
+          "id": "guides/xai-grok-oauth",
+          "title": "xAI Grok OAuth（SuperGrok / X Premium+）",
+          "url": "/hermes/docs/guides/xai-grok-oauth/"
+        },
+        {
+          "id": "integrations/buzz",
+          "title": "Buzz 連携",
+          "url": "/hermes/docs/integrations/buzz/"
+        },
+        {
+          "id": "integrations/nemo-relay",
+          "title": "NeMo Relay",
+          "url": "/hermes/docs/integrations/nemo-relay/"
+        },
+        {
+          "id": "integrations/nous-portal",
+          "title": "Nous Portal",
+          "url": "/hermes/docs/integrations/nous-portal/"
+        },
+        {
+          "id": "integrations/providers",
+          "title": "LLM とモデルプロバイダ",
+          "url": "/hermes/docs/integrations/providers/"
+        },
+        {
+          "id": "reference/environment-variables",
+          "title": "環境変数",
+          "url": "/hermes/docs/reference/environment-variables/"
+        },
+        {
+          "id": "reference/faq",
+          "title": "よくある質問とトラブル対処",
+          "url": "/hermes/docs/reference/faq/"
+        },
+        {
+          "id": "reference/mcp-config-reference",
+          "title": "MCP 設定の早見表",
+          "url": "/hermes/docs/reference/mcp-config-reference/"
+        },
+        {
+          "id": "reference/package-management",
+          "title": "パッケージ管理",
+          "url": "/hermes/docs/reference/package-management/"
+        },
+        {
+          "id": "reference/profile-commands",
+          "title": "エージェントのコマンド早見表",
+          "url": "/hermes/docs/reference/profile-commands/"
+        },
+        {
+          "id": "reference/skills-catalog",
+          "title": "同梱 skill カタログ",
+          "url": "/hermes/docs/reference/skills-catalog/"
+        },
+        {
+          "id": "reference/slash-commands",
+          "title": "スラッシュコマンド一覧",
+          "url": "/hermes/docs/reference/slash-commands/"
+        },
+        {
+          "id": "reference/tools-reference",
+          "title": "組み込みツール一覧",
+          "url": "/hermes/docs/reference/tools-reference/"
+        },
+        {
+          "id": "reference/toolsets-reference",
+          "title": "ツールセット一覧",
+          "url": "/hermes/docs/reference/toolsets-reference/"
+        },
+        {
+          "id": "user-guide/backup-and-transfer",
+          "title": "バックアップと移行",
+          "url": "/hermes/docs/user-guide/backup-and-transfer/"
+        },
+        {
+          "id": "user-guide/checkpoints-and-rollback",
+          "title": "チェックポイントと /rollback",
+          "url": "/hermes/docs/user-guide/checkpoints-and-rollback/"
+        },
+        {
+          "id": "user-guide/cli",
+          "title": "CLI 画面",
+          "url": "/hermes/docs/user-guide/cli/"
+        },
+        {
+          "id": "user-guide/configuration",
+          "title": "Hermes Agent の設定",
+          "url": "/hermes/docs/user-guide/configuration/"
+        },
+        {
+          "id": "user-guide/configuring-models",
+          "title": "モデルの設定",
+          "url": "/hermes/docs/user-guide/configuring-models/"
+        },
+        {
+          "id": "user-guide/docker",
+          "title": "Hermes の Docker 設定",
+          "url": "/hermes/docs/user-guide/docker/"
+        },
+        {
+          "id": "user-guide/egress/iron-proxy",
+          "title": "外向き通信に資格情報を差し込むプロキシ（iron-proxy）",
+          "url": "/hermes/docs/user-guide/egress/iron-proxy/"
+        },
+        {
+          "id": "user-guide/features/acp",
+          "title": "ACP ホスト連携",
+          "url": "/hermes/docs/user-guide/features/acp/"
+        },
+        {
+          "id": "user-guide/features/api-server",
+          "title": "API サーバー",
+          "url": "/hermes/docs/user-guide/features/api-server/"
+        },
+        {
+          "id": "user-guide/features/bot-screen",
+          "title": "エージェントの画面",
+          "url": "/hermes/docs/user-guide/features/bot-screen/"
+        },
+        {
+          "id": "user-guide/features/browser",
+          "title": "ブラウザの自動操作",
+          "url": "/hermes/docs/user-guide/features/browser/"
+        },
+        {
+          "id": "user-guide/features/built-in-plugins",
+          "title": "同梱のプラグイン",
+          "url": "/hermes/docs/user-guide/features/built-in-plugins/"
+        },
+        {
+          "id": "user-guide/features/codex-app-server-runtime",
+          "title": "Codex App-Server ランタイム（任意）",
+          "url": "/hermes/docs/user-guide/features/codex-app-server-runtime/"
+        },
+        {
+          "id": "user-guide/features/computer-use",
+          "title": "コンピュータ操作",
+          "url": "/hermes/docs/user-guide/features/computer-use/"
+        },
+        {
+          "id": "user-guide/features/context-files",
+          "title": "コンテキストファイル",
+          "url": "/hermes/docs/user-guide/features/context-files/"
+        },
+        {
+          "id": "user-guide/features/context-references",
+          "title": "コンテキスト参照",
+          "url": "/hermes/docs/user-guide/features/context-references/"
+        },
+        {
+          "id": "user-guide/features/credential-pools",
+          "title": "認証情報プール",
+          "url": "/hermes/docs/user-guide/features/credential-pools/"
+        },
+        {
+          "id": "user-guide/features/credential-vault",
+          "title": "パスワードとログイン",
+          "url": "/hermes/docs/user-guide/features/credential-vault/"
+        },
+        {
+          "id": "user-guide/features/cron",
+          "title": "定期実行タスク（cron）",
+          "url": "/hermes/docs/user-guide/features/cron/"
+        },
+        {
+          "id": "user-guide/features/curator",
+          "title": "キュレーター",
+          "url": "/hermes/docs/user-guide/features/curator/"
+        },
+        {
+          "id": "user-guide/features/delegation",
+          "title": "サブエージェントへの委任",
+          "url": "/hermes/docs/user-guide/features/delegation/"
+        },
+        {
+          "id": "user-guide/features/execution-on-this-computer",
+          "title": "このコンピューターでの実行",
+          "url": "/hermes/docs/user-guide/features/execution-on-this-computer/"
+        },
+        {
+          "id": "user-guide/features/extending-the-dashboard",
+          "title": "ダッシュボードを広げる",
+          "url": "/hermes/docs/user-guide/features/extending-the-dashboard/"
+        },
+        {
+          "id": "user-guide/features/fallback-providers",
+          "title": "フォールバックプロバイダー",
+          "url": "/hermes/docs/user-guide/features/fallback-providers/"
+        },
+        {
+          "id": "user-guide/features/goals",
+          "title": "続く目標（Goal）",
+          "url": "/hermes/docs/user-guide/features/goals/"
+        },
+        {
+          "id": "user-guide/features/honcho",
+          "title": "Honcho メモリー",
+          "url": "/hermes/docs/user-guide/features/honcho/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/kanban-multi-gateway",
+          "title": "Kanban を複数ゲートウェイで運用する",
+          "url": "/hermes/docs/user-guide/features/kanban-multi-gateway/"
+        },
+        {
+          "id": "user-guide/features/kanban-tutorial",
+          "title": "かんばんの手引き",
+          "url": "/hermes/docs/user-guide/features/kanban-tutorial/"
+        },
+        {
+          "id": "user-guide/features/kanban-worker-lanes",
+          "title": "カンバンの作業レーン",
+          "url": "/hermes/docs/user-guide/features/kanban-worker-lanes/"
+        },
+        {
+          "id": "user-guide/features/kanban",
+          "title": "カンバン（マルチエージェント盤）",
+          "url": "/hermes/docs/user-guide/features/kanban/"
+        },
+        {
+          "id": "user-guide/features/language-packs",
+          "title": "言語パック",
+          "url": "/hermes/docs/user-guide/features/language-packs/"
+        },
+        {
+          "id": "user-guide/features/lsp",
+          "title": "LSP — 意味を読み取る診断",
+          "url": "/hermes/docs/user-guide/features/lsp/"
+        },
+        {
+          "id": "user-guide/features/mcp",
+          "title": "MCP（Model Context Protocol）",
+          "url": "/hermes/docs/user-guide/features/mcp/"
+        },
+        {
+          "id": "user-guide/features/memory-providers",
+          "title": "記憶プロバイダー",
+          "url": "/hermes/docs/user-guide/features/memory-providers/"
+        },
+        {
+          "id": "user-guide/features/memory",
+          "title": "ずっと残る記憶",
+          "url": "/hermes/docs/user-guide/features/memory/"
+        },
+        {
+          "id": "user-guide/features/pets",
+          "title": "ペット（Petdex のマスコット）",
+          "url": "/hermes/docs/user-guide/features/pets/"
+        },
+        {
+          "id": "user-guide/features/plugin-catalog",
+          "title": "プラグインカタログ",
+          "url": "/hermes/docs/user-guide/features/plugin-catalog/"
+        },
+        {
+          "id": "user-guide/features/plugins",
+          "title": "プラグイン",
+          "url": "/hermes/docs/user-guide/features/plugins/"
+        },
+        {
+          "id": "user-guide/features/provider-routing",
+          "title": "提供元の振り分け",
+          "url": "/hermes/docs/user-guide/features/provider-routing/"
+        },
+        {
+          "id": "user-guide/features/skills",
+          "title": "スキルの仕組み",
+          "url": "/hermes/docs/user-guide/features/skills/"
+        },
+        {
+          "id": "user-guide/features/skins",
+          "title": "スキンとテーマ",
+          "url": "/hermes/docs/user-guide/features/skins/"
+        },
+        {
+          "id": "user-guide/features/spotify",
+          "title": "Spotify",
+          "url": "/hermes/docs/user-guide/features/spotify/"
+        },
+        {
+          "id": "user-guide/features/tools",
+          "title": "ツールとツールセット",
+          "url": "/hermes/docs/user-guide/features/tools/"
+        },
+        {
+          "id": "user-guide/features/tts",
+          "title": "音声と読み上げ",
+          "url": "/hermes/docs/user-guide/features/tts/"
+        },
+        {
+          "id": "user-guide/features/vision",
+          "title": "画像の貼り付けと視覚認識",
+          "url": "/hermes/docs/user-guide/features/vision/"
+        },
+        {
+          "id": "user-guide/features/voice-mode",
+          "title": "音声モード",
+          "url": "/hermes/docs/user-guide/features/voice-mode/"
+        },
+        {
+          "id": "user-guide/features/wake-word",
+          "title": "ウェイクワード",
+          "url": "/hermes/docs/user-guide/features/wake-word/"
+        },
+        {
+          "id": "user-guide/features/web-dashboard",
+          "title": "Hermes の管理画面",
+          "url": "/hermes/docs/user-guide/features/web-dashboard/"
+        },
+        {
+          "id": "user-guide/features/webapp-auth",
+          "title": "Webapp の認証",
+          "url": "/hermes/docs/user-guide/features/webapp-auth/"
+        },
+        {
+          "id": "user-guide/git-worktrees",
+          "title": "Git ワークツリー",
+          "url": "/hermes/docs/user-guide/git-worktrees/"
+        },
+        {
+          "id": "user-guide/import-from-other-agents",
+          "title": "他のエージェントから取り込む",
+          "url": "/hermes/docs/user-guide/import-from-other-agents/"
+        },
+        {
+          "id": "user-guide/managed-scope",
+          "title": "管理者による適用範囲",
+          "url": "/hermes/docs/user-guide/managed-scope/"
+        },
+        {
+          "id": "user-guide/messaging/a2a",
+          "title": "A2A（エージェント間連携）",
+          "url": "/hermes/docs/user-guide/messaging/a2a/"
+        },
+        {
+          "id": "user-guide/messaging/dingtalk",
+          "title": "DingTalk",
+          "url": "/hermes/docs/user-guide/messaging/dingtalk/"
+        },
+        {
+          "id": "user-guide/messaging/discord",
+          "title": "Discord",
+          "url": "/hermes/docs/user-guide/messaging/discord/"
+        },
+        {
+          "id": "user-guide/messaging/feishu",
+          "title": "Feishu / Lark",
+          "url": "/hermes/docs/user-guide/messaging/feishu/"
+        },
+        {
+          "id": "user-guide/messaging/google_chat",
+          "title": "Google Chat",
+          "url": "/hermes/docs/user-guide/messaging/google_chat/"
+        },
+        {
+          "id": "user-guide/messaging/homeassistant",
+          "title": "Home Assistant",
+          "url": "/hermes/docs/user-guide/messaging/homeassistant/"
+        },
+        {
+          "id": "user-guide/messaging",
+          "title": "メッセージングゲートウェイ",
+          "url": "/hermes/docs/user-guide/messaging/"
+        },
+        {
+          "id": "user-guide/messaging/irc",
+          "title": "IRC",
+          "url": "/hermes/docs/user-guide/messaging/irc/"
+        },
+        {
+          "id": "user-guide/messaging/line",
+          "title": "LINE",
+          "url": "/hermes/docs/user-guide/messaging/line/"
+        },
+        {
+          "id": "user-guide/messaging/matrix",
+          "title": "Matrix",
+          "url": "/hermes/docs/user-guide/messaging/matrix/"
+        },
+        {
+          "id": "user-guide/messaging/open-webui",
+          "title": "Open WebUI",
+          "url": "/hermes/docs/user-guide/messaging/open-webui/"
+        },
+        {
+          "id": "user-guide/messaging/qqbot",
+          "title": "QQ Bot",
+          "url": "/hermes/docs/user-guide/messaging/qqbot/"
+        },
+        {
+          "id": "user-guide/messaging/relay",
+          "title": "Hermes Relay",
+          "url": "/hermes/docs/user-guide/messaging/relay/"
+        },
+        {
+          "id": "user-guide/messaging/simplex",
+          "title": "SimpleX Chat",
+          "url": "/hermes/docs/user-guide/messaging/simplex/"
+        },
+        {
+          "id": "user-guide/messaging/teams-meetings",
+          "title": "Teams Meetings",
+          "url": "/hermes/docs/user-guide/messaging/teams-meetings/"
+        },
+        {
+          "id": "user-guide/messaging/telegram",
+          "title": "Telegram",
+          "url": "/hermes/docs/user-guide/messaging/telegram/"
+        },
+        {
+          "id": "user-guide/messaging/webhooks",
+          "title": "Webhook",
+          "url": "/hermes/docs/user-guide/messaging/webhooks/"
+        },
+        {
+          "id": "user-guide/messaging/wecom-callback",
+          "title": "WeCom コールバック（自社開発アプリ）",
+          "url": "/hermes/docs/user-guide/messaging/wecom-callback/"
+        },
+        {
+          "id": "user-guide/messaging/wecom",
+          "title": "WeCom（企業微信）",
+          "url": "/hermes/docs/user-guide/messaging/wecom/"
+        },
+        {
+          "id": "user-guide/messaging/weixin",
+          "title": "Weixin（WeChat）",
+          "url": "/hermes/docs/user-guide/messaging/weixin/"
+        },
+        {
+          "id": "user-guide/messaging/whatsapp",
+          "title": "WhatsApp",
+          "url": "/hermes/docs/user-guide/messaging/whatsapp/"
+        },
+        {
+          "id": "user-guide/messaging/yuanbao",
+          "title": "Yuanbao",
+          "url": "/hermes/docs/user-guide/messaging/yuanbao/"
+        },
+        {
+          "id": "user-guide/profile-distributions",
+          "title": "エージェント配布: エージェントまるごと共有する",
+          "url": "/hermes/docs/user-guide/profile-distributions/"
+        },
+        {
+          "id": "user-guide/profiles",
+          "title": "エージェント: 複数のエージェントを動かす",
+          "url": "/hermes/docs/user-guide/profiles/"
+        },
+        {
+          "id": "user-guide/remote-config",
+          "title": "リモート設定",
+          "url": "/hermes/docs/user-guide/remote-config/"
+        },
+        {
+          "id": "user-guide/secrets/bitwarden",
+          "title": "Bitwarden Secrets Manager",
+          "url": "/hermes/docs/user-guide/secrets/bitwarden/"
+        },
+        {
+          "id": "user-guide/secrets",
+          "title": "シークレット",
+          "url": "/hermes/docs/user-guide/secrets/"
+        },
+        {
+          "id": "user-guide/secrets/onepassword",
+          "title": "1Password",
+          "url": "/hermes/docs/user-guide/secrets/onepassword/"
+        },
+        {
+          "id": "user-guide/security",
+          "title": "セキュリティ",
+          "url": "/hermes/docs/user-guide/security/"
+        },
+        {
+          "id": "user-guide/session-storage-recovery",
+          "title": "セッション保存領域の復旧",
+          "url": "/hermes/docs/user-guide/session-storage-recovery/"
+        },
+        {
+          "id": "user-guide/sessions",
+          "title": "セッション",
+          "url": "/hermes/docs/user-guide/sessions/"
+        },
+        {
+          "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code",
+          "title": "Claude Code — Claude Code CLI にコーディングを任せる（機能追加、PR）",
+          "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/"
+        },
+        {
+          "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex",
+          "title": "Codex — OpenAI Codex CLI にコーディングを任せる（機能追加、PR）",
+          "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/"
+        },
+        {
+          "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
+          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
+        },
+        {
+          "id": "user-guide/skills/bundled/creative/creative-p5js",
+          "title": "P5Js — p5.js のスケッチ。ジェネラティブアート、シェーダー、インタラクティブ、3D",
+          "url": "/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/"
+        },
+        {
+          "id": "user-guide/skills/bundled/media/media-youtube-content",
+          "title": "Youtube Content — YouTube の文字起こしを要約・スレッド・ブログ記事にする",
+          "url": "/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/"
+        },
+        {
+          "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode",
+          "title": "Opencode — コーディングを OpenCode CLI に任せる（機能追加、PR レビュー）",
+          "url": "/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode/"
+        },
+        {
+          "id": "user-guide/skills/optional/creative/creative-dream-loop",
+          "title": "Dream Loop — コンセプトアートに近づける反復で、見事な 3D シーンを作る",
+          "url": "/hermes/docs/user-guide/skills/optional/creative/creative-dream-loop/"
+        },
+        {
+          "id": "user-guide/skills/optional/creative/creative-pretext",
+          "title": "Pretext — DOM を使わない文字組みで、ブラウザで動く作品を作る",
+          "url": "/hermes/docs/user-guide/skills/optional/creative/creative-pretext/"
+        },
+        {
+          "id": "user-guide/skills/optional/creative/creative-system-atlas",
+          "title": "System Atlas — 見て回れるアイソメトリックの構成アトラスを HTML で作る",
+          "url": "/hermes/docs/user-guide/skills/optional/creative/creative-system-atlas/"
+        },
+        {
+          "id": "user-guide/skills/optional/productivity/productivity-memento-flashcards",
+          "title": "Memento Flashcards — 間隔反復の暗記カード: 作成・復習・クイズ・書き出し",
+          "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/"
+        },
+        {
+          "id": "user-guide/skills/optional/research/research-gitnexus-explorer",
+          "title": "Gitnexus Explorer — コードベースの知識グラフを対話的な Web UI で見る",
+          "url": "/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/"
+        },
+        {
+          "id": "user-guide/skills/optional/software-development/software-development-python-debugpy",
+          "title": "Python Debugpy — Python のデバッグ: pdb の REPL と debugpy のリモート接続（DAP）",
+          "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-python-debugpy/"
+        },
+        {
+          "id": "user-guide/skills/optional/web-development/web-development-publish-site",
+          "title": "Publish Site — サイトに版を付けて GitHub / Cloudflare / Netlify の Pages へ公開します",
+          "url": "/hermes/docs/user-guide/skills/optional/web-development/web-development-publish-site/"
+        },
+        {
+          "id": "user-guide/skills/optional/web-development/web-development-scrollcraft",
+          "title": "Scrollcraft — スクロールがタイムラインになる、上質なランディングページ",
+          "url": "/hermes/docs/user-guide/skills/optional/web-development/web-development-scrollcraft/"
+        },
+        {
+          "id": "user-guide/switching-to-source",
+          "title": "ソースからのインストールへ切り替える",
+          "url": "/hermes/docs/user-guide/switching-to-source/"
+        },
+        {
+          "id": "user-guide/tui",
+          "title": "TUI",
+          "url": "/hermes/docs/user-guide/tui/"
+        },
+        {
+          "id": "user-guide/windows-native",
+          "title": "Windows（ネイティブ）ガイド",
+          "url": "/hermes/docs/user-guide/windows-native/"
+        },
+        {
+          "id": "user-guide/windows-wsl-quickstart",
+          "title": "Windows（WSL2）ガイド",
+          "url": "/hermes/docs/user-guide/windows-wsl-quickstart/"
+        }
+      ]
+    },
     {
       "date": "2026-12-07",
       "sha": "3697fb3",
@@ -190,7 +1082,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -526,7 +1418,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -766,7 +1658,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -1436,7 +2328,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -2178,7 +3070,7 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         },
         {
@@ -2425,7 +3317,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -2507,7 +3399,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -2644,7 +3536,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         }
       ]
@@ -2758,7 +3650,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -2813,7 +3705,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -2890,7 +3782,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -3388,7 +4280,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -4019,7 +4911,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -5218,7 +6110,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -5495,7 +6387,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -5545,7 +6437,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -5679,7 +6571,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -5905,7 +6797,7 @@
         },
         {
           "id": "developer-guide/hosted-profile-owners",
-          "title": "ローカルのプロファイル所有者をまたぐホスト型ルーム",
+          "title": "ローカルのエージェント所有者をまたぐホスト型ルーム",
           "url": "/hermes/docs/developer-guide/hosted-profile-owners/"
         },
         {
@@ -6181,7 +7073,7 @@
         },
         {
           "id": "developer-guide/hosted-profile-owners",
-          "title": "ローカルのプロファイル所有者をまたぐホスト型ルーム",
+          "title": "ローカルのエージェント所有者をまたぐホスト型ルーム",
           "url": "/hermes/docs/developer-guide/hosted-profile-owners/"
         },
         {
@@ -6378,7 +7270,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -6490,7 +7382,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -7050,7 +7942,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         }
       ]
@@ -7466,12 +8358,12 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -7543,7 +8435,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -7638,7 +8530,7 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         },
         {
@@ -7810,7 +8702,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -8051,7 +8943,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -8153,7 +9045,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -8163,7 +9055,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -8228,7 +9120,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -8409,7 +9301,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -8666,7 +9558,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -8831,7 +9723,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -8973,7 +9865,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -9038,7 +9930,7 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         },
         {
@@ -9120,7 +10012,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -9155,7 +10047,7 @@
         },
         {
           "id": "user-guide/features/bot-screen",
-          "title": "ボットの画面",
+          "title": "エージェントの画面",
           "url": "/hermes/docs/user-guide/features/bot-screen/"
         },
         {
@@ -9225,7 +10117,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -9557,7 +10449,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -9729,7 +10621,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -11383,7 +12275,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -11533,7 +12425,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -11868,7 +12760,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -12892,7 +13784,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -12984,7 +13876,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -13124,7 +14016,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -13191,7 +14083,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -13216,7 +14108,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -13396,12 +14288,12 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -13820,7 +14712,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -13897,7 +14789,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -14017,7 +14909,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -14248,7 +15140,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -14278,7 +15170,7 @@
         },
         {
           "id": "reference/profile-commands",
-          "title": "プロファイルのコマンド早見表",
+          "title": "エージェントのコマンド早見表",
           "url": "/hermes/docs/reference/profile-commands/"
         },
         {
@@ -14408,7 +15300,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -14742,7 +15634,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
@@ -15250,7 +16142,7 @@
         },
         {
           "id": "user-guide/profiles",
-          "title": "プロファイル: 複数のエージェントを動かす",
+          "title": "エージェント: 複数のエージェントを動かす",
           "url": "/hermes/docs/user-guide/profiles/"
         },
         {
@@ -15347,7 +16239,7 @@
         },
         {
           "id": "user-guide/profile-distributions",
-          "title": "プロファイル配布: エージェントまるごと共有する",
+          "title": "エージェント配布: エージェントまるごと共有する",
           "url": "/hermes/docs/user-guide/profile-distributions/"
         }
       ]
@@ -16915,7 +17807,7 @@
         },
         {
           "id": "guides/google-gemini",
-          "title": "Google Gemini",
+          "title": "Hermes Agent と Gemini",
           "url": "/hermes/docs/guides/google-gemini/"
         },
         {
