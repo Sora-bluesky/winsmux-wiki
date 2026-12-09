@@ -2,7 +2,7 @@
 title: "Dream Loop — コンセプトアートに近づける反復で、見事な 3D シーンを作る"
 description: "コンセプトアートに近づける反復で、見事な 3D シーンを作る"
 upstream_path: user-guide/skills/optional/creative/creative-dream-loop.md
-upstream_blob: 47f9bf160a59896e5c8f95ada0db39037db29a15
+upstream_blob: eda915065a0a1b09cb27719dae6cb2531d482a75
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-dream-loop
 ---
@@ -54,7 +54,7 @@ three.js/WebGL）を作るための自律的な工程です。理想の完成形
 - **コンセプトアート**: `image_generate` ツール。使えない場合は止まって、
   ユーザーにコンセプト画像（または接続できる画像生成 API）を頼みます。
 - **スクリーンショット**: `browser_exec`。ビルドをローカルで配信し
-  （静的なビルドなら `python3 -m http.server`）、`new_tab(url)`、
+  （静的なビルドなら `python3 -m http.server --bind 127.0.0.1`）、`new_tab(url)`、
   `wait_for_load()`、`capture_screenshot()` の順に呼びます。
 - **審査**: `vision_analyze`（1回の呼び出しに画像1枚という制約の回避策は、審査の節を
   参照）。
@@ -151,8 +151,8 @@ three.js/WebGL）を作るための自律的な工程です。理想の完成形
 
 ### 5. スクリーンショット {#5-screenshot}
 
-ビルドを配信し（例: ビルドのディレクトリで `python3 -m http.server`）、
-`browser_exec` で `new_tab('http://localhost:8000')`、`wait_for_load()` を呼び、
+ビルドを配信し（例: ビルドのディレクトリで `python3 -m http.server --bind 127.0.0.1`）、
+`browser_exec` で `new_tab('http://127.0.0.1:8000')`、`wait_for_load()` を呼び、
 シーンが落ち着くのを待ってから `capture_screenshot()` を呼びます。比較が公平になるよう、
 コンセプトアートと同じ解像度とアスペクト比にします。
 `.dream-loop/round-N.png` として保存します。

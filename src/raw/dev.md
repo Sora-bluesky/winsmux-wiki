@@ -4,7 +4,7 @@ description: 公式 developer-guide の索引。Hermes 本体を拡張・貢献�
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "0.23.6"
+hermes_version: "1.0.0"
 confidence: high
 raw: /hermes/raw/dev.md
 ---
@@ -49,7 +49,7 @@ Hermes Agent 本体を拡張したり、上流に貢献したりする人向け�
 - [Gateway Monitoring](/hermes/docs/developer-guide/gateway-monitoring/)
 - [Gateway Session Lifecycle](/hermes/docs/developer-guide/gateway-session-lifecycle/)
 - [Gateway over SSH: client contract](/hermes/docs/developer-guide/gateway-ssh-clients/)
-- [Hosted rooms across local profile owners](/hermes/docs/developer-guide/hosted-profile-owners/)
+- [Hosted rooms across local agent owners](/hermes/docs/developer-guide/hosted-profile-owners/)
 - [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/)
 - [macOS bundle updates](/hermes/docs/developer-guide/macos-bundle-updates/)
 - [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/)

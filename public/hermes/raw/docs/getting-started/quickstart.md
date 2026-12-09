@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent クイックスタート"
 description: "Hermes Agent との最初の会話まで。インストールからおしゃべりできるまで 5 分"
 upstream_path: getting-started/quickstart.md
-upstream_blob: e4722804275165893f7dc464fbfb316f249849d9
+upstream_blob: 07980aaa8b1e9fc411179de9971db71a97cd612f
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/quickstart
 ---
@@ -47,7 +47,7 @@ sources:
 
 ## 1. Hermes Agent を入れる {#1-install-hermes-agent}
 ### macOS か Windows で Hermes Desktop のインストーラーを使う（おすすめ） {#with-the-hermes-desktop-installer-on-macos-or-windows-recommended}
-コマンドラインとデスクトップの両方を手軽に入れるには、公式サイトから [Hermes Desktop のインストーラーを入手](https://hermes-agent.nousresearch.com/) して実行してください。
+コマンドラインとデスクトップの両方を手軽に入れるには、公式サイトから [Hermes Desktop のインストーラーを入手](https://hermesagent.com/) して実行してください。
 
 ### Hermes Desktop を使わない場合: {#without-hermes-desktop}
 Hermes Desktop なしでコマンドラインだけを入れるには、次を実行します。
@@ -56,14 +56,14 @@ aarch64 の Android 端末では、別の [Termux APT の案内](/hermes/docs/ge
 
 #### Linux / macOS / WSL2 {#linux-macos-wsl2}
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 #### Windows（そのまま） {#windows-native}
 
 powershell で実行します。
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+iex (irm https://hermesagent.com/install.ps1) 
 ```
 
 終わったら、シェルを読み込み直します。
@@ -130,7 +130,7 @@ Blank Slate は `platform_toolsets.cli` の一覧と `agent.disabled_toolsets` �
 | **Hugging Face** | 共通の中継で 20 以上のオープンなモデル（Qwen、DeepSeek、Kimi など） | `HF_TOKEN` を設定 |
 | **AWS Bedrock** | Converse API で Claude、Nova、Llama、DeepSeek を使う | IAM ロールか `aws configure`（[案内](/hermes/docs/guides/aws-bedrock/)） |
 | **Azure Foundry** | Azure AI Foundry が提供するモデル | `AZURE_FOUNDRY_API_KEY` と `AZURE_FOUNDRY_BASE_URL` を設定 |
-| **Google AI Studio** | 直接の API で Gemini のモデルを使う | `GOOGLE_API_KEY` / `GEMINI_API_KEY` を設定 |
+| **Google (Google AI Ultra plan or Gemini API key)** | Google AI Ultra プランか Gemini の API キーで、Google の Gemini のモデルを使う | `hermes model` → `Sign in with Google (AI Ultra)`、または `GOOGLE_API_KEY` / `GEMINI_API_KEY` を設定（[案内](/hermes/docs/guides/google-gemini/)） |
 | **xAI** | 直接の API で Grok のモデルを使う | `XAI_API_KEY` を設定 |
 | **xAI Grok OAuth** | SuperGrok / Premium+ の購読で使う。API キーは不要 | `hermes model` → xAI Grok OAuth |
 | **NovitaAI** | 複数モデルをまとめた API ゲートウェイ | `NOVITA_API_KEY` を設定 |
@@ -221,7 +221,7 @@ hermes --continue    # Resume the most recent session
 hermes -c            # Short form
 ```
 
-さっきまでの会話に戻れるはずです。戻れない場合は、同じプロファイルにいるか、会話が実際に保存されているかを確かめてください。ここは、あとで複数の構成や複数の端末を行き来するときに効いてきます。
+さっきまでの会話に戻れるはずです。戻れない場合は、同じエージェントを使っているか、会話が実際に保存されているかを確かめてください。ここは、あとで複数の構成や複数の端末を行き来するときに効いてきます。
 
 ## 5. 主な機能を試す {#5-try-key-features}
 
@@ -351,7 +351,7 @@ hermes acp
 | Hermes は起動するが、返事が空だったり壊れていたりする | プロバイダーの認証かモデルの選択が間違っている | `hermes model` をもう一度実行し、プロバイダー、モデル、認証を確認する |
 | 独自の接続先が「動いて」はいるが、返事が意味不明 | ベース URL かモデル名が違う、あるいは実は OpenAI 互換ではない | まず別のクライアントで接続先を確かめる |
 | ゲートウェイは起動するが、誰もメッセージを送れない | ボットのトークン、許可リスト、入口の設定が途中で止まっている | `hermes gateway setup` をやり直し、`hermes gateway status` を確認する |
-| `hermes --continue` が前の会話を見つけられない | プロファイルを切り替えたか、会話が保存されていない | `hermes sessions list` を見て、正しいプロファイルにいるか確認する |
+| `hermes --continue` が前の会話を見つけられない | エージェントを切り替えたか、会話が保存されていない | `hermes sessions list` を見て、正しいエージェントを使っているか確認する |
 | モデルが使えない、切り替わり方がおかしい | プロバイダーの振り分けや切り替えの設定が強すぎる | 元のプロバイダーが安定するまで、振り分けは切っておく |
 | `hermes doctor` が設定の問題を指摘する | 設定の値が足りないか古い | 設定を直し、機能を足す前に素の会話でもう一度確かめる |
 
@@ -393,4 +393,4 @@ hermes acp
 - **[AI プロバイダー](/hermes/docs/integrations/providers/)** — プロバイダーの全一覧と設定の詳細
 - **[スキルの仕組み](/hermes/docs/user-guide/features/skills/)** — 繰り返し使える手順と知識
 - **[コツと勘どころ](/hermes/docs/guides/tips/)** — 使い込んだ人向けのコツ
-- **[別の端末へ移る](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine)** — `hermes backup` で環境をまるごと引っ越せます（[プロファイル 1 つだけ](/hermes/docs/reference/faq/#moving-a-single-profile-to-another-machine) も可）。一から作り直す必要はありません
+- **[別の端末へ移る](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine)** — `hermes backup` で環境をまるごと引っ越せます（[エージェント 1 つだけ](/hermes/docs/reference/faq/#moving-a-single-profile-to-another-machine) も可）。一から作り直す必要はありません

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "トラブル対処: エージェントが前より賢くなくなった気がするとき"
 description: "Hermes の調子が以前より落ちて見えたり、セッションの途中で物忘れをしたりするときの診断手順。モデルの切り替わり、コンテキストの逼迫、コンテキスト長の誤検出、固定されたメモリのスナップショットを順に確認します"
 upstream_path: guides/troubleshooting-agent-quality.md
-upstream_blob: 80ec70f45e74bd1eb2ccf1bf939976730e1df71e
+upstream_blob: 11a57bcfcd08ab1b79ecee4c0aa29b9d9030868a
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/troubleshooting-agent-quality
 ---
@@ -16,7 +16,7 @@ Hermes が昨日より切れ味を欠いて見えたり、20分前に伝えた�
 
 **症状:** 回答が浅くなった、コードの質が落ちた、推論がどこか噛み合わない——全般的にそう感じる。
 
-**確認:** 引数なしで `/model` を実行すると現在のモデルが表示されます。`/status` なら、そのセッションのモデル・プロバイダー・プロファイルをまとめて見られます。
+**確認:** 引数なしで `/model` を実行すると現在のモデルが表示されます。`/status` なら、そのセッションのモデル・プロバイダー・エージェントをまとめて見られます。
 
 **意味するところ:** モデルが変わるということは能力が変わるということで、しかも自分の思っているのと違うモデルに乗ってしまうのは簡単に起こります。
 

@@ -2,14 +2,14 @@
 title: "Google Vertex AI"
 description: "Hermes Agent を Google Cloud Vertex AI の Gemini で使う — OAuth2 のサービスアカウントまたは ADC、GCP の請求とクォータ、固定の API キーは不要"
 upstream_path: guides/google-vertex.md
-upstream_blob: 8d23788003df0e9de930ab17c4dc3d4f6a736967
+upstream_blob: c53918850a00bf7ae496bdd7280b4e0676ca14cb
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/google-vertex
 ---
 
 # Google Vertex AI {#google-vertex-ai}
 
-Hermes Agent は、Vertex の OpenAI 互換エンドポイント経由で **Google Cloud Vertex AI 上の Gemini モデル**に対応しています。[Google AI Studio のプロバイダー](/hermes/docs/guides/google-gemini/)（`generativelanguage.googleapis.com` に対して固定の API キーを使うもの）と違い、Vertex では**企業向けのレート上限と GCP の請求・クレジット**が使えます。Gemini の利用分を AI Studio のキーではなく Google Cloud のアカウント側で扱いたいときは、こちらが適しています。
+Hermes Agent は、Vertex の OpenAI 互換エンドポイント経由で **Google Cloud Vertex AI 上の Gemini モデル**に対応しています。[Gemini で Hermes Agent を使う方法](/hermes/docs/guides/google-gemini/)（Google AI Ultra プランか Gemini の API キーを使って `generativelanguage.googleapis.com` に接続するもの）と違い、Vertex では**企業向けのレート上限と GCP の請求・クレジット**が使えます。Gemini の利用分を Google Cloud のアカウント側で扱いたいときは、こちらが適しています。
 
 :::info Vertex は API キーではなく OAuth2 で認証します
 Vertex の標準エンドポイントには**固定の API キーがありません**。リクエストのたびに、サービスアカウントの JSON かアプリケーションのデフォルト認証情報（ADC）から発行した、寿命の短い **OAuth2 アクセストークン**（有効期間はおよそ 1 時間）が必要です。Hermes がこのトークンの発行と**自動更新**を代わりに行うので、手でトークンを貼り付けることはありません。一時的なトークンをカスタムプロバイダーの `api_key` 欄に貼っても動かないのはこのためです。会話の途中で期限が切れてしまいます。
@@ -100,9 +100,12 @@ Vertex ではモデル ID に `google/` というベンダー接頭辞が必要�
 | Gemini 3.1 Pro Preview | `google/gemini-3.1-pro-preview` |
 | Gemini 3 Pro Preview | `google/gemini-3-pro-preview` |
 | Gemini 3 Flash Preview | `google/gemini-3-flash-preview` |
+| Gemini 3.5 Flash-Lite | `google/gemini-3.5-flash-lite` |
 | Gemini 3.1 Flash Lite Preview | `google/gemini-3.1-flash-lite-preview` |
-| Gemini 2.5 Pro | `google/gemini-2.5-pro` |
-| Gemini 2.5 Flash | `google/gemini-2.5-flash` |
+
+:::warning Gemini 2.5 の提供終了（12 月 1 日）
+Google は **12 月 1 日**に `gemini-2.5-pro` と `gemini-2.5-flash` の提供を終了します。既存の Vertex の設定は、`google/gemini-2.5-pro` を使っているものは `google/gemini-3.8-flash` へ、`google/gemini-2.5-flash` を使っているものは `google/gemini-3.5-flash-lite` へ移行してください。
+:::
 
 :::note Gemini 3.x には `global` リージョンを使います
 Gemini 3.x のプレビューモデルと Gemini 4 のモデルは `global` のエンドポイントから提供されます。リージョン指定のエンドポイント（`us-central1` など）では 404 になることがあります。特別な理由がなければ `region: global` のままにしてください。
@@ -149,7 +152,7 @@ Vertex プロバイダーを初めて選んだときに、Hermes が遅延イン
 
 ## 関連ページ {#related}
 
-- [Google Gemini（AI Studio）](/hermes/docs/guides/google-gemini/) — GCP なしで固定の API キーを使う Gemini
+- [Gemini で Hermes Agent を使う](/hermes/docs/guides/google-gemini/) — GCP なしで、Google AI Ultra プランか Gemini の API キーを使う方法
 - [AWS Bedrock](/hermes/docs/guides/aws-bedrock/) — もう一つのクラウドプロバイダーとのネイティブ連携
 - [AI プロバイダー](/hermes/docs/integrations/providers/)
 - [設定](/hermes/docs/user-guide/configuration/)

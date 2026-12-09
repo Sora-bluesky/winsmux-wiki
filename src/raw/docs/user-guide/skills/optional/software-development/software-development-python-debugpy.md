@@ -2,7 +2,7 @@
 title: "Python Debugpy — Python のデバッグ: pdb の REPL と debugpy のリモート接続（DAP）"
 description: "Python のデバッグ: pdb の REPL と debugpy のリモート接続（DAP）"
 upstream_path: user-guide/skills/optional/software-development/software-development-python-debugpy.md
-upstream_blob: 4686fa0ecd90ef86673accac65f2cd018ef4d7c5
+upstream_blob: e091308f45f5f11cf393c62fb74d2bc6bc3c35ca
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy
 ---
@@ -160,7 +160,7 @@ sys.excepthook = excepthook
 ### 下ごしらえ {#setup}
 
 Hermes の場合は、動いている本番の世代ではなく、別に用意した開発用のチェックアウトとデータのホームを使います。
-[PM の開発者向けワークフロー](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow)
+[PM の開発者向けワークフロー](https://hermesagent.com/docs/reference/package-management#developer-workflow)
 に従い、そのチェックアウトを有効化してください。PowerShell なら `. .\activate.ps1` です。宣言済みの `dev`
 extra には debugpy が含まれますが、PM の有効化では同期されません（`all` にも含まれません）。
 `terminal` を使い、準備したチェックアウトの Python で、呼び出し側が持つデバッグ・テスト用の環境を新しく作ります。

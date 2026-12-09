@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: 7478d34b704e27fdbc9d563f733dd64eea9babb1
+upstream_blob: f67a8e7f9bebb2a241bc3f4f52e56ccaad82e1df
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -434,6 +434,33 @@ Stable はこの2つの MSIX スモークテストを、アーキテクチャご
 組み立てと並べて実行します。そのため組み立ては、遅いほうのアーキテクチャのスモークテストを待たずに、両方のビルドが
 済んだ時点で始まります。それでもどちらかのスモークテストが失敗すれば、バンドルの呼び出し（つまり
 `candidate-manifest`）は失敗します。
+
+## CDN キャッシュのパージ {#cdn-cache-purge}
+
+一般向けのダウンロード配信元は、R2 バケットの前段に置いた CDN77 です。そのため、リリースが上書きするオブジェクト
+（フィード、チャンネルの head とエイリアス、ダウンロードページ、APT
+インデックス）は、パージされるまでエッジに古いまま残ります。`stable-release.yml` の `purge-cdn` は、
+安定版とカナリアの実行の最後に、`complete`、
+公開ジョブ、Linux のフィードと証跡のジョブが終わったあとで走ります。このジョブは
+`python -m scripts.releases.cdn77 purge --since <run created_at>` を実行します。これは R2 の
+`releases/` を一覧にし、実行が作成された時点以降に更新されたすべてのオブジェクトの URL パスをパージします。
+ただし、`r2.cache_control_for` が変更不可または非公開と判定するオブジェクトは除きます。
+何が変わったかは R2 自身の `LastModified` が決めるので、パージのためにジョブごとの記録は要らず、
+コピーやシーケンサーの書き込みも対象になります。失敗したジョブを再実行しても、それより前の試行が書き込んだものはパージされます
+（`created_at` は試行ではなく実行に属するためです）。何も公開しなかった実行は、何もパージしません。
+突き合わせ処理（`stable-release-publication.yml`）も、自身の
+シーケンサーの処理のあとで同じパージを実行します。
+
+設定は、シークレット `CDN77_API_TOKEN`（`release-signing` 環境にあります）と、
+リポジトリ変数 `CDN77_CDN_ID`（CDN Resource の ID）です。どちらかが未設定のときは、
+コマンドが警告をログに出して終了コード 0 で終わります。このジョブと突き合わせ処理のステップは
+`continue-on-error` です。シーケンサーは Stable Release の実行結果を読みますが、
+R2 のバイト列はすでに正しいので、CDN77 の障害で
+公開済みのリリースを赤にしてはならないためです。パージのステップも `continue-on-error` です。
+放棄を認めたリリースの確認とカナリアの赤の追跡は、各ジョブの結果を読むからです。
+パージが失敗すると、緑のジョブの中の失敗したステップとして表示されます。
+パージは CDN77 の上限である1リクエストあたり2000パスごとにまとめて送られます（アカウントごとに5分あたり
+20リクエストまで）。
 
 ## タグの名前空間と受領証 {#tag-namespaces-and-receipts}
 

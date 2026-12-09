@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "言語パック"
 description: "CLI・ゲートウェイ・TUI・Desktop の表示言語を、プラグインか個人用の上書きファイルで追加・変更します"
 upstream_path: user-guide/features/language-packs.md
-upstream_blob: 37eda965733c8ab370996afc95fe205db49a8bae
+upstream_blob: 4855a24e2d9b57a4cb79512d29e4f683c72a24a0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/language-packs
 ---
@@ -24,7 +24,7 @@ Hermes は文字列を探すとき、次の層を上から順にたどり、最�
 
 1. **プラグインの言語パック** — `provides_locales` を宣言している、インストール済みのすべてのプラグイン（2 つのパックが
    同じキーを持つ場合は、最後に読み込まれたものが勝ちます）。
-2. **自分の上書きファイル** — `<HERMES_HOME>/locales/<lang>.yaml`（プロファイルごと。各プロファイルのホームに専用の
+2. **自分の上書きファイル** — `<HERMES_HOME>/locales/<lang>.yaml`（エージェントごと。各エージェントのホームに専用の
    `locales/` フォルダーがあります）。
 3. **同梱** — Hermes に付属する `locales/<lang>.yaml` ファイル。
 4. 英語について同じ 3 つの層、それでもなければキーそのもの。
@@ -139,7 +139,7 @@ approval:
   denied: "      ✗ Nope."
 ```
 
-この上書きはそのプロファイルにだけ効きます（名前付きプロファイルなら `~/.hermes/profiles/<name>/locales/`）。
+この上書きはそのエージェントにだけ効きます（名前付きエージェントなら `~/.hermes/profiles/<name>/locales/`）。
 Hermes に同梱されていない言語の上書きファイルを置くと、その言語も選べるようになります。編集内容は、
 次回の起動時か、次に `display.language` を変えたときに読み込まれます。
 

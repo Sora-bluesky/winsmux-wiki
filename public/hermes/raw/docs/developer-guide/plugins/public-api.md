@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインの公開 API"
 description: "プラグインが import してよい Hermes のモジュールと名前の一覧です。それ以外の Hermes の import には hermes plugins validate が警告を出します"
 upstream_path: developer-guide/plugins/public-api.md
-upstream_blob: 5c6146f1d7c6f61c261498bc8fb610429a6e6d33
+upstream_blob: 2703ad206f5f76eb284ab7f2144f05c126d2da82
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/public-api
 ---
@@ -154,6 +154,7 @@ sources:
 | `gateway.approval_actor` | `approval_is_list_only` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `refusal_text` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `slash_confirm_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
+| `approval.slash_confirm` | `resolve` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `clarify_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `picker_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.approval_actor` | `update_prompt_refusal` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
@@ -192,6 +193,7 @@ sources:
 | `hermes_cli.plugin_session` | `turn_client` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `turn_origin` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `session_viewers` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
+| `hermes_cli.plugin_session` | `active_clients` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `webhook_delivery_platforms` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `session_source` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：セッションがどう作成されたか、委任された子セッションとフォーク |
 | `hermes_cli.plugin_session` | `in_delegated_child` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：セッションがどう作成されたか、委任された子セッションとフォーク |

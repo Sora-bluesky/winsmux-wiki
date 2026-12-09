@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "worktree から TUI とデスクトップアプリを動かす"
 description: "checkout ごとに pnpm install をやり直さずに、Ink の TUI と Electron のデスクトップアプリを git の worktree から動かす"
 upstream_path: developer-guide/worktree-ui-dev.md
-upstream_blob: 4253c7a368f1668ea44259ff14e19b14a6a0364b
+upstream_blob: a5353d1a68909bb39300534ab15b2addbc9a8740
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/worktree-ui-dev
 ---
@@ -134,7 +134,7 @@ HGUI_SLOT=1 hgui
 どのスロットも、最初はまっさらなデスクトップの設定で始まり、次に起動したときはその設定を覚えています。この例では、動作中のアプリからブラウザーの保存領域、保存した画面の位置、バックエンドの持ち主の情報は引き継ぎません。
 
 :::warning デスクトップを分けても、エージェントのデータは分かれません
-既定の `HERMES_HOME` は共有されます。セッション、設定、認証情報、プロファイルは同じままです。同じ会話を両方のインスタンスから編集するのは避けてください。データを壊しかねないテストや、互換性のないデータベースの移行を試すときは、一時的な別の `HERMES_HOME` を渡し、その隔離環境を別に設定してください。
+既定の `HERMES_HOME` は共有されます。セッション、設定、認証情報、エージェントは同じままです。同じ会話を両方のインスタンスから編集するのは避けてください。データを壊しかねないテストや、互換性のないデータベースの移行を試すときは、一時的な別の `HERMES_HOME` を渡し、その隔離環境を別に設定してください。
 :::
 
 アプリは普通に終了するか、起動したターミナルで Ctrl-C を押してください。`concurrently -k` が自分の子コマンドを管理し、バックエンドの停止は Electron が受け持ちます。全体に効く `killport` や `pkill electron`、`serve`/`dashboard --port 0` のプロセスをまとめて止める処理は足さないでください。別のインスタンスまで終了させてしまうことがあります。この関数の古い版から置き換える場合は、以前の `_hermes_gui_cleanup` の trap を取り除いてください。

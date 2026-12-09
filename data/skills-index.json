@@ -1,6 +1,6 @@
 {
-  "sha": "a15aacf",
-  "date": "2026-12-06",
+  "sha": "0fb1308",
+  "date": "2026-12-08",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -39,7 +39,7 @@
       "name": "Claude Code",
       "description": "Delegate coding to Claude Code CLI (features, PRs)",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/",
-      "date": "2026-11-14",
+      "date": "2026-12-08",
       "source": "bundled"
     },
     {
@@ -47,7 +47,7 @@
       "name": "Codex",
       "description": "Delegate coding to OpenAI Codex CLI (features, PRs)",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/",
-      "date": "2026-11-12",
+      "date": "2026-12-08",
       "source": "bundled"
     },
     {
@@ -63,7 +63,7 @@
       "name": "Hermes Agent",
       "description": "Use, configure, theme, extend, and orchestrate Hermes Agent",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/",
-      "date": "2026-12-05",
+      "date": "2026-12-08",
       "source": "bundled"
     },
     {
@@ -119,7 +119,7 @@
       "name": "P5Js",
       "description": "p5.js sketches: gen art, shaders, interactive, 3D",
       "url": "/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/",
-      "date": "2026-09-20",
+      "date": "2026-12-08",
       "source": "bundled"
     },
     {
@@ -167,7 +167,7 @@
       "name": "Youtube Content",
       "description": "YouTube transcripts to summaries, threads, blogs",
       "url": "/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/",
-      "date": "2026-09-20",
+      "date": "2026-12-08",
       "source": "bundled"
     },
     {
@@ -407,7 +407,7 @@
       "name": "Opencode",
       "description": "Delegate coding to OpenCode CLI (features, PR review)",
       "url": "/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode/",
-      "date": "2026-11-12",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -567,7 +567,7 @@
       "name": "Dream Loop",
       "description": "Build stunning 3D scenes via a concept-art fidelity loop",
       "url": "/hermes/docs/user-guide/skills/optional/creative/creative-dream-loop/",
-      "date": "2026-09-18",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -647,7 +647,7 @@
       "name": "Pretext",
       "description": "Build creative browser demos with DOM-free text layout",
       "url": "/hermes/docs/user-guide/skills/optional/creative/creative-pretext/",
-      "date": "2026-09-20",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -679,7 +679,7 @@
       "name": "System Atlas",
       "description": "Build explorable isometric architecture atlases as HTML",
       "url": "/hermes/docs/user-guide/skills/optional/creative/creative-system-atlas/",
-      "date": "2026-11-18",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1167,7 +1167,7 @@
       "name": "Memento Flashcards",
       "description": "Spaced-repetition flashcards: create, review, quiz, export",
       "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/",
-      "date": "2026-09-20",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1247,7 +1247,7 @@
       "name": "Gitnexus Explorer",
       "description": "Serve an interactive codebase knowledge graph web UI",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/",
-      "date": "2026-09-20",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1431,7 +1431,7 @@
       "name": "Python Debugpy",
       "description": "Debug Python: pdb REPL + debugpy remote (DAP)",
       "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-python-debugpy/",
-      "date": "2026-11-18",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1479,7 +1479,7 @@
       "name": "Publish Site",
       "description": "Versioned site deploys to GitHub/Cloudflare/Netlify Pages",
       "url": "/hermes/docs/user-guide/skills/optional/web-development/web-development-publish-site/",
-      "date": "2026-11-18",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1487,7 +1487,7 @@
       "name": "Scrollcraft",
       "description": "Premium scroll-driven landing pages; scroll = timeline",
       "url": "/hermes/docs/user-guide/skills/optional/web-development/web-development-scrollcraft/",
-      "date": "2026-09-13",
+      "date": "2026-12-08",
       "source": "optional"
     }
   ]

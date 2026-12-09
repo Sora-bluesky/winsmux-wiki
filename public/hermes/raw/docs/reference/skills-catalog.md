@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "同梱 skill カタログ"
 description: "Hermes Agent に最初から入っている skill の一覧"
 upstream_path: reference/skills-catalog.md
-upstream_blob: 96d45c9ef334ba80976d97963c6b989dd97084ea
+upstream_blob: c4246b6cb1f002663d8a384d2e3549d0720762d9
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
 ---
@@ -12,7 +12,7 @@ sources:
 
 Hermes には大きな skill ライブラリが組み込まれていて、インストール時に `~/.hermes/skills/` へコピーされます。以下の各 skill は、定義の全文・準備の手順・使い方をまとめた専用ページにつながっています。
 
-Hermes は `hermes update` のたびに同梱 skill を同期しますが、同期の manifest は手元で削除したものや編集したものをそのまま尊重します。ここに載っている skill が自分のプロファイルの `~/.hermes/skills/` に見当たらなくても、Hermes に同梱されていること自体は変わりません。`hermes skills reset <name> --restore` で元に戻せます。
+Hermes は `hermes update` のたびに同梱 skill を同期しますが、同期の manifest は手元で削除したものや編集したものをそのまま尊重します。ここに載っている skill が自分のエージェントの `~/.hermes/skills/` に見当たらなくても、Hermes に同梱されていること自体は変わりません。`hermes skills reset <name> --restore` で元に戻せます。
 
 この一覧には無いのにリポジトリには入っている skill があれば、`website/scripts/generate-skill-docs.py` でカタログを作り直してください。
 

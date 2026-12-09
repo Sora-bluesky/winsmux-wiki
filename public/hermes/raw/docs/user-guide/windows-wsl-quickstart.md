@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Windows（WSL2）ガイド"
 description: "WSL2 を使って Windows で Hermes Agent を動かす方法。セットアップ、Windows と Linux の間のファイルのやり取り、ネットワーク、よくあるつまずき"
 upstream_path: user-guide/windows-wsl-quickstart.md
-upstream_blob: d361f3176439276070acaa78fdbbd8f066ef29dd
+upstream_blob: d85bb85dc57dbd637d4d932d7383b9b152ed993c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-wsl-quickstart
 ---
@@ -103,7 +103,7 @@ WSL のターミナルを開き直します。`ps -p 1 -o comm=` を実行する
 WSL2 のシェルを開いたら、次を実行します。
 
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 source ~/.bashrc
 hermes
 ```

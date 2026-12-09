@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "A2A（エージェント間連携）"
 description: ""
 upstream_path: user-guide/messaging/a2a.md
-upstream_blob: 351a044751a8898fe51c89c998f5c13f364471f9
+upstream_blob: b69d885d0116e81673ea3d1ef8188b9d50286ece
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/a2a
 ---
@@ -20,7 +20,7 @@ A2A に対応した相手なら何とでもつながります。別の Hermes、
 - **専門のエージェントに任せる** — Agent Card に `web_search`/`research`/`coding` といったスキルを掲げている相手を、会話の途中で見つけて呼び出せます。
 - **呼び出される側になる** — 自分の Hermes を公開して、ほかのフレームワークのエージェントからタスクを送れるようにします。
 
-**同じ端末の中** で複数のエージェントを動かしたい場合は、[委任](/hermes/docs/user-guide/features/delegation/)（プロセス内のサブエージェント）や [かんばんボード](/hermes/docs/user-guide/features/kanban/)（複数プロファイルで使う永続的な作業キュー）のほうが向いています。A2A は、プロセス・端末・フレームワークの境界を越えるためのものです。
+**同じ端末の中** で複数のエージェントを動かしたい場合は、[委任](/hermes/docs/user-guide/features/delegation/)（プロセス内のサブエージェント）や [かんばんボード](/hermes/docs/user-guide/features/kanban/)（複数のエージェントで使う永続的な作業キュー）のほうが向いています。A2A は、プロセス・端末・フレームワークの境界を越えるためのものです。
 
 ## 有効にする {#enable}
 
@@ -87,9 +87,9 @@ a2a_agents:
 
 相互運用性は、公式の Python 版 `a2a-sdk` に対して検証されています（カードの解決、`SendMessage`、ストリーミング）。
 
-## 所有者の切り替え後に転送されたプロファイルのセッション {#forwarded-profile-sessions-after-the-ownership-cutover}
+## 所有者の切り替え後に転送されたエージェントのセッション {#forwarded-profile-sessions-after-the-ownership-cutover}
 
-ローカルの別プロファイルへ転送すると、いまはそのプロファイルのゲートウェイの所有者へ送られます。
+ローカルの別のエージェントへ転送すると、いまはそのエージェントのゲートウェイの所有者へ送られます。
 代わりに `hermes chat` のプロセスを立ててセッションのデータベースへ書き込む、という予備の経路はありません。
 新しく転送された会話は、エージェント、テナント、認証済みの相手、コンテキスト ID をそのまま
 所有者との紐づけに残します。
@@ -111,7 +111,7 @@ a2a_agents:
 ローカルの所有者が明示的に決める必要があります。すでに混ざってしまった会話記録では特にそうです。
 起動方針についての明示的な判断も必要です。過去の行にはモデルと一部のモデル設定が残っていても、
 元の作業ディレクトリ、システムプロンプト、固定されたツール・設定の方針がそろっていないことがあります。
-タイトルの一致や現在のプロファイル設定から、以前の書き込み側が保存しなかった情報を取り戻すことはできません。
+タイトルの一致や現在のエージェントの設定から、以前の書き込み側が保存しなかった情報を取り戻すことはできません。
 いまのところ対応済みの移行コマンドはありません。所有者の確認をすり抜けるために、タイトルを変えたり
 データベースの行を編集したりしないでください。
 

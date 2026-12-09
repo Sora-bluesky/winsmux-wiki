@@ -2,7 +2,7 @@
 title: "同梱のプラグイン"
 description: "Hermes Agent に最初から入っていて、節目ごとのフックで自動的に動くプラグイン群 — disk-cleanup とその仲間たち"
 upstream_path: user-guide/features/built-in-plugins.md
-upstream_blob: e8736ad9104dc283a74976512c67b67c60affcc9
+upstream_blob: d084b119b5042ce89713f01f65d746eda9a8c200
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins
 ---
@@ -148,7 +148,7 @@ Langfuse でのトレース記録は、Hermes に同梱されなくなりまし�
 hermes plugins install langfuse
 ```
 
-`observability/langfuse` を有効にしていたプロファイルには、`hermes update` を実行したとき
+`observability/langfuse` を有効にしていたエージェントには、`hermes update` を実行したとき
 （または更新後に初めて起動したとき）にこのプラグインが自動でインストールされて有効になり、
 同じ Langfuse のプロジェクトへ引き続きトレースが送られます。設定、細かな調整、記録のモードは
 [プラグインの README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse) で説明されています。
@@ -166,7 +166,7 @@ hermes plugins install google-meet --enable      # meet_join / meet_status / mee
 hermes plugins install teams-pipeline --enable   # Graph-backed Teams meeting summaries
 ```
 
-`google_meet` か `teams_pipeline` を有効にしていたプロファイルには、`hermes update` を実行したとき
+`google_meet` か `teams_pipeline` を有効にしていたエージェントには、`hermes update` を実行したとき
 （または次にエージェントかゲートウェイを起動したとき）に、対応するプラグインが自動でインストールされて有効になります。
 古い名前も、
 `plugins.enabled`／`plugins.disabled` の中では別名としてそのまま使えます。ツール名、`google_meet` の道具立て、
@@ -208,7 +208,7 @@ Relay の中間処理や書き出しは、Relay の標準的な `plugins.toml` �
 
 以前の `HERMES_NEMO_RELAY_ATOF_*` と `HERMES_NEMO_RELAY_ATIF_*` の設定では、もう書き出しの設定はできません。`HERMES_NEMO_RELAY_PLUGINS_TOML` が設定されていないとき、残っている古い変数についてゲートウェイが警告し、`hermes doctor` も知らせます。これとは関係なく、Relay の利用者ごとの設定やシステム設定で見つかった書き出しはそのまま効きます。
 
-**自動の移行。** `hermes update`（または `hermes migrate relay`、すべてのプロファイルのホームを対象にするなら `hermes migrate relay --all-profiles`）は、以前の変数を `<hermes home>/relay-plugins.toml` に変換し、そのプロファイルの `.env` に `HERMES_NEMO_RELAY_PLUGINS_TOML` を設定し、以前の行をコメントにします（消すものはありません）。ゲートウェイを多重化している場合は、プロファイルのホームごとに自分のファイルが作られます。作られるファイルは、書き込む前に Relay で検証されます。出来上がる形は次のとおりです（書き出し先の種類を示す `type = "file"` に注意してください。これが無い書き出し先は拒否されます）:
+**自動の移行。** `hermes update`（または `hermes migrate relay`、すべてのエージェントのホームを対象にするなら `hermes migrate relay --all-profiles`）は、以前の変数を `<hermes home>/relay-plugins.toml` に変換し、そのエージェントの `.env` に `HERMES_NEMO_RELAY_PLUGINS_TOML` を設定し、以前の行をコメントにします（消すものはありません）。ゲートウェイを多重化している場合は、エージェントのホームごとに自分のファイルが作られます。作られるファイルは、書き込む前に Relay で検証されます。出来上がる形は次のとおりです（書き出し先の種類を示す `type = "file"` に注意してください。これが無い書き出し先は拒否されます）:
 
 ```toml
 version = 1

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "cron であらゆる作業を自動化する"
 description: "Hermes の cron を使った実践的な自動化パターン — 監視、レポート、パイプライン、複数スキルの組み合わせ"
 upstream_path: guides/automate-with-cron.md
-upstream_blob: 71ab8ca441002695252c1cf9746e4e3339ce5ad5
+upstream_blob: d7a9abec7c5a82bea36d3729719f0df99f4484cb
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/automate-with-cron
 ---
@@ -258,12 +258,12 @@ cronjob(
 | `slack` | `--deliver slack` | 自分の Slack ホームチャンネル |
 | 特定のチャット | `--deliver telegram:-1001234567890` | Telegram の特定のグループ |
 | スレッド指定 | `--deliver telegram:-1001234567890:17585` | Telegram の特定のトピックスレッド |
-| Bot Chat | `--deliver bot-chat` | このプロファイルの正規の Bot Chat へ流し込む。bot がそれを読んで応答する |
-| Bot Chat（名前つき） | `--deliver bot-chat:research` | 別のローカルプロファイルの Bot Chat |
+| Bot Chat | `--deliver bot-chat` | このエージェントの正規の Bot Chat へ流し込む。bot がそれを読んで応答する |
+| Bot Chat（名前つき） | `--deliver bot-chat:research` | 別のローカルエージェントの Bot Chat |
 
 ### Bot Chat への配信 {#bot-chat-delivery}
 
-`bot-chat` を宛先にすると、ジョブの出力が**そのプロファイルの正規の「Bot
+`bot-chat` を宛先にすると、ジョブの出力が**そのエージェントの正規の「Bot
 Chat」セッションへ、本物のメッセージとして**届きます。bot は他のメッセージと
 同じように受け取り、対応が必要なことがあれば手を動かし、そのチャットで返事を
 します。定期実行の結果を実行履歴にしまっておくだけでなく、bot に*見せて反応
@@ -271,9 +271,9 @@ Chat」セッションへ、本物のメッセージとして**届きます。bo
 
 知っておきたいことは次のとおりです。
 
-- **その端末の中だけで完結します。** 対象のプロファイルは、スケジューラが動いて
-  いる端末に存在している必要があります（`hermes profile list`）。名前は作成時に
-  検証され、別のゲートウェイや端末にあるプロファイルは指定できません。
+- **そのマシンの中だけで完結します。** 対象のエージェントは、スケジューラが動いて
+  いるマシンに存在している必要があります（`hermes profile list`）。名前は作成時に
+  検証され、別のゲートウェイやマシンにあるエージェントは指定できません。
 - **bot の1ターン分を消費します。** 配信のたびに、対象の bot の Bot Chat で
   エージェントのターンがまるごと1回動きます。頻度の高いジョブでは予算を意識して
   ください。

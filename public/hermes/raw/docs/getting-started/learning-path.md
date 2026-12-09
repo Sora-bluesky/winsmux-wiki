@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "学習パス"
 description: "'経験の度合いと目的に合わせて、Hermes Agent のドキュメントを読み進める順番を選びます。'"
 upstream_path: getting-started/learning-path.md
-upstream_blob: 6ddce59518667babf1122eb07d2f8b6836050fe0
+upstream_blob: b0057b63f7e8f73a697fa129c6f9f9552eb3d442
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/learning-path
 ---
@@ -84,13 +84,13 @@ Hermes Agent を、普段使っているメッセージングのプラットフ�
 cron ジョブを使うと、日次のまとめ、定期的なチェック、レポートの自動作成といった作業を、その場にいなくても Hermes Agent がスケジュールどおりに実行してくれます。
 :::
 
-### 「専門特化したボットのチームが欲しい」 {#i-want-a-team-of-specialist-bots}
+### 「専門特化したエージェントのチームが欲しい」 {#i-want-a-team-of-specialist-bots}
 
-それぞれ独自のモデル・メモリ・スキル・定期実行・チャットを持つ名前付きのボットを作り、グループチャットや `@mentions` でまとめて動かします。
+それぞれ独自のモデル・メモリ・スキル・定期実行・チャットを持つ名前付きのエージェントを作り、グループチャットや `@mentions` でまとめて動かします。
 
 1. [デスクトップ](/hermes/docs/user-guide/desktop/)
-2. [プロファイル](/hermes/docs/user-guide/profiles/)
-3. [ボットモード](/hermes/docs/user-guide/bot-mode/)
+2. [エージェント](/hermes/docs/user-guide/profiles/)
+3. [エージェントビュー](/hermes/docs/user-guide/bot-mode/)
 4. [Cron によるスケジュール実行](/hermes/docs/user-guide/features/cron/)
 5. [マルチ接続のデスクトップ](/hermes/docs/user-guide/multi-connection-desktop/)
 
@@ -146,7 +146,7 @@ Hermes Agent を、自作の Python アプリケーションにプログラム�
 | **ツール** | エージェントが呼び出せる組み込みツール（ファイル入出力、検索、シェルなど） | [ツール](/hermes/docs/user-guide/features/tools/) |
 | **スキル** | 新しい機能を追加する、インストール可能なプラグインのパッケージ | [スキル](/hermes/docs/user-guide/features/skills/) |
 | **メモリ** | セッションをまたいで保持される記憶 | [メモリ](/hermes/docs/user-guide/features/memory/) |
-| **ボットモード** | 会話履歴・定期実行・グループチャット・`@mentions` を備えた、名前付きの専門ボット | [ボットモード](/hermes/docs/user-guide/bot-mode/) |
+| **エージェント** | 会話履歴・定期実行・グループチャット・`@mentions` を備えた、名前付きの専門エージェント | [エージェントビュー](/hermes/docs/user-guide/bot-mode/) |
 | **コンテキストファイル** | ファイルやディレクトリを会話に渡す | [コンテキストファイル](/hermes/docs/user-guide/features/context-files/) |
 | **MCP** | Model Context Protocol を通じて外部のツールサーバーに接続する | [MCP](/hermes/docs/user-guide/features/mcp/) |
 | **Cron** | エージェントの作業を定期実行としてスケジュールする | [Cron](/hermes/docs/user-guide/features/cron/) |

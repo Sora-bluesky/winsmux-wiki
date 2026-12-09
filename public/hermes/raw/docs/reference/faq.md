@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "よくある質問とトラブル対処"
 description: "Hermes Agent でよくある質問と、つまずきやすい箇所の対処法"
 upstream_path: reference/faq.md
-upstream_blob: 9561066de46934b79211aec81089375815aaa79d
+upstream_blob: 23f83a79f976a5d786f8ade6d8977039067c5b12
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/faq
 ---
@@ -214,7 +214,7 @@ source ~/.bashrc
 # If you previously installed with sudo, clean up:
 sudo rm /usr/local/bin/hermes
 # Then re-run the standard installer
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 ---
@@ -652,29 +652,29 @@ MCP サーバーがリクエストの途中で落ちると、Hermes からはタ
 
 ---
 
-## プロファイル {#profiles}
+## エージェント {#profiles}
 
-### HERMES_HOME を設定するのと、プロファイルは何が違いますか {#how-do-profiles-differ-from-just-setting-hermeshome}
+### HERMES_HOME を設定するのと、エージェントは何が違いますか {#how-do-profiles-differ-from-just-setting-hermes_home}
 
-プロファイルは `HERMES_HOME` の上に乗った管理レイヤーです。コマンドを打つたびに `HERMES_HOME=/some/path` を自分で設定することも *できます* が、プロファイルはその周りの面倒をまとめて引き受けます。ディレクトリ構成を作り、シェルの別名（`hermes-work`）を生成し、今どのプロファイルが有効かを `~/.hermes/active_profile` で管理し、スキルの更新を全プロファイルへ自動で反映します。タブ補完とも連携するので、パスを覚えておく必要もありません。
+エージェントは `HERMES_HOME` の上に乗った管理レイヤーです。コマンドを打つたびに `HERMES_HOME=/some/path` を自分で設定することも *できます* が、エージェントはその周りの面倒をまとめて引き受けます。ディレクトリ構成を作り、シェルの別名（`hermes-work`）を生成し、今どのエージェントが有効かを `~/.hermes/active_profile` で管理し、スキルの更新を全エージェントへ自動で反映します。タブ補完とも連携するので、パスを覚えておく必要もありません。
 
-### 2 つのプロファイルで同じボットのトークンを使えますか {#can-two-profiles-share-the-same-bot-token}
+### 2 つのエージェントで同じボットのトークンを使えますか {#can-two-profiles-share-the-same-bot-token}
 
-使えません。メッセージのプラットフォーム（Telegram、Discord など）は、ボットのトークンを 1 か所からしか使わせません。2 つのプロファイルが同じトークンを同時に使おうとすると、あとから起動したゲートウェイが接続に失敗します。プロファイルごとに別のボットを作ってください。Telegram なら [@BotFather](https://t.me/BotFather) に話しかけてボットを増やせます。
+使えません。メッセージのプラットフォーム（Telegram、Discord など）は、ボットのトークンを 1 か所からしか使わせません。2 つのエージェントが同じトークンを同時に使おうとすると、あとから起動したゲートウェイが接続に失敗します。エージェントごとに別のボットを作ってください。Telegram なら [@BotFather](https://t.me/BotFather) に話しかけてボットを増やせます。
 
-### プロファイル同士で記憶やセッションは共有されますか {#do-profiles-share-memory-or-sessions}
+### エージェント同士で記憶やセッションは共有されますか {#do-profiles-share-memory-or-sessions}
 
-されません。プロファイルはそれぞれ独自の記憶・セッションのデータベース・スキルのディレクトリを持ち、互いに完全に切り離されています。今ある記憶やセッションを引き継いで新しいプロファイルを作りたいときは、`hermes profile create newname --clone-all` で現在のプロファイルの中身をまるごと複製するか、`--clone-from <profile>` で複製元を指定してください。
+されません。エージェントはそれぞれ独自の記憶・セッションのデータベース・スキルのディレクトリを持ち、互いに完全に切り離されています。今ある記憶やセッションを引き継いで新しいエージェントを作りたいときは、`hermes profile create newname --clone-all` で現在のエージェントの中身をまるごと複製するか、`--clone-from <profile>` で複製元のエージェントを指定してください。
 
-この分離は、*同じ* プロファイルや同じ Hermes ホームに対して 2 つのエージェントを走らせてはいけない理由でもあります。どちらも記憶を自動で書き込み、セッションの開始時に相手の書き込みを読み込むため、保存された状態はセッションのたびに崩れていきます。プロファイルにつきエージェントは 1 つです。本当に複数のエージェントで記憶を共有したいなら、[外部の記憶プロバイダー](/hermes/docs/user-guide/features/memory-providers/) を使ってください。
+この分離は、*同じ* エージェントや同じ Hermes ホームに対して 2 つのエージェントのプロセスを走らせてはいけない理由でもあります。どちらも記憶を自動で書き込み、セッションの開始時に相手の書き込みを読み込むため、保存された状態はセッションのたびに崩れていきます。動かすプロセスはエージェントにつき 1 つです。本当に複数のエージェントで記憶を共有したいなら、[外部の記憶プロバイダー](/hermes/docs/user-guide/features/memory-providers/) を使ってください。
 
 ### `hermes update` を実行すると何が起きますか {#what-happens-when-i-run-hermes-update}
 
-`hermes update` は最新のコードを取得し、依存パッケージを **1 回だけ** 入れ直します（プロファイルごとではありません）。そのあと、更新されたスキルを全プロファイルへ自動で反映します。`hermes update` の実行は 1 回で済み、その端末にあるすべてのプロファイルが対象になります。
+`hermes update` は最新のコードを取得し、依存パッケージを **1 回だけ** 入れ直します（エージェントごとではありません）。そのあと、更新されたスキルを全エージェントへ自動で反映します。`hermes update` の実行は 1 回で済み、その端末にあるすべてのエージェントが対象になります。
 
-### プロファイルはいくつまで作れますか {#how-many-profiles-can-i-run}
+### エージェントはいくつまで作れますか {#how-many-profiles-can-i-run}
 
-上限はありません。プロファイルの実体は `~/.hermes/profiles/` の下のディレクトリで、目印になるファイル（`config.yaml`、`.env`、`SOUL.md`、`profile.yaml`、`auth.json`、`state.db` のいずれか）を 1 つ以上持っているものを指します。それが 1 つもない空のディレクトリ（ログの入れ替えや cron の実行で残ったものなど）はプロファイルとして扱われません。一覧にも出ず、配信もされず、`-p <name>` で指定すると見つからないと表示され、`hermes profile create <name>` も、そのディレクトリを移動するか削除するまで上書きを拒みます。実際の上限は、ディスクの空きと、同時に動かせるゲートウェイの数（1 つずつが軽量な Python のプロセスです）で決まります。何十個作っても問題ありませんし、使っていないプロファイルは資源を消費しません。
+上限はありません。エージェントの実体は `~/.hermes/profiles/` の下のディレクトリで、目印になるファイル（`config.yaml`、`.env`、`SOUL.md`、`profile.yaml`、`auth.json`、`state.db` のいずれか）を 1 つ以上持っているものを指します。それが 1 つもない空のディレクトリ（ログの入れ替えや cron の実行で残ったものなど）はエージェントとして扱われません。一覧にも出ず、配信もされず、`-p <name>` で指定すると見つからないと表示され、`hermes profile create <name>` も、そのディレクトリを移動するか削除するまで上書きを拒みます。実際の上限は、ディスクの空きと、同時に動かせるゲートウェイの数（1 つずつが軽量な Python のプロセスです）で決まります。何十個作っても問題ありませんし、使っていないエージェントは資源を消費しません。
 
 ---
 
@@ -714,19 +714,19 @@ delegation:
 
 **こんなとき:** OpenClaw では、独立したエージェントを特定の WhatsApp のチャットに結び付けられました。家族の買い物リストのグループにひとつ、個人のチャットにもうひとつ、という具合です。Hermes でも同じことができるでしょうか。
 
-**今のところの制限:** Hermes のプロファイルは、それぞれ専用の WhatsApp 番号とセッションを必要とします。同じ番号の中で、チャットごとに別のプロファイルを割り当てることはできません。WhatsApp のブリッジ（Baileys）は、1 番号につき認証済みのセッションを 1 つしか持てないためです。
+**今のところの制限:** Hermes のエージェントは、それぞれ専用の WhatsApp 番号とセッションを必要とします。同じ番号の中で、チャットごとに別のエージェントを割り当てることはできません。WhatsApp のブリッジ（Baileys）は、1 番号につき認証済みのセッションを 1 つしか持てないためです。
 
 **回避策:**
 
-1. **1 つのプロファイルで人格を切り替える。** `AGENTS.md` という文脈ファイルをチャットごとに用意するか、`/personality` コマンドでふるまいを変えます。エージェントは今どのチャットにいるかを認識できるので、それに合わせられます。
+1. **1 つのエージェントで人格を切り替える。** `AGENTS.md` という文脈ファイルをチャットごとに用意するか、`/personality` コマンドでふるまいを変えます。エージェントは今どのチャットにいるかを認識できるので、それに合わせられます。
 
 2. **決まった作業は cron に任せる。** 買い物リストの管理なら、特定のチャットを見張ってリストを更新する cron ジョブを組めば、別のエージェントを立てる必要はありません。
 
-3. **番号を分ける。** 本当に独立したエージェントが要るなら、プロファイルごとに WhatsApp 番号を用意します。Google Voice のようなサービスの仮想番号でも動きます。
+3. **番号を分ける。** 本当に独立したエージェントが要るなら、エージェントごとに WhatsApp 番号を用意します。Google Voice のようなサービスの仮想番号でも動きます。
 
-4. **Telegram か Discord を使う。** こちらのプラットフォームは、チャットごとの割り当てにもっと素直に対応しています。Telegram のグループや Discord のチャンネルごとにセッションが分かれますし、同じアカウントで複数のボットのトークン（プロファイルごとに 1 つ）を動かせます。
+4. **Telegram か Discord を使う。** こちらのプラットフォームは、チャットごとの割り当てにもっと素直に対応しています。Telegram のグループや Discord のチャンネルごとにセッションが分かれますし、同じアカウントで複数のボットのトークン（エージェントごとに 1 つ）を動かせます。
 
-詳しくは [プロファイル](/hermes/docs/user-guide/profiles/) と [WhatsApp の設定](/hermes/docs/user-guide/messaging/whatsapp/) をご覧ください。
+詳しくは [エージェント](/hermes/docs/user-guide/profiles/) と [WhatsApp の設定](/hermes/docs/user-guide/messaging/whatsapp/) をご覧ください。
 
 ### Telegram の表示を絞る（ログや思考の過程を隠す） {#controlling-what-shows-up-in-telegram-hiding-logs-and-reasoning}
 
@@ -794,7 +794,7 @@ skills:
 
 1. 新しい端末に Hermes Agent を入れます。
    ```bash
-   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+   curl -fsSL https://hermesagent.com/install.sh | bash
    ```
 
 2. **移す元の端末** で、まるごとのバックアップを作ります。
@@ -803,7 +803,7 @@ skills:
    ```
    zip の書庫が `~/hermes-backup-<timestamp>.zip` に保存されます。
    まるごとのバックアップには、Hermes のデータの置き場所にある設定、認証情報、記憶、スキル、セッション、
-   プロファイルが入ります。アプリや実行環境そのもののイメージではありません。
+   エージェントが入ります。アプリや実行環境そのもののイメージではありません。
 
 3. その zip を新しい端末へコピーして読み込ませます。
    ```bash
@@ -816,9 +816,9 @@ skills:
 
 4. 新しい端末で `hermes setup` を実行し、API キーとプロバイダーの設定が効いているか確かめます。
 
-### プロファイルを 1 つだけ別の端末へ移す {#moving-a-single-profile-to-another-machine}
+### エージェントを 1 つだけ別の端末へ移す {#moving-a-single-profile-to-another-machine}
 
-**こんなとき:** インストール全体ではなく、特定のプロファイルだけを移したい、あるいは誰かに渡したい、という場面です。
+**こんなとき:** インストール全体ではなく、特定のエージェントだけを移したい、あるいは誰かに渡したい、という場面です。
 
 ```bash
 # On the source machine
@@ -828,15 +828,15 @@ hermes profile export work ./work-backup.tar.gz
 hermes profile import ./work-backup.tar.gz work
 ```
 
-読み込んだプロファイルには、書き出したときの設定・記憶・セッション・スキルがすべて入っています。移した先の環境が違う場合は、パスを直したりプロバイダーの認証をやり直したりが必要になることがあります。
+読み込んだエージェントには、書き出したときの設定・記憶・セッション・スキルがすべて入っています。移した先の環境が違う場合は、パスを直したりプロバイダーの認証をやり直したりが必要になることがあります。
 
 ### `hermes backup` と `hermes profile export` の違い {#hermes-backup-vs-hermes-profile-export}
 
 | 項目 | `hermes backup` | `hermes profile export` |
 | :--- | :--- | :--- |
-| **使う場面** | **端末まるごとの引っ越し** | **特定のプロファイルの持ち出し・受け渡し** |
-| **範囲** | Hermes のデータの置き場所（下に挙げるものは除きます） | プロファイル 1 つ分のディレクトリ |
-| **入るもの** | 全プロファイル、全体の設定、API キー、セッション | プロファイル 1 つ分: SOUL.md、記憶、セッション、スキル |
+| **使う場面** | **端末まるごとの引っ越し** | **特定のエージェントの持ち出し・受け渡し** |
+| **範囲** | Hermes のデータの置き場所（下に挙げるものは除きます） | エージェント 1 つ分のディレクトリ |
+| **入るもの** | 全エージェント、全体の設定、API キー、セッション | エージェント 1 つ分: SOUL.md、記憶、セッション、スキル |
 | **認証情報** | **入ります**（`.env` と `auth.json`） | **入りません**（安全に渡せるよう取り除かれます） |
 | **形式** | `.zip` | `.tar.gz` |
 

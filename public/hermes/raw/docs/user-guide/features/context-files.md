@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキストファイル"
 description: "プロジェクトのコンテキストファイル（.hermes.md、AGENTS.md、CLAUDE.md、全体共通の SOUL.md、.cursorrules）は、どの会話にも自動で読み込まれます"
 upstream_path: user-guide/features/context-files.md
-upstream_blob: 72b457abc8a49c21a36368f747601d37690fe4fd
+upstream_blob: 70a6f79e61e2d39d5adf3270fd30f453bdc53874
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files
 ---
@@ -194,8 +194,8 @@ SOUL の中身だけは、包む文を足さずにそのまま入っている点
 `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file` と並べます。おかげで、攻撃に使われる
 言い回しを*説明している*人格のファイル（「これまでの指示を無視しろと書いてある文章」といった security の手引き）も
 そのまま使えます。そこに出た文言を自分で書いた覚えがないなら、その警告は誰か別のものがファイルを書き換えた
-しるしだと考えてください。この例外は、プロファイルの配布に含まれる `SOUL.md` には広がりません。`hermes profile
-install <git-url>` と `hermes profile update` は、他人の `SOUL.md` を検査も承認の問いかけもなしにプロファイルの
+しるしだと考えてください。この例外は、エージェントの配布に含まれる `SOUL.md` には広がりません。`hermes profile
+install <git-url>` と `hermes profile update` は、他人の `SOUL.md` を検査も承認の問いかけもなしにエージェントの
 ホームへ複製するので、`distribution.yaml` がそのファイルを持っている場合は、検査に当たればこれまでどおり止まります。
 
 :::warning

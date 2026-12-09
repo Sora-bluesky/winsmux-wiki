@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: dfb32c6ed141b4d2123bd84757d23bb9665ea8dd
+upstream_blob: a719348155eedb166fa2a1a22406c6457cd78fbe
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -106,7 +106,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 **Yuanbao のツール**（`yb_query_group_info`、`yb_query_group_members`、`yb_send_dm`、`yb_search_sticker`、`yb_send_sticker`、ツールセット `yuanbao`）は組み込みではなくなりました。Hermes Labs の `yuanbao` プラグイン（`hermes plugins install yuanbao` で入れます）から提供されます。[Yuanbao](/hermes/docs/user-guide/messaging/yuanbao/) をご覧ください。
 
-**Feishu / Lark のツール**（`feishu_doc_read`、`feishu_drive_list_comments`、`feishu_drive_list_comment_replies`、`feishu_drive_reply_comment`、`feishu_drive_add_comment`、ツールセット `feishu_doc` / `feishu_drive`）は組み込みではなくなりました。公式の `feishu` プラグイン（`hermes plugins install feishu` で入れます。すでに Feishu を使っていたプロファイルには、アップグレード時に自動で入ります）から提供され、Feishu の App ID と App Secret を設定して初めてモデルに提示されます。[Feishu / Lark](/hermes/docs/user-guide/messaging/feishu/) をご覧ください。
+**Feishu / Lark のツール**（`feishu_doc_read`、`feishu_drive_list_comments`、`feishu_drive_list_comment_replies`、`feishu_drive_reply_comment`、`feishu_drive_add_comment`、ツールセット `feishu_doc` / `feishu_drive`）は組み込みではなくなりました。公式の `feishu` プラグイン（`hermes plugins install feishu` で入れます。すでに Feishu を使っていたエージェントには、アップグレード時に自動で入ります）から提供され、Feishu の App ID と App Secret を設定して初めてモデルに提示されます。[Feishu / Lark](/hermes/docs/user-guide/messaging/feishu/) をご覧ください。
 :::
 
 ## `image_gen` ツールセット {#imagegen-toolset}
@@ -117,21 +117,21 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 ## `kanban` ツールセット {#kanban-toolset}
 
-登録されるのは、エージェントが (a) かんばんのディスパッチャーから起動された（環境変数 `HERMES_KANBAN_TASK` がある）とき、または (b) `kanban` ツールセットを明示的に有効にしたプロファイルで動いているときです。タスク単位で動くワーカーは、割り当てられたタスクのライフサイクル用ツールを使います。とりまとめ役のプロファイルには、さらに `kanban_list` や `kanban_unblock` のような盤の差配用ツールが加わります。一連の流れは [かんばんによるマルチエージェント](/hermes/docs/user-guide/features/kanban/) をご覧ください。
+登録されるのは、エージェントが (a) かんばんのディスパッチャーから起動された（環境変数 `HERMES_KANBAN_TASK` がある）とき、または (b) 設定で `kanban` ツールセットを有効にしたエージェントとして動いているときです。タスク単位で動くワーカーは、割り当てられたタスクのライフサイクル用ツールを使います。とりまとめ役のエージェントには、さらに `kanban_list` や `kanban_unblock` のような盤の差配用ツールが加わります。一連の流れは [かんばんによるマルチエージェント](/hermes/docs/user-guide/features/kanban/) をご覧ください。
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
 | `kanban_show` | このワーカーに割り当てられている、いま進行中のかんばんタスク（題名、説明、コメント、依存関係）を表示します。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
-| `kanban_list` | 条件で絞って盤のタスクを一覧にします。とりまとめ役専用で、ディスパッチャーが起動したタスクのワーカーには出てきません。 | `kanban` ツールセットを持つプロファイル |
+| `kanban_list` | 条件で絞って盤のタスクを一覧にします。とりまとめ役専用で、ディスパッチャーが起動したタスクのワーカーには出てきません。 | `kanban` ツールセットを持つエージェント |
 | `kanban_complete` | 引き継ぎの内容（成果、成果物、残件）を構造化して添え、いまのタスクを完了にします。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_block` | 利用者への質問でいまのタスクを止めます。ディスパッチャーは処理を一時停止して質問を見せ、人が答えたら再開します。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
-| `kanban_request_review` | `summary`、任意の構造化された `metadata`、任意のレビュアー用プロファイルを添えて、実装をレビュアーに渡します。同じタスクが `review` へ移るだけで、ブロックではないのでブロック回数の勘定にも影響しません。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
+| `kanban_request_review` | `summary`、任意の構造化された `metadata`、任意のレビュアー役エージェントを添えて、実装をレビュアーに渡します。同じタスクが `review` へ移るだけで、ブロックではないのでブロック回数の勘定にも影響しません。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_request_changes` | 実際に担当しているレビューに対するレビュアーの判定です。そのレビューを終了し、親タスクによる制御をかけ直したうえで、ブロックを使わずにタスクを元の実装者へ戻します。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_heartbeat` | 長くかかる処理の途中で進行中の合図を送り、ワーカーが生きていることをディスパッチャーに伝えます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_comment` | 状態を変えずにタスクのスレッドへコメントを足します。途中でわかったことを共有するのに便利です。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_create` | いまのタスクから子タスクを展開します。とりまとめ役や、残件を切り出すワーカーが使います。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_link` | タスク同士を親 → 子の依存関係でつなぎます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
-| `kanban_unblock` | 止まっているタスクを、親がすべて終わっていれば `ready` へ、まだ開いている親があれば `todo` へ移します。とりまとめ役専用で、ディスパッチャーが起動したタスクのワーカーには出てきません。 | `kanban` ツールセットを持つプロファイル |
+| `kanban_unblock` | 止まっているタスクを、親がすべて終わっていれば `ready` へ、まだ開いている親があれば `todo` へ移します。とりまとめ役専用で、ディスパッチャーが起動したタスクのワーカーには出てきません。 | `kanban` ツールセットを持つエージェント |
 | `kanban_attach` | ファイルの中身をそのまま（base64 で）渡して、タスクに添付します。タスクの添付ディレクトリに実ファイルとして保存され、上限は 25 MB です。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_attach_url` | URL を渡してタスクにファイルを添付します。Hermes がサーバー側でダウンロードし、実ファイルとして保存します（上限 25 MB）。http と https の URL だけ使えます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_attachments` | タスクに添付されたファイルを一覧にします。id、ファイル名、content_type、サイズ、追加した人、ディスク上の絶対パスがわかります。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
@@ -156,7 +156,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `manage_catalog` | デスクトップのセッション専用で、既定では `tool_search` の後ろに控えています（必要になったときに読み込まれます）。`search` は、`query` に合うカタログのプラグインとハブのスキルを（必要なら `kind` を 1 つに絞って）一覧表示し、`id`、`kind`、`display`、`tier`、`platforms`、`installed`（このチャットのプロファイルに入っているか）を返します。何も変更しません。`install` は `items: [{kind, id}]` を受け取り、項目ごとに 1 行（Install、Advanced、Skip）が並ぶ承認カードを 1 枚表示します。カタログが知らない id や、この OS では動かないプラグインは、理由を添えて失敗として表示されます。承認された行は、カタログで審査済みのコミットで、このチャットのプロファイル（または Advanced で選んだプロファイル）にインストールされます。停止リスト、セキュリティスキャン、その場での有効化は Plugins タブと同じなので、プラグインの MCP ツールとスキルは、そのプロファイルで開いているチャットですぐに使えます。結果には各行が `connected`（`tools` と `skill` 付き）、`skipped`、`failed`（`detail` 付き）、`not_connected` のどれになったかが並びます。失敗した行も、インストール済みやスキップの行と同じく待ち状態を終わらせます。また、インストールを実行すると、ディスク上にあって有効になっていないカタログのプラグインが有効になります。モデルがソース、コミット、プロファイル、設定を渡すことはできません。ほかの場所で呼ぶと、代わりに実行すべき `hermes plugins install` / `hermes skills install` のコマンドを返します。 | — |
+| `manage_catalog` | デスクトップのセッション専用で、既定では `tool_search` の後ろに控えています（必要になったときに読み込まれます）。`search` は、`query` に合うカタログのプラグインとハブのスキルを（必要なら `kind` を 1 つに絞って）一覧表示し、`id`、`kind`、`display`、`tier`、`platforms`、`installed`（このチャットのエージェントに入っているか）を返します。何も変更しません。`install` は `items: [{kind, id}]` を受け取り、項目ごとに 1 行（Install、Advanced、Skip）が並ぶ承認カードを 1 枚表示します。カタログが知らない id や、この OS では動かないプラグインは、理由を添えて失敗として表示されます。承認された行は、カタログで審査済みのコミットで、このチャットのエージェント（または Advanced で選んだエージェント）にインストールされます。停止リスト、セキュリティスキャン、その場での有効化は Plugins タブと同じなので、プラグインの MCP ツールとスキルは、そのエージェントで開いているチャットですぐに使えます。結果には各行が `connected`（`tools` と `skill` 付き）、`skipped`、`failed`（`detail` 付き）、`not_connected` のどれになったかが並びます。失敗した行も、インストール済みやスキップの行と同じく待ち状態を終わらせます。また、インストールを実行すると、ディスク上にあって有効になっていないカタログのプラグインが有効になります。モデルがソース、コミット、エージェント、設定を渡すことはできません。ほかの場所で呼ぶと、代わりに実行すべき `hermes plugins install` / `hermes skills install` のコマンドを返します。 | — |
 
 ## `session_search` ツールセット {#sessionsearch-toolset}
 
@@ -215,7 +215,7 @@ Hermes のデスクトップアプリから始まったセッションで有効�
 
 | 手がかり | 何を指すか |
 |---|---|
-| `overlay-nav` | 画面をかぶせる各経路（設定、定時実行、プロファイル、エージェント）の左側のナビゲーション |
+| `overlay-nav` | 画面をかぶせる各経路（設定、定時実行、エージェント）の左側のナビゲーション |
 | `nav-<id>` | そのナビゲーションの 1 行 — `nav-models`、`nav-appearance` など |
 | `field-<schemaKey>` | 設定の 1 行を設定キーで指したもの — `field-model`、`field-provider` など |
 | `page-tabs` | `PageSearchShell` を使うページ（成果物、スキルなど）の絞り込みタブ |
@@ -267,7 +267,7 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 
 ひとこと案内もツアーも既定では有効で、設定 → 外観
 （`display.in_app_tips`、`display.in_app_tours`）で切れます。切ると Hermes 側にも効きます。
-この切り替えはつないでいるゲートウェイの設定にまで届き、ツールがモデルのスキーマから外れるので、
+この切り替えはつないでいるマシンの設定にまで届き、ツールがモデルのスキーマから外れるので、
 使ってはいけない画面のことをエージェントが知らされることはありません。スキーマの変更はどれもそうですが、
 効くのは次のセッションからです。進行中の会話は始めたときのツールセットを保ち、
 その間はアプリ側が呼び出しを断ります。

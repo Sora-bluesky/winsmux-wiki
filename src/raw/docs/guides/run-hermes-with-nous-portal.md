@@ -2,7 +2,7 @@
 title: "Nous Portal で Hermes Agent を動かす"
 description: "契約から設定、モデルの切り替え、ゲートウェイのツール有効化、経路の確認まで一通りの手順"
 upstream_path: guides/run-hermes-with-nous-portal.md
-upstream_blob: 8cda466a76a271b8194a15110f9a6e1660154df4
+upstream_blob: faa888dc9adb04d020fb93a7ad23da2ac17b944a
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/run-hermes-with-nous-portal
 ---
@@ -103,7 +103,7 @@ Hermes が（ゲートウェイ経由の）`web_search` を呼び出し、要約
 ```bash
 /model anthropic/claude-sonnet-4.6     # best general-purpose agentic
 /model openai/gpt-5.4                  # strong reasoning + tool calling
-/model google/gemini-2.5-pro           # huge context window
+/model google/gemini-3.8-flash         # huge context window
 /model deepseek/deepseek-v3.2          # cost-effective coder
 /model anthropic/claude-opus-4.6       # heavyweight for hard problems
 ```
@@ -173,9 +173,9 @@ hermes cron create "0 9 * * *" \
 
 このジョブは人が見ていなくても走り、モデルの呼び出しもウェブ検索も要約も、すべて Portal の契約を通して行われます。
 
-## プロフィールと複数人での利用 {#profiles-and-multi-user-setups}
+## エージェントと複数人での利用 {#profiles-and-multi-user-setups}
 
-[Hermes のプロフィール](/hermes/docs/user-guide/profiles/) を使っている場合（プロジェクトごとに設定を分けているときなど）、プロフィールはそれぞれ独立した資格情報の島になります。Portal に一度もサインインしていないプロフィールは、ほかのプロフィールのセッションを勝手に使うのではなく、つながらないまま止まります。プロフィールごとに `hermes -p <name> portal` で一度サインインしてください。その端末に共有の Portal セッションがすでにあれば、ブラウザーを開かずに取り込むかどうかを尋ねてきます。そのあとは共有のトークン置き場が、そのプロフィールのトークンを最新に保ちます。[プロフィールの設定](/hermes/docs/integrations/nous-portal/#profile-setup) も参照してください。
+[Hermes のエージェント](/hermes/docs/user-guide/profiles/) を使っている場合（プロジェクトごとに設定を分けているときなど）、エージェントはそれぞれ独立した資格情報の島になります。Portal に一度もサインインしていないエージェントは、ほかのエージェントのセッションを勝手に使うのではなく、つながらないまま止まります。エージェントごとに `hermes -p <name> portal` で一度サインインしてください。その端末に共有の Portal セッションがすでにあれば、ブラウザーを開かずに取り込むかどうかを尋ねてきます。そのあとは共有のトークン置き場が、そのエージェントのトークンを最新に保ちます。[エージェントの設定](/hermes/docs/integrations/nous-portal/#profile-setup) も参照してください。
 
 複数の人が 1 台の端末を共有するチームでは、各自が自分の Portal アカウントを持ち、各自のホームディレクトリにそれぞれの `~/.hermes/auth.json` があるので、利用者をまたいでトークンが共有されることはありません。これが正しい線の引き方です。
 
@@ -246,7 +246,7 @@ Portal のカタログは OpenRouter のモデル一覧（300 以上）に、独
 
 - `model.provider` が `nous` ではなく `openrouter` や `anthropic` などになっている
 - OAuth の更新に失敗して、別の設定済みプロバイダーに落ちている
-- Hermes のプロフィールが複数あって、違うほうを使っている（`hermes profile list` で確認してください）
+- Hermes のエージェントが複数あって、違うほうを使っている（`hermes profile list` で確認してください）
 
 ### 取り消してまっさらから始めたい {#want-to-revoke-and-start-clean}
 
@@ -276,4 +276,4 @@ hermes auth logout nous       # wipes the local refresh token
 - **[契約プロキシ](/hermes/docs/user-guide/features/subscription-proxy/)** — Portal の契約を Hermes 以外のツールから使う
 - **[音声モード](/hermes/docs/user-guide/features/voice-mode/)** — Portal の契約で音声の会話を設定する
 - **[SSH 越しの OAuth](/hermes/docs/guides/oauth-over-ssh/)** — リモートや画面のない環境でのログイン方法
-- **[プロフィール](/hermes/docs/user-guide/profiles/)** — 1 つの Portal ログインを複数の Hermes 設定で共有する
+- **[エージェント](/hermes/docs/user-guide/profiles/)** — 1 つの Portal ログインを複数の Hermes 設定で共有する

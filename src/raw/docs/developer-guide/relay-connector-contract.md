@@ -2,7 +2,7 @@
 title: "Relay ↔ Connector 契約"
 description: "Hermes gateway の relay アダプターと外部コネクターのあいだの通信契約（実験的）"
 upstream_path: developer-guide/relay-connector-contract.md
-upstream_blob: 38e7cd1a55dbf60cc089a080319fd2275293af61
+upstream_blob: 140385c85f45e179884730bd96a327e6106d3e45
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-connector-contract
 ---
@@ -124,8 +124,8 @@ connector は受信する `MessageEvent` に、任意で追加の2つのフィ�
 
 `PassthroughForward` は、パススルー面へ転送されたリクエストの通信上の形です
 （Class-2/3 の webhook — Discord のインタラクション、Twilio）: `{platform, botId, method, path, headers: [[k,v],…], bodyB64, profile?}`。`profile` は任意です。
-Team-Gateway のインタラクションで NAS が対象のプロファイルを解決したときに connector が付けます。
-省略すると（プロファイルが1つの gateway）、従来どおり既定の `agent:main` セッション名前空間へ
+Team-Gateway のインタラクションで NAS が対象のエージェントを解決したときに connector が付けます。
+省略すると（エージェントが1つの gateway）、従来どおり既定の `agent:main` セッション名前空間へ
 振り分けられます。これは
 `inbound` フレームの `SessionSource` がすでに持っている `profile` フィールドと同じ扱いです（#60586）。本文は
 base64 でエンコードされるので、任意のバイト列が改行区切り JSON のトランスポートを通っても壊れません。
@@ -393,10 +393,10 @@ connector→gateway の配送区間に使い回したものです。全体を通
    停止しようとするその時点で確かめ直すこと。** 直接つながっているプラットフォーム
    （Photon iMessage の gRPC ストリーム、BlueBubbles、gateway 自身から張ったボットトークン）は、
    connector が緩衝も起床もできないソケットを掴んでいるので、そのまま停止すると受信を失い、
-   二度と起きません。この判定は、有効になっている起動プロファイルのプラットフォームと、
-   受け持っているすべてのプロファイル（`gateway.multiplex_profiles` の従側も含む）の
+   二度と起きません。この判定は、有効になっている起動エージェントのプラットフォームと、
+   受け持っているすべてのエージェント（`gateway.multiplex_profiles` の従側も含む）の
    生きているアダプターを数えます。そしてアイドル監視は休止に入る前に毎回これを問い直すので、
-   起動後に立ち上がった直接接続のアダプター（プロファイルの再調整）があれば、
+   起動後に立ち上がった直接接続のアダプター（エージェントの再調整）があれば、
    インスタンスは起きたままになります。
 
 これらは振る舞い層が基本機能に対して負う保証です。基本機能が振る舞い層に対して
@@ -434,11 +434,11 @@ gateway は、全体が届いた場合と、connector が内容を分割した�
 **`metadata.profile`（多重化の往復）。** チャットを宛先とする送信フレームはすべて、
 `metadata` に、gateway が受信時に取り込んだテナントの識別子（`scope_id`、`user_id`）を載せます。
 多重化された gateway では、そのチャットの受信を connector が振り分けた先の Hermes の `profile` も併せて載せます。
-`follow_up` のフレームは、プロファイルを `session_key` の名前空間に埋め込んで運びます。
+`follow_up` のフレームは、エージェントを `session_key` の名前空間に埋め込んで運びます。
 connector は、そのチャットまたはやり取りについて次に送る `passthrough_forward` / `inbound` に、
 同じ `profile` を必ず打刻しなければなりません。そうすることで、スラッシュコマンドのあとに押された
-Discord のボタンが、同じプロファイルのセッションに届きます（`gateway/relay/adapter.py::_with_scope`、`send_follow_up`）。
-プロファイルが 1 つだけの gateway がこのキーを出すことはありません。フレームは 1 バイトも変わりません。
+Discord のボタンが、同じエージェントのセッションに届きます（`gateway/relay/adapter.py::_with_scope`、`send_follow_up`）。
+エージェントが 1 つだけの gateway がこのキーを出すことはありません。フレームは 1 バイトも変わりません。
 
 **`send_media`（Phase 2 のメディア送信）。** メディアは参照の形で通信を渡ります。
 `source_url` は、(a) gateway が事前に `POST {connector}/relay/media` でアップロードした

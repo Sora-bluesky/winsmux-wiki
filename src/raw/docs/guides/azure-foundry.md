@@ -2,7 +2,7 @@
 title: "Microsoft Foundry"
 description: "Hermes Agent を Microsoft Foundry で使う — OpenAI 形式と Anthropic 形式のエンドポイント、通信方式とデプロイ済みモデルの自動判別"
 upstream_path: guides/azure-foundry.md
-upstream_blob: 7f0b4e3c3073a95901e84d03ab88e75dd685205c
+upstream_blob: 24931a09a73ff00dba2219eb99d49a11ef468ae6
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/azure-foundry
 ---
@@ -148,7 +148,7 @@ Entra モードでは `~/.hermes/.env` に秘密情報は入りません。`azur
 
 無人で動く Hermes のために、ブラウザを開く対話型の認証は既定で除外されています。代わりに Azure CLI、Azure Developer CLI、マネージド ID、ワークロード ID、サービスプリンシパルのいずれかを使ってください。
 
-**プロファイルを多重化しているとき（`gateway.multiplex_profiles: true`）:** この順番に出てくる認証情報は、どれも*プロセス*から解決されます。起動時のプロファイルが持つ `AZURE_*`、その `az login` のセッション、ホストのマネージド ID です。そのため、自分の `AZURE_*` を何も設定していないプロファイルを配ろうとすると、起動時の身元を借りるのではなく拒否されます（Vertex のアダプターがアプリケーション既定の認証情報に対してかけているのと同じ決まりです）。プロファイルごとに `.env` を用意して、`AZURE_TENANT_ID` と `AZURE_CLIENT_ID` と `AZURE_CLIENT_SECRET`（または `AZURE_FEDERATED_TOKEN_FILE`）をそれぞれに与えてください。`AZURE_CLIENT_ID` だけを書いた場合は、そのプロファイルがホストのユーザー割り当てマネージド ID を使う指定になります。プロファイルが 1 つだけの起動（`hermes`、`hermes -p beta`）では、これまでどおり順番を最後まで試します。
+**エージェントを多重化しているとき（`gateway.multiplex_profiles: true`）:** この順番に出てくる認証情報は、どれも*プロセス*から解決されます。起動時のエージェントが持つ `AZURE_*`、その `az login` のセッション、ホストのマネージド ID です。そのため、自分の `AZURE_*` を何も設定していないエージェントを配ろうとすると、起動時の身元を借りるのではなく拒否されます（Vertex のアダプターがアプリケーション既定の認証情報に対してかけているのと同じ決まりです）。エージェントごとに `.env` を用意して、`AZURE_TENANT_ID` と `AZURE_CLIENT_ID` と `AZURE_CLIENT_SECRET`（または `AZURE_FEDERATED_TOKEN_FILE`）をそれぞれに与えてください。`AZURE_CLIENT_ID` だけを書いた場合は、そのエージェントがホストのユーザー割り当てマネージド ID を使う指定になります。エージェントが 1 つだけの起動（`hermes`、`hermes -p beta`）では、これまでどおり順番を最後まで試します。
 
 ### 使い方のパターン {#deployment-patterns}
 

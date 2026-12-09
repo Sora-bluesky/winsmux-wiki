@@ -2,7 +2,7 @@
 title: "Teams Meetings"
 description: "Microsoft Graph の webhook を使って Microsoft Teams の会議要約パイプラインを設定する"
 upstream_path: user-guide/messaging/teams-meetings.md
-upstream_blob: 19cc8ef61fc9dbc7fe4de664b1a825620a779b82
+upstream_blob: 623675cce8812af4b396d16f261daa9119c0b411
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams-meetings
 ---
@@ -40,9 +40,9 @@ Teams の会議パイプラインは、Microsoft Graph の会議イベントを 
 hermes plugins install teams-pipeline --enable
 ```
 
-以前同梱されていた `teams_pipeline` プラグインをすでに有効にしていたプロファイルでは、`hermes update` を実行したとき（または次にエージェントかゲートウェイを起動したとき）に、カタログプラグインが自動でインストールされ有効になります。`plugins.enabled` / `plugins.disabled` では、`teams_pipeline` という名前も別名としてそのまま使えます。
+以前同梱されていた `teams_pipeline` プラグインをすでに有効にしていたエージェントでは、`hermes update` を実行したとき（または次にエージェントかゲートウェイを起動したとき）に、カタログプラグインが自動でインストールされ有効になります。`plugins.enabled` / `plugins.disabled` では、`teams_pipeline` という名前も別名としてそのまま使えます。
 
-このプラグインは同じプロセスの中で webhook アダプターに結び付くため、`plugins.isolation: in_process`（標準の設定）が必要です。`plugins.isolation: host` の場合は読み込まれません。会議の通知は受け取ったことだけ返されて処理されず（パイプラインを有効にしたプロファイルでも、エージェントの応答にはつながりません）、`hermes teams-pipeline` も使えなくなります。このことは、移行のとき、ゲートウェイを起動するたび、そして最初に通知が捨てられたときに表示されます。
+このプラグインは同じプロセスの中で webhook アダプターに結び付くため、`plugins.isolation: in_process`（標準の設定）が必要です。`plugins.isolation: host` の場合は読み込まれません。会議の通知は受け取ったことだけ返されて処理されず（パイプラインを有効にしたエージェントでも、エージェントの応答にはつながりません）、`hermes teams-pipeline` も使えなくなります。このことは、移行のとき、ゲートウェイを起動するたび、そして最初に通知が捨てられたときに表示されます。
 
 運用担当者の操作は CLI に集約されています。
 

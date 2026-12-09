@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Windows（ネイティブ）ガイド"
 description: "Windows 10 / 11 で Hermes Agent をそのまま動かすためのガイド。インストール、機能の対応表、UTF-8 コンソール、Git Bash、タスクスケジューラでのゲートウェイ常駐、エディタの扱い、PATH、アンインストール、よくあるつまずきをまとめます"
 upstream_path: user-guide/windows-native.md
-upstream_blob: 445a760c9f36845654ad5da75491e11c4fac26ba
+upstream_blob: 2f9afff4369809dcdaf1940d5a30187b167754a2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-native
 ---
@@ -31,7 +31,7 @@ iex (irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/script
 **インストーラのオプション**を渡すには、スクリプトブロックの形を使います。
 
 ```powershell
-& ([scriptblock]::Create((irm https://hermes-agent.nousresearch.com/install.ps1))) -NonInteractive -Channel main
+& ([scriptblock]::Create((irm https://hermesagent.com/install.ps1))) -NonInteractive -Channel main
 ```
 
 | 引数 | 用途 |
@@ -228,7 +228,8 @@ hermes gateway install
 
 裏側では次のことが起きます。
 
-1. `schtasks /Create /TN Hermes_Gateway /XML <file>` — ログイン時に起動するタスクを登録します。XML に書かれた実行ユーザーの設定（`InteractiveToken`、`LeastPrivilege`）により、タスクはログイン時に昇格していない通常の権限で動きます。登録のときに UAC の確認が 1 回だけ出ますが、タスクそのものが昇格した権限で動くことはありません。
+1. `schtasks /Create /TN Hermes_Gateway /XML <file>` — ログイン時に起動するタスクを登録します。XML に書かれた実行ユーザーの設定（`InteractiveToken`、`LeastPrivilege`）により、タスクはログイン時に昇格していない通常の権限で動きます。登録のときに UAC の確認が 1 回だけ出ます。
+   ただし、組み込みの Administrator アカウントで管理者承認モードがオンになっている場合は、それでもタスクスケジューラがタスクに完全な管理者トークンを渡します。UAC で承認したインストールや `hermes gateway start`（または管理者として開いたプロンプトから実行したもの）で起動したゲートウェイも、このトークンを引き継ぎます。デスクトップが通常のトークンで動いているのに自分だけが昇格していると気づいたゲートウェイは、デスクトップと同じトークンで自分を起動し直します。これで Desktop アプリからも、通常のウィンドウのどれからでもゲートウェイに接続できます。そのアカウントで管理者承認モードがオフの場合は、すべてのウィンドウが昇格しているので、そのまま接続できます。昇格した状態で起動するたびに、その記録（`gateway.elevated_start`）とゲートウェイがとった対応が `logs/gateway-exit-diag.log` に残ります。
 2. グループポリシーで schtasks が禁じられている場合は、小さな `Hermes_Gateway.vbs` という起動用のファイル（`wscript.exe` で画面に出さずに実行されます）を `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup` に書き出す方式に切り替えます。効果は同じで、作りが少し素朴なだけです。`cmd.exe` のショートカットではなく VBScript を使うのは、ログイン時に割り当てられたコンソールが閉じる合図を受け取ると、ゲートウェイが起動し終わる前に落ちてしまうことがあるからです。
    残るのは必ずどちらか一方だけです。タスクの登録に成功するとスタートアップフォルダーの項目（古い `Hermes_Gateway.cmd` も含みます）は取り除かれ、タスクが登録されたままの間は代わりの方式は使われません。両方が残っている古いインストールは、`hermes update` や `hermes doctor --fix` が片づけます。両方あると、ログイン時にゲートウェイが二重に起動してしまうためです。
 3. ゲートウェイは `python.exe` ではなく **`pythonw.exe` で切り離して起動します**。`pythonw.exe` にはコンソールが結び付かないため、同じ立場のプロセスから飛んでくる `CTRL_C_EVENT` の影響を受けません（同じプロセスグループで何かを Ctrl+C したときにゲートウェイが落ちる、という実際に起きていた問題への対策です）。
@@ -261,7 +262,7 @@ Hermes が `hermes dashboard` や `hermes serve` を自動で起動するよう�
 hermes gateway migrate --backends --apply
 ```
 
-表示された順に、1 つずつ実行してください。`#` で始まる行は実行するものではなく、代わりに何をすればよいかを示しています。`hermes` のコマンドにはどれもプロファイルが指定されている（既定のプロファイルなら `hermes -p default ...`）ので、`hermes profile use` で選んだプロファイルに切り替わってしまうことはありません。標準以外の Hermes のルートを使っている場合は、`hermes` の各行でそのルートも設定され（`$env:HERMES_HOME='C:\Teams\hermes'; hermes -p work ...`）、手順は `# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt` から始まります。この場合の手順は PowerShell 専用です。既定のプロファイルで `hermes dashboard --no-open --host 0.0.0.0 --port 9119` を実行する `Hermes Dashboard` という名前のタスクスケジューラのタスクなら、手順は次のようになります。
+表示された順に、1 つずつ実行してください。`#` で始まる行は実行するものではなく、代わりに何をすればよいかを示しています。`hermes` のコマンドにはどれもエージェントが指定されている（既定のエージェントなら `hermes -p default ...`）ので、`hermes profile use` で選んだエージェントに切り替わってしまうことはありません。標準以外の Hermes のルートを使っている場合は、`hermes` の各行でそのルートも設定され（`$env:HERMES_HOME='C:\Teams\hermes'; hermes -p work ...`）、手順は `# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt` から始まります。この場合の手順は PowerShell 専用です。既定のエージェントで `hermes dashboard --no-open --host 0.0.0.0 --port 9119` を実行する `Hermes Dashboard` という名前のタスクスケジューラのタスクなら、手順は次のようになります。
 
 ```powershell
 hermes -p default webapp --build-only
@@ -375,7 +376,7 @@ MSIX や Store から入れた場合は、Windows の設定 →
 :::caution 利用者のデータの削除
 データを削除する前に、選んだ `HERMES_HOME` を使っている Hermes のプロセスをすべて止め、バックアップを取ってください。
 データを削除する方式を選ぶ前に、`hermes uninstall --dry-run` で内容を確認してください。
-1 つのアプリやプロファイルを直すために、既定のデータの最上位を丸ごと削除しないでください。
+1 つのアプリやエージェントを直すために、既定のデータの最上位を丸ごと削除しないでください。
 独自の `HERMES_HOME` は別の場所にあることがあり、パッケージを削除してもそのデータは消えません。
 :::
 
@@ -403,7 +404,7 @@ Linux と macOS では、POSIX の慣用句である `os.kill(pid, 0)` は何も
 ダウンロードした `install.ps1` に UTF-8 の BOM が混ざっています。`irm | iex` の形は BOM を自動で取り除きますが、`[scriptblock]::Create((irm ...))` は取り除きません。単純な `irm | iex` の形で実行し直すか、スクリプトを手作業でダウンロードし、`[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` で BOM なしとして保存してください。
 
 **再起動後にゲートウェイが動き続けてくれない。**
-`hermes gateway status` を確認してください。schtasks の登録、（使っていれば）スタートアップフォルダのショートカット、稼働中の PID をまとめて表示します。schtasks が登録されているのに動いていない場合、グループポリシーが `ONLOGON` の起動条件を禁じている可能性があります。`schtasks /Query /TN Hermes_Gateway /V /FO LIST`（プロファイルに名前を付けている場合は `Hermes_Gateway_<profile>`）を実行すると、タスクが失敗した理由が分かります。スタートアップフォルダを使う方式に切り替わるのは、`schtasks` そのものがタスクの登録に失敗したときだけです。これを強制するための環境変数や指定はありません。
+`hermes gateway status` を確認してください。schtasks の登録、（使っていれば）スタートアップフォルダのショートカット、稼働中の PID をまとめて表示します。schtasks が登録されているのに動いていない場合、グループポリシーが `ONLOGON` の起動条件を禁じている可能性があります。`schtasks /Query /TN Hermes_Gateway /V /FO LIST`（名前を付けたエージェントの場合は `Hermes_Gateway_<profile>`）を実行すると、タスクが失敗した理由が分かります。スタートアップフォルダを使う方式に切り替わるのは、`schtasks` そのものがタスクの登録に失敗したときだけです。これを強制するための環境変数や指定はありません。
 
 **`$env:EDITOR` を設定しても `/edit` が何もしない。**
 いま動いているプロセスにだけ設定した状態です。シェルを閉じて開き直すか、システムのプロパティ → 環境変数でユーザーの範囲に設定してください。新しい PowerShell のウィンドウで `echo $env:EDITOR` を実行すると確認できます。

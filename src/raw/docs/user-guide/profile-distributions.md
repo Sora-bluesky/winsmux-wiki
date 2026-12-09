@@ -1,19 +1,19 @@
 ---
-title: "プロファイル配布: エージェントまるごと共有する"
+title: "エージェント配布: エージェントまるごと共有する"
 description: ""
 upstream_path: user-guide/profile-distributions.md
-upstream_blob: be38fe367371f6cef2766b2503d4a4b03491a997
+upstream_blob: 10622fb2e6465240621eb86d3a088317237c968d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions
 ---
 
-# プロファイル配布: エージェントまるごと共有する {#profile-distributions-share-a-whole-agent}
+# エージェント配布: エージェントまるごと共有する {#profile-distributions-share-a-whole-agent}
 
-**プロファイル配布** は、Hermes エージェント一式（人格、スキル、cron ジョブ、MCP 接続、設定）を git リポジトリとしてまとめたものです。リポジトリにアクセスできる人なら、コマンド1つでエージェント全体を導入し、その場で更新でき、自分のメモリーやセッション、API キーはそのまま保てます。
+**エージェント配布** は、Hermes エージェント一式（人格、スキル、cron ジョブ、MCP 接続、設定）を git リポジトリとしてまとめたものです。リポジトリにアクセスできる人なら、コマンド1つでエージェント全体を導入し、その場で更新でき、自分のメモリーやセッション、API キーはそのまま保てます。
 
-[プロファイル](/hermes/docs/user-guide/profiles/) がローカルのエージェントだとすれば、配布はそのエージェントを人に渡せる形にしたものです。
+[エージェント](/hermes/docs/user-guide/profiles/) が1台のマシンの上で動くものだとすれば、配布はそのエージェントを人に渡せる形にしたものです。
 
-## プロファイルを共有する2つの方法 {#two-ways-to-share-a-profile}
+## エージェントを共有する2つの方法 {#two-ways-to-share-a-profile}
 
 Hermes には共有の道が2つあり、それぞれ答える問いが違います。配布は長く使い続ける側、エクスポートファイルは手早く渡す側です。
 
@@ -29,9 +29,9 @@ Hermes には共有の道が2つあり、それぞれ答える問いが違いま
 
 **配布** を選ぶのは、そのエージェントがこれからも改良し続ける製品で、ほかの人にも新しい版を追いかけてほしいときです。チームで審査した社内エージェント、コミュニティ向けの公開版、同じエージェントを5つの端末に配置する場合などが当てはまります。
 
-**エクスポートファイル** を選ぶのは、今この場で自分の環境を誰かに渡したいときや、新しいノート PC へ移るときです。リポジトリもマニフェストも要りません。チャットで `/export` を実行し、できたファイルを渡し、相手が `/import` を実行するだけです。[プロファイルをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。
+**エクスポートファイル** を選ぶのは、今この場で自分の環境を誰かに渡したいときや、新しいノート PC へ移るときです。リポジトリもマニフェストも要りません。チャットで `/export` を実行し、できたファイルを渡し、相手が `/import` を実行するだけです。[エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。
 
-この2つは排他ではありません。まず自分でプロファイルを使い込み、`/export` で同僚に渡して意見をもらい、版を管理する価値が出てきた段階で配布として公開する。そういう作者はたくさんいます。
+この2つは排他ではありません。まず自分でエージェントを使い込み、`/export` で同僚に渡して意見をもらい、版を管理する価値が出てきた段階で配布として公開する。そういう作者はたくさんいます。
 
 ## これで何が変わるか {#what-this-means}
 
@@ -90,9 +90,9 @@ tarball、HTTP アーカイブ、独自形式も検討しましたが、どれ�
 
 向いていない場面:
 
-- **今すぐ一度だけ、自分の環境を誰かに渡したいとき。** 配布にはリポジトリとマニフェストと `.gitignore` が要ります。`/export` はどれも要りません — [プロファイルをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。バックアップや、新しい端末への引っ越しも同じです。
+- **今すぐ一度だけ、自分の環境を誰かに渡したいとき。** 配布にはリポジトリとマニフェストと `.gitignore` が要ります。`/export` はどれも要りません — [エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。バックアップを取るときや、エージェントを新しいマシンへ移すときも同じです。
 - **デスクトップのテーマや画面配置を共有したいとき。** 配布が運ぶのはエージェント本体、つまり SOUL、設定、スキル、cron、MCP、プラグインです。デスクトップアプリから作ったエクスポートは見た目も一緒に運びます。スキン、ライト/ダークの切り替え、スキンが必要とする独自テーマ、そのプロファイルのレール色、ウィンドウの配置です。
-- **API キーもエージェントと一緒に渡したいとき。** `auth.json`、`.env`、そして Hermes がプロファイルから読むほかの資格情報の保存場所（`.op.env`、`npmrc`、OAuth やボットのトークンのファイル、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、ブラウザーのプロファイル、プラットフォームのセッション、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc`）は、配布から意図的に除いてあります。導入する人がそれぞれ自分の資格情報を用意します。（エクスポートファイルでも同じように取り除かれます。）
+- **API キーもエージェントと一緒に渡したいとき。** `auth.json`、`.env`、そして Hermes がエージェントから読むほかの資格情報の保存場所（`.op.env`、`npmrc`、OAuth やボットのトークンのファイル、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、ブラウザーのプロファイル、プラットフォームのセッション、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc`）は、配布から意図的に除いてあります。導入する人がそれぞれ自分の資格情報を用意します。（エクスポートファイルでも同じように取り除かれます。）
 - **メモリーやセッション、会話履歴を共有したいとき。** これらは利用者のデータであって、配布の中身ではありません。同梱されることはありません。（エクスポートファイルはここが違います。送る前に [エクスポートファイルに入るもの](#what-an-export-file-contains) を読んでください。）
 
 :::caution
@@ -107,9 +107,9 @@ tarball、HTTP アーカイブ、独自形式も検討しましたが、どれ�
 
 ## 作る側: 配布を公開する {#for-authors-publishing-a-distribution}
 
-### 手順1 — 動くプロファイルから出発する {#step-1-start-from-a-working-profile}
+### 手順1 — 動くエージェントから出発する {#step-1--start-from-a-working-profile}
 
-ほかのプロファイルと同じように、エージェントを作って磨きます。
+ほかのエージェントを作るときと同じように、このエージェントを作って磨きます。
 
 ```bash
 hermes profile create research-bot
@@ -149,7 +149,7 @@ env_requires:
 ### 手順3 — 最初のコミットの前に `.gitignore` を作る {#step-3-create-a-gitignore-before-the-first-commit}
 
 :::warning
-これは `git init` や `git add` を実行する **前に** 済ませてください。すでにそのプロファイルとチャットしたり、setup を走らせたり、何かしら使っていたりすると、ディレクトリには絶対に配ってはいけないファイルが入っています。`.env`、`auth.json`、`memories/`、`sessions/`、`state.db*`、`logs/` などです。
+これは `git init` や `git add` を実行する **前に** 済ませてください。すでにそのエージェントとチャットしたり、setup を走らせたり、何かしら使っていたりすると、ディレクトリには絶対に配ってはいけないファイルが入っています。`.env`、`auth.json`、`memories/`、`sessions/`、`state.db*`、`logs/` などです。
 :::
 
 `~/.hermes/profiles/research-bot/.gitignore` を作り、少なくとも次の内容を入れます。
@@ -219,7 +219,7 @@ skills/.*
 
 cron については `cron/jobs.json` だけをコミットします。Hermes は `cron/` の下にあるそれ以外の項目をすべて実行時の状態（ロック、台帳、出力、提案、今後増えるスケジューラーの付随ファイル）として扱い、配布からインストールしたり置き換えたりすることはありません。`skills/` の直下にある隠し項目も、同じく Hermes がローカルで使う管理用のデータです。一方、作者が作ったスキルのディレクトリの中にある隠しファイルは、そのスキルの一部として扱われます。
 
-配布に入れるジョブは、それぞれ独自の `timezone` に固定できます（たとえば、導入した全員に同じ瞬間に届く `America/New_York` の 09:00 の市況レポートなど）。固定していないジョブは、利用者それぞれのプロファイルのタイムゾーンに従って動きます。詳しくは [配布するプロファイルでの、時刻を固定したジョブと現地時刻で動くジョブ](/hermes/docs/user-guide/features/cron/#pinned-and-local-time-jobs-in-a-shipped-profile) を参照してください。
+配布に入れるジョブは、それぞれ独自の `timezone` に固定できます（たとえば、導入した全員に同じ瞬間に届く `America/New_York` の 09:00 の市況レポートなど）。固定していないジョブは、利用者それぞれのタイムゾーンに従って動きます。詳しくは [配布するエージェントでの、時刻を固定したジョブと現地時刻で動くジョブ](/hermes/docs/user-guide/features/cron/#pinned-and-local-time-jobs-in-a-shipped-profile) を参照してください。
 
 ### 手順4 — git リポジトリへ push する {#step-4-push-to-a-git-repo}
 
@@ -281,7 +281,7 @@ research-bot/
 |---|---|---|
 | **配布側のもの** | `SOUL.md`, `config.yaml`, `mcp.json`, `skills/`, `cron/jobs.json`, `distribution.yaml` | ファイルは新しいクローンの内容に置き換わります。スキルのディレクトリは項目ごとにまとめます。`cron/jobs.json` はジョブの id ごとにまとめます。配布に入っている定義はその場で更新され、自分で足したジョブと、各ジョブの一時停止・有効の状態は残ります。新しく配布に入ったジョブは一時停止の状態で届きます。`cron/` のほかのファイルと、`skills/` 直下の隠しメタデータは実行時の状態なので、手元に残ります。 |
 | **設定の上書き** | `config.yaml` | 実際には既定で保持されます。導入した人がモデルやプロバイダーを調整しているかもしれないためです。更新時に `--force-config` を付けると初期状態に戻ります。 |
-| **利用者側のもの** | `memories/`, `sessions/`, `state.db*`, `auth.json`, `.env` とそのほかの資格情報の保存場所（`platforms/pairing/` や `platforms/whatsapp/session/` のように、配布側のディレクトリの下にあるものも含む）、および Hermes がそれらについて残す復旧用のコピー（`state-snapshots/`, `auth.json.corrupt`, `.env.bak-*`）、`logs/`, `workspace/`, `plans/`, `home/`, `*_cache/`, `local/` | 触れられません。`distribution_owned` で資格情報の保存場所を配布側のものにすることもできません。資格情報の保存場所を含むディレクトリがプロファイルにあるところへ、同じ名前のファイル（`platforms` という名前のファイルなど）を送り込む更新は、何も書き込む前に拒否されます |
+| **利用者側のもの** | `memories/`, `sessions/`, `state.db*`, `auth.json`, `.env` とそのほかの資格情報の保存場所（`platforms/pairing/` や `platforms/whatsapp/session/` のように、配布側のディレクトリの下にあるものも含む）、および Hermes がそれらについて残す復旧用のコピー（`state-snapshots/`, `auth.json.corrupt`, `.env.bak-*`）、`logs/`, `workspace/`, `plans/`, `home/`, `*_cache/`, `local/` | 触れられません。`distribution_owned` で資格情報の保存場所を配布側のものにすることもできません。資格情報の保存場所を含むディレクトリがエージェントにあるところへ、同じ名前のファイル（`platforms` という名前のファイルなど）を送り込む更新は、何も書き込む前に拒否されます |
 
 配布側のものの一覧は、マニフェストで上書きできます。
 
@@ -308,7 +308,7 @@ hermes profile install github.com/you/research-bot --alias
 
 1. リポジトリを一時ディレクトリへクローンします。
 2. `distribution.yaml` を読み、マニフェストの内容（名前、版、説明、作者、必要な環境変数）を表示します。
-3. 必要な環境変数それぞれを、自分のシェル環境と、対象プロファイルの既存の `.env` と突き合わせます。`✓ set` か `needs setting` が付くので、何を設定すればよいかがはっきりします。
+3. 必要な環境変数それぞれを、自分のシェル環境と、対象エージェントの既存の `.env` と突き合わせます。`✓ set` か `needs setting` が付くので、何を設定すればよいかがはっきりします。
 4. 確認を求めます。`-y` / `--yes` を付ければ省略できます。
 5. 配布側のファイルを `~/.hermes/profiles/research-bot/`（マニフェストの `name` が指す先）へコピーします。このコピーの際、作者がうっかりリポジトリに残していたとしても [完全に除外されるパス](#whats-not-in-a-distribution-ever) は取り除かれます。
 6. 必要なキーをコメントアウトした状態で `.env.EXAMPLE` を書き出します。`.env` にコピーして値を入れてください。
@@ -338,9 +338,9 @@ hermes profile install git@github.com:your-org/internal-bot.git
 hermes profile install ~/my-profile-in-progress/
 ```
 
-### プロファイル名を変える {#override-the-profile-name}
+### エージェント名を変える {#override-the-profile-name}
 
-同じ配布を、別のプロファイル名で使いたい2人の例です。
+同じ配布を、別のエージェント名で使いたい2人の例です。
 
 ```bash
 # Alice
@@ -351,7 +351,7 @@ hermes profile install github.com/acme/support-bot --name support-eu --alias
 
 ### 環境変数を埋める {#fill-in-env-vars}
 
-導入が済むと、そのエージェントのプロファイルには `.env.EXAMPLE` が置かれています。
+導入が済むと、そのエージェントのディレクトリには `.env.EXAMPLE` が置かれています。
 
 ```
 # Environment variables required by this Hermes distribution.
@@ -397,7 +397,7 @@ Environment variables:
   SERPAPI_KEY (optional) — SerpAPI key for web search
 ```
 
-`hermes profile list` にも `Distribution` の列が出るので、どのプロファイルがリポジトリ由来で、どれを自分で組んだのかが一目で分かります。
+`hermes profile list` にも `Distribution` の列が出るので、どのエージェントがリポジトリ由来で、どれを自分で組んだのかが一目で分かります。
 
 ```
  Profile          Model                        Gateway      Alias        Distribution
@@ -629,9 +629,9 @@ hermes profile install ~/.hermes/profiles/research-bot --name research-bot-test
 
 ---
 
-## プロファイルをファイルで書き出す・読み込む {#export-and-import-a-profile-file}
+## エージェントをファイルで書き出す・読み込む {#export-and-import-a-profile-file}
 
-版の管理が要らないなら、リポジトリは省けます。`/export` はプロファイルを1つの `.tar.gz` にまとめ、`/import` は受け取った側でそれを新しいプロファイルとして展開します。資格情報は書き出しの時点で取り除かれます。
+版の管理が要らないなら、リポジトリは省けます。`/export` はエージェントを1つの `.tar.gz` にまとめ、`/import` は受け取った側でそれを新しいエージェントとして展開します。資格情報は書き出しの時点で取り除かれます。
 
 ### 書き出す {#export}
 
@@ -643,7 +643,7 @@ CLI、TUI、デスクトップのチャットのいずれでも:
 /export research-bot -o ~/Desktop/research-bot.tar.gz
 ```
 
-`-o` を指定しない場合、CLI と TUI はアーカイブを、いまいる作業ディレクトリではなく、既定の Hermes ホームの下にある Hermes 管理の `profile-exports/` ディレクトリへ置きます。こうしておけば、普段の書き出しがソースの作業コピーの中に紛れ込まず、生成されたプロファイルのスナップショットをリポジトリのソースファイルと取り違えることもありません。Hermes ホーム自体が Git の作業コピーの中にある場合（Docker や独自構成の環境ではそうなることがあります）、アーカイブは `~/.hermes-profile-exports/` に、それも無理なら OS の一時ディレクトリ配下のユーザーごとのディレクトリに置かれます。作業コピーの中に入ることはありません。安全な自動の置き場所がどこにも見つからない場合（候補がすべて Git の作業コピーの中にある場合）、書き出しは "No safe automatic export destination" と告げて中止するので、作業コピーの外を指す `-o` を渡してください。保存先を自分で決めたいときは、明示した `-o` のパスがこれまでどおり使われます。
+`-o` を指定しない場合、CLI と TUI はアーカイブを、いまいる作業ディレクトリではなく、既定の Hermes ホームの下にある Hermes 管理の `profile-exports/` ディレクトリへ置きます。こうしておけば、普段の書き出しがソースの作業コピーの中に紛れ込まず、生成されたエージェントのスナップショットをリポジトリのソースファイルと取り違えることもありません。Hermes ホーム自体が Git の作業コピーの中にある場合（Docker や独自構成の環境ではそうなることがあります）、アーカイブは `~/.hermes-profile-exports/` に、それも無理なら OS の一時ディレクトリ配下のユーザーごとのディレクトリに置かれます。作業コピーの中に入ることはありません。安全な自動の置き場所がどこにも見つからない場合（候補がすべて Git の作業コピーの中にある場合）、書き出しは "No safe automatic export destination" と告げて中止するので、作業コピーの外を指す `-o` を渡してください。保存先を自分で決めたいときは、明示した `-o` のパスがこれまでどおり使われます。
 
 シェルからでも、同じ仕組みが使えます。
 
@@ -654,11 +654,11 @@ hermes profile export research-bot -o ./research-bot.tar.gz
 
 **デスクトップアプリ** には入口が3つあり、どれもネイティブの保存ダイアログにつながります。
 
-- **⌘K → Export profile…**
-- サイドバーのレールにあるプロファイルの四角を右クリック → **Export profile…**
+- **⌘K → Export agent…**
+- エージェントのレールにあるエージェントの四角を右クリック → **Export agent…**
 - レールの **+** の隣にあるインポートボタンが、逆方向を受け持ちます
 
-デスクトップからの書き出しには、CLI にはないファイルが1つ増えます。`desktop.json` です。スキン、ライト/ダークの設定、スキンが必要とする独自テーマの定義、そのプロファイルのレール色、ウィンドウの配置が入っています。デスクトップから共有したプロファイルが、振る舞いだけでなく*見た目*まで自分のものと同じになるのはこのためです。
+デスクトップからの書き出しには、CLI にはないファイルが1つ増えます。`desktop.json` です。スキン、ライト/ダークの設定、スキンが必要とする独自テーマの定義、そのエージェントのレール色、ウィンドウの配置が入っています。デスクトップから共有したエージェントが、振る舞いだけでなく*見た目*まで自分のものと同じになるのはこのためです。
 
 ### 読み込む {#import}
 
@@ -672,26 +672,26 @@ hermes profile import ./research-bot.tar.gz
 hermes profile import ./research-bot.tar.gz --name research-bot-2
 ```
 
-プロファイル名はアーカイブから推測されます。`--name` を渡した場合はそちらが使われます。既存のプロファイルに上書きする形の読み込みは拒否されるので、先に古いほうの名前を変えるか削除してください。名前が既存のコマンドとぶつからなければ、シェルのラッパー（`research-bot` → `hermes -p research-bot`）も作られます。
+エージェント名はアーカイブから推測されます。`--name` を渡した場合はそちらが使われます。既存のエージェントに上書きする形の読み込みは拒否されるので、先に古いほうの名前を変えるか削除してください。名前が既存のコマンドとぶつからなければ、シェルのラッパー（`research-bot` → `hermes -p research-bot`）も作られます。
 
-デスクトップアプリで読み込むと `desktop.json` の内容も適用され、新しいプロファイルの新しいチャットが開きます。デスクトップで作ったアーカイブを CLI から読み込んでも問題ありません。その設定ファイルはディスク上に一緒に置かれ、次にそのプロファイルをデスクトップで開いたときに効きます。
+デスクトップアプリで読み込むと `desktop.json` の内容も適用され、新しいエージェントの新しいチャットが開きます。デスクトップで作ったアーカイブを CLI から読み込んでも問題ありません。その設定ファイルはディスク上に一緒に置かれ、次にそのエージェントをデスクトップで開いたときに効きます。
 
 :::note
-`default` という名前では読み込めません。これは組み込みの root プロファイル（`~/.hermes`）の名前です。`--name something-else` を指定してください。
+`default` という名前では読み込めません。これは組み込みの root エージェント（`~/.hermes`）の名前です。`--name something-else` を指定してください。
 :::
 
 ### エクスポートファイルに入るもの {#what-an-export-file-contains}
 
-どちらの種類のプロファイルでも常に除外されるのは、`auth.json`、`.env`、そして Hermes がプロファイルから読むほかの資格情報の保存場所（WeChat の `weixin/accounts/` のような OAuth やボットのトークンのファイル、`honcho.json`、`mcp-tokens/`、`vault/`、`proxy/` にある iron-proxy の鍵、`chrome-debug/` にある `/browser connect` 用のものを含むブラウザーのプロファイル、プラットフォームのセッションとペアリングの保存場所、Graph の webhook の `clientState` を持つ Teams パイプラインの `teams_pipeline_store.json`）、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc` です。API キーが端末の外へ出ることはありません。`honcho.json` と `mem0.json` には、設定と並んでプロバイダーの API キーが入っていることがあります。そのため、読み込んだあとに `hermes honcho setup` か `hermes memory setup` をもう一度実行してください。
+どちらの種類のエージェントでも常に除外されるのは、`auth.json`、`.env`、そして Hermes がエージェントから読むほかの資格情報の保存場所（WeChat の `weixin/accounts/` のような OAuth やボットのトークンのファイル、`honcho.json`、`mcp-tokens/`、`vault/`、`proxy/` にある iron-proxy の鍵、`chrome-debug/` にある `/browser connect` 用のものを含むブラウザーのプロファイル、プラットフォームのセッションとペアリングの保存場所、Graph の webhook の `clientState` を持つ Teams パイプラインの `teams_pipeline_store.json`）、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc` です。API キーが端末の外へ出ることはありません。`honcho.json` と `mem0.json` には、設定と並んでプロバイダーの API キーが入っていることがあります。そのため、読み込んだあとに `hermes honcho setup` か `hermes memory setup` をもう一度実行してください。
 
-**default プロファイル**（`~/.hermes`）は許可リスト方式で書き出されます。Hermes が把握している成果物だけが対象なので、ホームディレクトリに置いてある無関係なファイルが巻き込まれることはありません。
+**default エージェント**（`~/.hermes`）は許可リスト方式で書き出されます。Hermes が把握している成果物だけが対象なので、ホームディレクトリに置いてある無関係なファイルが巻き込まれることはありません。
 
 対象は `config.yaml`、`SOUL.md`、`MEMORY.md`、`USER.md`、`todo.json`、`system_prompt.md`、`AGENTS.md`、`CLAUDE.md`、`.cursorrules`、`skills/`、`plugins/`、`cron/`、`scripts/`、`sessions/`、`memories/`、`knowledge/`、`preferences/`、そしてデスクトップが用意していれば `desktop.json` です。
 
-**名前付きプロファイル**（`~/.hermes/profiles/<name>`）は、ディレクトリ全体をコピーします。ただし、上に挙げた資格情報の保存場所、`home/`（Hermes が動かすツールのサブプロセスの `HOME` で、`git`、`ssh`、`gh`、`npm` やスキルの CLI が資格情報を置く場所）、そして Hermes がそれらについて残す復旧用のコピー（`backups/`、`state-snapshots/`、すべての `auth.json.*` や `.env.bak*`、`hermes update` が書き出す `config.yaml.bak-<timestamp>` のコピー）は除きます。`config.yaml.bak-my-note` のように自分で名前を付けたコピーはエクスポートされ、その中の秘密の値は `config.yaml` と同じように伏せられます。こちらは対象が広く、そのプロファイルに `state.db` やログ、キャッシュがあればアーカイブにも入り、ファイルは大きくなります。
+**名前付きエージェント**（`~/.hermes/profiles/<name>`）は、ディレクトリ全体をコピーします。ただし、上に挙げた資格情報の保存場所、`home/`（Hermes が動かすツールのサブプロセスの `HOME` で、`git`、`ssh`、`gh`、`npm` やスキルの CLI が資格情報を置く場所）、そして Hermes がそれらについて残す復旧用のコピー（`backups/`、`state-snapshots/`、すべての `auth.json.*` や `.env.bak*`、`hermes update` が書き出す `config.yaml.bak-<timestamp>` のコピー）は除きます。`config.yaml.bak-my-note` のように自分で名前を付けたコピーはエクスポートされ、その中の秘密の値は `config.yaml` と同じように伏せられます。こちらは対象が広く、そのエージェントに `state.db` やログ、キャッシュがあればアーカイブにも入り、ファイルは大きくなります。
 
 :::caution 送る前にアーカイブの中身を読む
-エクスポートはプロファイルのスナップショットであって、整えた公開物ではありません。配布と違い、`memories/` や `sessions/`、`USER.md` が **入りえます**。しかも、スキルやメモリー、自分の人格に書き込んだ個人的な内容を走査する仕組みはありません。資格情報はファイル名で振り分けているだけで、中身までは見ていません。
+エクスポートはエージェントのスナップショットであって、整えた公開物ではありません。配布と違い、`memories/` や `sessions/`、`USER.md` が **入りえます**。しかも、スキルやメモリー、自分の人格に書き込んだ個人的な内容を走査する仕組みはありません。資格情報はファイル名で振り分けているだけで、中身までは見ていません。
 
 ほかの人に渡す前に、何が入っているか一覧で確かめてください。
 
@@ -718,7 +718,7 @@ tar -tzf research-bot.tar.gz | less
 - `*_cache/` — 画像・音声・文書のキャッシュ
 - `local/` — 利用者が自由に使える設定の置き場所
 
-導入する側として配布をクローンしても、これらは自分のプロファイルディレクトリにコピーされません。更新しても、自分の分はそのまま残ります。同じ配布を5つの端末に入れたなら、このデータは端末ごとに独立した5組になります。
+導入する側として配布をクローンしても、これらは自分のエージェントのディレクトリにコピーされません。更新しても、自分の分はそのまま残ります。同じ配布を5つの端末に入れたなら、このデータは端末ごとに独立した5組になります。
 
 :::caution
 この除外が働くのは **導入する人の端末で install / update を実行したとき** です。作者が機微なファイルや不要なファイルをコミットしてしまうこと自体を防ぐわけでは **ありません**。作者の側は [`.gitignore`](#step-3--create-a-gitignore-before-the-first-commit) で秘密情報をリポジトリの外に保つ必要があります。
@@ -726,12 +726,12 @@ tar -tzf research-bot.tar.gz | less
 
 ## 安全性と信頼 {#security-and-trust}
 
-プロファイル配布には、既定では署名がありません。信頼しているのは次の2つです。
+エージェント配布には、既定では署名がありません。信頼しているのは次の2つです。
 
 - **git のホスト**（GitHub / GitLab など）が、作者の push したバイト列をそのまま配ること。
 - **作者** が、悪意のある SOUL やスキル、cron ジョブを同梱しないこと。
 
-配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。一方 SOUL.md とスキルは、そのプロファイルとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
+配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。一方 SOUL.md とスキルは、そのエージェントとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
 
 大まかにたとえるなら、配布を入れるのはブラウザ拡張や VS Code の拡張を入れるのに似ています。手間は小さく、力は大きく、出どころを信頼して使うものです。社内向けの配布ならプライベートリポジトリと普段の git 認証をそのまま使えます。新しく設定するものはありません。
 
@@ -739,20 +739,20 @@ tar -tzf research-bot.tar.gz | less
 
 ## 内部の仕組み {#under-the-hood}
 
-実装の詳細、CLI の正確な挙動、すべてのオプションは [プロファイルコマンド一覧](/hermes/docs/reference/profile-commands/#distribution-commands) を参照してください。
+実装の詳細、CLI の正確な挙動、すべてのオプションは [エージェントコマンド一覧](/hermes/docs/reference/profile-commands/#distribution-commands) を参照してください。
 
 要点はこうです。
 
 - `install`、`update`、`info` は `hermes profile` の中にあります。別のコマンド体系ではありません。
 - マニフェストの形式は YAML で、必須項目は `name` だけという小さなスキーマです。
 - installer はクローンにローカルの `git` バイナリを使うので、シェルが既に扱っている認証（SSH 鍵、credential ヘルパー）はそのまま効きます。
-- クローンのあと `.git/` は取り除かれます。導入されたプロファイル自体は git のチェックアウトではないので、「配布の git 履歴に `.env` をうっかりコミットしてしまった」という事故を避けられます。
-- 予約済みのプロファイル名（`hermes`、`test`、`tmp`、`root`、`sudo`）は、よくあるコマンド名との衝突を避けるため、導入時に拒否されます。
+- クローンのあと `.git/` は取り除かれます。導入されたエージェント自体は git のチェックアウトではないので、「配布の git 履歴に `.env` をうっかりコミットしてしまった」という事故を避けられます。
+- 予約済みのエージェント名（`hermes`、`test`、`tmp`、`root`、`sudo`）は、よくあるコマンド名との衝突を避けるため、導入時に拒否されます。
 
 ## 関連ページ {#see-also}
 
-- [プロファイル: 複数のエージェントを動かす](/hermes/docs/user-guide/profiles/) — 土台になる考え方
-- [プロファイルコマンド一覧](/hermes/docs/reference/profile-commands/) — すべてのオプション
+- [エージェント](/hermes/docs/user-guide/profiles/) — 土台になる考え方
+- [エージェントコマンド一覧](/hermes/docs/reference/profile-commands/) — すべてのオプション
 - [`hermes profile export` / `import`](/hermes/docs/reference/profile-commands/#hermes-profile-export) — [エクスポートファイル](#export-and-import-a-profile-file) を扱う CLI コマンド
 - [スラッシュコマンド一覧](/hermes/docs/reference/slash-commands/) — `/export`、`/import` ほか、チャットの中で使えるコマンド
 - [Hermes で SOUL を使う](/hermes/docs/guides/use-soul-with-hermes/) — 人格の書き方

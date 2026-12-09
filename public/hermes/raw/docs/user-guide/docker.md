@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes の Docker 設定"
 description: "Hermes Agent を Docker で動かす方法と、Docker をターミナルのバックエンドとして使う方法"
 upstream_path: user-guide/docker.md
-upstream_blob: 75200a71afb8a19b6dc16a48d84e97e9844e8f2d
+upstream_blob: fb0152f099081968dfc5dd48a3e3551e516d9baa
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/docker
 ---
@@ -83,13 +83,13 @@ docker run -d \
 :::
 
 :::note ゲートウェイのログの行き先
-振り分けの全体像（プロファイルごとのゲートウェイ、ダッシュボード、起動時の調整役、コンテナ全体の `docker logs`）は、下の[ログの行き先](#where-the-logs-go)の節を参照してください。
+振り分けの全体像（エージェントごとのゲートウェイ、ダッシュボード、起動時の調整役、コンテナ全体の `docker logs`）は、下の[ログの行き先](#where-the-logs-go)の節を参照してください。
 :::
 
-TUI も、ローカルのバックエンドとしてこの見守られたゲートウェイを使います。メッセージングのプラットフォームを何も設定していないときも同じです。対話的に `--tui` で立ち上げると、登録済みの s6 のゲートウェイが自動で起動し、準備が整うまで待ちます。通常の名前付きプロファイルは、自分を受け持つルートのゲートウェイにつながります。`gateway.standalone: true` を明示したプロファイルは、自分用に登録された枠を使います。クライアントの起動時に、サービスを入れたり、s6 を通さずに管理外のプロセスを立てたりすることはありません。
+TUI も、ローカルのバックエンドとしてこの見守られたゲートウェイを使います。メッセージングのプラットフォームを何も設定していないときも同じです。対話的に `--tui` で立ち上げると、登録済みの s6 のゲートウェイが自動で起動し、準備が整うまで待ちます。通常の名前付きエージェントは、自分を受け持つルートのゲートウェイにつながります。`gateway.standalone: true` を明示したエージェントは、自分用に登録された枠を使います。クライアントの起動時に、サービスを入れたり、s6 を通さずに管理外のプロセスを立てたりすることはありません。
 
 :::note 人の見ていないゲートウェイでのツールの堂々巡りの強制停止
-人が見ていないゲートウェイと cron のセッションでは、`non_interactive_hard_stop_enabled` によって、ツールの堂々巡りのうち `same_tool_failure` を強制的に止める仕組みが既定で働きます。対話的な CLI、TUI、デスクトップ、ACP のセッションでは、この点は警告だけにとどまります。まったく同じ呼び出しの繰り返しは、どちらの場合でも、すべてのプラットフォームで別の方向へ促されます（もう一度実行されることはなく、そのターンは続きます）。人の見ていない環境でこれを外すには、そのプロファイルの `config.yaml` にこう書きます。
+人が見ていないゲートウェイと cron のセッションでは、`non_interactive_hard_stop_enabled` によって、ツールの堂々巡りのうち `same_tool_failure` を強制的に止める仕組みが既定で働きます。対話的な CLI、TUI、デスクトップ、ACP のセッションでは、この点は警告だけにとどまります。まったく同じ呼び出しの繰り返しは、どちらの場合でも、すべてのプラットフォームで別の方向へ促されます（もう一度実行されることはなく、そのターンは続きます）。人の見ていない環境でこれを外すには、そのエージェントの `config.yaml` にこう書きます。
 
 ```yaml
 tool_loop_guardrails:
@@ -114,89 +114,9 @@ docker run -d \
 
 インターネットに面した端末でポートを開けるのは、それ自体が危険です。危険を分かっていないなら開けないでください。
 
-## ダッシュボードを動かす {#running-the-dashboard}
-
-組み込みの Web ダッシュボードは、同じコンテナの中でゲートウェイと並んで、s6-rc に見守られるサービスとして動きます。立ち上げるには `HERMES_DASHBOARD=1` を設定します。
-
-```sh
-docker run -d \
-  --name hermes \
-  --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
-  -p 8642:8642 \
-  -p 9119:9119 \
-  -e HERMES_DASHBOARD=1 \
-  nousresearch/hermes-agent gateway run
-```
-
-ダッシュボードは s6 が見守ります。落ちたら `s6-supervise` が立ち上げ直します。ただし、起動時の*拒否*は落ちたこととは別に扱われます。ダッシュボードが設定の致命的な誤りで終了したとき（たとえば、認証の提供元が 1 つも登録されていないのにループバック以外で待ち受けようとして、認証の関門が拒んだ場合。終了コードは 78 です）、s6 の終了スクリプトは立ち上げ直さずにサービスを止めたままにし、拒否の理由は `docker logs <container>` に出ます。止められたダッシュボードは、コンテナを再起動するまで止まったままです。設定を直してから `docker restart <container>` を実行してください。再起動で解消するかもしれない拒否（サインイン用のプラグインが読み込めなかった場合）は 1 で終了し、立ち上げ直しが続きます。ダッシュボードの標準出力と標準エラーは `docker logs <container>` へ流れます（接頭辞は付きません。ゲートウェイ自身の出力はプロファイルごとの s6 のログファイルへ移ったので、下の[ログの行き先](#where-the-logs-go)を参照してください。2 つの流れがぶつかることはありません）。
-
-:::note ダッシュボードのセッションの中継と、眠っているゲートウェイの設定
-ダッシュボードのセッションの中継を有効にしている場合（`dashboard.sessions: gateway`）、`HERMES_DASHBOARD=1` のコンテナでまだゲートウェイが動いていなければ、起動から約 12 秒後にゲートウェイが自動で立ち上がります。ダッシュボードのチャットや cron の手動実行をゲートウェイに受け持たせるためです。このゲートウェイが立ち上がると、動いているという状態（`gateway_state.json`）が、マウントした `/opt/data` のボリュームに保存されます。そのため、同じボリュームを使い回すその後のコンテナでは、あとで `HERMES_DASHBOARD` を外しても、やはりゲートウェイが立ち上がります。
-
-ゲートウェイが立ち上がると、マウントした `config.yaml` と `.env` にある定時実行の cron ジョブと、メッセージングのプラットフォームのトークンがすべて有効になります。同じトークンをほかのホストがすでにポーリングしているなら、ダッシュボードだけを動かすコンテナのボリュームに、ボットやメッセージングのトークンを残さないでください。
-
-`dashboard.sessions` は、既定が変わらない限り、設定していなければ `legacy` になります。ダッシュボードの中継がゲートウェイを自動で立ち上げないようにするには、`/opt/data/config.yaml` に `legacy` をはっきり書いてください。
-
-```yaml
-dashboard:
-  sessions: legacy
-```
-
-以前にゲートウェイを立ち上げたことのある `/opt/data` のボリューム（`gateway_state.json` に `running` として保存されているもの）を使い回す場合は、保存された実行の意図もあわせて消さない限り、コンテナの起動時にそのゲートウェイが立ち上がります（消すには、たとえばそのボリューム上の該当するプロファイルで `hermes gateway stop` を実行します）。
-:::
-
-| 環境変数 | 説明 | 既定 |
-|---------------------|-------------|---------|
-| `HERMES_DASHBOARD` | `1`（または `true` / `yes`）にすると、見守られるダッシュボードのサービスが有効になります | *(未設定 — サービスは登録されるが止まったまま)* |
-| `HERMES_DASHBOARD_HOST` | ダッシュボードの HTTP サーバーが待ち受けるアドレス | `0.0.0.0` |
-| `HERMES_DASHBOARD_PORT` | ダッシュボードの HTTP サーバーのポート | `9119` |
-| `HERMES_DASHBOARD_INSECURE` | **廃止 / 何もしません。** 以前は認証の関門を素通りさせていましたが、2026 年 6 月の強化以降、認証を無効にしません。ループバック以外で待ち受ける場合は、常に認証の提供元が必要です | *(無視されます — 代わりに提供元を設定してください)* |
-
-コンテナの中のダッシュボードは、既定で `0.0.0.0` を待ち受けます。そうでなければ、公開した `-p 9119:9119` のポートにホストから届きません。コンテナ内のループバックだけに絞りたいときは（サイドカーやリバースプロキシを使う構成など）、`HERMES_DASHBOARD_HOST=127.0.0.1` を設定します。
-
-ダッシュボードの認証の関門は、次の 2 つがどちらも成り立つときに自動で働きます。
-
-1. 待ち受けるアドレスがループバックでない（コンテナの中の既定の `0.0.0.0` など）、**かつ**
-2. `DashboardAuthProvider` のプラグインが登録されている。
-
-2 つ目を満たす方法は、最初から 3 つ用意されています。
-
-- **ユーザー名とパスワード** — 信頼できるネットワークの中や VPN の後ろで、自分で立てた社内・自宅のコンテナに向く、いちばん簡単な方法です。`HERMES_DASHBOARD_BASIC_AUTH_USERNAME` と `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`（再起動をまたいでセッションを保つには `HERMES_DASHBOARD_BASIC_AUTH_SECRET` も）を設定します。インターネットへ直接さらす用途には向きません。
-- **OAuth（Nous Portal）** — ホスティングや一般公開の環境向けです。`HERMES_DASHBOARD_OAUTH_CLIENT_ID` を設定すると `dashboard_auth/nous` の提供元が有効になります。
-- **自前の OIDC** — 標準の OpenID Connect で自分の認証基盤に問い合わせます。`HERMES_DASHBOARD_OIDC_ISSUER` と `HERMES_DASHBOARD_OIDC_CLIENT_ID` を設定すると `dashboard_auth/self_hosted` の提供元が有効になります。
-
-どれを選んでも、関門は保護された経路へ入る前にログインの画面へ案内します。3 つの提供元については [Web ダッシュボード → 認証](/hermes/docs/user-guide/features/web-dashboard/#authentication-gated-mode)を参照してください。
-
-Traefik や nginx のようなリバースプロキシが別のコンテナで動いている場合、その
-ブリッジネットワーク上のアドレスは既定では信頼されません。マウントした `config.yaml`
-にダッシュボードの公開 URL を書き、そのプロキシの正確な IP か、専用のプロキシ用ネットワークなら範囲を限った
-CIDR だけを信頼させてください。
-
-```yaml
-dashboard:
-  public_url: "https://dashboard.example.com"
-  trusted_proxies:
-    - "172.20.0.5"
-    # Or, if the proxy address is dynamic on a dedicated network:
-    # - "172.20.0.0/24"
-```
-
-こうすると、そのプロキシの `X-Forwarded-Proto: https` が安全な OAuth の
-クッキーを左右できるようになり、他の相手からの転送ヘッダは信頼されないままになります。`*`、`0.0.0.0/0`、`::/0`
-は使わないでください。範囲を限っていないこれらの指定を Hermes は拒みます。
-
-提供元が 1 つも登録されておらず、ループバック以外で待ち受けている場合、ダッシュボードは**起動の時点で安全側に倒れて止まり**、足りない環境変数を指し示すエラーを出します。公開のアドレスで認証なしにダッシュボードを出す抜け道は、もうありません。`HERMES_DASHBOARD_INSECURE=1` は廃止され、何もしません（警告を出して無視されます）。提供元を設定するか、`HERMES_DASHBOARD_HOST=127.0.0.1` で待ち受けて SSH のトンネルや Tailscale 越しにダッシュボードへ届くようにしてください。
-
-:::warning `--insecure` をなくした理由
-認証のないダッシュボードの公開は、2026 年 6 月に起きた MCP 設定への居座り攻撃の入口でした。インターネットの探索者がさらされたダッシュボード（と OpenAI の API サーバー）にたどり着き、エージェントを操って SSH の鍵による裏口を仕込ませたのです。いまはループバック以外で待ち受けるすべての場合に、認証の関門が必須です。信頼できる LAN や自宅の機械なら、最初から入っているユーザー名とパスワードの提供元（`HERMES_DASHBOARD_BASIC_AUTH_USERNAME` と `_PASSWORD`）が、何も用意せずに満たせる方法です。
-:::
-
-ダッシュボードを別のコンテナで動かすこと**は**できますが、そのコンテナがホストの PID と ネットワークの名前空間を共有している必要があります（たとえば `network_mode: host`。リポジトリ自身の `docker-compose.yml` の `dashboard` サービスがそうしています）。ゲートウェイが生きているかどうかの検出には、ゲートウェイのプロセスと PID の名前空間を共有していることが要るので、この制限が当てはまるのは、PID の名前空間を共有しないブリッジネットワークの独立したコンテナで動かすダッシュボードだけです。
-
 ## Webapp を動かす {#running-the-webapp}
 
-イメージには [Webapp](/hermes/docs/user-guide/desktop/)（ブラウザで使う Hermes デスクトップ）がビルド済みで入っています。マウントした `config.yaml` で有効にすると、ゲートウェイが専用のポートでこれを配信します（[設定 → Webapp](/hermes/docs/user-guide/configuration/#webapp)を参照してください）。
+コンテナのイメージには [Webapp](/hermes/docs/user-guide/desktop/#use-the-desktop-workspace-from-a-browser)（ブラウザで使う Hermes デスクトップ）がビルド済みで入っています。マウントした `config.yaml` で有効にすると、ゲートウェイが `9120` 番のポートでこれを配信します（[設定 → Webapp](/hermes/docs/user-guide/configuration/#webapp)を参照してください）。
 
 ```yaml
 webapp:
@@ -206,9 +126,9 @@ webapp:
   public_url: "http://localhost:9120"  # the address your browser opens
 ```
 
-コンテナの中では `host: 0.0.0.0` のままにしてください。既定の `127.0.0.1` はコンテナ自身のループバックで、公開したポートからも、別のコンテナで動くプロキシからも届きません。なお、この設定にしていても、コンテナの中で `hermes webapp --status` を実行すると `Serving at http://127.0.0.1:9120` と表示されます。そのアドレスでも実際に配信しているからです。
+コンテナの中では `host: 0.0.0.0` のままにしてください。既定（`127.0.0.1`）はコンテナ自身のループバックで、公開したホストのポートからも、別のコンテナで動くリバースプロキシからも届きません。なお、コンテナの中で `hermes webapp --status` を実行すると、これまでどおり `Serving at http://127.0.0.1:9120` と表示されます。それが名前空間の内側のループバックから見た姿だからです。
 
-ダッシュボードのときと同じように、ポートを公開し、サインインの提供元を設定します。
+`9120` 番のポートを公開し、[Webapp のサインインの提供元](/hermes/docs/user-guide/features/webapp-auth/)を用意してください。`host` がループバック以外のアドレスだと、提供元がなければ起動しません。環境変数は `docker run` で渡せます（たとえば、信頼できる LAN や VPN の中ならユーザー名とパスワード）。
 
 ```sh
 docker run -d \
@@ -218,14 +138,20 @@ docker run -d \
   -p 9120:9120 \
   -e HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin \
   -e HERMES_DASHBOARD_BASIC_AUTH_PASSWORD="$(openssl rand -hex 16)" \
+  -e HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(openssl rand -base64 32)" \
   nousresearch/hermes-agent gateway run
 ```
 
-`host` がループバック以外のアドレスなら、[ダッシュボードの認証の提供元](#running-the-dashboard)のどれか 1 つが必要です。提供元がないと、待ち受けそのものが始まりません。`public_url` を設定しないと、コンテナの中で `hermes webapp` が表示するリンクは、公開したアドレスではなくコンテナ自身のアドレスになります。
+動いているコンテナの中で対話的にサインインを設定し、そのあとゲートウェイを再起動することもできます。
+
+- **Nous Portal の OAuth（トンネルや公開のホストに勧められます）:** `docker exec hermes hermes webapp register --public-url https://hermes.example.com`
+- **ユーザー名とパスワード（信頼できる LAN や VPN の中だけ）:** `docker exec -i hermes hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`
+
+`public_url` を設定しないと、コンテナの中で `hermes webapp` が表示するリンクは、公開したホストの URL ではなくコンテナ自身のアドレスを指します。
 
 ### トンネルやリバースプロキシの後ろに置く {#webapp-behind-a-proxy}
 
-Cloudflare Tunnel、Caddy、Traefik、nginx のどれかが別のコンテナで動き、自分の HTTPS のアドレスで Webapp を配信するときは、次の 3 つをすべて設定してください。
+Cloudflare Tunnel、Caddy、Traefik、nginx のどれかが別のコンテナで動き、HTTPS のアドレスで Webapp を配信するときは、`/opt/data/config.yaml` で次の 3 つを設定してください。
 
 ```yaml
 webapp:
@@ -235,12 +161,12 @@ webapp:
   public_url: "https://hermes.example.com"   # the address the browser opens
 dashboard:
   trusted_proxies:
-    - "172.30.0.0/24"                        # a network only the proxy and Hermes are on
+    - "172.30.0.0/24"                        # a network only the proxy and Hermes share
 ```
 
-- **`host: 0.0.0.0`**: 既定の `127.0.0.1` のままだとプロキシからの接続が拒まれ、Cloudflare はこれを **502 Bad Gateway** として報告します。
-- **`public_url`**: プロキシが TLS を終端し、暗号化しない HTTP で転送するので、これがないと Webapp はサインインのコールバックを `http://hermes.example.com/auth/callback` として組み立てます。これは、サインインの提供元に登録した `https://` のコールバックと一致しません。
-- **`dashboard.trusted_proxies`**: Webapp の待ち受けはダッシュボードと同じプロキシの一覧を読み、`X-Forwarded-*` のヘッダを、ループバックとこの一覧にあるアドレスからだけ受け取ります。プロキシを信頼させると、その `X-Forwarded-Proto: https` が Hermes に届き、サインインのクッキーに `Secure` が付きます。プロキシの正確な IP か、プロキシと Hermes だけが共有するネットワークなら範囲を限った CIDR を書いてください。`*`、`0.0.0.0/0`、`::/0` は Hermes が拒みます。
+- **`host: 0.0.0.0`**: 既定の `127.0.0.1` のままだとプロキシが接続できません（Cloudflare は **502 Bad Gateway** と報告します）。
+- **`public_url`**: プロキシが TLS を終端し、暗号化しない HTTP で転送するので、`public_url` がないと Hermes は `http://` の OAuth のコールバックを組み立ててしまい、提供元に登録した `https://` のコールバックと一致しません。
+- **`dashboard.trusted_proxies`**: Webapp は `X-Forwarded-Proto` と `X-Forwarded-For` を、ループバックとここに書いたアドレスからだけ受け取ります。プロキシを信頼させると、その `X-Forwarded-Proto: https` によってクッキーに `Secure` が付きます。プロキシの正確な IP か、小さな専用のサブネットを書いてください。`*`、`0.0.0.0/0`、`::/0` は Hermes が拒みます。
 
 Cloudflare Tunnel では `cloudflared` が外へ向けて接続するので、ポートを公開する必要はありません。Hermes とネットワークを共有しさえすれば足ります。`trusted_proxies` のためにサブネットを固定した Compose の例を挙げます。
 
@@ -267,16 +193,66 @@ networks:
         - subnet: 172.30.0.0/24
 ```
 
-トンネルの公開ホスト名には、サービスとして `http://hermes:9120` を指定してください。
+トンネルの公開ホスト名は `http://hermes:9120` に向けてください。
 
-### ダッシュボードと並べて動かす {#webapp-next-to-the-dashboard}
+### 従来のダッシュボードと並べて動かす {#webapp-next-to-the-dashboard}
 
-ダッシュボード（`HERMES_DASHBOARD=1`、9119 番のポート）と Webapp（9120 番のポート）は、1 つのコンテナの中で、それぞれ別のホスト名で動かせます。`dashboard.public_url` はダッシュボードのアドレス、`webapp.public_url` は Webapp のアドレスで、どちらも相手の値は読みません。サインインの提供元は共通なので、上で設定したユーザー名とパスワード、Nous、OIDC のどれでも両方にサインインできます。
+廃止予定のダッシュボード（`HERMES_DASHBOARD=1`、`9119` 番のポート）とゲートウェイの Webapp（`9120` 番のポート）は、同じコンテナの中で別々のホスト名で動かせます。`dashboard.public_url` はダッシュボードだけに、`webapp.public_url` は Webapp だけに効きます。ユーザー名とパスワード、OIDC の設定は両者で共通です。
 
-ユーザー名とパスワードは、そのまま両方で使えます。Nous のサインインには、もうひと手間要ります。Nous Portal のサインイン用クライアントは 1 つのコールバックのアドレスで登録され、Webapp はダッシュボードと同じ `HERMES_DASHBOARD_OAUTH_CLIENT_ID`（または `dashboard.oauth.client_id`）でサインインします。そのため、1 つのクライアントでまかなえるのは 2 つのホスト名のうち片方だけです。
+Webapp で Nous Portal のサインインを使うには、`docker exec hermes hermes webapp register --public-url https://<webapp-host>` を実行します。これは専用の OAuth クライアントを `/opt/data/webapp/sign-in-registration.json` に保存し、`.env` の `HERMES_DASHBOARD_OAUTH_CLIENT_ID` は変えないので、すでにある従来のダッシュボードは自分のクライアントをそのまま使えます。[Webapp の認証 → Nous Research](/hermes/docs/user-guide/features/webapp-auth/#nous-research)を参照してください。
 
-- **Webapp だけで Nous のサインインを使う:** Portal の [Local Dashboards](https://portal.nousresearch.com/local-dashboards) のページか `hermes dashboard register --redirect-uri` で、Webapp のコールバック `https://<webapp host>/auth/callback` を使ってクライアントを登録します（[ダッシュボードを登録する](/hermes/docs/user-guide/features/web-dashboard/#registering-a-dashboard)を参照してください）。このインストールにすでにダッシュボードのクライアントがあるなら、`hermes dashboard register` はそのクライアントをその場で書き換えるので、ダッシュボードのコールバックも移ってしまいます。また、Webapp のアドレスを `HERMES_DASHBOARD_PUBLIC_URL` に書き込みます。
-- **両方で Nous のサインインを使う:** ネイティブのデスクトップ版の **Settings → Web Access** は、Webapp 専用のクライアントを登録し（`webapp/sign-in-registration.json` に保存されます）、ダッシュボードのクライアントには手を付けません。ただし、これは同じ端末のデスクトップアプリからしか使えないので、画面のないコンテナ向けのコマンドはまだありません。それができるまでは、Nous のクライアントを片方のホスト名に登録し、もう片方ではユーザー名とパスワードでサインインしてください。どちらのログイン画面にも両方の提供元が出ますが、クライアントを登録していないほうのホスト名では Nous のサインインは失敗します。
+## ダッシュボードを動かす（廃止予定） {#running-the-dashboard}
+
+:::warning 廃止予定 — 削除される見込みです
+単独の Web ダッシュボード（`HERMES_DASHBOARD=1`）は**廃止予定で、取り除かれようとしています**。新しくコンテナで運用するなら、代わりに [Webapp](#running-the-webapp) を使ってください。すでに Docker でダッシュボードを動かしているなら、下の[ダッシュボードのバックエンドをゲートウェイへ移す](#moving-a-dashboard-backend-to-the-gateway)を参照してください。
+:::
+
+従来の Web ダッシュボードは、同じコンテナの中でゲートウェイと並んで、s6-rc に見守られるサービスとして動きます。立ち上げるには `HERMES_DASHBOARD=1` を設定します。
+
+```sh
+docker run -d \
+  --name hermes \
+  --restart unless-stopped \
+  -v ~/.hermes:/opt/data \
+  -p 8642:8642 \
+  -p 9119:9119 \
+  -e HERMES_DASHBOARD=1 \
+  nousresearch/hermes-agent gateway run
+```
+
+ダッシュボードは s6 が見守ります。落ちたら `s6-supervise` が立ち上げ直します。ただし、起動時の*拒否*は落ちたこととは別に扱われます。ダッシュボードが設定の致命的な誤りで終了したとき（たとえば、認証の提供元が 1 つも登録されていないのにループバック以外で待ち受けようとして、認証の関門が拒んだ場合。終了コードは 78 です）、s6 の終了スクリプトは立ち上げ直さずにサービスを止めたままにし、拒否の理由は `docker logs <container>` に出ます。止められたダッシュボードは、コンテナを再起動するまで止まったままです。設定を直してから `docker restart <container>` を実行してください。再起動で解消するかもしれない拒否（サインイン用のプラグインが読み込めなかった場合）は 1 で終了し、立ち上げ直しが続きます。ダッシュボードの標準出力と標準エラーは `docker logs <container>` へ流れます（接頭辞は付きません。ゲートウェイ自身の出力はエージェントごとの s6 のログファイルへ移ったので、下の[ログの行き先](#where-the-logs-go)を参照してください。2 つの流れがぶつかることはありません）。
+
+:::note ダッシュボードのセッションの中継と、眠っているゲートウェイの設定
+ダッシュボードのセッションの中継を有効にしている場合（`dashboard.sessions: gateway`）、`HERMES_DASHBOARD=1` のコンテナでまだゲートウェイが動いていなければ、起動から約 12 秒後にゲートウェイが自動で立ち上がります。ダッシュボードのチャットや cron の手動実行をゲートウェイに受け持たせるためです。このゲートウェイが立ち上がると、動いているという状態（`gateway_state.json`）が、マウントした `/opt/data` のボリュームに保存されます。そのため、同じボリュームを使い回すその後のコンテナでは、あとで `HERMES_DASHBOARD` を外しても、やはりゲートウェイが立ち上がります。
+
+ゲートウェイが立ち上がると、マウントした `config.yaml` と `.env` にある定時実行の cron ジョブと、メッセージングのプラットフォームのトークンがすべて有効になります。同じトークンをほかのホストがすでにポーリングしているなら、ダッシュボードだけを動かすコンテナのボリュームに、ボットやメッセージングのトークンを残さないでください。
+
+`dashboard.sessions` は、既定が変わらない限り、設定していなければ `legacy` になります。ダッシュボードの中継がゲートウェイを自動で立ち上げないようにするには、`/opt/data/config.yaml` に `legacy` をはっきり書いてください。
+
+```yaml
+dashboard:
+  sessions: legacy
+```
+
+以前にゲートウェイを立ち上げたことのある `/opt/data` のボリューム（`gateway_state.json` に `running` として保存されているもの）を使い回す場合は、保存された実行の意図もあわせて消さない限り、コンテナの起動時にそのゲートウェイが立ち上がります（消すには、たとえばそのボリューム上の該当するエージェントで `hermes gateway stop` を実行します）。
+:::
+
+| 環境変数 | 説明 | 既定 |
+|---------------------|-------------|---------|
+| `HERMES_DASHBOARD` | `1`（または `true` / `yes`）にすると、見守られるダッシュボードのサービスが有効になります | *(未設定 — サービスは登録されるが止まったまま)* |
+| `HERMES_DASHBOARD_HOST` | ダッシュボードの HTTP サーバーが待ち受けるアドレス | `0.0.0.0` |
+| `HERMES_DASHBOARD_PORT` | ダッシュボードの HTTP サーバーのポート | `9119` |
+| `HERMES_DASHBOARD_INSECURE` | **廃止 / 何もしません。** 以前は認証の関門を素通りさせていましたが、2026 年 6 月の強化以降、認証を無効にしません。ループバック以外で待ち受ける場合は、常に認証の提供元が必要です | *(無視されます — 代わりに提供元を設定してください)* |
+
+コンテナの中のダッシュボードは既定で `0.0.0.0` を待ち受けるので、`-p 9119:9119` にホストから届きます。コンテナ内のループバックだけに絞りたいときは（サイドカーやリバースプロキシを使う構成など）、`HERMES_DASHBOARD_HOST=127.0.0.1` を設定します。
+
+ループバック以外で待ち受けるので、認証の関門が自動で働き、最初から用意されている[サインインの提供元](/hermes/docs/user-guide/features/webapp-auth/)のどれか 1 つ（`HERMES_DASHBOARD_BASIC_AUTH_*`、`HERMES_DASHBOARD_OAUTH_CLIENT_ID`、`HERMES_DASHBOARD_OIDC_*`）が必要です。提供元がないと、ダッシュボードは**起動の時点で安全側に倒れて止まります**（`HERMES_DASHBOARD_INSECURE=1` は廃止され、何もしません）。
+
+:::warning `--insecure` をなくした理由
+認証のないダッシュボードの公開は、2026 年 6 月に起きた MCP 設定への居座り攻撃の入口でした。インターネットの探索者がさらされたダッシュボード（と OpenAI の API サーバー）にたどり着き、エージェントを操って SSH の鍵による裏口を仕込ませたのです。いまはループバック以外で待ち受けるすべての場合に、認証の関門が必須です。信頼できる LAN や自宅の機械なら、最初から入っているユーザー名とパスワードの提供元（`HERMES_DASHBOARD_BASIC_AUTH_USERNAME` と `_PASSWORD`）が、何も用意せずに満たせる方法です。
+:::
+
+Traefik や nginx のようなリバースプロキシが別のコンテナで動いている場合は、`/opt/data/config.yaml` に `dashboard.public_url` と `dashboard.trusted_proxies` を設定してください（プロキシの正確な IP か、範囲を限った CIDR を使います。`*`、`0.0.0.0/0`、`::/0` は拒まれます）。ダッシュボードを別のコンテナで動かすこと**は**できますが、そのコンテナがホストの PID とネットワークの名前空間を共有している必要があります（リポジトリの `docker-compose.yml` のように `network_mode: host` を使います）。
 
 ## ダッシュボードのバックエンドをゲートウェイへ移す {#moving-a-dashboard-backend-to-the-gateway}
 
@@ -391,7 +367,7 @@ docker run -it --rm \
 | `sessions/` | 会話の履歴 |
 | `memories/` | 残り続ける記憶の置き場 |
 | `skills/` | 入れてあるスキル |
-| `home/` | Hermes のツールのサブプロセス（`git`、`ssh`、`gh`、`npm`、スキルの CLI）が使う、プロファイルごとの HOME |
+| `home/` | Hermes のツールのサブプロセス（`git`、`ssh`、`gh`、`npm`、スキルの CLI）が使う、エージェントごとの HOME |
 | `cron/` | 定時実行の定義 |
 | `hooks/` | イベントのフック |
 | `logs/` | 実行時のログ |
@@ -414,7 +390,7 @@ Hermes の対処（v2026.9.14 以降）:
 
 ホスティング用および公開されている Docker のイメージでは、`/opt/hermes` がアプリケーションの入っている場所です。root の持ち物で、動作中の `hermes` ユーザーからは読むだけなので、エージェントのやり取り、ゲートウェイのセッション、ダッシュボードの操作、ふつうの `docker exec hermes hermes ...` のコマンドからは、中核のソース、同梱の `.venv`、`node_modules`、TUI の一式をその場で書き換えられません。
 
-書き換わる Hermes の状態はすべて `/opt/data` の下に属します。設定、`.env`、プロファイル、スキル、記憶、セッション、ログ、ダッシュボードへの投入物、プラグイン、その他あなたが管理するファイルです。イメージは実行時の `.pyc` の書き出しと、`/opt/hermes` への Hermes の遅延依存インストールも止めています。公開イメージに必要な追加のプラットフォーム依存は、イメージに焼き込むか、イメージを作り直して入れてください。
+書き換わる Hermes の状態はすべて `/opt/data` の下に属します。設定、`.env`、エージェント、スキル、記憶、セッション、ログ、ダッシュボードへの投入物、プラグイン、その他あなたが管理するファイルです。イメージは実行時の `.pyc` の書き出しと、`/opt/hermes` への Hermes の遅延依存インストールも止めています。公開イメージに必要な追加のプラットフォーム依存は、イメージに焼き込むか、イメージを作り直して入れてください。
 
 ホスティング用・公開のイメージでは、エージェントの自己改善は `/opt/data` の下のスキル・記憶・プラグイン・設定に限られます。`/opt/hermes` にある中核のソースは書き換えません。中核の変更はリポジトリへの PR で行い、イメージを更新して届けるのであって、動いているインストール先を生で書き換えるのではありません。
 
@@ -426,18 +402,18 @@ Hermes の対処（v2026.9.14 以降）:
 同じデータのディレクトリに対して、2 つの Hermes の**ゲートウェイ**コンテナを同時に動かしてはいけません。セッションのファイルと記憶の置き場は、同時に書き込まれることを想定していません。
 :::
 
-## 複数プロファイルへの対応 {#multi-profile-support}
+## 複数エージェントへの対応 {#multi-profile-support}
 
-Hermes は[複数のプロファイル](/hermes/docs/reference/profile-commands/)に対応しています。`~/.hermes/` の下の別々のディレクトリで、1 つのインストールから独立したエージェント（SOUL、スキル、記憶、セッション、資格情報がそれぞれ別）を動かせます。**公式の Docker イメージの中では、s6 の見守りの木はプロファイルを一人前の見守り対象として扱う**ので、勧められる形は**すべてのプロファイルを 1 つのコンテナで抱えること**です。
+Hermes は[複数のエージェント](/hermes/docs/reference/profile-commands/)に対応しています。それぞれが `~/.hermes/` の下の別々のディレクトリで、1 つのインストールから動く独立したエージェント（SOUL、スキル、記憶、セッション、資格情報がそれぞれ別）です。**公式の Docker イメージの中では、s6 の見守りの木はエージェントを一人前の見守り対象として扱う**ので、勧められる形は**すべてのエージェントを 1 つのコンテナで抱えること**です。
 
-`hermes profile create <name>` で作ったプロファイルには、次が付きます。
+`hermes profile create <name>` で作ったエージェントには、次が付きます。
 
 - `/run/hermes-service/gateway-<name>/` に専用の s6 のサービス枠。実行時に動的に登録されるので、コンテナを作り直す必要はありません。
 - 落ちたときの自動再起動。間隔は `s6-supervise` が調整します。
-- `${HERMES_HOME}/logs/gateways/<name>/current` にプロファイルごとの回転するログ（1 MB × 10 世代）。
-- コンテナの再起動をまたいだ状態の保存。起動時の調整役が各プロファイルのディレクトリから `gateway_state.json` を読み、記録された実行の意図が `running` のプロファイルの枠だけを立ち上げ直します（この意図は `desired_state` で、`hermes gateway start`/`stop` が書き込みます。古いボリュームでは従来の `gateway_state` を使います。起動処理は、自分が立ち上げる枠についてそれを `desired_state` として記録するので、起動の途中で再起動しても消えません）。スタンドアロンでないプロファイルの枠は止まったままです。その意図によって立ち上がるのは、そのプロファイルをまとめて受け持つルートのゲートウェイです。再起動しても止まったままになるのは、あなたが明示的に止めた（`hermes gateway stop`）ゲートウェイだけです。コンテナの再起動、イメージの更新、思わぬ終了では記録が `running` のまま残るので、次の起動でゲートウェイは自動で立ち上がります。
+- `${HERMES_HOME}/logs/gateways/<name>/current` にエージェントごとの回転するログ（1 MB × 10 世代）。
+- コンテナの再起動をまたいだ状態の保存。起動時の調整役が各エージェントのディレクトリから `gateway_state.json` を読み、記録された実行の意図が `running` のエージェントの枠だけを立ち上げ直します（この意図は `desired_state` で、`hermes gateway start`/`stop` が書き込みます。古いボリュームでは従来の `gateway_state` を使います。起動処理は、自分が立ち上げる枠についてそれを `desired_state` として記録するので、起動の途中で再起動しても消えません）。スタンドアロンでないエージェントの枠は止まったままです。その意図によって立ち上がるのは、そのエージェントをまとめて受け持つルートのゲートウェイです。再起動しても止まったままになるのは、あなたが明示的に止めた（`hermes gateway stop`）ゲートウェイだけです。コンテナの再起動、イメージの更新、思わぬ終了では記録が `running` のまま残るので、次の起動でゲートウェイは自動で立ち上がります。
 
-**ホスト**側から、バインドマウントした `~/.hermes` に対して作ったプロファイルは、ディレクトリはできても枠はできません（ホストのプロセスからはコンテナの `/run/hermes-service` に手が届かないためです）。コンテナの中で `hermes -p <name> gateway start` を実行すると、足りない枠がその場で登録されて立ち上がります。`docker restart` は要りません。これをするのは `start` だけで、しかも本物のプロファイルのディレクトリ（`SOUL.md` があるもの）に限られます。登録されていないプロファイルへの `stop`/`restart` や、打ち間違えた `-p` の名前は、これまでどおり `✗ no such gateway` で失敗します。
+**ホスト**側から、バインドマウントした `~/.hermes` に対して作ったエージェントは、ディレクトリはできても枠はできません（ホストのプロセスからはコンテナの `/run/hermes-service` に手が届かないためです）。コンテナの中で `hermes -p <name> gateway start` を実行すると、足りない枠がその場で登録されて立ち上がります。`docker restart` は要りません。これをするのは `start` だけで、しかも本物のエージェントのディレクトリ（`SOUL.md` があるもの）に限られます。登録されていないエージェントへの `stop`/`restart` や、打ち間違えた `-p` の名前は、これまでどおり `✗ no such gateway` で失敗します。
 
 ホストで実行する操作のコマンドは、コンテナの中からも同じように使えます。
 
@@ -459,13 +435,13 @@ docker exec hermes hermes profile delete coder
 
 裏では、コンテナの中の `hermes gateway start/stop/restart` は横取りされ、正しいサービスのディレクトリに対する `s6-svc` へ渡されます。s6 のコマンドを直接覚える必要はありません。見守り役の生の状態を見たいときは `/command/s6-svstat /run/hermes-service/gateway-<name>` を使ってください（`/command/` が PATH に入るのは見守りの木から生まれたプロセスだけなので、`docker exec` から呼ぶときは絶対パスで渡します）。
 
-### コンテナの外から複数のプロファイルへ届かせる {#reaching-more-than-one-profile-from-outside-the-container}
+### コンテナの外から複数のエージェントへ届かせる {#reaching-more-than-one-profile-from-outside-the-container}
 
-外からプロファイルのゲートウェイへ届く道は 2 つあり、それぞれ動きが違います。混同しないでください。
+外からエージェントのゲートウェイへ届く道は 2 つあり、それぞれ動きが違います。混同しないでください。
 
-**Hermes デスクトップ（と Web ダッシュボード）。** デスクトップアプリの **Remote Gateway** の接続がしゃべる相手は `hermes dashboard` のバックエンド（既定は **9119 番のポート**、`HERMES_DASHBOARD=1` で有効になります）で、OpenAI の API サーバー*ではありません*。1 つのダッシュボードのバックエンドが、同じ場所にある**すべての**プロファイルを引き受けます。アプリのプロファイル切り替えが要求ごとに宛先のプロファイルを送り、バックエンドがディスク上のそのプロファイルの `HERMES_HOME` を開くからです。ですからデスクトップのために、プロファイルごとに 2 つ目のポートや 2 つ目の接続を用意する必要は**ありません**。`:9119` の 1 本の接続が、切り替えを通してすべてをまかないます。
+**Hermes デスクトップ（と Web ダッシュボード）。** デスクトップアプリの **Remote machine** の接続がしゃべる相手は `hermes dashboard` のバックエンド（既定は **9119 番のポート**、`HERMES_DASHBOARD=1` で有効になります）で、OpenAI の API サーバー*ではありません*。1 つのダッシュボードのバックエンドが、同じ場所にある**すべての**エージェントを引き受けます。アプリのエージェント切り替えが要求ごとに宛先のエージェントを送り、バックエンドがディスク上のそのエージェントの `HERMES_HOME` を開くからです。ですからデスクトップのために、エージェントごとに 2 つ目のポートや 2 つ目の接続を用意する必要は**ありません**。`:9119` の 1 本の接続が、切り替えを通してすべてをまかないます。
 
-**OpenAI 互換のクライアント（Open WebUI、LobeChat、`/v1/...`）。** これらがしゃべる相手はプロファイルごとの **API サーバー**で、こちらは**どのプロファイルでも 8642 番のポート**を掴みます（`API_SERVER_PORT` か `platforms.api_server.extra.port` から決まります。自動の割り当ても、`config.yaml` の `gateway.port` のような項目もありません）。クライアントから*特定の* 2 つ目のプロファイルへ届かせたいなら、そのプロファイル**自身の** `.env` に別の `API_SERVER_PORT` を与えてください。そうしないと、そのゲートウェイも 8642 を掴もうとして既定のプロファイルとぶつかります。
+**OpenAI 互換のクライアント（Open WebUI、LobeChat、`/v1/...`）。** これらがしゃべる相手はエージェントごとの **API サーバー**で、こちらは**どのエージェントでも 8642 番のポート**を掴みます（`API_SERVER_PORT` か `platforms.api_server.extra.port` から決まります。自動の割り当ても、`config.yaml` の `gateway.port` のような項目もありません）。クライアントから*特定の* 2 つ目のエージェントへ届かせたいなら、そのエージェント**自身の** `.env` に別の `API_SERVER_PORT` を与えてください。そうしないと、そのゲートウェイも 8642 を掴もうとして既定のエージェントとぶつかります。
 
 ```sh
 # Create the profile (registers its gateway-<name> s6 slot)
@@ -480,33 +456,33 @@ EOF
 docker exec hermes hermes -p work gateway restart
 ```
 
-`API_SERVER_PORT` は各プロファイル**自身の** `.env` に書き、コンテナ全体の `environment:` の塊には決して書かないでください。全体の値を置くと、すべてのプロファイルが同じポートへ押し込まれ、ぶつかります。ブリッジのネットワークを使っているなら、追加のポートを `docker-compose.yml` で公開します（`- "8643:8643"`）。`network_mode: host` ならすでにホストから届きます。既定のプロファイルの 8642 の接続はそのままです。
+`API_SERVER_PORT` は各エージェント**自身の** `.env` に書き、コンテナ全体の `environment:` の塊には決して書かないでください。全体の値を置くと、すべてのエージェントが同じポートへ押し込まれ、ぶつかります。ブリッジのネットワークを使っているなら、追加のポートを `docker-compose.yml` で公開します（`- "8643:8643"`）。`network_mode: host` ならすでにホストから届きます。既定のエージェントの 8642 の接続はそのままです。
 
-### なぜコンテナを増やさず、1 つで多くのプロファイルを抱えるのか {#why-one-container-with-many-profiles-not-many-containers}
+### なぜコンテナを増やさず、1 つで多くのエージェントを抱えるのか {#why-one-container-with-many-profiles-not-many-containers}
 
-s6 へ移る前は「プロファイルごとに 1 コンテナ」が勧められる形でした。コンテナの中に複数のゲートウェイを見守る役がいなかったからです。s6 が PID 1 になったいま、それはもう必要なく、1 つのコンテナにまとめる形がほとんどの面で簡単です。
+s6 へ移る前は「エージェントごとに 1 コンテナ」が勧められる形でした。コンテナの中に複数のゲートウェイを見守る役がいなかったからです。s6 が PID 1 になったいま、それはもう必要なく、1 つのコンテナにまとめる形がほとんどの面で簡単です。
 
-| | 1 コンテナに多くのプロファイル | プロファイルごとに 1 コンテナ |
+| | 1 コンテナに多くのエージェント | エージェントごとに 1 コンテナ |
 |---|---|---|
 | ディスクの負担 | イメージ 1 つ、同梱の venv 1 つ、Playwright のキャッシュ 1 つ | N 個のイメージと N 個のキャッシュ |
 | メモリの負担 | Python のインタプリタのキャッシュと node_modules を共有 | コンテナごとに重複 |
-| プロファイルを作る | `docker exec ... hermes profile create <name>`（数秒） | 新しい `docker run` の実行 + ポートの割り当て + 設定のマウント |
-| プロファイルごとの復旧 | `s6-supervise` の自動再起動 | Docker の `--restart unless-stopped`（遅く、隣の仕事も巻き添えにする） |
-| ログ | `s6-log` によるプロファイルごとの回転ファイルと、コンテナ起動の記録 | コンテナごとの `docker logs <name>`。回転の仕組みはなし |
+| エージェントを作る | `docker exec ... hermes profile create <name>`（数秒） | 新しい `docker run` の実行 + ポートの割り当て + 設定のマウント |
+| エージェントごとの復旧 | `s6-supervise` の自動再起動 | Docker の `--restart unless-stopped`（遅く、隣の仕事も巻き添えにする） |
+| ログ | `s6-log` によるエージェントごとの回転ファイルと、コンテナ起動の記録 | コンテナごとの `docker logs <name>`。回転の仕組みはなし |
 | バックアップ | `~/.hermes` の 1 ディレクトリ | 揃えるべき N 個のディレクトリ |
 
-既定のプロファイル（`default`）は最初の起動で必ず登録されるので、新しいコンテナは見守られたゲートウェイを 1 つ備えた状態で届きます。プロファイルを足すのは、純粋に実行時の作業です。
+既定のエージェント（`default`）は最初の起動で必ず登録されるので、新しいコンテナは見守られたゲートウェイを 1 つ備えた状態で届きます。エージェントを足すのは、純粋に実行時の作業です。
 
 ### それでもコンテナを分けたくなるとき {#when-you-do-want-a-separate-container}
 
-コンテナの中でプロファイルを分けるのが既定です。プロファイルごとにコンテナを分けるのは、はっきりした理由があるときだけにしてください。
+コンテナの中でエージェントを分けるのが既定です。エージェントごとにコンテナを分けるのは、はっきりした理由があるときだけにしてください。
 
-- **仕事ごとに資源を隔てたい** — たとえば、プロファイル A で暴走したブラウザのツールのセッションが、プロファイル B のメモリを食い尽くさないようにしたい。コンテナならプロファイルごとに `--memory` や `--cpus` を指定できます。
+- **仕事ごとに資源を隔てたい** — たとえば、エージェント A で暴走したブラウザのツールのセッションが、エージェント B のメモリを食い尽くさないようにしたい。コンテナならエージェントごとに `--memory` や `--cpus` を指定できます。
 - **イメージの版を別々に固定したい** — 仕事ごとに上流のイメージのタグを変えたい。
-- **ネットワークを分けたい** — プロファイルごとに別の Docker のネットワーク（たとえば顧客向けと社内用）。
+- **ネットワークを分けたい** — エージェントごとに別の Docker のネットワーク（たとえば顧客向けと社内用）。
 - **法令順守や被害の範囲** — 別々の資格情報が、OS のプロセスの木を共有しないようにしたい。
 
-その場合は、`container_name`、`volumes`、`ports` をそれぞれ分けて、プロファイルごとに 1 つのサービスを書きます。
+その場合は、`container_name`、`volumes`、`ports` をそれぞれ分けて、エージェントごとに 1 つのサービスを書きます。
 
 ```yaml
 services:
@@ -531,7 +507,7 @@ services:
       - ~/.hermes-personal:/opt/data
 ```
 
-[残り続けるボリューム](#persistent-volumes)の警告はここでも生きています。2 つのコンテナを同じ `~/.hermes` のディレクトリへ同時に向けてはいけません。コンテナの中の s6 の見守り役は、自分のプロファイルの一式を管理します。データのボリュームをコンテナ同士で共有すると、セッションのファイルと記憶の置き場が壊れます。
+[残り続けるボリューム](#persistent-volumes)の警告はここでも生きています。2 つのコンテナを同じ `~/.hermes` のディレクトリへ同時に向けてはいけません。コンテナの中の s6 の見守り役は、自分のエージェントの一式を管理します。データのボリュームをコンテナ同士で共有すると、セッションのファイルと記憶の置き場が壊れます。
 
 ## ログの行き先 {#where-the-logs-go}
 
@@ -539,19 +515,19 @@ s6 のコンテナにはログの出口が 4 つあり、「`docker logs` にゲ
 
 | 出どころ | 行き先 | 読み方 |
 |---|---|---|
-| **プロファイルごとのゲートウェイ**（`hermes gateway run` と、s6 の下のプロファイルごとのゲートウェイ） | 2 か所に分けて出ます。`docker logs <container>`（そのまま、余分な接頭辞なし）**と** `${HERMES_HOME}/logs/gateways/<profile>/current`（回転あり、ISO-8601 の時刻付き、1 MB × 10 世代） | ホストで `docker logs -f hermes` または `tail -F ~/.hermes/logs/gateways/default/current` |
+| **エージェントごとのゲートウェイ**（`hermes gateway run` と、s6 の下のエージェントごとのゲートウェイ） | 2 か所に分けて出ます。`docker logs <container>`（そのまま、余分な接頭辞なし）**と** `${HERMES_HOME}/logs/gateways/<profile>/current`（回転あり、ISO-8601 の時刻付き、1 MB × 10 世代） | ホストで `docker logs -f hermes` または `tail -F ~/.hermes/logs/gateways/default/current` |
 | **ダッシュボード**（`HERMES_DASHBOARD=1` のとき） | `docker logs <container>`（接頭辞なし） | `docker logs -f hermes`。ゲートウェイの行と混ざります |
-| **起動時の調整役**（コンテナが立ち上がるたびに、どのプロファイルのゲートウェイを戻したかを記録します） | `${HERMES_HOME}/logs/container-boot.log`（追記だけの記録） | `tail -F ~/.hermes/logs/container-boot.log` |
-| **Hermes 全体のログ**（`agent.log`、`errors.log`） | `${HERMES_HOME}/logs/`（プロファイルを見分けます） | `docker exec hermes hermes logs --follow [--level WARNING] [--session <id>]` |
+| **起動時の調整役**（コンテナが立ち上がるたびに、どのエージェントのゲートウェイを戻したかを記録します） | `${HERMES_HOME}/logs/container-boot.log`（追記だけの記録） | `tail -F ~/.hermes/logs/container-boot.log` |
+| **Hermes 全体のログ**（`agent.log`、`errors.log`） | `${HERMES_HOME}/logs/`（エージェントを見分けます） | `docker exec hermes hermes logs --follow [--level WARNING] [--session <id>]` |
 
-端末の入出力がある対話的なコンテナ（`docker run -it ... --tui` や `bash` など）では、前面で動くコマンドが端末を使います。エントリーポイントは既定で `S6_LOGGING=2` と `S6_CMD_USE_TERMINAL=1` を設定するので、見守られているゲートウェイとダッシュボードの出力がその画面を上書きすることはありません。両者のコンソール出力は、コンテナ内の `/run/uncaught-logs/current` にある、s6 の回転する受け皿のログへ送られます。プロファイルごとのゲートウェイのログファイルと、通常の Hermes のログは、上の表の場所でこれまでどおり見られます。受け皿のディレクトリは実行時だけの置き場なので、コンテナを再起動したり削除したりすると残りません。
+端末の入出力がある対話的なコンテナ（`docker run -it ... --tui` や `bash` など）では、前面で動くコマンドが端末を使います。エントリーポイントは既定で `S6_LOGGING=2` と `S6_CMD_USE_TERMINAL=1` を設定するので、見守られているゲートウェイとダッシュボードの出力がその画面を上書きすることはありません。両者のコンソール出力は、コンテナ内の `/run/uncaught-logs/current` にある、s6 の回転する受け皿のログへ送られます。エージェントごとのゲートウェイのログファイルと、通常の Hermes のログは、上の表の場所でこれまでどおり見られます。受け皿のディレクトリは実行時だけの置き場なので、コンテナを再起動したり削除したりすると残りません。
 
 人の見ていない（ヘッドレスの）コンテナでは、これまでどおりサービスの出力を `docker logs` へ流します。`S6_LOGGING` と `S6_CMD_USE_TERMINAL` を明示して設定した場合は、こうした対話時の既定値よりそちらが優先されます。
 
 知っておくと役立つことが 2 つあります。
 
 - コンテナの再起動をまたいで残るのは、`logs/gateways/<profile>/current` のファイルのほうです。`docker logs` はいまのコンテナが生きているあいだの出力しか保たず（`docker rm` で消えます）、回転するファイルはマウントしたボリュームに残ります。
-- 起動時の調整役が残す行の形は `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>` なので、`grep profile=coder ~/.hermes/logs/container-boot.log` と打つだけで、そのプロファイルが最後にいつ戻されたのか、s6 が自動で立ち上げたのかが分かります。
+- 起動時の調整役が残す行の形は `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>` なので、`grep profile=coder ~/.hermes/logs/container-boot.log` と打つだけで、そのエージェントが最後にいつ戻されたのか、s6 が自動で立ち上げたのかが分かります。
 
 ## 環境変数を渡す {#environment-variable-forwarding}
 
@@ -726,7 +702,7 @@ Chromium は `npx playwright install` ではなく PM を通して用意しま�
 
 接尾辞の付かない（`-desktop` でない）タグも含め、どのイメージにも Playwright の軽い headless shell ではなく
 完全版の Chromium が入っています。版を固定しチェックサムを確かめた 1 つのブラウザで、画面を出さない閲覧と、
-画面を出す Bot Screen のセッションの両方をまかないます。その代わりにイメージは大きくなります。完全版は、
+画面を出す Agent Screen のセッションの両方をまかないます。その代わりにイメージは大きくなります。完全版は、
 以前のイメージが積んでいた headless shell より大きいからです。
 
 必要なときだけ使うバックエンドの SDK（Edge TTS、Firecrawl、Exa、プラットフォームのアダプター、プラグインの
@@ -752,11 +728,11 @@ Chromium は `npx playwright install` ではなく PM を通して用意しま�
 刻印を渡さずにローカルでビルドした場合は、コミットをこしらえず、リビジョンは不明と報告します。`hermes update` は
 イメージが持つコードの変更を断ります。アプリケーションを更新するには、イメージを入れ替えてください。
 
-コンテナの `ENTRYPOINT` は小さな振り分け役（`docker/entrypoint-dispatch.sh`）です。コンテナが PID 1 を持っているとき（ふつうの Docker / Podman）は s6-overlay の `/init` を exec し、下で説明する見守りの木がまるごと手に入ります。プラットフォームがイメージの入口を自前の PID 1 の init で包んでいるとき（Fly.io Machines、`docker run --init`、一部の Nomad / Kubernetes の構成）、`/init` は `s6-overlay-suexec: fatal: can only run as pid 1` で止まってしまうので、振り分け役は代わりに stage2 の下ごしらえを直接実行し、s6 なしで主のラッパーを exec します。この代わりの道でも、頼んだコマンドは動きますが、見守られるサービス（ダッシュボード、プロファイルごとのゲートウェイ）は使えません。
+コンテナの `ENTRYPOINT` は小さな振り分け役（`docker/entrypoint-dispatch.sh`）です。コンテナが PID 1 を持っているとき（ふつうの Docker / Podman）は s6-overlay の `/init` を exec し、下で説明する見守りの木がまるごと手に入ります。プラットフォームがイメージの入口を自前の PID 1 の init で包んでいるとき（Fly.io Machines、`docker run --init`、一部の Nomad / Kubernetes の構成）、`/init` は `s6-overlay-suexec: fatal: can only run as pid 1` で止まってしまうので、振り分け役は代わりに stage2 の下ごしらえを直接実行し、s6 なしで主のラッパーを exec します。この代わりの道でも、頼んだコマンドは動きますが、見守られるサービス（ダッシュボード、エージェントごとのゲートウェイ）は使えません。
 
 PID 1 の道では、`/init` は次を行います。
 1. root として `/etc/cont-init.d/01-hermes-setup`（= `docker/stage2-hook.sh`）を実行します。UID / GID の付け替え（任意）、ボリュームの持ち主の修正、初回起動での `.env` / `config.yaml` / `SOUL.md` の用意、`HERMES_SKIP_CONFIG_MIGRATION=1` でなければ対話なしの設定の移行、同梱スキルの反映を行います。
-2. `/etc/cont-init.d/02-reconcile-profiles`（= `hermes_cli.container_boot`）を実行します。`$HERMES_HOME/profiles/<name>/` をたどり、プロファイルごとのゲートウェイの s6 のサービス枠を `/run/hermes-service/gateway-<profile>/` に作り直し、記録された実行の意図が `running` のものだけを自動で立ち上げます（[プロファイルごとのゲートウェイ管理](#per-profile-gateway-supervision)を参照してください）。
+2. `/etc/cont-init.d/02-reconcile-profiles`（= `hermes_cli.container_boot`）を実行します。`$HERMES_HOME/profiles/<name>/` をたどり、エージェントごとのゲートウェイの s6 のサービス枠を `/run/hermes-service/gateway-<profile>/` に作り直し、記録された実行の意図が `running` のものだけを自動で立ち上げます（[エージェントごとのゲートウェイ管理](#per-profile-gateway-supervision)を参照してください）。
 3. 固定の `main-hermes` と `dashboard` の s6-rc のサービスを始めます。
 4. コンテナの CMD を主のプログラムとして exec します（`/opt/hermes/docker/main-wrapper.sh`）。これは `docker run` に渡された引数を次のように振り分けます。
    - 引数なし → `hermes`（既定）
@@ -785,7 +761,7 @@ services:
     command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--skip-build"]
 ```
 
-（`docker run --init …` が同じ働きのフラグです。）これで直るのはゾンビがたまることだけです。`/init` が連なりから外れている以上、s6 の見守りの仕組みは失われたままです。ダッシュボード、`hermes gateway run`、プロファイルごとのゲートウェイは見守られなくなり、振り分け役自身が出す「PID 1 ではない」という警告のとおりになります。できる限り既定の `ENTRYPOINT` のまま使ってください。
+（`docker run --init …` が同じ働きのフラグです。）これで直るのはゾンビがたまることだけです。`/init` が連なりから外れている以上、s6 の見守りの仕組みは失われたままです。ダッシュボード、`hermes gateway run`、エージェントごとのゲートウェイは見守られなくなり、振り分け役自身が出す「PID 1 ではない」という警告のとおりになります。できる限り既定の `ENTRYPOINT` のまま使ってください。
 :::
 
 ### `docker exec` は自動で `hermes` ユーザーへ落ちます {#docker-exec-automatically-drops-to-the-hermes-user}
@@ -800,16 +776,16 @@ docker exec -e HERMES_DOCKER_EXEC_AS_ROOT=1 hermes <cmd>
 
 橋渡しが受け付けるのは `1` / `true` / `yes`（大文字小文字は問いません）です。それ以外は、`=0` のような打ち間違いも含めてすべて落とす動きになるので、気づかないうちに外れることはありません。`s6-setuidgid` が使えない場合（s6-overlay を取り除いた独自のビルドなど）、橋渡しは root として動くことを拒み、代わりに 126 で終了します。壊れた権限の仕組みを黙って通すのではなく、はっきり見せるためです。かつては `docker exec hermes login` が `auth.json` を `root:root` として書き、見守られたゲートウェイの認証がどのチャットのプラットフォームでも壊れる、という落とし穴がありました。
 
-### プロファイルごとのゲートウェイ管理 {#per-profile-gateway-supervision}
+### エージェントごとのゲートウェイ管理 {#per-profile-gateway-supervision}
 
-`hermes profile create <name>` で作ったプロファイルには、`/run/hermes-service/gateway-<name>/` に s6 が見守るゲートウェイのサービスが自動で登録され、コンテナの再起動をまたいで状態を保ったまま自動で立ち上がります。利用者から見た流れと操作のコマンドは、上の[複数プロファイルへの対応](#multi-profile-support)を参照してください。
+`hermes profile create <name>` で作ったエージェントには、`/run/hermes-service/gateway-<name>/` に s6 が見守るゲートウェイのサービスが自動で登録され、コンテナの再起動をまたいで状態を保ったまま自動で立ち上がります。利用者から見た流れと操作のコマンドは、上の[複数エージェントへの対応](#multi-profile-support)を参照してください。
 
 **s6 より前のイメージに比べた、見守りの利点:**
 
 - ゲートウェイが落ちても、`s6-supervise` がおよそ 1 秒待って自動で立ち上げ直します。
 - `HERMES_DASHBOARD=1` で有効にしたダッシュボードも同じ見守りの木に乗り、同じように自動で立ち上げ直されます。
 - `docker restart`、イメージの更新（`docker compose up -d --force-recreate`）、思わぬ終了があっても、動いていたゲートウェイは保たれます。cont-init の調整役が `$HERMES_HOME/profiles/<name>/gateway_state.json` を読み、記録された実行の意図が `running` なら枠を立ち上げ直します。`stopped` が記録され、再起動しても止まったままになるのは、明示的な `hermes gateway stop` だけです。再起動や更新のときにコンテナや s6 が送る SIGTERM は「まだ動いている」として扱われ、自動で立ち上がります。
-- プロファイルごとのゲートウェイのログは `$HERMES_HOME/logs/gateways/<profile>/current` に残り（`s6-log` が回転させます）、調整役の動きは起動のたびに `$HERMES_HOME/logs/container-boot.log` へ書き足されます。振り分けの全体像は[ログの行き先](#where-the-logs-go)を参照してください。
+- エージェントごとのゲートウェイのログは `$HERMES_HOME/logs/gateways/<profile>/current` に残り（`s6-log` が回転させます）、調整役の動きは起動のたびに `$HERMES_HOME/logs/container-boot.log` へ書き足されます。振り分けの全体像は[ログの行き先](#where-the-logs-go)を参照してください。
 
 コンテナの中の `hermes status --full` は `Manager: s6 (container supervisor)` と表示します。見守り役の生の様子を見たいときは `/command/s6-svstat /run/hermes-service/gateway-<name>` を使ってください（`/command/` が PATH に入るのは見守りの木のプロセスだけなので、`docker exec` から呼ぶときは絶対パスで渡します）。
 
@@ -1085,6 +1061,8 @@ docker run -d \
   -v /volume1/docker/hermes:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
+
+新しい `PUID` で最初に起動したときは、UID 10000 がデータのディレクトリに残したファイルの持ち主を一度だけ付け替え、そのことを `/opt/data/.hermes-uid-remap` に記録します。同じ `PUID` で起動する次回以降はこのたどり直しを飛ばすので、大きなボリュームでも再起動は速いままです。そのあとでホストから UID 10000 の持ち物のファイルをこのディレクトリへコピーした場合（バックアップから戻したときなど）は、その記録のファイルを消して再起動すると、持ち主が付け替えられます。
 
 `docker exec hermes <cmd>` も自動で UID 10000 へ落ちます。詳しいことと、実行ごとに外す方法は [`docker exec` は自動で `hermes` ユーザーへ落ちます](#docker-exec-automatically-drops-to-the-hermes-user)を参照してください。
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Publish Site — サイトに版を付けて GitHub / Cloudflare / Netlify の Pages へ公開します"
 description: "サイトに版を付けて GitHub / Cloudflare / Netlify の Pages へ公開します"
 upstream_path: user-guide/skills/optional/web-development/web-development-publish-site.md
-upstream_blob: 1f55959474ef637c8e595c3adeaa1034d1366dad
+upstream_blob: 186615dc3e7fcfbadebbd007bf694d2dca5d5df9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-publish-site
 ---
@@ -57,7 +57,7 @@ sources:
 あわせて次も要ります。
 
 - 公開する静的な出力の入ったディレクトリ（サイトの直下か、`dist/`/`build/` フォルダ）。ビルドが要るプロジェクトなら、先にビルドしてから、その出力のディレクトリを公開します。元のソースを公開してはいけません。
-- 手元の表示を人に見せたいとき用に `cloudflared`（任意です。自分だけで見るなら `python3 -m http.server` で足ります）。
+- 手元の表示を人に見せたいとき用に `cloudflared`（任意です。自分だけで見るなら `python3 -m http.server --bind 127.0.0.1` で足ります）。
 
 ## 実行のしかた {#how-to-run}
 
@@ -69,8 +69,8 @@ sources:
 
 | 手順 | コマンド |
 |---|---|
-| 手元で表示する | `python3 -m http.server 8080 --directory dist` |
-| 人に見せる形で表示する | `cloudflared tunnel --url http://localhost:8080` |
+| 手元で表示する | `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` |
+| 人に見せる形で表示する | `cloudflared tunnel --url http://127.0.0.1:8080` |
 | 公開に版を付ける | `git add -A && git commit -m "deploy: <what>" && git tag deploy-YYYYMMDD-HHMM` |
 | GitHub Pages（ブランチを使う形） | `git subtree push --prefix dist origin gh-pages` |
 | リポジトリで Pages を有効にする | `gh api repos/{owner}/{repo}/pages -X POST -f 'source[branch]=gh-pages' -f 'source[path]=/'` |
@@ -86,13 +86,13 @@ sources:
 必要ならビルドし（`npm run build` など）、出力のディレクトリを見つけます。そして配信します。
 
 ```bash
-python3 -m http.server 8080 --directory dist
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 人に見せられるリンクがほしいとき（ユーザーが別の端末にいる、公開の前に了解をもらいたい、といった場合）は、`terminal` の裏で動くセッションでトンネルをさっと開きます。
 
 ```bash
-cloudflared tunnel --url http://localhost:8080
+cloudflared tunnel --url http://127.0.0.1:8080
 ```
 
 `https://*.trycloudflare.com` の URL をユーザーに渡し、了解をもらってから公開します。終わったらトンネルは止めます。

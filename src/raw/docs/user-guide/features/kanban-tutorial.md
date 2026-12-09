@@ -2,7 +2,7 @@
 title: "かんばんの手引き"
 description: ""
 upstream_path: user-guide/features/kanban-tutorial.md
-upstream_blob: 5806e544c49e33fc15e784c8d2855ddcf0004b59
+upstream_blob: 61feea271d8fc74b0108b668b42802e766e2ec3e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban-tutorial
 ---
@@ -31,7 +31,7 @@ hermes dashboard             # opens http://127.0.0.1:9119 in your browser
 
 列は左から右へ六つあります。
 
-- **Triage** — まだ形になっていない思いつきです。既定では、割り振り役がここにある作業に**分解役**を自動でかけます。内蔵の分解役は `auxiliary.kanban_decomposer` を使い、あなたのプロファイルの顔ぶれと説明を読み、いちばん合う専門役へ振り分けた子の作業のつながりを作ります。元の作業は親として生かしたままなので、その担当（`kanban.orchestrator_profile`、未設定なら現在の既定のプロファイル）が、すべて終わったところで起き出して完了かどうかを見極めます。かんばんのページの上にある **Orchestration: Auto/Manual** の切り替えで、動き方を変えられます。Manual のときは、カードの **⚗ Decompose** を押すか、`hermes kanban decompose <id>` か `/kanban decompose <id>` を実行します。枝分かれの要らない単発の作業なら、**✨ Specify** が一度きりの仕様の書き直し（目標、進め方、受け入れの条件）をして `todo` へ上げます。モデルは `config.yaml` の `auxiliary.kanban_decomposer` と `auxiliary.triage_specifier` で設定します。かんばんの本編にある[自動と手動の使い分け](/hermes/docs/user-guide/features/kanban/#auto-vs-manual-orchestration)もご覧ください。
+- **Triage** — まだ形になっていない思いつきです。既定では、割り振り役がここにある作業に**分解役**を自動でかけます。内蔵の分解役は `auxiliary.kanban_decomposer` を使い、あなたのエージェントの顔ぶれと説明を読み、いちばん合う専門役へ振り分けた子の作業のつながりを作ります。元の作業は親として生かしたままなので、その担当（`kanban.orchestrator_profile`、未設定なら現在の既定のエージェント）が、すべて終わったところで起き出して完了かどうかを見極めます。かんばんのページの上にある **Orchestration: Auto/Manual** の切り替えで、動き方を変えられます。Manual のときは、カードの **⚗ Decompose** を押すか、`hermes kanban decompose <id>` か `/kanban decompose <id>` を実行します。枝分かれの要らない単発の作業なら、**✨ Specify** が一度きりの仕様の書き直し（目標、進め方、受け入れの条件）をして `todo` へ上げます。モデルは `config.yaml` の `auxiliary.kanban_decomposer` と `auxiliary.triage_specifier` で設定します。かんばんの本編にある[自動と手動の使い分け](/hermes/docs/user-guide/features/kanban/#auto-vs-manual-orchestration)もご覧ください。
 - **Todo** — 作られたものの、依存しているものを待っているか、まだ担当が決まっていないものです。
 - **Ready** — 担当が決まり、割り振り役に取られるのを待っているものです。
 - **In progress** — 作業役がいま実際に動かしているものです。「Lanes by profile」を有効にしていると（これが既定です）、この列は担当ごとにまとまるので、それぞれの作業役が何をしているかをひと目で見られます。
@@ -42,7 +42,7 @@ hermes dashboard             # opens http://127.0.0.1:9119 in your browser
 
 ### 平らな表示 {#flat-view}
 
-プロファイルごとのまとまりがうるさく感じたら「Lanes by profile」を切ってください。In Progress の列が、取られた時刻の順に並ぶひとつの平らな一覧になります。
+エージェントごとのまとまりがうるさく感じたら「Lanes by profile」を切ってください。In Progress の列が、取られた時刻の順に並ぶひとつの平らな一覧になります。
 
 ![プロファイルごとのまとまりを切ったボード](https://hermes-agent.nousresearch.com/img/kanban-tutorial/02-board-flat.png)
 
@@ -70,7 +70,7 @@ hermes kanban create "Write auth integration tests" \
 
 `API` は `SCHEMA` を親に持ち、`tests` は `API` を親に持つので、最初に `ready` になるのは `SCHEMA` だけです。あとの二つは、親が終わるまで `todo` に座っています。これが依存にもとづく繰り上げの仕組みの働きで、テストを書く相手の API ができるまで、ほかの作業役がテストを書き始めることはありません。
 
-割り振り役の次の周期で（既定は 60 秒、**Nudge dispatcher** を押せばすぐに）、`backend-dev` のプロファイルが作業役として立ち上がり、環境変数に `HERMES_KANBAN_TASK=$SCHEMA` が入ります。エージェントの中から見ると、作業役のツール呼び出しの流れはこう見えます。
+割り振り役の次の周期で（既定は 60 秒、**Nudge dispatcher** を押せばすぐに）、`backend-dev` のエージェントが作業役として立ち上がり、環境変数に `HERMES_KANBAN_TASK=$SCHEMA` が入ります。エージェントの中から見ると、作業役のツール呼び出しの流れはこう見えます。
 
 ```python
 # worker tool calls — NOT commands you run
@@ -136,7 +136,7 @@ done
 
 あとはゲートウェイを立ち上げて、その場を離れるだけです。ゲートウェイの中には
 割り振り役が組み込まれていて、同じ kanban.db 上にある三つの専門役の
-プロファイルの作業を拾っていきます。
+エージェントの作業を拾っていきます。
 
 ```bash
 hermes gateway start
@@ -146,7 +146,7 @@ hermes gateway start
 
 ![書き起こしの作業で絞り込んだ全体の眺め](https://hermes-agent.nousresearch.com/img/kanban-tutorial/07-fleet-transcribes.png)
 
-書き起こしは二つが終わり、一つが動いていて、二つが次の周期を待っています。In Progress の列はプロファイルごとにまとまっているので（「Lanes by profile」の既定です）、混ざった一覧を目で追わなくても、それぞれの作業役がいま何をしているかが分かります。いま動いているものが終わり次第、割り振り役が次の待機中の作業を動かします。三つの常駐が三つの担当の山を並行して片づけるので、内容の待ち行列は人の手を借りずに空になっていきます。
+書き起こしは二つが終わり、一つが動いていて、二つが次の周期を待っています。In Progress の列はエージェントごとにまとまっているので（「Lanes by profile」の既定です）、混ざった一覧を目で追わなくても、それぞれの作業役がいま何をしているかが分かります。いま動いているものが終わり次第、割り振り役が次の待機中の作業を動かします。三つの常駐が三つの担当の山を並行して片づけるので、内容の待ち行列は人の手を借りずに空になっていきます。
 
 **物語 1 で書いた構造化された引き渡しの話は、ここでもそのまま当てはまります。** 翻訳役が一件を終えるときは `kanban_complete(summary="translated 4 pages, style matched existing marketing voice", metadata={"duration_seconds": 720, "tokens_used": 2100})` のように吐き出します。集計にも、これに依存する下流の作業にも役立ちます。
 
@@ -219,7 +219,7 @@ kanban_complete(summary="review passed; acceptance criteria verified")
 
 ### 繰り返しの遮断 — 直りそうにない失敗 {#circuit-breaker-permanent-looking-failure}
 
-プロファイルの環境に `AWS_ACCESS_KEY_ID` が無いせいで、作業役を立ち上げられない配置の作業です。
+エージェントの環境に `AWS_ACCESS_KEY_ID` が無いせいで、作業役を立ち上げられない配置の作業です。
 
 ```bash
 hermes kanban create "Deploy to staging (missing creds)" \
@@ -301,7 +301,7 @@ Acceptance: tests/test_retry.py green on 3.11 and 3.12."
 - **文脈を受け継ぎます。** 直すための作業役の文脈には *Parent task results* の欄があり、`t_impl` の完了の要約とメタデータ、つまり元の作業役が記録した変更したファイルと決めごとが載っています。コードを一行も読む前に、なぜそういう形になっているのかが分かります。
 - **新しい証拠は本文に書きます。** CI の記録は `t_impl` が終わった時点では存在しなかったので、親の引き渡しには入りません。だから、はっきりした受け入れの条件と一緒に、新しいカードの本文に書きます。
 
-直すためのカードには、新しい worktree と枝を用意するのがよいでしょう。元の枝をそのまま出すと、作業役はリポジトリの*状態*は得られますが、*なぜそうしたのか*は得られません。それを運ぶのは親の引き渡しです。担当のプロファイルは同じで問題ないことが多いです。そのコードを書いたプロファイルには、それを直す腕もあります。
+直すためのカードには、新しい worktree と枝を用意するのがよいでしょう。元の枝をそのまま出すと、作業役はリポジトリの*状態*は得られますが、*なぜそうしたのか*は得られません。それを運ぶのは親の引き渡しです。担当のエージェントは同じで問題ないことが多いです。そのコードを書いたエージェントには、それを直す腕もあります。
 
 ## いま動いている作業をのぞく {#inspecting-a-task-currently-running}
 

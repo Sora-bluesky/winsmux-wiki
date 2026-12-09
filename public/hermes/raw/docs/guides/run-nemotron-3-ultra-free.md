@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent で Nemotron 3 Ultra を無料で動かす"
 description: "Nous Portal の NVIDIA Nemotron 3 Ultra を試す。6 月 4 日〜18 日は無料、Hermes Agent は初日から対応"
 upstream_path: guides/run-nemotron-3-ultra-free.md
-upstream_blob: a07c995b631bee2246544adb4787dc8c0587905a
+upstream_blob: 5ad0de16d37f9754559a1b6f56b0d658d9b77a48
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/run-nemotron-3-ultra-free
 ---
@@ -24,7 +24,7 @@ Nous Research は、**NVIDIA** とともに開かれた最前線の基盤モデ�
 
 ### 1. ダウンロードしてインストールする {#1-download-and-install}
 
-macOS 版か Windows 版の [Hermes Desktop のインストーラーをダウンロード](https://hermes-agent.nousresearch.com/) して開きます。最初に起動したときに残りの準備が自動で進みます（たいてい 1 分もかかりません）。
+macOS 版か Windows 版の [Hermes Desktop のインストーラーをダウンロード](https://hermesagent.com/) して開きます。最初に起動したときに残りの準備が自動で進みます（たいてい 1 分もかかりません）。
 
 ### 2. Nous Portal につなぐ {#2-connect-nous-portal}
 
@@ -53,16 +53,16 @@ nvidia/nemotron-3-ultra:free
 macOS / Linux / WSL2 / Android では、次を実行します。
 
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 Windows では、次を実行します。
 
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+iex (irm https://hermesagent.com/install.ps1)
 ```
 
-中身を先に確かめたいですか。[`install.sh`](https://hermes-agent.nousresearch.com/install.sh) をダウンロードして目を通してから実行してください。
+中身を先に確かめたいですか。[`install.sh`](https://hermesagent.com/install.sh) をダウンロードして目を通してから実行してください。
 
 終わったら、シェルを読み込み直します。
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: ce8f6af7fbaaaed66d358391d3e2ea34f0e86c07
+upstream_blob: bde5085c7b8f4bdb6563041e94a982ebe161980a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -52,7 +52,7 @@ Hermes はたくさんのものを出荷しています。マージの大半は�
   現在の値を固定するものではありません（`tests/AGENTS.md` を参照）。
 - **単体テストのモックが緑なだけでなく、E2E で検証する。** 解決の連鎖、設定の伝播、
   セキュリティ境界、リモートのバックエンド、ファイルやネットワークの I/O に触れる変更は、
-  一時的な `HERMES_HOME` に対して本物の import で実際の経路を通してください。プロファイルの範囲に触れる変更なら、それを 2 つ使います（A→B→A）。
+  一時的な `HERMES_HOME` に対して本物の import で実際の経路を通してください。エージェントの範囲に触れる変更なら、それを 2 つ使います（A→B→A）。
   モックは連携のバグを隠します。
 - **キャッシュ、交互性、不変条件を壊さない。** プロンプトキャッシュ、厳密なロールの
   交互性（同じロールのメッセージを 2 つ続けない、ループの途中で合成したユーザーメッセージを差し込まない）、
@@ -95,9 +95,9 @@ Hermes はたくさんのものを出荷しています。マージの大半は�
 **意図した設計を欠落と見なしている**ことです。次のパターンは、レビュアーには何を精査すべきかを示し、
 sweeper には PR を閉じてはいけない場面を示します（迷ったら、人間のために開いたままにします）。
 
-- **「欠落ではなく、意図した設計」。** 分離そのものが設計ではないかを考えてください。プロファイルは
-  意図して独立した島になっています。既定のプロファイルから設定をその場で継承させる PR は、
-  プロファイル同士を結び付けることこそ設計が防いでいるものなので閉じられました（「既定の設定から始めたい」は `--clone`
+- **「欠落ではなく、意図した設計」。** 分離そのものが設計ではないかを考えてください。エージェントは
+  意図して独立した島になっています。既定のエージェントから設定をその場で継承させる PR は、
+  エージェント同士を結び付けることこそ設計が防いでいるものなので閉じられました（「既定の設定から始めたい」は `--clone`
   ですでにまかなえます）。何かが未完成だと決めつける前に、`git log -p -S "<symbol>"` を読んでください。
 - **「X の実際の動きに照らすと前提が成り立たない」。** 理由を受け入れる前に、実際の実行時の動きをたどってください。
   実際に閉じた例として、レート制限の「クールダウン中の再確認」PR があります（ブレーカーは
@@ -205,6 +205,16 @@ JS のワークスペースのインストールや、ランチャー・シェ�
 Python を実行するレシピは `scripts/run-in-hermes-env` を経由するので、
 一度も有効化していないシェルでも動きます。新しい開発者向けコマンドは、`scripts/` 配下のスクリプトと、
 それを呼び出すレシピの組み合わせで作ります。レシピ自体にはロジックを持たせません。
+
+手元の作業環境で `vitest run` を実行すると、マシンとユーザーごとに1つあるプールからワーカースロットを確保します。
+スロットはハードウェアスレッド1つにつき1つで、1スロットでワーカーが1つ動きます。スロットは
+`/run/user/<uid>/hermes-worker-slots`（または `~/.cache` 配下のホストごとのディレクトリ、macOS では `~/Library/Caches` 配下）で `flock` によってロックされます。
+パッケージの `vitest.config.ts` ファイルは、`scripts/vitest-worker-slots.mjs` を通じて `scripts/worker_slots.py` を呼び出します。
+プールを独占できる実行は、vitest の通常のサイズ（マシンのスレッド数より1つ少ないワーカー数）を使います。
+ほかの実行がスロットを確保している間に始まった実行は、空いている分をプールの半分まで使います。
+スロットがすべて埋まっているときは実行が待機し、スロットを確保している実行の名前を表示します。
+実行は終了するまでスロットを保持するので、途中で空いたスロットを取り込んで大きくなることはありません。
+CI（`CI` が設定されている場合）、ウォッチモード、`VITEST_MAX_WORKERS` か `--maxWorkers` でサイズを指定した場合は、プールを使いません。
 
 ### 手動の開発・テスト環境 {#manual-development-and-test-environment}
 
@@ -332,7 +342,7 @@ PM のコマンドとランタイムの所有範囲については、[パッケ�
 - **コメント**: 自明でない意図、トレードオフ、API の癖を説明するときだけ書きます
 - **エラー処理**: 具体的な例外を捕捉します。想定外のエラーには `exc_info=True` を付けて `logger.warning()`/`logger.error()` を使います
 - **クロスプラットフォーム**: Unix を前提にしないでください（下記参照）
-- **プロファイルに安全なパス**: `~/.hermes` を決め打ちで書かないでください。コード上のパスには `hermes_constants` の `get_hermes_home()` を、ユーザー向けのメッセージには `display_hermes_home()` を使います。規則の全体は [AGENTS.md](https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support) を参照してください。
+- **エージェントに安全なパス**: `~/.hermes` を決め打ちで書かないでください。コード上のパスには `hermes_constants` の `get_hermes_home()` を、ユーザー向けのメッセージには `display_hermes_home()` を使います。規則の全体は [AGENTS.md](https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support) を参照してください。
 
 ## クロスプラットフォーム対応 {#cross-platform-compatibility}
 

@@ -2,7 +2,7 @@
 
 > 公式 docs の Quickstart / Installation / Messaging の順を日本語にしたもの。独自手順は作らない。正本: https://hermes-agent.nousresearch.com/docs/
 
-Hermes Agent 0.23.6
+Hermes Agent 1.0.0
 
 ## ページ
 
@@ -198,6 +198,7 @@ Hermes Agent 0.23.6
 - [user-guide/features/delegation（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/delegation/)
 - [user-guide/features/deliverable-mode（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/deliverable-mode/)
 - [user-guide/features/document-extraction（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/document-extraction/)
+- [user-guide/features/execution-on-this-computer（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/execution-on-this-computer/)
 - [user-guide/features/extending-the-dashboard（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/extending-the-dashboard/)
 - [user-guide/features/fallback-providers（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/fallback-providers/)
 - [user-guide/features/goals（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/goals/)
@@ -235,6 +236,7 @@ Hermes Agent 0.23.6
 - [user-guide/features/wake-word（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/wake-word/)
 - [user-guide/features/web-dashboard（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/web-dashboard/)
 - [user-guide/features/web-search（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/web-search/)
+- [user-guide/features/webapp-auth（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/webapp-auth/)
 - [user-guide/features/x-search（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/x-search/)
 - [user-guide/git-worktrees（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/git-worktrees/)
 - [user-guide/import-from-other-agents（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/import-from-other-agents/)
@@ -653,6 +655,7 @@ Hermes Agent 0.23.6
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/delegation.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/deliverable-mode.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/document-extraction.md
+- https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/execution-on-this-computer.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/extending-the-dashboard.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/fallback-providers.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/goals.md
@@ -690,6 +693,7 @@ Hermes Agent 0.23.6
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/wake-word.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/web-dashboard.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/web-search.md
+- https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/webapp-auth.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/features/x-search.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/git-worktrees.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/import-from-other-agents.md

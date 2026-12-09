@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインカタログ"
 description: "審査済みのプラグインをワンクリックで入れて、Hermes に新しい力を足す"
 upstream_path: user-guide/features/plugin-catalog.md
-upstream_blob: 7002284a1eb543d0423ba5309b7a3edf946586dd
+upstream_blob: 3848b3212a7869da0d55d1e1dffaa726ecb2cb6f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugin-catalog
 ---
@@ -17,7 +17,7 @@ sources:
 hermes plugins install <name>
 ```
 
-見て選びたいときは **[Hermes Marketplace](https://hermes-agent.nousresearch.com/marketplace)** を開いてください。検索やカテゴリ、
+見て選びたいときは **[Hermes Marketplace](https://hermesagent.com/marketplace)** を開いてください。検索やカテゴリ、
 ティアのラベル（公式 / 認証済み / コミュニティ）があり、どの項目にもインストールボタンか CLI コマンドが
 付いています。項目ごとに専用ページ `/marketplace/<name>` があり、説明、
 固定されたコミット、スクリーンショット（ある場合）、審査時のコミットの README、
@@ -29,7 +29,7 @@ hermes plugins install <name>
 その上に足しているだけです。
 
 デスクトップのオンボーディング中には、セットアップガイドが承認カードを通じてカタログのプラグインやスキルを
-勧めることもあります。各行は Install をクリックしたときにだけ `default` プロファイルに入り、
+勧めることもあります。各行は Install をクリックしたときにだけ `default` エージェントに入り、
 このページで説明しているのと同じ審査済みのコミットが使われます。
 
 ## 項目の中身 {#whats-in-an-entry}
@@ -53,7 +53,7 @@ hermes plugins install <name>
 | `platforms` | OS の制限。空ならすべて（任意） |
 | `title` | カードに表示する人向けの名前。たとえば `NVIDIA App`（任意。省略時は `name`） |
 | `onboarding` | `true` にすると、デスクトップのオンボーディングカードで、ホスト型コネクタの隣にこのプラグインを並べます。対象は項目に書かれたプラットフォームです。選別されるのは公式または検証済みの項目だけです（任意、既定は `false`） |
-| `default` | `true` にすると、すべての Hermes ホームでこのプラグインを1回だけインストールして有効にします。行われるのは、インストールの最後（Desktop、Docker、Nix、Termux では初回起動時）、あとから既定に加わったプラグインがある場合の `hermes update` の実行時、そしてプロファイルを作成したときです。削除したり無効にしたりした場合は、その状態がそのまま保たれます。対象は公式または検証済みの項目だけで、`security.allow_lazy_installs` がオフの環境では何も取得しません（任意、既定は `false`） |
+| `default` | `true` にすると、すべての Hermes ホームでこのプラグインを1回だけインストールして有効にします。行われるのは、インストールの最後（Desktop、Docker、Nix、Termux では初回起動時）、あとから既定に加わったプラグインがある場合の `hermes update` の実行時、そしてエージェントを作成したときです。削除したり無効にしたりした場合は、その状態がそのまま保たれます。対象は公式または検証済みの項目だけで、`security.allow_lazy_installs` がオフの環境では何も取得しません（任意、既定は `false`） |
 | `docs_url` | 外部ドキュメントへのリンク（任意） |
 | `known_issues` | インストール時の確認に表示する短い注意書き。たとえば対応していないインストール方法など。知らせるためのもので、インストールを止めることはありません（任意） |
 | `version` | 固定した sha に付ける読みやすいラベル。たとえば `"1.4.0"`。CLI、カタログのカード、デスクトップの **Update to** ボタンでは `1.4.0 @ abcd1234` と表示されます（任意、見た目だけ） |
@@ -151,7 +151,7 @@ Desktop アプリでは、エージェント側と Desktop 側（`desktop/plugin
 1 行にまとまり、それぞれの側に 1 つずつ切り替えスイッチが付きます。パッケージをオンにすると
 （インストール画面からインストールするとオンになります。行の **Agent** スイッチでもオンにできます）、
 Desktop 側も一緒にオンになります。ただし、その側を自分でオフにしていた場合は別です。オフにする操作は
-側ごとのままです。Desktop 側はすべてのプロファイルで共有されているからです。
+側ごとのままです。Desktop 側はすべてのエージェントで共有されているからです。
 
 可搬型のパッケージは stdio の MCP サーバーを同梱することもできます。`snyk` の項目は
 Snyk CLI（`npx -y snyk@<version> mcp`）を固定し、`snyk-security-scan` スキルを同梱しているので、
@@ -165,11 +165,11 @@ hermes plugins enable snyk
 
 ### 認証情報が設定済みのプラットフォームプラグイン {#platform-plugins-whose-credentials-are-already-set}
 
-ゲートウェイは起動時に（または、提供中のプロファイルの `.env` が変わってそのプロファイルを走査し直すときに）、
-`category: platform` の項目のうち、`capabilities.requires_env` の変数がそのプロファイルですべて設定済みなのに
+ゲートウェイは起動時に（または、提供中のエージェントの `.env` が変わってそのエージェントを走査し直すときに）、
+`category: platform` の項目のうち、`capabilities.requires_env` の変数がそのエージェントですべて設定済みなのに
 プラグインがまだ入っていないものを探します。`default: true` の項目（公式または検証済み）はその時点でインストールされるので、
 そのアダプターは同じゲートウェイの起動の中で動き始めます。それ以外の項目が無人でインストールされることはありません。
-代わりにゲートウェイがログに記録し、そのプロファイルの次のチャットにも、`hermes plugins install <name>` を案内する 1 行が表示されます。
+代わりにゲートウェイがログに記録し、そのエージェントの次のチャットにも、`hermes plugins install <name>` を案内する 1 行が表示されます。
 一度自動でインストールされたあとに削除されたプラグインや、`plugins.disabled` に名前が挙がっているプラグインには手を付けません。
 また、`security.allow_lazy_installs` がオフの環境では何も取得しません。
 
@@ -264,5 +264,5 @@ git URL の経路は自分のプラグインや、すでに信頼しているリ
   設定
 - [組み込みプラグイン](/hermes/docs/user-guide/features/built-in-plugins/) — Hermes に同梱されているプラグイン
 - [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) — 自分で書く
-- [Hermes Marketplace](https://hermes-agent.nousresearch.com/marketplace) — カタログを見て選ぶ
+- [Hermes Marketplace](https://hermesagent.com/marketplace) — カタログを見て選ぶ
 - [プラグインカタログへの応募](/hermes/docs/developer-guide/plugins/catalog-submission/) — 受け入れの規則と応募のガイド

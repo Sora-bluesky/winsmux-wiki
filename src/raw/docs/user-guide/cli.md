@@ -2,7 +2,7 @@
 title: "CLI 画面"
 description: "Hermes Agent のターミナル画面を使いこなす — コマンド、キー操作、人格設定など"
 upstream_path: user-guide/cli.md
-upstream_blob: 0ab1cf41ce84ef5c6f441122aeba8e8af37ba347
+upstream_blob: 8e5761a2b61a21beeab1e75a2a39410ac72e37f0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/cli
 ---
@@ -141,9 +141,14 @@ hermes worktree prune --branches-only  # leave worktrees alone
 - ブランチの削除は名前ではなく中身で判断します。コミットがすべて上流にあるローカル
   ブランチは削除しても安全です。固有の作業を持つブランチ、チェックアウト中のブランチ、
   `main`/`master`/`develop` は常に残ります。
+  起動時の掃除で見つかる、作業ツリーを持たない `hermes/hermes-*` / `pr-*` ブランチも同じ
+  規則に従います。さらに、重複しているだけのブランチでも、持ち主の都合を待ってから消します。
+  作成したセッションがアーカイブされた時点で削除し（確認はそのセッション自身のプロファイルで
+  行います）、セッションが動作中か照会できない間は残します。セッションが記録されていない
+  場合は、24時間使われないまま置かれるまで残します。
 
-同じ掃除処理は cron のスケジューラからも走ります（バックグラウンドで、プロファイルごとに
-最短でも6時間に1回まで）。対象は、そのプロファイルが作業ツリーを作ったことのあるすべての
+同じ掃除処理は cron のスケジューラからも走ります（バックグラウンドで、エージェントごとに
+最短でも6時間に1回まで）。対象は、そのエージェントが作業ツリーを作ったことのあるすべての
 リポジトリです。おかげで、誰も何日も `hermes -w` を起動しないゲートウェイ専用の端末でも、
 CLI セッションの合間に一時ツリーが溜まらなくなりました。
 
@@ -173,7 +178,7 @@ hermes plugins remove <plugin-name>
 ## 画面の構成 {#interface-layout}
 
 :::info 従来の CLI はゲートウェイのクライアントです
-`hermes chat`（と、`display.interface` が `cli` のときの引数なしの `hermes` の入力画面）は、もうターミナルのプロセスの中でエージェントを動かしません。プロファイルのゲートウェイを見つけるか起動し（`hermes gateway ensure`）、そこでセッションを作成または再開して、ゲートウェイのローカル WebSocket 経由で接続します。デスクトップのウィンドウ、TUI、Telegram のトピックが同時に開けるのと同じセッションです。ターミナルを閉じると接続が切り離されるだけで（`Detached; accepted work continues at the gateway.`）、ターンは取り消されません。ターミナルが失われた場合（タブを閉じた、SSH や VS Code のリモート接続が切れた、SIGHUP/SIGTERM を受けた）は、接続が切れただけとして扱われます。セッションのバックグラウンドのサブエージェントは動き続け、その結果もセッションに届きます。`/exit`、`/quit`、`/new`、Ctrl+D はチャットを閉じ、サブエージェントも止めます。作業ディレクトリ、`--model`、`--provider`、`--reasoning`、`--toolsets`、`--max-turns`、`--skills`、`--checkpoints`、`--yolo`、`--accept-hooks`、`--pass-session-id`、`--ignore-rules`、`--base-url`/`--api-key`、`--safe-mode`/`--ignore-user-config` は、セッションの作成時に固定されます。`--resume` で同じ値をもう一度指定することはできますが、変えることはできません。`--resume <id-or-title>` と `-c <title>` はセッションを名指しします。ゲートウェイは、読めるセッションの中からタイトルを解決し（まず ID の完全一致、次に最新の `"<title> #N"` の続き、そこから現在の最新の位置までたどります）、見つからなければ `No session found matching '…'` を表示します（終了コード 1）。引数なしの `-c` と `--resume latest` は、この作業場所でいちばん新しい CLI セッションをゲートウェイ経由で再開します。`-c <title> --create-if-missing` は、そのタイトルのセッションがなければ作成し、あれば再開します。そのため、プログラムから呼び出す側（Bot Mode の `Bot Chat` のターン）は、毎回決まった会話の流れを得られます。プロセス内のエージェントでしか意味のないオプション（`--image`、`--worktree`/`-w`、`--no-restore-cwd`、`--run-budget`、`--verbose`/`-v`、`--compact`、`-c <name>` なしの `--create-if-missing`）は、最初の時点で拒否されます（`Unsupported gateway CLI options: …`、終了コード 2）。拒否のメッセージには、フラグごとに、その機能がいまどこにあるか（TUI のフラグ、`config.yaml` のキー、`hermes` のサブコマンド）が示され、ローカルのエージェントに切り替わることはありません。`--safe-mode` / `--ignore-user-config` で起動するとプロファイルの既定モデルを読まないので、モデルを指定する必要があります。拒否のメッセージには `hermes chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"` のような完全な例が表示されます。このモードで使えるスラッシュコマンドは `/stop`、`/approve <id> <choice>`、`/answer <id> <text>`、`/discard <admission_id>`、`/branch [title]`、`/model <model> [--provider name]`、`/compress [here [N] | <focus>] [--preview]`、`/yolo [on|off]`、`/help`、`/quit` です。ほかのスラッシュコマンドでは `Unsupported gateway CLI command; use /help.` と表示されます。すべてのスラッシュコマンドを使うには TUI（`hermes --tui`）を使ってください。
+`hermes chat`（と、`display.interface` が `cli` のときの引数なしの `hermes` の入力画面）は、もうターミナルのプロセスの中でエージェントを動かしません。エージェントのゲートウェイを見つけるか起動し（`hermes gateway ensure`）、そこでセッションを作成または再開して、ゲートウェイのローカル WebSocket 経由で接続します。デスクトップのウィンドウ、TUI、Telegram のトピックが同時に開けるのと同じセッションです。ターミナルを閉じると接続が切り離されるだけで（`Detached; accepted work continues at the gateway.`）、ターンは取り消されません。ターミナルが失われた場合（タブを閉じた、SSH や VS Code のリモート接続が切れた、SIGHUP/SIGTERM を受けた）は、接続が切れただけとして扱われます。セッションのバックグラウンドのサブエージェントは動き続け、その結果もセッションに届きます。`/exit`、`/quit`、`/new`、Ctrl+D はチャットを閉じ、サブエージェントも止めます。作業ディレクトリ、`--model`、`--provider`、`--reasoning`、`--toolsets`、`--max-turns`、`--skills`、`--checkpoints`、`--yolo`、`--accept-hooks`、`--pass-session-id`、`--ignore-rules`、`--base-url`/`--api-key`、`--safe-mode`/`--ignore-user-config` は、セッションの作成時に固定されます。`--resume` で同じ値をもう一度指定することはできますが、変えることはできません。`--resume <id-or-title>` と `-c <title>` はセッションを名指しします。ゲートウェイは、読めるセッションの中からタイトルを解決し（まず ID の完全一致、次に最新の `"<title> #N"` の続き、そこから現在の最新の位置までたどります）、見つからなければ `No session found matching '…'` を表示します（終了コード 1）。引数なしの `-c` と `--resume latest` は、この作業場所でいちばん新しい CLI セッションをゲートウェイ経由で再開します。`-c <title> --create-if-missing` は、そのタイトルのセッションがなければ作成し、あれば再開します。そのため、プログラムから呼び出す側（Agents 画面の `Bot Chat` のターン）は、毎回決まった会話の流れを得られます。プロセス内のエージェントでしか意味のないオプション（`--image`、`--worktree`/`-w`、`--no-restore-cwd`、`--run-budget`、`--verbose`/`-v`、`--compact`、`-c <name>` なしの `--create-if-missing`）は、最初の時点で拒否されます（`Unsupported gateway CLI options: …`、終了コード 2）。拒否のメッセージには、フラグごとに、その機能がいまどこにあるか（TUI のフラグ、`config.yaml` のキー、`hermes` のサブコマンド）が示され、ローカルのエージェントに切り替わることはありません。`--safe-mode` / `--ignore-user-config` で起動するとエージェントの既定モデルを読まないので、モデルを指定する必要があります。拒否のメッセージには `hermes chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"` のような完全な例が表示されます。このモードで使えるスラッシュコマンドは `/stop`、`/approve <id> <choice>`、`/answer <id> <text>`、`/discard <admission_id>`、`/branch [title]`、`/model <model> [--provider name]`、`/compress [here [N] | <focus>] [--preview]`、`/yolo [on|off]`、`/help`、`/quit` です。ほかのスラッシュコマンドでは `Unsupported gateway CLI command; use /help.` と表示されます。すべてのスラッシュコマンドを使うには TUI（`hermes --tui`）を使ってください。
 :::
 
 終わりのある CLI のクエリが待ち行列に入っている間に、実行中のターンが所有者を失うと、CLI は
@@ -355,7 +360,7 @@ cron の実行では無視されます。そこにいる人はすでに自分の
 | `/voice tts` | Hermes の返信の読み上げを切り替えます |
 | `/reasoning high` | 推論の深さを上げます |
 | `/title My Session` | 現在のセッションに名前を付けます |
-| `/status` | セッションの情報（モデル／プロファイル／トークン／経過時間）に続けて、ローカルで作った **Session recap** のブロック（最近のターン数、よく使ったツール、触れたファイル、直近のユーザー入力とアシスタントの返信）を表示します。すべて手元での計算で、LLM は呼びません。 |
+| `/status` | セッションの情報（モデル／エージェント／トークン／経過時間）に続けて、ローカルで作った **Session recap** のブロック（最近のターン数、よく使ったツール、触れたファイル、直近のユーザー入力とアシスタントの返信）を表示します。すべて手元での計算で、LLM は呼びません。 |
 | `/context [all]` | コンテキストの使用状況を目で見て分かる形で分解します — 記号のブロックの並びと、分類ごとのトークン表（システムプロンプト／ツール／スキル／メモリ／会話／空き）。`/context all` を付けると、スキルごと・ツールセットごとの内訳も加わります。 |
 | `/resume` | 従来の CLI で最近のセッションを一覧表示します。番号を入力する（または `/resume <number, title or id>` と打つ）と、そのセッションを再開できます。 |
 
@@ -416,7 +421,7 @@ skills:
 
 各項目はスキル名です。この一覧は、セッションのシステムプロンプトを最初に組み立てるときに一度だけ解決され、組み立てた内容は会話が続くあいだ（モデルの切り替えや圧縮をはさんでも）使い回されるので、プロンプトのキャッシュは崩れません。設定を書き換えた場合は、次のセッションから反映されます。見つからないスキルや無効にしたスキルは、警告をログに出して飛ばします。`-s` で指定した名前が一覧と重なっていても、読み込みは一度だけです。
 
-`--ignore-rules`（`HERMES_IGNORE_RULES=1` と同じ）を付けると、AGENTS.md、SOUL.md、`.cursorrules`、メモリの注入と一緒に自動読み込みも行いません。ただし、`-s` で明示したスキルは読み込まれます。この設定はプロファイルごとで、各プロファイルの `config.yaml` がそれぞれの一覧を決めます。
+`--ignore-rules`（`HERMES_IGNORE_RULES=1` と同じ）を付けると、AGENTS.md、SOUL.md、`.cursorrules`、メモリの注入と一緒に自動読み込みも行いません。ただし、`-s` で明示したスキルは読み込まれます。この設定はエージェントごとで、各エージェントの `config.yaml` がそれぞれの一覧を決めます。
 
 ## スキルのスラッシュコマンド {#skill-slash-commands}
 

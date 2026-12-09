@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nous Portal"
 description: "1 つの定額契約で 300 以上のフロンティアモデルと Tool Gateway が使える、Hermes Agent の推奨構成"
 upstream_path: integrations/nous-portal.md
-upstream_blob: 08ebcea7ae0933ab626d8d77dcf982196c15a332
+upstream_blob: 2ae42cf3b7d340b6d379282ad64d40c716c09e61
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/nous-portal
 ---
@@ -126,9 +126,9 @@ hermes model
 
 OAuth にはブラウザが要りますが、コールバックを受けるループバックの待ち受けは Hermes が動いている側の端末で開きます。リモートのホストについては [SSH 越しの OAuth / リモートホスト](/hermes/docs/guides/oauth-over-ssh/)を参照してください。他の OAuth 対応プロバイダと同じ手立て（`ssh -L` によるポート転送）がそのまま使えます。
 
-### プロファイルでの設定 {#profile-setup}
+### エージェントでの設定 {#profile-setup}
 
-[Hermes のプロファイル](/hermes/docs/user-guide/profiles/)を使っている場合、Portal のリフレッシュトークンは共有のトークン保管場所を通じて、すべてのプロファイルで自動的に共有されます。どれか 1 つのプロファイルで一度ログインすれば、ほかのプロファイルも自動でそれを使うので、プロファイルごとに OAuth の手順をくり返す必要はありません。
+[Hermes のエージェント](/hermes/docs/user-guide/profiles/)を使っている場合、Portal のリフレッシュトークンは共有のトークン保管場所を通じて、すべてのエージェントで自動的に共有されます。どれか 1 つのエージェントで一度ログインすれば、ほかのエージェントも自動でそれを使うので、エージェントごとに OAuth の手順をくり返す必要はありません。
 
 ## 日々の使い方 {#using-the-portal-day-to-day}
 
@@ -250,7 +250,7 @@ nous:
 
 パスワードの変更、手動の失効、セッションの期限切れなどで Portal がリフレッシュトークンを無効にした場合、そのトークンは**ローカルで隔離**されます。Hermes が同じものを送り続けて同じ 401 が並ぶことはありません。次の呼び出しで「再認証が必要です」というはっきりしたメッセージが出ます。`hermes auth add nous` を実行して入り直してください。隔離は次にログインが成功した時点で解除されます。
 
-デバイスコードによるサインイン（`hermes auth add nous --type oauth`、チャットからの `/login`、デスクトップ版でのサインイン）は、トークンが一度も更新されないまま 30 日たつと期限切れになります。Portal がトークンを発行するたびにこの期限（`refresh_token_expires_in`）を知らせてくる場合は、更新のたびに期限が先へ延びます。そのため、動き続けているゲートウェイはサインインしたままでいられます。期限を知らせてこない Portal が相手の場合、Hermes は以前のルールに従います。トークンが何回更新されても、サインインを承認した時点から 30 日で切れる、というものです。どちらの場合も、残り 3 日を切ると `hermes auth status nous` が期限を表示します。また、動いているゲートウェイは、サインインが切れそうなプロファイルのホームチャンネルそれぞれに 1 日 1 回警告を投稿します。新しく 30 日を始めるには、ボットにダイレクトメッセージで `/login` を送るか、ホスト上で `hermes auth add nous --type oauth` を実行してください。知らされた期限も承認時刻の記録もないサインインでは、次に更新されるかサインインし直すまで期限は表示されません。
+デバイスコードによるサインイン（`hermes auth add nous --type oauth`、チャットからの `/login`、デスクトップ版でのサインイン）は、トークンが一度も更新されないまま 30 日たつと期限切れになります。Portal がトークンを発行するたびにこの期限（`refresh_token_expires_in`）を知らせてくる場合は、更新のたびに期限が先へ延びます。そのため、動き続けているゲートウェイはサインインしたままでいられます。期限を知らせてこない Portal が相手の場合、Hermes は以前のルールに従います。トークンが何回更新されても、サインインを承認した時点から 30 日で切れる、というものです。どちらの場合も、残り 3 日を切ると `hermes auth status nous` が期限を表示します。また、動いているゲートウェイは、サインインが切れそうなエージェントのホームチャンネルそれぞれに 1 日 1 回警告を投稿します。新しく 30 日を始めるには、ボットにダイレクトメッセージで `/login` を送るか、ホスト上で `hermes auth add nous --type oauth` を実行してください。知らされた期限も承認時刻の記録もないサインインでは、次に更新されるかサインインし直すまで期限は表示されません。
 
 ## 困ったときは {#troubleshooting}
 
@@ -289,4 +289,4 @@ Portal はモデルごとに適したバックエンドへ振り分けます（O
 - **[音声モード](/hermes/docs/user-guide/features/voice-mode/)** — Portal の OpenAI TTS を使った音声での会話
 - **[AI プロバイダ](/hermes/docs/integrations/providers/)** — 他の選択肢と比べたいときのプロバイダ一覧
 - **[SSH 越しの OAuth](/hermes/docs/guides/oauth-over-ssh/)** — リモートのホストやブラウザしかない環境からログインする
-- **[プロファイル](/hermes/docs/user-guide/profiles/)** — 1 つの Portal ログインを共有する複数の Hermes 設定
+- **[エージェント](/hermes/docs/user-guide/profiles/)** — 1 つの Portal ログインを共有する複数の Hermes エージェント

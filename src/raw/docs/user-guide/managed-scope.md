@@ -2,7 +2,7 @@
 title: "管理者による適用範囲"
 description: "システム全体の管理用ディレクトリを使い、管理者が固定して利用者側では変更できない設定と秘密情報を配る仕組みです"
 upstream_path: user-guide/managed-scope.md
-upstream_blob: 7d3f9e1d776ccdac4b3fc2c293a77b8434f43c5f
+upstream_blob: 51921067b48771e1b5692d6f97d4355cf9c58479
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
 ---
@@ -100,7 +100,7 @@ model:
 反転するのはここだけで、それも管理下の層が指定した特定のキーにのみ当てはまります。
 :::
 
-管理下の `config.yaml` が空でない `terminal.backend` を固定している場合、プロファイルの
+管理下の `config.yaml` が空でない `terminal.backend` を固定している場合、エージェントの
 `.env` や `.op.env` が存在するのに読み込めないとき（サンドボックスの起動ツールがそれらのファイルを渡さず、
 中のキーを環境変数として渡す場合など）は、警告を出したうえで「ファイルが無い」ものとして扱われます。
 この固定が無い場合は、これまでどおり読み込みエラーで Hermes が停止します。

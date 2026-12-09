@@ -2,7 +2,7 @@
 title: "バックアップと移行"
 description: "設定画面から、エージェント全体をバックアップしたり、Hermes Cloud のエージェントをこのエージェントで置き換えたりできます"
 upstream_path: user-guide/backup-and-transfer.md
-upstream_blob: 507d0e976a27dae63b27028e8bc0ecfa381ff589
+upstream_blob: f3ce3bc4fe64804941af3425ecb91d58de4ec95d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/backup-and-transfer
 ---
@@ -18,7 +18,7 @@ Hermes Cloud 自体が提供している Webapp では、このセクション�
 
 ## バックアップする {#back-up}
 
-**Back up** を押すと、設定画面で表示中のエージェントに対して [`hermes backup`](/hermes/docs/reference/cli-commands/#hermes-backup) が実行され、そのあと zip ファイルの保存先を尋ねられます。この zip には Hermes のホームディレクトリ全体が含まれます。すべてのプロファイル、メモリ、ペルソナ、スキル、会話、スケジュール済みのジョブ、設定に加えて、キーやログイン情報(`.env`、`auth.json`)も入っています。他人に渡さないよう大切に保管してください。復元するときは `hermes import <zip>` を実行します。
+**Back up** を押すと、設定画面で表示中のエージェントに対して [`hermes backup`](/hermes/docs/reference/cli-commands/#hermes-backup) が実行され、そのあと zip ファイルの保存先を尋ねられます。この zip には Hermes のホームディレクトリ全体が含まれます。すべてのエージェント、メモリ、ペルソナ、スキル、会話、スケジュール済みのジョブ、設定に加えて、キーやログイン情報(`.env`、`auth.json`)も入っています。他人に渡さないよう大切に保管してください。復元するときは `hermes import <zip>` を実行します。
 
 ## Hermes Cloud へ移行する {#transfer-to-hermes-cloud}
 
@@ -28,7 +28,7 @@ Hermes Cloud 自体が提供している Webapp では、このセクション�
 
 Hermes はまず、クラウド上のエージェントが移行を受け取れる状態かを確認します(この機能より前のバージョンのエージェントの場合は、Hermes の更新が必要だと表示されます)。次にこのエージェントをバックアップし、そのバックアップを数メガバイトずつクラウド上のエージェントへコピーします。クラウド上のエージェントは `hermes import --keep-host --messaging-off --routines-paused` でそれを復元します。クラウド上のエージェントは、ゲートウェイが処理中の作業を終えたあと、何かを変更する前に、自分自身のバックアップを取ります。このバックアップが「元に戻す」ための復元ポイントになります。バックアップとコピーの最中は **Cancel** で中止できますが、復元が始まると止められないため、ボタンは消えます。
 
-**移行される内容:** メモリ、ペルソナ(SOUL.md)、スキル、会話、スケジュール済みのジョブ、すべてのプロファイル、設定、そして API キーやログイン情報(Nous Portal のものを除く)です。移行はエージェントを置き換える操作なので、バックアップに含まれていないものは削除されます。ただし、クラウド上のエージェントにしかないプロファイルはそのまま残ります。クラウド上のエージェントのワークスペースと、そのエージェント自身のドットファイル(`.ssh`、`.gitconfig`、`.config`)は削除されることはありません。
+**移行される内容:** メモリ、ペルソナ(SOUL.md)、スキル、会話、スケジュール済みのジョブ、すべてのエージェント、設定、そして API キーやログイン情報(Nous Portal のものを除く)です。移行はエージェントを置き換える操作なので、バックアップに含まれていないものは削除されます。ただし、クラウド側にしか存在しないエージェントはそのまま残ります。クラウド上のエージェントのワークスペースと、そのエージェント自身のドットファイル(`.ssh`、`.gitconfig`、`.config`)は削除されることはありません。
 
 **クラウド上のエージェントに残る内容:** Nous Portal へのサインイン、モデルとプロバイダー、Hermes Cloud のツール(Web、画像、音声)、ダッシュボードへのサインイン、スケジューラーの設定です。これらは Hermes Cloud が設定したもので、クラウド上ですでに動いているためです。
 
@@ -40,10 +40,23 @@ Hermes はまず、クラウド上のエージェントが移行を受け取れ�
 
 **Webapp からのサインイン:** Webapp は、このインストール環境自身の Nous Portal サインイン(Settings ▸ Providers)を使います。ブラウザーを別のコンピューターで開いている場合、クラウド上のエージェントへのサインインは、そのコンピューターでは開けないアドレスで終わります。そのアドレスをセクションに表示される入力欄に貼り付けると、サインインが完了します。
 
-**New cloud agent** を押すと Nous Portal が開き、そこで新しいエージェントを作成できます。Hermes Desktop からはまだエージェントを作成できません。
+**New cloud agent** を押すと Nous Portal が開き、そこで新しいエージェントを作成できます。Hermes Desktop からはまだエージェントを作成できませんが、`hermes cloud transfer --new` なら作成できます(後述)。
 
 ## コマンドラインから行う {#from-the-command-line}
 
+VPS のように画面のないコンピューターでは、`hermes cloud` を使うと SSH 経由で同じ移行ができます。このコマンドは、このインストール環境の Nous Portal サインインを使います。このコマンドが追加される前にサインインしていた場合は、`hermes auth add nous` でもう一度サインインし、Connect 画面で **Open, create and start your Hermes Cloud machines** にチェックが入ったままにしておいてください。
+
+```bash
+hermes cloud list                          # your Hermes Cloud agents
+hermes cloud transfer                      # pick one to replace, or create a new one
+hermes cloud transfer --agent my-agent     # replace this cloud agent
+hermes cloud transfer --new my-agent       # create a cloud agent and move into it
+hermes cloud undo --agent my-agent --archive <undo point>
+```
+
+移行される内容とクラウド上のエージェントに残る内容は、上で説明したものと同じです。ボットはオフの状態で、ルーティンは一時停止された状態で移行され、クラウド上のエージェントは最初に自分自身のバックアップを取ります。コマンドは、完了したとき、または復元が途中で失敗したときに、その復元ポイントと、そのまま実行できる `hermes cloud undo` のコマンド行を表示します。クラウド上のエージェントが停止中やスリープ中の場合は、先に起動されます。`--new` を付けると、あなたのチームがエージェントを作成できるかを Nous Portal に確認し、1 日あたりの費用を表示したうえで、新しいエージェントが起動するのを待ってからコピーを始めます。`--yes` を付けると確認を省略できるので、スクリプトから実行するときに使います。
+
+代わりに手作業で行う場合は、次のようにします。
 ```bash
 hermes backup -o my-agent.zip                 # on this computer
 # copy my-agent.zip to the cloud agent, then on it:

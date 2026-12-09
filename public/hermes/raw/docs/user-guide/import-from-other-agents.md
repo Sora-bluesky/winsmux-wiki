@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "他のエージェントから取り込む"
 description: "OpenClaw（~/.openclaw）、Claude Code（~/.claude）、OpenAI Codex CLI（~/.codex）、Cursor（~/.cursor）、Grok Bot、OpenBot の設定を、コマンド1つで Hermes へ取り込みます。指示・ルール・許可リスト・MCP サーバー・スキル・メモリ、Grok Bot / OpenBot のルーティンが対象です。"
 upstream_path: user-guide/import-from-other-agents.md
-upstream_blob: cc2af9a659da7fbc2087d8d1d07b786b5433a4ec
+upstream_blob: c3232faa5dd3df74ee2d8af42d50c1ad25981b52
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/import-from-other-agents
 ---
@@ -20,7 +20,7 @@ sources:
 
 ## 手で実行する {#by-hand}
 
-プラグインは、プロファイルごとに一度だけ入れます。
+プラグインは、エージェントごとに一度だけ入れます。
 
 ```bash
 hermes plugins install agent-importers
@@ -78,7 +78,7 @@ Claude の `Bash(npm run test:*)` という前方一致のルールは、`npm ru
 
 ### Grok Bot {#grok-bot}
 
-Grok Bot は Bot・ルーティン・スキルをクラウド上のアカウントに保存していて、書き出し用のボタンがありません。そのため、Bot ごとに自分自身を書き出してもらいます。`hermes migrate grok-bot`（または `hermes import-agent grok-bot`）を実行すると、書き出したファイルがまだない場合は、Bot のチャットに貼り付けるメッセージが表示されます。Bot は何も変更せずに `grok-bot-export.json` を書き出します（または JSON のブロックを1つ返信します）。それをダウンロードして、`hermes import-agent grok-bot --source <file>` を実行してください。`~/Downloads/grok-bot-export*` という名前で保存したファイルは、`--source` を付けなくても見つかります。これを Bot ごとに繰り返し、その Bot の仕事を受け持たせたいプロファイルに取り込みます（`hermes -p <profile> ...`）。
+Grok Bot は Bot・ルーティン・スキルをクラウド上のアカウントに保存していて、書き出し用のボタンがありません。そのため、Bot ごとに自分自身を書き出してもらいます。`hermes migrate grok-bot`（または `hermes import-agent grok-bot`）を実行すると、書き出したファイルがまだない場合は、Bot のチャットに貼り付けるメッセージが表示されます。Bot は何も変更せずに `grok-bot-export.json` を書き出します（または JSON のブロックを1つ返信します）。それをダウンロードして、`hermes import-agent grok-bot --source <file>` を実行してください。`~/Downloads/grok-bot-export*` という名前で保存したファイルは、`--source` を付けなくても見つかります。これを Bot ごとに繰り返し、その Bot の仕事を受け持たせたい Hermes のエージェントに取り込みます（`hermes -p <profile> ...`）。
 
 | Grok Bot | Hermes |
 |---|---|
@@ -93,7 +93,7 @@ Grok Bot は Bot・ルーティン・スキルをクラウド上のアカウン�
 
 ### OpenBot {#openbot}
 
-`hermes migrate openbot`（または `hermes import-agent openbot`）は、OpenBot デスクトップアプリのローカルデータベース（`~/Library/Application Support/OpenBot`、`~/.config/OpenBot`、`%APPDATA%\OpenBot` のいずれかにある `openbot.db`。読み取り専用で開くので、OpenBot は起動したままでかまいません）と、`~/OpenBot/Agents` の下にある各エージェントのワークスペースを読み込みます。ルーティンは同じスケジュールとタイムゾーンを持つ一時停止中の cron ジョブになり、エージェントの説明は `SOUL.md`（またはメモリ項目）に、メモリは `memories/MEMORY.md` に、ワークスペースのスキルは `skills/openbot-imports/` に、MCP サーバーは `config.yaml` に入ります。このとき、秘密を思わせる環境変数は取り除かれます。`--bot <name>` で取り込むエージェントを選べます。`hermes -p <profile> ...` を使えば、エージェントに専用のプロファイルを持たせられます。チャットとプロバイダーのアカウントは OpenBot に残ります。
+`hermes migrate openbot`（または `hermes import-agent openbot`）は、OpenBot デスクトップアプリのローカルデータベース（`~/Library/Application Support/OpenBot`、`~/.config/OpenBot`、`%APPDATA%\OpenBot` のいずれかにある `openbot.db`。読み取り専用で開くので、OpenBot は起動したままでかまいません）と、`~/OpenBot/Agents` の下にある各エージェントのワークスペースを読み込みます。ルーティンは同じスケジュールとタイムゾーンを持つ一時停止中の cron ジョブになり、エージェントの説明は `SOUL.md`（またはメモリ項目）に、メモリは `memories/MEMORY.md` に、ワークスペースのスキルは `skills/openbot-imports/` に、MCP サーバーは `config.yaml` に入ります。このとき、秘密を思わせる環境変数は取り除かれます。`--bot <name>` で取り込むエージェントを選べます。`hermes -p <profile> ...` を使えば、OpenBot のエージェントごとに専用の Hermes エージェントを用意できます。チャットとプロバイダーのアカウントは OpenBot に残ります。
 
 ## 決して取り込まれないもの {#what-is-never-imported}
 
@@ -124,11 +124,11 @@ hermes import-agent --sync --dry-run  # preview what a sync would do
 
 これは ChatGPT Work の *Settings > Import* にある自動更新と同じ考え方を、裏で動くサービスではなく、明示的に実行して中身を確かめられるコマンドにしたものです。
 
-この登録情報はプロファイルごとに持ちます。`hermes profile create <name> --clone --sync-imports` で作ったプロファイルはこれを引き継ぐので、`hermes -p <name> import-agent --sync` で同じ外部のフォルダーから引き続き取り込めます（[プロファイル](/hermes/docs/user-guide/profiles/#keep-a-clones-imported-agent-setups-synced---sync-imports)を参照してください）。
+この登録情報はエージェントごとに持ちます。`hermes profile create <name> --clone --sync-imports` で作ったエージェントはこれを引き継ぐので、`hermes -p <name> import-agent --sync` で同じ外部のフォルダーから引き続き取り込めます（[エージェント](/hermes/docs/user-guide/profiles/#keep-a-clones-imported-agent-setups-synced---sync-imports)を参照してください）。
 
 ## `import-agent` が組み込まれていた版から更新する {#upgrading-from-a-version-with-import-agent-built-in}
 
 `hermes import-agent` と `hermes claw` は、以前は Hermes 本体に同梱されていました。プラグインになっても、コマンド、フラグ、`import-sync.json` の登録情報は変わりません。
 
-- **同期元が登録されているプロファイル**（定期的な `--sync` の実行が読む `import-sync.json` があるもの）では、`hermes update` のとき、または更新後の最初の起動時に、プラグインが自動で入ります（このとき `security.allow_lazy_installs` の設定に従います）。あとで外した場合（`hermes plugins remove agent-importers`）は、外したままになります。
+- **同期元が登録されているエージェント**（定期的な `--sync` の実行が読む `import-sync.json` があるもの）では、`hermes update` のとき、または更新後の最初の起動時に、プラグインが自動で入ります（このとき `security.allow_lazy_installs` の設定に従います）。あとで外した場合（`hermes plugins remove agent-importers`）は、外したままになります。
 - **それ以外の人**は、必要になったときに入れます。新しく `hermes setup` を実行してこれらのエージェントが見つかれば入れるかどうかを尋ねられますし、プラグインなしで `hermes import-agent` や `hermes claw` を実行すると、インストール用のコマンドが表示されます。

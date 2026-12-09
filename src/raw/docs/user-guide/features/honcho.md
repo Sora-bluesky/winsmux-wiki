@@ -2,7 +2,7 @@
 title: "Honcho メモリー"
 description: "Honcho による AI 前提の永続メモリー — 対話的な推論、マルチエージェントのユーザーモデリング、深い個別化"
 upstream_path: user-guide/features/honcho.md
-upstream_blob: 1aa15a234c8d5cbec11a5bf0b8adfc6b8bff26f3
+upstream_blob: f0b4444791c8601f1ef99480bf16d3b8083572a5
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/honcho
 ---
@@ -108,7 +108,7 @@ API キーは [honcho.dev](https://honcho.dev) で取得します。
 
 ## 設定できる項目 {#configuration-options}
 
-Honcho の設定は `~/.honcho/config.json`（全体）または `$HERMES_HOME/honcho.json`（プロファイル単位）に書きます。セットアップウィザードがこれを代わりにやってくれます。
+Honcho の設定は `~/.honcho/config.json`（全体）または `$HERMES_HOME/honcho.json`（エージェント単位）に書きます。セットアップウィザードがこれを代わりにやってくれます。
 
 ### 認証つきの自前 Honcho サーバー {#self-hosted-honcho-with-authentication}
 
@@ -189,7 +189,7 @@ Hermes が自動で付けたタイトル（`derived` または `llm`）は、Des
 
 解決の処理はキーを上から順に試し、最初に当たったものを使います。`pinUserPeer` → `userPeerAliases[id]` → `runtimePeerPrefix + id` → 生の実行時 ID → `peerName` → セッションキーでの代替、の順です。
 
-各ターンは書いた本人のピアの下に書き込まれるので、共有のチャットで最初に話しかけた人が、ほかの全員についての事実まで抱え込むことはもうありません。ほかのボットからのターン（`bot:<profile>` のタグが付いた Bot Mode の DM や、アダプターがボットと判定したプラットフォームのアカウント）は、常にそれ専用のピアを持ちます。`pinUserPeer` がまとめるのは 1 人の人のアカウントであって、ボットは決してまとめません。そのターンは送り手ごとの `a2a` セッションに入り（`a2aSessions` を参照）、そうしたターンの処理中は `honcho_conclude` / `honcho_profile` が書き込みを拒みます。結論やカードは人間について記すものだからです。
+各ターンは書いた本人のピアの下に書き込まれるので、共有のチャットで最初に話しかけた人が、ほかの全員についての事実まで抱え込むことはもうありません。ほかのエージェントやボットからのターン（Agents ビューから送られた `bot:<profile>` のタグ付きの DM や、アダプターがボットと判定したプラットフォームのアカウント）は、常にそれ専用のピアを持ちます。`pinUserPeer` がまとめるのは 1 人の人のアカウントであって、エージェントやボットは決してまとめません。そのターンは送り手ごとの `a2a` セッションに入り（`a2aSessions` を参照）、そうしたターンの処理中は `honcho_conclude` / `honcho_profile` が書き込みを拒みます。結論やカードは人間について記すものだからです。
 
 :::warning 固定を外すとまとめた記憶が取り残されます
 `pinUserPeer` を `true` から `false` に変えても、データは移りません。`peerName` の下に積み上がった記憶はそこに残ったままで、プラットフォームの利用者は新しい空のピアに行き着きます。自分のぶんの連続性を保つには、自分の実行時 ID が `peerName` に対応づく**まとめる**やり方を選んでください。この切り替えを見つけると、ウィザードが自動でそちらを勧めます。

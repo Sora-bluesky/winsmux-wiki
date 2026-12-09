@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: c198301523059258f87940a68f752de36f1db4d1
+upstream_blob: 5cefda3813575eac397ca7767e078fe5235afbe8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -228,11 +228,11 @@ gateway:
 | `hermes status` | プラグインのプラットフォームを組み込みのものと並べて1行ずつ表示し、判定にはゲートウェイ自身の設定済みチェックを使う |
 | `hermes gateway setup` | セットアップのメニューにプラグインのプラットフォームが出る |
 | `hermes tools` と `hermes skills` | プラットフォームごとの設定にプラグインのものも並ぶ |
-| トークンの取り合いの防止（複数プロファイル） | `connect()` の中で `acquire_scoped_lock()` を使う |
+| トークンの取り合いの防止（複数エージェント） | `connect()` の中で `acquire_scoped_lock()` を使う |
 | 設定だけが残っているときの注意 | プラグインが見つからないとき、内容のわかるログを出す |
 | サービスからのイベントの認可 | `trusted_inbound=True` にすると、利用者の許可リストやペアリングを通さない（下で説明） |
 | 表示の既定値 | `display_tier` で、ツールの進み具合やストリーミングの見せ方を組み込みの段階から選ぶ |
-| プロファイルを複製するときの認証情報の削除 | `shared_env_prefixes` があると、アダプターを使っていないプロファイルではツールと共有しているキーが残る |
+| エージェントを複製するときの認証情報の削除 | `shared_env_prefixes` があると、アダプターを使っていないエージェントではツールと共有しているキーが残る |
 
 ### サービス向けのアダプター: `trusted_inbound`、`display_tier`、`shared_env_prefixes`、`credential_exclusive` {#service-adapters-trustedinbound-displaytier-sharedenvprefixes-credentialexclusive}
 
@@ -243,8 +243,8 @@ gateway:
 |---|---|---|
 | `trusted_inbound` | `bool = False` | 届くイベントはすべて、アダプターが自分の認証情報でログインしたサービスから来るもので、送り手の人間はいません。このプラットフォームには、ゲートウェイの利用者の許可リストも DM のペアリングも適用されません。これを使っているのは Home Assistant のイベントバスです。**チャットのプラットフォームでは絶対に設定しないでください**。ボットにメッセージを送れる人なら誰でもエージェントを動かせるようになってしまいます。 |
 | `display_tier` | `str = ''` | `'high'`、`'medium'`、`'low'`、`'minimal'` のどれかです。利用者が `display.platforms.<name>` で上書きしていないときに使う、プラットフォームごとの組み込みの表示の既定値（ツールの進み具合、ストリーミング、途中経過のメッセージ）の段階を決めます。空のままなら、プラグイン共通の既定値になります。Home Assistant は `'minimal'` を使います。 |
-| `shared_env_prefixes` | `tuple[str, ...] = ()` | そのプラットフォームが、チャンネル以外の機能（たとえば同じプラグインのツール）と共有している環境変数の接頭辞です（Home Assistant なら `('HASS_',)`）。[プロファイルを複製する](/hermes/docs/user-guide/profiles/)とき、この接頭辞のキーが消されるのは、複製元のプロファイルが実際にアダプターを動かしている場合だけです。そのため、ツールしか使っていないプロファイルでは認証情報が残ります。 |
-| `credential_exclusive` | `bool = True` | 認証情報が、持ち主が1つに決まったボットの身元ではないときに `False` にします。そうすると、どのプロファイルも同じ値を持てます（push-relay のインストール用のキーなど。この場合、各プロファイルのアダプターがそれぞれ自分で配信します）。多重化したゲートウェイは、その認証情報を理由に2つ目のプロファイルのアダプターを止めておくことがなくなり、`hermes profile list`、`hermes profile create --clone-channels`、`hermes gateway migrate --multiplex`、`hermes doctor`、`hermes gateway status` も、そのプラットフォームについて認証情報の共有を報告しなくなります。チャットのボットのトークンなら、どれも `True` のままにしてください。 |
+| `shared_env_prefixes` | `tuple[str, ...] = ()` | そのプラットフォームが、チャンネル以外の機能（たとえば同じプラグインのツール）と共有している環境変数の接頭辞です（Home Assistant なら `('HASS_',)`）。[エージェントを複製する](/hermes/docs/user-guide/profiles/)とき、この接頭辞のキーが消されるのは、複製元のエージェントが実際にアダプターを動かしている場合だけです。そのため、ツールしか使っていないエージェントでは認証情報が残ります。 |
+| `credential_exclusive` | `bool = True` | 認証情報が、持ち主が1つに決まったボットの身元ではないときに `False` にします。そうすると、どのエージェントも同じ値を持てます（push-relay のインストール用のキーなど。この場合、各エージェントのアダプターがそれぞれ自分で配信します）。多重化したゲートウェイは、その認証情報を理由に2つ目のエージェントのアダプターを止めておくことがなくなり、`hermes profile list`、`hermes profile create --clone-channels`、`hermes gateway migrate --multiplex`、`hermes doctor`、`hermes gateway status` も、そのプラットフォームについて認証情報の共有を報告しなくなります。チャットのボットのトークンなら、どれも `True` のままにしてください。 |
 
 ```python
 import dataclasses
@@ -305,7 +305,7 @@ validate` はこれらについて非公開 import の警告を出さず、名�
 | 手元の `aiohttp.ClientSession` を使って URL を取得し、リダイレクトのたびに転送先を SSRF の観点で確かめる（認証情報を載せたまま別のオリジンへ移る転送は断り、転送をたどる全体に `total` のタイムアウトを 1 つだけかける） | `async with gateway.platforms.helpers.ssrf_checked_aiohttp_get(session, url, **get_kwargs) as resp:`（弾かれた転送先があると `ValueError` を投げます） |
 | 独自の DM / グループの方針（`dm_policy` / `group_policy` / 許可リスト） | `from gateway.platforms.access_policy_mixin import OwnAccessPolicyMixin` |
 | ネイティブのボタンから承認を確定する | `from tools.approval import resolve_gateway_approval_card`（カードのリクエスト ID を渡します。ID なしで呼んでも何も確定しません。どのリクエストも、最初は「拒否」しか選べない状態で始まります。`_send_exec_approval_prompt` を通して描画してください。そうすれば、カードにコマンド全体が表示された時点で、基底の `send_exec_approval` がその印を外せます。`resolve_gateway_approval` のほうは、保留中のリクエストのうち一番古いものに答えます） |
-| 承認に答えてはいけない人からのクリックを断る（`approvals.approvers` で承認できる人を絞っているときの、承認を求めた本人以外の人。チャットで `allow_admin_from` を設定しているときの、`/approve` / `/deny` を許されていない人） | `from gateway.approval_actor import approval_refusal, approval_is_list_only, refusal_text`：確定する前に `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` を呼びます（`choice` を渡すと、チャットのスラッシュコマンドの管理者チェックが、その回答に当たる `/approve` か `/deny` で判定できます）。結果が `None` でなければ、それは承認を求めた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、承認は保留のままにします（ただし `approval_is_list_only(session_key, request_id)` が真のときは、返事をせずに黙っておきます。`approvals.approvers_only` のもとでは、ほかのボットもいる部屋で断りの返事が見えると、それが別のボットへの入力になってしまうことがあるからです）。そのあと `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)` で確定します。この関数は、確定する項目と照らし合わせて、クリックした人を同じクリティカルセクションの中で確かめ直します。スラッシュコマンドの確認（slash-confirm）や確認（clarify）のボタンが押されたときも、同じように `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` と `clarify_refusal(clarify_id, clicker_id, extra=...)` を使います。呼ぶのは `slash_confirm.resolve` / `resolve_gateway_clarify` / `mark_awaiting_text` の前です |
+| 承認に答えてはいけない人からのクリックを断る（`approvals.approvers` で承認できる人を絞っているときの、承認を求めた本人以外の人。チャットで `allow_admin_from` を設定しているときの、`/approve` / `/deny` を許されていない人） | `from gateway.approval_actor import approval_refusal, approval_is_list_only, refusal_text`：確定する前に `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` を呼びます（`choice` を渡すと、チャットのスラッシュコマンドの管理者チェックが、その回答に当たる `/approve` か `/deny` で判定できます）。結果が `None` でなければ、それは承認を求めた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、承認は保留のままにします（ただし `approval_is_list_only(session_key, request_id)` が真のときは、返事をせずに黙っておきます。`approvals.approvers_only` のもとでは、ほかのボットもいる部屋で断りの返事が見えると、それが別のボットへの入力になってしまうことがあるからです）。そのあと `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)` で確定します。この関数は、確定する項目と照らし合わせて、クリックした人を同じクリティカルセクションの中で確かめ直します。スラッシュコマンドの確認（slash-confirm）や確認（clarify）のボタンが押されたときも、同じように `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` と `clarify_refusal(clarify_id, clicker_id, extra=...)` を使います。呼ぶのは `approval.slash_confirm.resolve`（§ ネイティブのカードからスラッシュコマンドの確認を確定する）/ `resolve_gateway_clarify` / `mark_awaiting_text` の前です |
 | ピッカーのカード（`send_model_picker` / `send_choice_picker`）や `/update` の問いかけで、開いた本人以外からのクリックを断る | `from gateway.approval_actor import picker_refusal, update_prompt_refusal, refusal_text`：ピッカーを送ったときのコールバックを渡して `picker_refusal(on_selected, clicker_id, extra=self.config.extra)` を呼ぶか、`update_prompt_refusal(clicker_id, extra=self.config.extra)` を呼びます。結果が `None` でなければ、それは開いた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、カードは開いたままにします。開いた本人と、そのチャットの範囲の管理者は常に通ります |
 | ネイティブの確認（clarify）ボタン | `tools.clarify_gateway`：`get_pending(clarify_id)`（保留中の項目か `None` を返します。`session_key`、`choices`、`multi_select` を読みます）、`resolve_gateway_clarify(clarify_id, text)`、`mark_awaiting_text(clarify_id)`、`SKIPPED` |
 | `setup_fn` のウィザードの手順 | `hermes_cli.gateway_setup_wizard`：`print_setup_header(title)`、`confirm_reconfigure(label, *env_vars)`、`offer_home_channel(home_var, user_id, what)`、`save_env_values(**values)`、`prompt_csv(text, default)`。入力の問いかけは `hermes_cli.setup`（`prompt`、`prompt_choice`、`prompt_yes_no`）から、出力は `hermes_cli.cli_output`（`print_info`、`print_success`、`print_warning`、`print_error`）から、`.env` へのアクセスは `hermes_cli.config`（`save_env_value`、`get_env_value`）を通します |
@@ -321,6 +321,32 @@ async def connect(self) -> bool:
 ```
 
 確認への回答が済んだとき、時間切れになったとき、取り消されたときには、`get_pending()` は `None` を返します。そのため、クリックに応じて動く前に、戻り値がカードを描いたときの項目と同一のものかを比べてください。
+
+### ネイティブのカードからスラッシュコマンドの確認を確定する {#resolve-a-slash-command-confirm-from-a-native-card}
+
+`send_slash_confirm(chat_id, title, message, session_key, confirm_id, metadata=None)` は、副作用の大きいスラッシュコマンド（`/reload mcp`）のために、
+「今回だけ承認」「常に承認」「キャンセル」のボタンを描きます。クリックされたら、
+`approval.slash_confirm.resolve(session_key, confirm_id, choice)` で答えます。`choice` は
+`"once"`、`"always"`、`"cancel"` のどれかです。この関数はコマンドの処理役を多くても 1 回だけ動かし、表示する文を返します。
+確認がすでに答えられていたとき、もっと新しい確認に置き換えられていたとき、出されてから 5 分を過ぎていたときは
+`None` を返します。先に `slash_confirm_refusal` でクリックした人を確かめてください。0.23.5 までのリリースでは、このモジュールは
+`tools.slash_confirm` としてしか入っていません。どちらの書き方も公開されていて、古いほうも新しいリリースで
+引き続き import できます。
+
+```python
+from approval.slash_confirm import resolve
+from gateway.approval_actor import refusal_text, slash_confirm_refusal
+
+async def on_confirm_click(self, chat_id, session_key, confirm_id, choice, clicker_id, metadata):
+    requester = slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=self.config.extra)
+    if requester is not None:
+        return refusal_text(requester)  # reply privately; the confirm stays pending
+    result = await resolve(session_key, confirm_id, choice)
+    if result:
+        # Same metadata the card was sent with, so the result lands in the card's thread.
+        await self.send(chat_id, result, metadata=metadata)
+    return None
+```
 
 ### 会話のモデル設定を読み取る {#read-a-conversations-model-settings}
 
@@ -347,17 +373,17 @@ if settings is not None:
 `from gateway.platforms.session_model import SessionModelSettings`）。中身はちょうど
 `session_key`、`model`、`provider`、`base_url` の 4 つで、どれも文字列です。どちらの向きにも切り離されています。
 この dict を書き換えても会話には影響せず、あとでモデルを切り替えても、前に返した結果は変わりません。
-実行役に結び付いていないアダプターや、弾かれたプロファイルの経路では
+実行役に結び付いていないアダプターや、弾かれたエージェントの経路では
 `None` が返ります。結び付いているアダプターなら、**セッションがなくても**設定済みの既定値が返ります。
 
 各設定では、メモリ上にある空でないセッションの上書き（それがなければ保存済みの選択）がチャンネルの既定値
-（モデル・プロバイダー）より優先され、その次に、そのセッションを持つプロファイルで設定されたモデルの設定が使われます。チャンネルのモデルと
+（モデル・プロバイダー）より優先され、その次に、そのセッションを持つエージェントで設定されたモデルの設定が使われます。チャンネルのモデルと
 プロバイダーの既定値はそれぞれ別々に効き、プロバイダーだけを上書きする場合も同じです。表示用の `base_url` は、
 選ばれたプロバイダーが変わっても、それとは別に全体で設定されたエンドポイントへ戻ります。
 そのため、違うプロバイダーのものになることがあります。このプロバイダーとエンドポイントの組を、振り分け先の情報として見せないでください。
 モデルとエンドポイントがないときは `""`、プロバイダーがないときは `"openrouter"` になります。これは Inline の今の表示と同じです。
 平らな `model: name` の書き方と、対応表の形（`default`、または従来の `model`）の両方に対応しています。
-プロファイルを選ぶのは、ソースがすでに持っている振り分けの識別情報か、ソースのコピーに対してアダプターの正規の
+エージェントを選ぶのは、ソースがすでに持っている振り分けの識別情報か、ソースのコピーに対してアダプターの正規の
 振り分け解決役を使った結果です。呼び出し側のソースは書き換えられません。
 
 これは**設定の表示のための写し**で、認証情報や、動いている推論の中身をのぞくための API ではありません。
@@ -375,7 +401,7 @@ if settings is not None:
 
 `BasePlatformAdapter.list_session_model_picker_providers(source, *, max_models=100,
 include_moa=True)` は、これと対になる、一覧のための同期の口です。表示用の取得口と同じく、
-ソースの正規化、セッションを持つプロファイルの設定の範囲、セッション > チャンネル > 設定 の優先順位、
+ソースの正規化、セッションを持つエージェントの設定の範囲、セッション > チャンネル > 設定 の優先順位、
 保存済みの選択へのフォールバックを使います。実行役がないときや弾かれた経路では `None` を返します。
 結び付いているアダプターなら、セッションがなくても設定済みのプロバイダーを一覧にできます。
 セッションやエージェントを作ったり、上書きを読み込み直したり、会話の設定を変えたりはしません。
@@ -383,12 +409,12 @@ include_moa=True)` は、これと対になる、一覧のための同期の口�
 本体は、**生の実効エンドポイント**、今のモデルとプロバイダー、設定済みの `providers`、
 カスタムプロバイダー（組み込みの `/model` ピッカーが使うのと同じ、まとめた見え方）、
 `model_catalog.excluded_providers` を、ピッカーの一覧の実装に渡します。
-セッションを持つプロファイルの範囲は、一覧を作る呼び出しのあいだずっと結び付いたままです。この
+セッションを持つエージェントの範囲は、一覧を作る呼び出しのあいだずっと結び付いたままです。この
 メソッドを `asyncio.to_thread` 経由で呼んだときも同じです。表示用の URL を探索に渡さないでください。
 カスタムエンドポイントへのその場での問い合わせは止めてあります。この問い合わせは、見つけたモデルを設定に保存してしまうことがあるからです。
 設定済みやキャッシュ済みのカスタムモデルの一覧は、生のエンドポイントとの突き合わせも含めて、引き続き使われます。
 一覧は、組み込みの `/model` ピッカーと同じ、待たされない経路で作られます。外部の一覧はディスクの
-キャッシュから取り、古くなったものはそのプロファイルのもとで裏で更新します。ファイルの読み込みと、ローカルの LM Studio への
+キャッシュから取り、古くなったものはそのエージェントのもとで裏で更新します。ファイルの読み込みと、ローカルの LM Studio への
 短い問い合わせ（1.5 秒で時間切れ）は残るので、**このメソッドは
 イベントループの外で動かしてください**。`max_models` はプロバイダーごとの目安で、全体の厳密な上限ではありません。
 厳選型やまとめ役のプロバイダーには上限がかからないことがあります。`include_moa` は、合成の MoA の行を含めるかどうかです。
@@ -477,14 +503,14 @@ def register(ctx):
 ある ID はそのまま信用されます。プラグインの読み取り役は、そのプラットフォーム本来の書き方を自分で
 受け付ける必要があります。解決できなかった文字列が、そのまま素通しされることはありません。知らない
 プラットフォームや、検査役が弾いた場合は、黙って送ろうとせずに理由を返します。プラグインの強制読み込みや
-プロファイルの切り替えでは、そのプラグインが持っていた登録が外されるので、読み取り役や処理役が次の
-プロファイルへ漏れることはありません。
+エージェントの切り替えでは、そのプラグインが持っていた登録が外されるので、読み取り役や処理役が次の
+エージェントへ漏れることはありません。
 
 ## 環境変数による自動設定 {#env-driven-auto-configuration}
 
 たいていの利用者は、`config.yaml` を書き換えるのではなく、`~/.hermes/.env` に環境変数を置いてプラットフォームを用意します。`env_enablement_fn` のフックを使うと、アダプターが作られる**前に**プラグインがその環境変数を拾えるので、`hermes gateway status`、`get_connected_platforms()`、cron での配信が、プラットフォームの SDK を立ち上げずに正しい状態を見られます。
 
-環境変数は `gateway.platforms._shared.get_scoped_secret` を通して読んでください。`os.getenv` は使いません。`gateway.multiplex_profiles` のもとでは、プロセスの環境変数には既定（DEFAULT）のプロファイルの値が入っています。ほかのプロファイルの `.env` はそのプロファイルの秘密の範囲の中にしか無いので、そのまま読むと、違うプロファイルで、違う認証情報のまま、あなたのプラットフォームを有効にしてしまいます。`seed_extra_from_env` は、`(ENV_VAR, extra_key, conv)` の表から、その読み取り口を通して用意用の dict を組み立てます。
+環境変数は `gateway.platforms._shared.get_scoped_secret` を通して読んでください。`os.getenv` は使いません。`gateway.multiplex_profiles` のもとでは、プロセスの環境変数には既定（DEFAULT）のエージェントの値が入っています。ほかのエージェントの `.env` はそのエージェントの秘密の範囲の中にしか無いので、そのまま読むと、違うエージェントで、違う認証情報のまま、あなたのプラットフォームを有効にしてしまいます。`seed_extra_from_env` は、`(ENV_VAR, extra_key, conv)` の表から、その読み取り口を通して用意用の dict を組み立てます。
 
 ```python
 from gateway.platforms._shared import get_scoped_secret, seed_extra_from_env
@@ -961,7 +987,7 @@ if self._dedup.is_duplicate(msg_id):  # in the inbound handler
 
 ### トークンの取り合いを防ぐ錠 {#token-locks}
 
-そのアダプターが、ひとつしかない資格情報で接続を張り続けるなら、2 つのプロファイルが同じ資格情報を使ってしまわないよう、範囲を区切った錠を足します。
+そのアダプターが、ひとつしかない資格情報で接続を張り続けるなら、2 つのエージェントが同じ資格情報を使ってしまわないよう、範囲を区切った錠を足します。
 
 ```python
 from gateway.status import acquire_scoped_lock, release_scoped_lock

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルの設定"
 description: ""
 upstream_path: user-guide/configuring-models.md
-upstream_blob: ace0a250cc1f17ed7e73fd7ac338a546548ad5c9
+upstream_blob: d8de8e1f6828e56d0cb284794cd1958cd72aae70
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
 ---
@@ -55,7 +55,7 @@ Main model の行で **Change** をクリックします。
 
 ### サブスクリプションでの速度と、拡張コンテキスト {#subscription-speed-and-extended-context}
 
-速度は推論の深さ（reasoning effort）とは別の設定です。対応しているサブスクリプションのモデルでは、**Fast** を選ぶと Priority を、**Ultrafast** を選ぶと Ultrafast 枠を要求します。片方を選ぶともう片方は解除されます。選んだ速度はモデルごとに記憶され、新しいチャットにも引き継がれます。プロファイルの既定値は **Settings → Model → Main model → Speed**（`agent.service_tier`: `normal`、`fast`、`ultrafast` のいずれか）にあり、Ultrafast はそれを提供するモデルにだけ表示されます。サブスクリプションの場合は、アカウントの Codex カタログがそのモデルに Ultrafast を載せているときだけ表示されます。古い設定が残っている場合は **Use standard speed** で解除できます。リクエストが受け付けられても、要求した枠で OpenAI が処理したとは限りません。
+速度は推論の深さ（reasoning effort）とは別の設定です。対応しているサブスクリプションのモデルでは、**Fast** を選ぶと Priority を、**Ultrafast** を選ぶと Ultrafast 枠を要求します。片方を選ぶともう片方は解除されます。選んだ速度はモデルごとに記憶され、新しいチャットにも引き継がれます。エージェントの既定値は **Settings → Model → Main model → Speed**（`agent.service_tier`: `normal`、`fast`、`ultrafast` のいずれか）にあり、Ultrafast はそれを提供するモデルにだけ表示されます。サブスクリプションの場合は、アカウントの Codex カタログがそのモデルに Ultrafast を載せているときだけ表示されます。古い設定が残っている場合は **Use standard speed** で解除できます。リクエストが受け付けられても、要求した枠で OpenAI が処理したとは限りません。
 
 Hermes は、アカウントの Codex カタログでより大きな最大ウィンドウが公開されているモデル（`max_context_window` が `context_window` より大きいもの）すべてに、`-900k` の選択肢（たとえば **GPT-6.2 Sol-900k**）を作ります。そのため、新しいモデルにも Hermes を更新しなくてもこの選択肢が付きます。カタログを読み取れない場合は、既知のモデルの一覧（GPT-6.2 Sol と Astra、GPT-6.1 Sol と Terra、GPT-6 と GPT-5.6 の各ティア）に切り替えます。CLI、TUI、メッセージングの `/model` のモデル選択では、これが独立した 1 行として並びます。デスクトップアプリではモデルは 1 つだけ表示され、その **Options** の中に、Thinking、Fast、Daybreak と並んで **900K context** のスイッチが出ます（ラベルには 872K のように、アカウントで実際に使える量が表示されます）。サブエージェントの経路を編集する画面では、**Context: Standard / Extended** として選べます。`-900k` という接尾辞は手元でコンテキストの大きさを選ぶためのもので、OpenAI に送るモデル ID からは取り除かれます。Hermes は使えるコンテキストの上限をアカウントのカタログにある最大値までに抑えます。Codex が自分の予約分を差し引いた結果、実際に使えるコンテキストをもっと小さく報告することもあります。新しいモデルが出てこない場合は **Refresh models** を使ってください。モデルの取得に失敗したときは、互換性のための短期間だけ有効な手がかりを使い、それを取得に成功したアカウントのカタログとしてキャッシュすることはありません。
 
@@ -105,15 +105,15 @@ hermes config set security.allow_data_training_tiers_noninteractive true
 | 仕事 | 上書きしたくなる場面 |
 |---|---|
 | **Title Gen** | セッション名を付ける速さや費用のほうが、メインモデルとそろえることより大事なとき。実績のある軽量モデルを固定するか、`auxiliary.title_generation.prefer_fast_model: true` にして、プロバイダの高速な料金帯を Hermes に選ばせます。 |
-| **Vision** | メインモデルが画像に対応していないとき。`google/gemini-2.5-flash` や `gpt-4o-mini` を指定します。 |
+| **Vision** | メインモデルが画像に対応していないとき。`google/gemini-3.5-flash-lite` や `gpt-4o-mini` を指定します。 |
 | **Compression** | コンテキストをまとめるだけのために Opus や M2.7 で推論トークンを燃やしているとき。速いチャットモデルなら 50 分の 1 の費用で同じ仕事をこなします。 |
 | **Approval** | `approval_mode: smart` のとき。速くて安いモデル（haiku、flash、gpt-5-mini）が、危険の少ないコマンドを自動承認してよいか判断します。ここに高価なモデルを置くのは無駄です。 |
 | **Review** | `/review` でレビューを担当するサブエージェントです。`auto` ではメインモデルを使います。レビューには別の（多くはより強力な）モデルを固定するのも手です。詳しくは[レビュー用のモデル](/hermes/docs/user-guide/features/delegation/#review-model)をご覧ください。 |
 | **MCP** | MCP のツールの振り分けです。たいてい `auto` のままで十分です。 |
 | **Voice Chat** | 音声チャットで声に出して返す返答です。メインモデルより速いモデルを指定します。音声でのやり取りでは既定で推論が切られており、GPT-Live の音声チャットはこの枠を使いません。詳しくは[音声チャットのモデル](/hermes/docs/user-guide/features/voice-mode/#voice-chat-model)をご覧ください。 |
 | **Triage Specifier** | Kanban の仕分け役（`hermes kanban specify`）を担当します。ざっくり 1 行で書かれた話を、具体的な仕様に膨らませます。安くて有能なモデルが向いています。 |
-| **Kanban Decomposer** | Kanban のタスク分解を担当します。仕分けされたタスクを、専門プロファイル向けの子タスクの網に分けます。 |
-| **Profile Describer** | プロファイルの説明文の生成（`hermes profile describe --auto` やダッシュボードの自動生成ボタン）を担当します。短く安く済む呼び出しです。 |
+| **Kanban Decomposer** | Kanban のタスク分解を担当します。仕分けされたタスクを、専門エージェント向けの子タスクの網に分けます。 |
+| **Profile Describer** | エージェントの説明文の生成（`hermes profile describe --auto` やダッシュボードの自動生成ボタン）を担当します。短く安く済む呼び出しです。 |
 | **Curator** | スキルの使われ方を見直す curator の処理を担当します。推論モデルだと数分かかることがあるので、安めの補助モデルにする価値がしばしばあります。 |
 
 ダッシュボードに出てこない仕事も含め、`config.yaml` で指定できる補助モデルのほかの設定については、[補助モデル](/hermes/docs/user-guide/configuration/#auxiliary-models)をご覧ください。
@@ -158,7 +158,7 @@ model:
 auxiliary:
   vision:
     provider: openrouter
-    model: google/gemini-2.5-flash
+    model: google/gemini-3.5-flash-lite
     base_url: ''
     api_key: ''
     timeout: 120
@@ -443,12 +443,12 @@ curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TO
 
 # Override a single auxiliary task
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"vision","provider":"openrouter","model":"google/gemini-2.5-flash"}' \
+  -d '{"scope":"auxiliary","task":"vision","provider":"openrouter","model":"google/gemini-3.5-flash-lite"}' \
   http://localhost:PORT/api/model/set
 
 # Assign one model to every auxiliary task
 curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TOKEN" \
-  -d '{"scope":"auxiliary","task":"","provider":"openrouter","model":"google/gemini-2.5-flash"}' \
+  -d '{"scope":"auxiliary","task":"","provider":"openrouter","model":"google/gemini-3.5-flash-lite"}' \
   http://localhost:PORT/api/model/set
 
 # Reset all auxiliary tasks to auto

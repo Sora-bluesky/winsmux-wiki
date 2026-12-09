@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "パスワードとログイン"
 description: "エージェントがパスワードを一度も見ることなく、サイトへのサインインや支払い、住所の入力を代わりに行います。"
 upstream_path: user-guide/features/credential-vault.md
-upstream_blob: 24847cce9e6694ceff3bff22f0f2e99f1074b5b7
+upstream_blob: 0f866776b3553fd55e5ebcab93949e4adbda1bb5
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-vault
 ---
@@ -70,7 +70,7 @@ sources:
 - **デスクトップ → 設定 → パスワードとログイン**: 保存したものすべてと、検出されたパスワードマネージャー（ロック解除 / ロック）、追加、削除があります。
 - **CLI**: `hermes vault list`、`hermes vault add`、`hermes vault rm <handle>`、`hermes vault sources`、`hermes vault key`。
 
-アイテムは `~/.hermes/vault/` の下に暗号化して保存され、プロファイルごとに分かれます。ラベル、サイトのオリジン、ログイン ID は見えるメタデータです。パスワードとカードの値は、ページへ入力されるとき以外に vault の外へ出ることはありません。
+アイテムは `~/.hermes/vault/` の下に暗号化して保存され、エージェントごとに分かれます。ラベル、サイトのオリジン、ログイン ID は見えるメタデータです。パスワードとカードの値は、ページへ入力されるとき以外に vault の外へ出ることはありません。
 
 ## vault の鍵の置き場所 {#where-the-vault-key-is-kept}
 
@@ -89,11 +89,11 @@ vault:
   key_storage: file        # default; or: keychain
 ```
 
-`keychain` にしていてもキーチェーンに届かない環境（ヘッドレスの Linux サーバーや、デスクトップのキーリングがない SSH セッション）では、新しい vault の鍵はこれまでどおり `vault.key` に置かれ、ログに警告が出ます。キーチェーンのエントリーはプロファイルごとに別々で、その名前は `~/.hermes/vault/vault.keyref` に記録されます（このファイルに秘密は入っていません）。`hermes profile create --clone-all` で作ったプロファイルは、作成の途中で自分専用のエントリーを受け取ります。そのため、あとで元のプロファイルが鍵をファイルへ戻しても、コピー側が鍵を失うことはありません。その時点でキーチェーンに届かなければ、元のエントリーを共有する代わりに、メッセージを出してコピーを断ります。名前を変えたプロファイルは、初めて vault を開いたときに自分専用のエントリーへ切り替わり、元のエントリーを削除することはありません。
+`keychain` にしていてもキーチェーンに届かない環境（ヘッドレスの Linux サーバーや、デスクトップのキーリングがない SSH セッション）では、新しい vault の鍵はこれまでどおり `vault.key` に置かれ、ログに警告が出ます。キーチェーンのエントリーはエージェントごとに別々で、その名前は `~/.hermes/vault/vault.keyref` に記録されます（このファイルに秘密は入っていません）。`hermes profile create --clone-all` で作ったエージェントは、作成の途中で自分専用のエントリーを受け取ります。そのため、あとで元のエージェントが鍵をファイルへ戻しても、コピー側が鍵を失うことはありません。その時点でキーチェーンに届かなければ、元のエントリーを共有する代わりに、メッセージを出してコピーを断ります。名前を変えたエージェントは、初めて vault を開いたときに自分専用のエントリーへ切り替わり、元のエントリーを削除することはありません。
 
 キーチェーンに置いたときに変わること:
 
-- **バックアップやコピーには、鍵のない vault しか入りません。** `hermes backup`、同期やコピーをした `~/.hermes`、ディスクイメージには、vault を開くのに必要なものがすべてそろってはいません。プロファイルを別の端末へ移す前に、`hermes vault key migrate --to file` を実行してください。
+- **バックアップやコピーには、鍵のない vault しか入りません。** `hermes backup`、同期やコピーをした `~/.hermes`、ディスクイメージには、vault を開くのに必要なものがすべてそろってはいません。エージェントを別の端末へ移す前に、`hermes vault key migrate --to file` を実行してください。
 - **キーチェーンが確認を求めることがあります。** macOS では、Hermes がそのエントリーを使ってよいか尋ねられることがあります（たとえば、アップデートで Hermes の Python が入れ替わったあと）。ロックされた Linux のキーリングは、ロック解除を求めてきます。ログアウト中に動く cron ジョブは鍵を読めないため、ローカルのログインは分かりやすいエラーで失敗します。
 - **エントリーを失うと、アイテムも失われます。** キーチェーンのエントリーが削除されると vault は開けなくなり、Hermes はその上に新しい鍵を作らずに、開けないことを伝えます。キーチェーンのバックアップからエントリーを戻すか、最初からやり直すなら `vault.json.enc` を削除してください。
 

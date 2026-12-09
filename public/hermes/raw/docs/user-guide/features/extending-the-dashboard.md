@@ -1,14 +1,21 @@
 ---
 license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "ダッシュボードを広げる"
-description: "Hermes の Web ダッシュボード向けにテーマとプラグインを作ります — 配色、書体、レイアウト、独自のタブ、外枠のスロット、ページごとのスロット、そして裏側の API ルート"
+description: "非推奨 — 旧来の Hermes Web ダッシュボード向けにテーマとプラグインを作ります。新しい拡張はデスクトップのプラグイン SDK に向けて作ってください"
 upstream_path: user-guide/features/extending-the-dashboard.md
-upstream_blob: e644e396a79647051182ea05cf29faac328cbdb3
+upstream_blob: 2453b29f9aa68aa42db697c96c2c8e8a01b649f0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/extending-the-dashboard
 ---
 
 # ダッシュボードを広げる {#extending-the-dashboard}
+
+:::warning 非推奨 — 削除予定
+単独で動く Web ダッシュボード（`hermes dashboard`）と、その UI やテーマを拡張する仕組み（`window.__HERMES_PLUGIN_SDK__`）は
+**非推奨となり、取り除かれる予定です**。新しく UI を拡張する場合は — Hermes Desktop とゲートウェイの
+[Webapp](/hermes/docs/user-guide/desktop/#use-the-desktop-workspace-from-a-browser) の両方で動きます — 代わりに
+[デスクトップのプラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) を使って作ってください。
+:::
 
 Hermes の Web ダッシュボード（`hermes dashboard`）は、コードを分岐させなくても見た目を変えたり機能を足したりできるように作られています。開かれている層は3つです。
 
@@ -761,7 +768,7 @@ async def do_action(body: dict):
 I/O を使うか、止まる処理を `await asyncio.to_thread(...)` でループの外へ逃がしてください（ふつうの `def` のハンドラーも
 ワーカースレッドで動きます）。`plugins.isolation: host` にすると、ハンドラーは別のプロセスで動きます
 （[プラグインホスト](/hermes/docs/user-guide/features/plugins/#running-plugins-out-of-process-pluginsisolation)）。そこで遅いハンドラーが待たせるのは
-そのプロファイルのホスト側プラグインへの要求だけで、60 秒たっても応答がないものには HTTP 504 が返ります。
+そのエージェントのホスト側プラグインへの要求だけで、60 秒たっても応答がないものには HTTP 504 が返ります。
 
 #### Hermes の内側に触れる {#accessing-hermes-internals}
 
@@ -829,11 +836,11 @@ Tailwind のクラスや `style=` の直書きでは足りない見た目が必�
 ダッシュボードの `name` は、そのプラグイン自身の名前でなければなりません。Hermes に同梱されているプラグイン（`telegram`、`openai`、`kanban` などのプラットフォーム・プロバイダー・バックエンドのプラグインを含む）や、ほかのインストール済みプラグインの名前は、別のプラグインのダッシュボード名としては登録されず、その名前をどのプラグインが持っているかがログに出ます。更新のあとでプラグインのタブが消えた場合は、`dashboard/manifest.json` の `name` を変え、ディレクトリ名で有効にしてください: `hermes plugins enable <directory name>`。
 :::
 
-ひとつのゲートウェイで複数のプロファイルを扱っているとき、ゲートウェイを起動したときとは別のプロファイルへの要求では、
-まずそのプロファイル自身の `plugins/<name>/dashboard/` を見て、次にルートの `~/.hermes/plugins/<name>/dashboard/` を見ます
-（単独で `hermes --profile <name> dashboard` を動かしていたときと同じです。同じ名前でぶつかったら、そのプロファイル自身のものが勝ちます）。
-そのあとに同梱のものを見ます。どれを使うかは、そのプロファイルの `plugins.enabled` / `plugins.disabled` で決まります。そのプラグインの
-API は、ルートのプラグインのものも含め、そのプロファイルの[プラグインホスト](/hermes/docs/user-guide/features/plugins/#running-plugins-out-of-process-pluginsisolation)で動き、
+ひとつのゲートウェイで複数のエージェントを扱っているとき、ゲートウェイを起動したときとは別のエージェントへの要求では、
+まずそのエージェント自身の `plugins/<name>/dashboard/` を見て、次にルートの `~/.hermes/plugins/<name>/dashboard/` を見ます
+（単独で `hermes --profile <name> dashboard` を動かしていたときと同じです。同じ名前でぶつかったら、そのエージェント自身のものが勝ちます）。
+そのあとに同梱のものを見ます。どれを使うかは、そのエージェントの `plugins.enabled` / `plugins.disabled` で決まります。そのプラグインの
+API は、ルートのプラグインのものも含め、そのエージェントの[プラグインホスト](/hermes/docs/user-guide/features/plugins/#running-plugins-out-of-process-pluginsisolation)で動き、
 ゲートウェイの中で動くことはありません。
 
 見つけた結果は、ダッシュボードの処理ごとに覚えておかれます。新しいプラグインを足したら、次のどちらかをしてください。

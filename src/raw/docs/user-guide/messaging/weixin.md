@@ -2,7 +2,7 @@
 title: "Weixin（WeChat）"
 description: "Weixin（個人向け WeChat）は Hermes 本体から公式の weixin プラグインに移り、標準でインストールされます"
 upstream_path: user-guide/messaging/weixin.md
-upstream_blob: f2389fab2fbb76152019b89a765eb1305082f2e9
+upstream_blob: ff73fb511661814c4c2a4c2536154701cb994c49
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/weixin
 ---
@@ -21,7 +21,7 @@ Weixin のゲートウェイプラットフォームは、もう Hermes 本体�
 hermes plugins install weixin
 ```
 
-プラグインはプロファイルごとにインストールされます。別のプロファイルに入れるには `hermes -p <profile> plugins install weixin` を実行してください。インストール後にゲートウェイを再起動すると、Weixin が使えるようになります。
+プラグインはエージェントごとにインストールされます。別のエージェントに入れるには `hermes -p <profile> plugins install weixin` を実行してください。インストール後にゲートウェイを再起動すると、Weixin が使えるようになります。
 
 ## セットアップ {#setup}
 
@@ -30,5 +30,5 @@ hermes plugins install weixin
 名前もすべてこれまでどおりです。`WEIXIN_*` 環境変数（`WEIXIN_ACCOUNT_ID`、`WEIXIN_TOKEN`、`WEIXIN_BASE_URL`、`WEIXIN_DM_POLICY`、`WEIXIN_HOME_CHANNEL` など）、`config.yaml` 内の `platforms.weixin` ブロック、Hermes ホームの `weixin/accounts/` に保存されたアカウント、そして `hermes-weixin` ツールセットは、どれも変更ありません。
 
 :::info Weixin が同梱されていたリリースからアップグレードする場合
-特に作業は必要ありません。`hermes update` を実行するか、各プロファイルを初めて起動したときに、カタログからプラグインが自動でインストールされます。既存の認証情報、アクセスポリシー、ホームチャンネルはそのまま使えます。
+特に作業は必要ありません。`hermes update` を実行するか、各エージェントを初めて起動したときに、カタログからプラグインが自動でインストールされます。既存の認証情報、アクセスポリシー、ホームチャンネルはそのまま使えます。
 :::

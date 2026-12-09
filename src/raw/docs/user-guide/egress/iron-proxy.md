@@ -2,7 +2,7 @@
 title: "外向き通信に資格情報を差し込むプロキシ（iron-proxy）"
 description: ""
 upstream_path: user-guide/egress/iron-proxy.md
-upstream_blob: 2a7c2d9c4e1906786b3ff8a387a7f44560ec040a
+upstream_blob: 6a1f65887db1937ad10db5a927e3d4c34effa780
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy
 ---
@@ -292,7 +292,7 @@ PM の遅延インストールの方針に従います。明示的にインス�
 項目を確認して修復しますが、正しいファイルを強制的にダウンロードし直すことはしません。ハッシュと署名の確認については
 [PM のセキュリティツール](/hermes/docs/reference/package-management/#optional-security-tools)を参照してください。
 
-デーモンの設定・認証情報・ログは、これまでどおりプロファイルごとに
+デーモンの設定・認証情報・ログは、これまでどおりエージェントごとに
 `$HERMES_HOME/proxy/`（既定では `~/.hermes/proxy/`）の中にあります。
 
 | パス | モード | 用途 |

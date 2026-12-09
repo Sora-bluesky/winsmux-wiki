@@ -2,7 +2,7 @@
 title: "プラグインカタログへの登録申請"
 description: "Hermes プラグインカタログの登録ガイドライン全文です。申請前に確かめること、すべての掲載項目が従うルール、レビュアーが見る点をまとめています"
 upstream_path: developer-guide/plugins/catalog-submission.md
-upstream_blob: b6c12410170f4f8a13bee2c19d5dce8c56d33cbb
+upstream_blob: 5aade085c0e755f5383f4251ea6d16024412f6d5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission
 ---
@@ -65,7 +65,7 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    お断りします。ルール3とルール9に関わる問題は、バグ修正の依頼ではなくお断りになります。
    掲載するには、プラグインの設計そのものを変える必要があるからです。
 
-`/marketplace/<name>` にできるプラグインの[マーケットプレイス](https://hermes-agent.nousresearch.com/marketplace)のページは、
+`/marketplace/<name>` にできるプラグインの[マーケットプレイス](https://hermesagent.com/marketplace)のページは、
 同じファイルから作られます。既定では固定したコミットの README がそこに表示され、
 `screenshots:` がギャラリーを埋めます。別に管理する掲載情報はありません。
 
@@ -167,8 +167,8 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
 11. **認証情報は Hermes を通して受け取り、ファイルからは決して読みません。** プラグインが
    秘密情報を受け取るのは、Hermes が用意した経路からだけです。宣言した `requires_env` と
    `config_schema` の秘密情報は `agent.secret_scope.get_secret(NAME)` で読みます。
-   この関数は有効なプロファイルに従います（`os.environ` を直接読むと、複数のプロファイルを
-   同時に動かしているときに、別のプロファイルのキーを拾うことがあります）。サブスクリプションの
+   この関数は有効なエージェントに従います（`os.environ` を直接読むと、複数のエージェントを
+   同時に動かしているときに、別のエージェントのキーを拾うことがあります）。サブスクリプションの
    サインイン（現時点では Codex / ChatGPT）は、`requires_auth` を付けた
    `credentialed_provider_request` を通してだけ使います。こうすると Hermes がトークンを付けて送るので、
    プラグインがトークンを手元に持つことはありません。サードパーティの API 用の

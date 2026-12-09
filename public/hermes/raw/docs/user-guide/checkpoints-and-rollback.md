@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "チェックポイントと /rollback"
 description: "シャドウの git リポジトリと自動スナップショットで、破壊的な操作からファイルを守るしくみです"
 upstream_path: user-guide/checkpoints-and-rollback.md
-upstream_blob: c3c3382dcbc54455623dd75138c261ad95b3776a
+upstream_blob: 7e382eedbe6e125090db4042de649ab9c31d4fb2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/checkpoints-and-rollback
 ---
@@ -323,7 +323,7 @@ hermes checkpoints clear-legacy
 
 ## ベストプラクティス {#best-practices}
 
-- **必要なときだけチェックポイントを有効にする** — `hermes chat --checkpoints`、またはプロファイルごとに `enabled: true` にします。
+- **必要なときだけチェックポイントを有効にする** — `hermes chat --checkpoints`、またはエージェントごとに `enabled: true` にします。
 - **戻す前に `/rollback diff` を使う** — 何が変わるかを先に見て、正しいチェックポイントを選びます。
 - **エージェントによる変更だけを取り消したいときは `git reset` ではなく `/rollback` を使う**。
 - **チェックポイントをよく使うなら、ときどき `hermes checkpoints status` を見る** — どのプロジェクトが動いていて、保管場所にどれだけ容量を使っているかが分かります。

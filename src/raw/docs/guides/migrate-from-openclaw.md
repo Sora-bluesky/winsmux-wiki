@@ -2,14 +2,14 @@
 title: "OpenClaw から移ってくる"
 description: "OpenClaw / Clawdbot の環境を Hermes Agent へ移すための案内です。何が移るのか、設定がどう対応するのか、移したあとに何を確かめるのかをまとめます。"
 upstream_path: guides/migrate-from-openclaw.md
-upstream_blob: 3dd52799ff3159d91c861703b05ea9c73a26cf56
+upstream_blob: 14347f382ac125eb992334d809372f4aad618818
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/migrate-from-openclaw
 ---
 
 # OpenClaw から移ってくる {#migrate-from-openclaw}
 
-`hermes import-agent openclaw` は、OpenClaw（あるいは古い Clawdbot / Moldbot）の環境を Hermes に取り込みます。この案内では、何が移るのか、設定のキーがどう対応するのか、移したあとに何を確かめるのかを、ひとつずつ見ていきます。まずどちらを使うか決めたい場合は、[Hermes Agent と OpenClaw の比較](https://hermes-agent.nousresearch.com/compare/openclaw)をご覧ください。ライセンス、使えるモデル、動かす場所の違いを、出典付きで比べています。
+`hermes import-agent openclaw` は、OpenClaw（あるいは古い Clawdbot / Moldbot）の環境を Hermes に取り込みます。この案内では、何が移るのか、設定のキーがどう対応するのか、移したあとに何を確かめるのかを、ひとつずつ見ていきます。まずどちらを使うか決めたい場合は、[Hermes Agent と OpenClaw の比較](https://hermesagent.com/compare/openclaw)をご覧ください。ライセンス、使えるモデル、動かす場所の違いを、出典付きで比べています。
 
 このコマンドは、[プラグインカタログ](/hermes/docs/user-guide/features/plugins/)にある公式の **`agent-importers` プラグイン**が提供します。このプラグインは Claude Code、Codex CLI、Cursor の環境も取り込めます（[ほかのエージェントからの取り込み](/hermes/docs/user-guide/import-from-other-agents/)）。以前の書き方の `hermes claw migrate` も、プラグインを入れたあとならそのまま使え、同じ取り込みを実行します。
 
@@ -185,7 +185,7 @@ TTS の設定は、OpenClaw の**2 か所**から、この優先順で読み取�
 | スキルの登録先 | `archive/skills-registry-config.json` | `hermes skills config` を使います |
 | 見た目 / 名乗り | `archive/ui-identity-config.json` | `/skin` のコマンドを使います |
 | ログ | `archive/logging-diagnostics-config.json` | `config.yaml` のログの節で設定します |
-| 複数エージェントの一覧 | `archive/agents-list.json` | Hermes のプロファイルを使います |
+| 複数エージェントの一覧 | `archive/agents-list.json` | Hermes のエージェントを使います |
 | チャンネルの結びつけ | `archive/bindings.json` | プラットフォームごとに自分で設定します |
 | 込み入ったチャンネル設定 | `archive/channels-deep-config.json` | プラットフォームの設定を自分で行います |
 

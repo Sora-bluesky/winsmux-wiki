@@ -5,7 +5,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
   - https://hermes-agent.nousresearch.com/docs/user-guide/desktop
   - https://github.com/NousResearch/hermes-agent/issues
-hermes_version: "0.23.6"
+hermes_version: "1.0.0"
 confidence: medium
 raw: /hermes/raw/japanese.md
 ---

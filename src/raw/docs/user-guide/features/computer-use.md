@@ -2,7 +2,7 @@
 title: "コンピュータ操作"
 description: ""
 upstream_path: user-guide/features/computer-use.md
-upstream_blob: eadd92f0a82695c078447519654fda2e3454ebb4
+upstream_blob: fc578d97cd1ebec2f929713677ec58079f0c42c1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use
 ---
@@ -45,7 +45,7 @@ Spaces が勝手に切り替わることもありません。同じ機械の上�
 
 ## どの端末を操作するか {#which-machine-it-drives}
 
-`computer_use` が操作するのは、ボットの画面がある端末です。Hermes Desktop を動かしている
+`computer_use` が操作するのは、エージェントの画面がある端末です。Hermes Desktop を動かしている
 端末ではありません。ゲートウェイの設定が `terminal.backend:
 local` なら、それはゲートウェイのホストです。サンドボックスのターミナル（`docker`、`ssh`、
 または `singularity` のように `supports_streams` を宣言したプラグインのバックエンド）を使う場合、ドライバーは**サンドボックスの中で**、サンドボックス自身の
@@ -53,7 +53,7 @@ local` なら、それはゲートウェイのホストです。サンドボッ�
 サンドボックスのイメージには `cua-driver` が入っている必要があります（`nousresearch/hermes-sandbox:desktop` には入っています）。Modal、
 Daytona、Vercel のサンドボックスはまだディスプレイを持てないので、これらのバックエンドでは、
 `bot_desktop.placement: gateway` でホストの操作を明示的に選ばない限り、`computer_use` は
-実行を断ります。詳しくは [ボットの画面 → 画面が動く場所](/hermes/docs/user-guide/features/bot-screen/#where-the-screen-runs) を見てください。
+実行を断ります。詳しくは [エージェントの画面 → 画面が動く場所](/hermes/docs/user-guide/features/bot-screen/#where-the-screen-runs) を見てください。
 
 ## 有効にする {#enabling}
 
@@ -464,8 +464,8 @@ Hermes は何重にも歯止めをかけています。
     手順は [windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh)
     にあります。
   - **Linux** には届くディスプレイサーバーが要ります。画面の無いサーバーでは、
-    [Bot Screen](/hermes/docs/user-guide/features/bot-screen/) がそれを用意します。TigerVNC 越しに動く
-    プロファイルごとの Xfce デスクトップで、Hermes Desktop に映像が届き、ログインや 2FA の
+    [Agent Screen](/hermes/docs/user-guide/features/bot-screen/) がそれを用意します。TigerVNC 越しに動く
+    エージェントごとの Xfce デスクトップで、Hermes Desktop に映像が届き、ログインや 2FA の
     ときはあなたが操作を代われます。Desktop の Screen ペインか `hermes computer-use screen start` で
     起動します。最初に使ったとき（最初の `computer_use` の呼び出しや、画面ありのブラウザーの利用）に
     自動で起動するのは、`bot_desktop.auto_start: true` を設定したときだけです（既定はオフ）。

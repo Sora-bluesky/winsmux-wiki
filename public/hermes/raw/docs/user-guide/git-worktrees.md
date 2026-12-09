@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Git ワークツリー"
 description: "git のワークツリーと独立したチェックアウトを使って、同じリポジトリで複数の Hermes エージェントを安全に動かします"
 upstream_path: user-guide/git-worktrees.md
-upstream_blob: 6b108b56ea0d6717c24f36973866bb19ed386809
+upstream_blob: 969cbb7927d420db185ea5d1350f68153b6b5fb9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees
 ---
@@ -202,7 +202,7 @@ hermes -w -z "Fix issue #123"
 ## 古いワークツリーの掃除と復元 {#stale-worktree-sweep-and-restore}
 
 Hermes がワークツリーを作ったリポジトリ（`hermes -w`、`/worktree new`、サブエージェントの
-ワークツリー分離、デスクトップアプリの git ペイン）は、使用中のプロファイルの
+ワークツリー分離、デスクトップアプリの git ペイン）は、使用中のエージェントの
 `<HERMES_HOME>/worktree_repos.json` に記録されます。`hermes -w` の起動時と、cron のタイマーから
 6時間ごとに、Hermes はそれぞれのリポジトリの `.worktrees/` を掃除します。
 

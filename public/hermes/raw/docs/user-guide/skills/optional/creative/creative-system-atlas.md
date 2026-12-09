@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "System Atlas — 見て回れるアイソメトリックの構成アトラスを HTML で作る"
 description: "見て回れるアイソメトリックの構成アトラスを HTML で作る"
 upstream_path: user-guide/skills/optional/creative/creative-system-atlas.md
-upstream_blob: 1108d7a4f5e608b0822ef6f33d701c85211fb209
+upstream_blob: b250c60ab665948cc0d2f62c6d94610eaac7df9d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-system-atlas
 ---
@@ -45,7 +45,7 @@ sources:
 ## 事前に必要なもの {#prerequisites}
 
 - Node.js（最近のバージョンなら何でもかまいません。ビルドは `node:fs`, `node:path`, `node:url` しか使わないので、npm install は要りません）。
-- 確認用の静的サーバー（`npx serve` か `python3 -m http.server`）。
+- 確認用の静的サーバー。ループバック（自分の端末からだけ接続できるアドレス）で待ち受けるように起動します（`npx serve -l tcp://127.0.0.1:3000` か `python3 -m http.server --bind 127.0.0.1`）。
 
 ## 実行のしかた {#how-to-run}
 
@@ -86,7 +86,7 @@ node <atlas home>/atlas/build.mjs   # writes ../SYSTEM.md and ../atlas.html
 
 ## 公開 {#publishing}
 
-`atlas.html` は自己完結した 1 ファイルです。ビルド手順は要らず、Google Fonts のスタイルシート以外に外部の素材もありません。フォルダを好きな静的サーバー（`npx serve`, `python3 -m http.server`）で配信して URL を渡すか、コミットしたファイルをリポジトリのページホスティングに配信させます。URL は 1 つにし、データを変えるたびに公開し直します。2 つ目のコピーは作りません。公開 URL を固定しておくなら、`META.artifactUrl` に書いておくと `SYSTEM.md` からリンクされます。
+`atlas.html` は、Google Fonts のスタイルシートを除けば自己完結しています。手元で確認するときは、フォルダをループバックで配信します（`npx serve -l tcp://127.0.0.1:3000` か `python3 -m http.server --bind 127.0.0.1`）。アトラスを共有するときは、リポジトリのページホスティングか、利用が認められている別のホスティングに公開し、その URL を渡します。データを変えるたびに同じ URL へ公開し直し、その URL を `META.artifactUrl` に書いておくと、`SYSTEM.md` から公開済みのアトラスにリンクされます。
 
 ## つまずきやすいところ {#pitfalls}
 

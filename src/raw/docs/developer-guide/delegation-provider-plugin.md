@@ -2,7 +2,7 @@
 title: "委任プロバイダーのプラグイン"
 description: ""
 upstream_path: developer-guide/delegation-provider-plugin.md
-upstream_blob: c45f66de3b7da896f4a7dedaf0b811441ee0c167
+upstream_blob: 6ad33fcacd041429fc6fb1ada8f495f9a76f5fd6
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin
 ---
@@ -10,8 +10,8 @@ sources:
 # 委任プロバイダーのプラグイン {#delegation-provider-plugins}
 
 委任プロバイダーは、**`delegate_task` の各タスクをどのような子の実行にするか**を決めます。つまり、サブエージェントが使うモデル、
-プロバイダー、エンドポイント、推論の強さ（reasoning effort）や、どの Hermes プロファイルとして動くかを決めます。
-また、`delegate_task` のスキーマにタスクごとのパラメーター（プロファイル名の列挙や、タイトル付きのモデルの選択肢の列挙など）を足して、
+プロバイダー、エンドポイント、推論の強さ（reasoning effort）や、どの Hermes エージェントとして動くかを決めます。
+また、`delegate_task` のスキーマにタスクごとのパラメーター（エージェント名の列挙や、タイトル付きのモデルの選択肢の列挙など）を足して、
 モデルがタスクごとに経路を選べるようにすることもできます。
 
 サブエージェントのライフサイクル全体は Hermes 本体が持ち続けます。起動、隔離、leaf/orchestrator の役割、深さの
@@ -86,7 +86,7 @@ hermes plugins enable delegation-tiers
 ## インターフェース {#the-interface}
 
 `DelegationProvider`（`agent/delegation_provider.py`）は、共通の `ProviderBase` を継承したクラスです。どの
-メソッドも `config` を受け取ります。これは、有効なプロファイルの `config.yaml` にある `delegation` セクションです。`dict(config)`
+メソッドも `config` を受け取ります。これは、有効なエージェントの `config.yaml` にある `delegation` セクションです。`dict(config)`
 が既定の経路で、`self.settings(config)` があなたのバックエンド専用のブロック、つまり
 `delegation.backends.<name>` です（未設定なら空）。独自の設定はここに置き、本体の
 `delegation` のキーと並べて置かないでください。
@@ -113,20 +113,20 @@ hermes plugins enable delegation-tiers
   関門で検査します（`ultrafast` の場合は、サインインしている Codex アカウントのカタログでも検査します）。経路が提供していない段階なら
   そのタスクを断ります。そうでなければその子にだけ適用し、子を組み立てたあとにもう一度適用するので、
   カスタムプロバイダーの `extra_body` で別の段階に戻されることはありません。
-- `profile`: Hermes プロファイルの名前です。子は**そのプロファイルとして**動きます。つまり、そのプロファイルの `config.yaml`、
+- `profile`: Hermes エージェントの名前です。子は**そのエージェントとして**動きます。つまり、そのエージェントの `config.yaml`、
   主モデルと資格情報（`model.default` の別名や名前付きのプロバイダーは、CLI の起動時とまったく同じように解決されます）、資格情報のプール、
   フォールバックの連鎖、推論の設定（`agent.reasoning_effort` と `agent.reasoning_overrides`）、スキル、`SOUL.md`、ターミナルのポリシーを使います。
-  本体は、子の組み立て、資格情報の貸し出し、会話の各ターンのまわりで、そのプロファイルのスコープ（HERMES_HOME の上書き、
+  本体は、子の組み立て、資格情報の貸し出し、会話の各ターンのまわりで、そのエージェントのスコープ（HERMES_HOME の上書き、
   秘密情報のスコープ、多重化の扱い、ターミナルのポリシー）を結び付けます。これは多重化されたゲートウェイが振り分けたターンに
-  かけるのと同じ結び付けなので、対象のプロファイルに無い秘密情報が、起動した側のプロファイルの環境から読まれることはありません。
-  子の会話記録は起動した側のプロファイルのセッションデータベースに残り（親の仕事だからです）、ツールセットも親のものを使います。
-  プロファイルの経路では、ほかの経路のキーは無視されます。
-- `label`: 経路を見分けるための短い文字列です（選択肢のタイトルやプロファイル名など）。
+  かけるのと同じ結び付けなので、対象のエージェントに無い秘密情報が、起動した側のエージェントの環境から読まれることはありません。
+  子の会話記録は起動した側のエージェントのセッションデータベースに残り（親の仕事だからです）、ツールセットも親のものを使います。
+  エージェントの経路では、ほかの経路のキーは無視されます。
+- `label`: 経路を見分けるための短い文字列です（選択肢のタイトルやエージェント名など）。
 
-知らないキーは捨てられます。プロファイルの経路では、`service_tier` と `reasoning_effort` も無視されます。
+知らないキーは捨てられます。エージェントの経路では、`service_tier` と `reasoning_effort` も無視されます。
 
-プロファイルでない経路のうち、自分の `fallback_providers` を持たないものには `delegation.fallback_providers` が使われます。ある経路で
-フォールバックを無効にするには `"fallback_providers": []` を返してください。プロファイルの経路は、そのプロファイルの連鎖を使い続けます。
+エージェントでない経路のうち、自分の `fallback_providers` を持たないものには `delegation.fallback_providers` が使われます。ある経路で
+フォールバックを無効にするには `"fallback_providers": []` を返してください。エージェントの経路は、そのエージェントの連鎖を使い続けます。
 
 ### 断るのはタスク単位 {#refusals-are-per-task}
 
@@ -159,7 +159,7 @@ Hermes のプロセスに作用します。本体のコードは `agent.delegati
 | 呼び出し | 動き |
 |---|---|
 | `list_backends() -> list[BackendInfo]` | 先頭に `default`、続いて登録されたすべてのバックエンドを返します。それぞれ `name`、`label`、`description`、`available`、`reason`（利用できないときの直し方）を持ちます。 |
-| `set_global_backend(name, *, session_key="", apply_now=False)` | 有効なプロファイルの `config.yaml` に `delegation.backend` を書き込みます。`apply_now=True` を付けると、`session_key` が指すセッションのツール一覧も、そのセッションの次のターンで作り直します。パッケージマネージャーで管理されたインストールでは `PermissionError` を、動かせないバックエンド（または `session_key` なしの `apply_now`）では理由を添えて `ValueError` を送出します。そのときは何も書き込みません。 |
+| `set_global_backend(name, *, session_key="", apply_now=False)` | 有効なエージェントの `config.yaml` に `delegation.backend` を書き込みます。`apply_now=True` を付けると、`session_key` が指すセッションのツール一覧も、そのセッションの次のターンで作り直します。パッケージマネージャーで管理されたインストールでは `PermissionError` を、動かせないバックエンド（または `session_key` なしの `apply_now`）では理由を添えて `ValueError` を送出します。そのときは何も書き込みません。 |
 
 モデルの経路を編集するプラグインのコマンドは、対話型のモデル選択画面を自分の見出しで使い回せます。
 `hermes_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")`

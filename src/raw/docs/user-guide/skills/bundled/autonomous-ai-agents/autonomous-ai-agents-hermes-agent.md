@@ -2,7 +2,7 @@
 title: "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 description: "Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md
-upstream_blob: 04ed1d3a6451720bfaad31f379053dd009ee4bb3
+upstream_blob: e2ae13fbf6eed28d5ef2f8a3d74a570af4b92636
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent
 ---
@@ -46,7 +46,7 @@ Hermes ならではの点は次のとおりです。
 
 **この skill は入口です。** 本文が扱うのは、Hermes とは何か、使い始め方、子プロセスの起動と取りまとめ、そして絶対に破ってはいけない決まりごとです。それ以外は参照ファイルにあります。**答える前に、下の表から該当する参照ファイルを読み込んでください。** 細かい質問に本文だけで答えてはいけません。
 
-**ドキュメント:** https://hermes-agent.nousresearch.com/docs/
+**ドキュメント:** https://hermesagent.com/docs/
 
 ## 扱う範囲と裏取り {#scope-verification}
 
@@ -54,7 +54,7 @@ Hermes ならではの点は次のとおりです。
 
 裏を取るのに向いている先を、手軽な順に挙げます。
 
-- **出荷済みの機能を 1 行ずつ並べたもの: https://hermes-agent.nousresearch.com/docs/llms.txt。** 「Hermes で X はできるか」「X はどうやるのか」という問いは、まずここから始めてください。ドキュメント全体の索引になっていて、答えが載っているページへのリンクが付いています。ビルドのたびにドキュメントの木から生成されるので、製品の実態から遅れることがありません。取得には `web_extract` を使うか、Web 系のツールを切っているときは `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` を使ってください。ドキュメント全体を 1 つのファイルにまとめたものは `/docs/llms-full.txt` にあります。
+- **出荷済みの機能を 1 行ずつ並べたもの: https://hermesagent.com/docs/llms.txt。** 「Hermes で X はできるか」「X はどうやるのか」という問いは、まずここから始めてください。ドキュメント全体の索引になっていて、答えが載っているページへのリンクが付いています。ビルドのたびにドキュメントの木から生成されるので、製品の実態から遅れることがありません。取得には `web_extract` を使うか、Web 系のツールを切っているときは `curl -s https://hermesagent.com/docs/llms.txt` を使ってください。ドキュメント全体を 1 つのファイルにまとめたものは `/docs/llms-full.txt` にあります。
 - CLI のコマンド: `hermes --help`、`hermes <command> --help`、`hermes_cli/main.py`
 - ソースツリー: https://github.com/NousResearch/hermes-agent
 
@@ -64,7 +64,7 @@ Hermes ならではの点は次のとおりです。
 
 ```bash
 # Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 
 # Interactive chat (default surface; set display.interface: tui to launch the Ink TUI instead)
 hermes
@@ -107,7 +107,7 @@ $HERMES_HOME/skills/        Installed skills
 
 | 利用者が知りたいこと | 読み込むもの |
 |---|---|
-| **下に載っていないこと全部 — 「Hermes で X はできるか」「X はどう設定するのか」** | **https://hermes-agent.nousresearch.com/docs/llms.txt** |
+| **下に載っていないこと全部 — 「Hermes で X はできるか」「X はどう設定するのか」** | **https://hermesagent.com/docs/llms.txt** |
 | Bot Mode: 会話したり、決まった処理を回したり、グループチャットを共有したり、互いにやり取りしたりするエージェント（Desktop と Webapp のサイドバーにある Agents。従来の Bots タブ） | docs: `/user-guide/bot-mode` |
 | CLI のコマンド、サブコマンド、フラグ、「X はどう実行するのか」 | `references/cli-reference.md` |
 | セッション中に使うスラッシュコマンド | `references/slash-commands.md` |

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
 upstream_path: user-guide/messaging/webhooks.md
-upstream_blob: c80c241358f08c262cc8f3d1945944a81e729f2d
+upstream_blob: 9b1fbcf5014023afd730e050630690392c150fef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -77,7 +77,7 @@ curl http://localhost:8644/health
 | `events` | いいえ | 受け付けるイベント種別のリスト（例: `["pull_request"]`）。空にすると、すべてのイベントを受け付けます。イベント種別は `X-GitHub-Event`、`X-GitLab-Event`、またはペイロード内の `event_type` から読み取ります。 |
 | `secret` | **はい** | 署名検証に使う HMAC シークレット。ルートに書かなければ全体の `secret` が使われます。`"INSECURE_NO_AUTH"` にすると検証を飛ばしますが、これはテスト専用です。 |
 | `signature` | いいえ | ルートが受け付ける署名方式を 1 つに固定します。`generic`（`X-Webhook-Signature-V2` と `X-Webhook-Timestamp`、または Standard Webhooks / Svix のヘッダー）、`github`（`X-Hub-Signature-256`）、`gitlab`（`X-Gitlab-Token`、または Standard Webhooks のヘッダーで送られる GitLab の署名トークン）、`linear`（`Linear-Signature`）のいずれかを指定します。それ以外のヘッダーの系統には、知らないルートと同じ `404` を返します。省略すると、対応しているすべての方式を受け付けます（この項目ができる前と同じ動きです）。`hermes webhook subscribe` は新しいルートに `signature: generic` を書き込みます。設定をおすすめします。[署名方式を固定する](#pin-the-signature-scheme)を参照してください。 |
-| `profile` | いいえ | `gateway.multiplex_profiles` を有効にしているとき、このルートを実行できるプロファイル。省略すると既定プロファイル専用のルートになります。プロファイル名（たとえば `coder`）を指定すると、そのルートとシークレットが `/p/coder/webhooks/<route>` に結び付きます。動的な登録では `hermes webhook subscribe <name> --route-profile coder` で設定します。 |
+| `profile` | いいえ | `gateway.multiplex_profiles` を有効にしているとき、このルートを実行できるエージェント。省略すると既定エージェント専用のルートになります。エージェント名（たとえば `coder`）を指定すると、そのルートとシークレットが `/p/coder/webhooks/<route>` に結び付きます。動的な登録では `hermes webhook subscribe <name> --route-profile coder` で設定します。 |
 | `prompt` | いいえ | ペイロードにドット記法でアクセスできるテンプレート文字列（例: `{pull_request.title}`）。省略すると、JSON ペイロード全体がプロンプトに書き出されます。ペイロードの中身は信頼できません。[認証済みは信頼済みではありません](#authenticated-does-not-mean-trusted)を参照してください。 |
 | `filters` | いいえ | 宣言的なペイロードのふるい分け。認証・本文・イベントによる絞り込みのあと、エージェント実行や直接配信の前に評価されます。条件に合わない場合は HTTP 200 で `{"status":"ignored","reason":"filter"}` を返します。 |
 | `script` | いいえ | `~/.hermes/scripts/` に置いた、ふるい分けや変換のためのスクリプト。webhook のペイロードは JSON として標準入力に渡されます。標準出力が JSON オブジェクトならテンプレート展開前にペイロードを差し替え、テキストなら `script_output` として使えるようになります。標準出力が空、`[SILENT]`、または終了コードが 0 以外のときは、その webhook を無視します。 |
@@ -202,7 +202,7 @@ platforms:
 
 ### スクリプトによるふるい分けと変換 {#script-filters-and-transforms}
 
-宣言的なふるい分けでは足りないときに `script` を使います。スクリプトは、動作中のプロファイルの `~/.hermes/scripts/` 配下に置く必要があります。相対パスはそこを基準に解決され、そのディレクトリの外へ出るパス指定は遮断されます。`.sh` と `.bash` は bash で、それ以外の拡張子は現在の Python インタープリターで実行されます。
+宣言的なふるい分けでは足りないときに `script` を使います。スクリプトは、動作中のエージェントの `~/.hermes/scripts/` 配下に置く必要があります。相対パスはそこを基準に解決され、そのディレクトリの外へ出るパス指定は遮断されます。`.sh` と `.bash` は bash で、それ以外の拡張子は現在の Python インタープリターで実行されます。
 
 ルートのペイロードは JSON として標準入力に送られます。
 
@@ -365,7 +365,7 @@ platforms:
 既定では、配信は送りっぱなしです。Webhook のイベントはそれぞれ別のセッションで動くので、届いたメッセージにそのチャットで返信しても、そこにいるエージェントには何を送ったかの記録がありません。ルートに `mirror_to_session: true` を設定する（または `hermes webhook subscribe` に `--mirror-to-session` を渡す）と、届けた文面が送り先チャットのセッションにも `[Webhook delivery: <route>]` に続く形で追記されます。そのため「じゃあ彼は休みなの？」のような続きの質問にも文脈が伝わります。
 
 - この書き写しはできる範囲で行うものです。これが原因で配信が失敗することはなく、そのチャットにまだゲートウェイのセッションがない（そこでエージェントと話した人がいない）場合は行われません。
-- `/p/<profile>/` のルートでは、そのプロファイルのチャット用セッションに書き込まれ、別のプロファイルのセッションには書き込まれません。
+- `/p/<profile>/` のルートでは、そのエージェントのチャット用セッションに書き込まれ、別のエージェントのセッションには書き込まれません。
 - 書き写された文面は、あなたが送ったものとしてチャットの履歴に入ります。[`deliver_only`](#direct-delivery-mode) のルートでは、テンプレートを当てはめただけの生のペイロードがそのまま入ります。会話に入れても構わないと信頼できる内容の送り元（自分のサービスなど。公開の issue トラッカーは避ける）に限って有効にしてください。
 
 ---
@@ -542,7 +542,7 @@ hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "
 - 同じ名前があるときは、`config.yaml` の固定ルートが必ず優先されます
 - 動的な購読は、固定ルートと同じ書式・同じ機能を使えます（イベント、プロンプトのテンプレート、skill、配信先）
 - 作成・更新・有効化と無効化・削除の操作は順番に1つずつ処理され、保存ファイルを丸ごと原子的に置き換えます。同時に走った古い更新は拒否されるので、別の操作が削除や無効化したルートが元に戻ることはありません
-- 既存のルートを `--route-profile` で付け替えると、その HMAC シークレットは自動で新しくなります。古いプロファイルのシークレットを持つ呼び出し元は、付け替えたルートで認証できません。別の `--secret` を渡すのは、受け取る側のサービスが運用者の決めた値を求める場合だけにしてください
+- 既存のルートを `--route-profile` で付け替えると、その HMAC シークレットは自動で新しくなります。古いエージェントのシークレットを持つ呼び出し元は、付け替えたルートで認証できません。別の `--secret` を渡すのは、受け取る側のサービスが運用者の決めた値を求める場合だけにしてください
 - ゲートウェイの再起動は不要です。購読した瞬間から有効になります
 
 ### エージェントに購読を作らせる {#agent-driven-subscriptions}
@@ -630,9 +630,9 @@ routes:
 
 どのルートにもシークレットが要ります。ルートに直接書くか、全体の `secret` を受け継ぐかのどちらかです。シークレットのないルートがあると、アダプターは起動時にエラーで止まります。開発やテストのときに限り、シークレットを `"INSECURE_NO_AUTH"` にして検証を完全に飛ばせます。
 
-複数プロファイルの振り分けを有効にしている場合、ルートの `profile` 項目は
+複数エージェントの振り分けを有効にしている場合、ルートの `profile` 項目は
 そのシークレットを 1 つの実行先に結び付けます。`profile` のないルートは
-既定プロファイル専用です。ルートの署名が正しくても、`/p/<profile>/` の
+既定エージェント専用です。ルートの署名が正しくても、`/p/<profile>/` の
 接頭辞がルートの結び付きと合わなければ、そのリクエストは拒否されます。
 
 `INSECURE_NO_AUTH` は、ゲートウェイがループバック（`127.0.0.1`、`localhost`、`::1`）で待ち受けているときだけ受け付けられます。`0.0.0.0` や LAN の IP のようにループバック以外で待ち受けている状態で組み合わせると、アダプターは起動しません。認証なしの入口をうっかり外向けに開いてしまうのを防ぐためです。

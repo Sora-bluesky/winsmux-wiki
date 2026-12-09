@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "シークレット"
 description: ""
 upstream_path: user-guide/secrets/index.md
-upstream_blob: 34a6c21f5b81cd15040d0045026bcad300842a56
+upstream_blob: c776f2abbfd50a6e5f1e24921e38ce1cfb3900e9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/secrets
 ---
@@ -38,26 +38,26 @@ secrets:
 
 取得元から流し込まれた認証情報には、どこから来たかの印が付きます。セットアップの流れや `hermes model` では、見つかったキーの横に `(from Bitwarden)` と表示されるので、値の出どころが常に分かります。
 
-## プロファイルと共有の保管庫 {#profiles-and-shared-vaults}
+## エージェントと共有の保管庫 {#profiles-and-shared-vaults}
 
-1 つの保管庫を [プロファイル](/hermes/docs/user-guide/profiles/) 間で安全に共有するために、取りまとめ側に 2 つの設定があります。
+1 つの保管庫を [エージェント](/hermes/docs/user-guide/profiles/) 間で安全に共有するために、取りまとめ側に 2 つの設定があります。
 
-- **`secrets.preserve_existing`** — ここに名前を挙げた環境変数は、`override_existing: true` の取得元が相手でも、既存の `.env` やシェルの値が必ず勝ちます。他はすべて中央で入れ替えつつ、プロファイルごとに意図して違えたいプラットフォーム側の値（`FEISHU_APP_SECRET` など）に使います。
+- **`secrets.preserve_existing`** — ここに名前を挙げた環境変数は、`override_existing: true` の取得元が相手でも、既存の `.env` やシェルの値が必ず勝ちます。他はすべて中央で入れ替えつつ、エージェントごとに意図して違えたいプラットフォーム側の値（`FEISHU_APP_SECRET` など）に使います。
 
   ```yaml
   secrets:
     preserve_existing: [FEISHU_APP_SECRET, TELEGRAM_BOT_TOKEN]
   ```
 
-- **プロファイル別名の解決**（既定で有効。`secrets.profile_alias: false` で切れます） — 名前付きのプロファイルで Hermes を動かしているとき、保管庫にある `FOO_<PROFILE>` という名前のシークレットが、正規の名前 `FOO` にも入ります（対象は認証情報らしい末尾を持つものだけです: `*_API_KEY`、`*_TOKEN`、`*_SECRET`、`*_KEY`、`*_PASSWORD`）。共有プロジェクトに `TELEGRAM_BOT_TOKEN_MILLA` を置いておけば、`TELEGRAM_BOT_TOKEN` という固定の名前を読む `milla` プロファイルのアダプターに、正しい値が自動で渡ります。保管庫が正規の名前のまま直接与えている値は、別名より必ず優先されます。
+- **エージェント別名の解決**（既定で有効。`secrets.profile_alias: false` で切れます） — 名前付きのエージェントで Hermes を動かしているとき、保管庫にある `FOO_<PROFILE>` という名前のシークレットが、正規の名前 `FOO` にも入ります（対象は認証情報らしい末尾を持つものだけです: `*_API_KEY`、`*_TOKEN`、`*_SECRET`、`*_KEY`、`*_PASSWORD`）。共有プロジェクトに `TELEGRAM_BOT_TOKEN_MILLA` を置いておけば、`TELEGRAM_BOT_TOKEN` という固定の名前を読む `milla` エージェントのアダプターに、正しい値が自動で渡ります。保管庫が正規の名前のまま直接与えている値は、別名より必ず優先されます。
 
 どちらも、同梱のものもプラグインのものも含めて、すべての取得元に効きます。これらが取りまとめ側にあって、個々の実装側にはないからです。
 
-共有の保管庫について、もう 1 つ注意があります。複数のプロファイルで 1 つの Bitwarden **マシンアカウント**を共有していると、それぞれのゲートウェイが一斉に起動することがあり、Bitwarden はこうした集中したリクエストを `429 Too Many Requests` で制限します。Hermes はこれを一時的なエラーとして扱います。サーバーが示した時間だけ待ってから再試行し（最大 2 回）、それでも駄目なら、前回取得に成功した値がキャッシュに残っていればそれを使います。既定では平文のディスクキャッシュ（`cache_ttl_seconds` が 0 より大きい場合）、`encrypted_cache.enabled: true` にしている場合は暗号化キャッシュが使われます。暗号化キャッシュは、正の値を設定した `encrypted_cache.max_stale_seconds` より新しいときだけ使われます（詳しくは [Bitwarden のページ](/hermes/docs/user-guide/secrets/bitwarden/)を参照してください）。使えるキャッシュがなければ取得は失敗したままで、そのプロファイルはそれらのシークレットなしで起動します。こうした集中が頻繁に起きるなら、ゲートウェイの再起動（`hermes -p <profile> gateway restart`）の時間をずらすか、プロファイルごとに専用のマシンアカウントを用意してください。
+共有の保管庫について、もう 1 つ注意があります。複数のエージェントで 1 つの Bitwarden **マシンアカウント**を共有していると、それぞれのゲートウェイが一斉に起動することがあり、Bitwarden はこうした集中したリクエストを `429 Too Many Requests` で制限します。Hermes はこれを一時的なエラーとして扱います。サーバーが示した時間だけ待ってから再試行し（最大 2 回）、それでも駄目なら、前回取得に成功した値がキャッシュに残っていればそれを使います。既定では平文のディスクキャッシュ（`cache_ttl_seconds` が 0 より大きい場合）、`encrypted_cache.enabled: true` にしている場合は暗号化キャッシュが使われます。暗号化キャッシュは、正の値を設定した `encrypted_cache.max_stale_seconds` より新しいときだけ使われます（詳しくは [Bitwarden のページ](/hermes/docs/user-guide/secrets/bitwarden/)を参照してください）。使えるキャッシュがなければ取得は失敗したままで、そのエージェントはそれらのシークレットなしで起動します。こうした集中が頻繁に起きるなら、ゲートウェイの再起動（`hermes -p <profile> gateway restart`）の時間をずらすか、エージェントごとに専用のマシンアカウントを用意してください。
 
 ## 子プロセスに渡るシークレット {#secrets-in-child-processes}
 
-ターミナルのコマンド、`execute_code` のサンドボックス、[`no_agent` の定期実行スクリプト](/hermes/docs/user-guide/features/cron/#giving-a-script-a-credential)は、掃除された環境で動きます。Hermes が管理している認証情報は取り除かれ、`terminal.env_passthrough`（または読み込んだ skill の `required_environment_variables`）で宣言した変数だけが渡ります。宣言した変数には、**持ち主のプロファイル**の値、つまりそのプロファイルの `.env` か取得元から来た値が渡ります。複数プロファイルを受け持つゲートウェイや Desktop ／ダッシュボードの裏側がそのプロファイルを扱っていて、シークレットがプロセスの環境変数に一度も入っていない場合でも同じです。あるプロファイルで宣言した値が、別のプロファイルの子プロセスに届くことはありません。受け持っているプロファイルのために動く子プロセスからは、起動時のプロファイルの `.env` にある認証情報が落とされます。プロバイダーの認証情報は宣言できません。[セキュリティ → 認証情報の範囲](/hermes/docs/user-guide/security/)を参照してください。
+ターミナルのコマンド、`execute_code` のサンドボックス、[`no_agent` の定期実行スクリプト](/hermes/docs/user-guide/features/cron/#giving-a-script-a-credential)は、掃除された環境で動きます。Hermes が管理している認証情報は取り除かれ、`terminal.env_passthrough`（または読み込んだ skill の `required_environment_variables`）で宣言した変数だけが渡ります。宣言した変数には、**持ち主のエージェント**の値、つまりそのエージェントの `.env` か取得元から来た値が渡ります。複数のエージェントを受け持つゲートウェイや Desktop ／ダッシュボードの裏側がそのエージェントを扱っていて、シークレットがプロセスの環境変数に一度も入っていない場合でも同じです。あるエージェントで宣言した値が、別のエージェントの子プロセスに届くことはありません。受け持っているエージェントのために動く子プロセスからは、起動時のエージェントの `.env` にある認証情報が落とされます。プロバイダーの認証情報は宣言できません。[セキュリティ → 認証情報の範囲](/hermes/docs/user-guide/security/)を参照してください。
 
 ## 自分で取得元を足す {#adding-your-own-backend}
 

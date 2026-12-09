@@ -2,7 +2,7 @@
 title: "Chronos managed-cron の契約"
 description: "Chronos cron プロバイダーにおけるエージェントと NAS の間の通信契約"
 upstream_path: developer-guide/chronos-managed-cron-contract.md
-upstream_blob: 64cadfbd7afcd12ce0190fe7589892f8eef39047
+upstream_blob: ae0cc3948bd1897a5eb46f37fb7558a777bf2d96
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract
 ---
@@ -137,7 +137,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 1. **ダッシュボードのアプリ**（`hermes_cli/web_server.py`）— エージェントが外部に公開している
    唯一の HTTP の口です（Fly のプロキシが公開するポートは 1 つだけで、それがダッシュボードのものです）。
    `PUBLIC_API_PATHS` に入っているので、ダッシュボードの cookie によるゲートは、Bearer の JWT を
-   持ったコールバックを検証処理まで通します。ダッシュボードは JWT を検証し、ジョブのプロファイルを
+   持ったコールバックを検証処理まで通します。ダッシュボードは JWT を検証し、ジョブのエージェントを
    解決してから、NAS の Bearer を保ったまま、発火を区間 2 に**引き渡し**ます。ジョブを
    自分で実行することは**ありません**。
 2. **gateway の `cron-fire` コントロールソケットの動詞**（`gateway/cron_fire.py`）— gateway の
@@ -167,6 +167,8 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 - **ふるまい:**
   - トークンが無効・欠落・偽造・期限切れ・aud 違い・purpose 違い → **401** で、実行はしません。
   - `job_id` がない → **400**。
+  - 組み込みの刻み処理を動かしている gateway（プロファイルが 2 つ以上ある場合。下記参照）への `cron-fire` 動詞
+    → **200 `{"status": "gone"}`** を返し、何も確保しません。そのジョブは組み込みの刻み処理が実行します。
   - ゲートウェイがまだ起動中（ゼロまで縮めた状態からの起こし）→ 発火は、受け取った時点から数えて最大 7 秒、
     ゲートウェイの起動が終わるのを待ちます。終わらなかったとき、またはその間にドレインが始まったときは
     **503** `{"error": "gateway unreachable; retry"}` を `Retry-After: 60` 付きで返し、
@@ -224,12 +226,12 @@ provision に失敗しても（NAS の一時的なエラー）、次の突き合
 
 NAS はこれらを**ルート**の Hermes ホームにある `config.yaml` にだけ書き込み
 （ホスティングされたエージェントでは `HERMES_HOME=/opt/data`）、確認もそこで行います。これらは
-プロファイルではなくマシンについての設定なので、仕掛ける処理と 2 つの発火用の検証処理はどれも、
-どのプロファイルでも `cron.chronos.*` のキーをすべてルートの設定から読みます。リクエストが多重化された
-`/p/<profile>/` の範囲で動く場合も、プロセスがプロファイルとして起動された場合も同じです
-（`plugins/cron_providers/chronos/settings.py`）。名前つきのプロファイルが自分で持っているコピー
+エージェントではなくマシンについての設定なので、仕掛ける処理と 2 つの発火用の検証処理はどれも、
+どのエージェントでも `cron.chronos.*` のキーをすべてルートの設定から読みます。リクエストが多重化された
+`/p/<profile>/` の範囲で動く場合も、プロセスがエージェントとして起動された場合も同じです
+（`plugins/cron_providers/chronos/settings.py`）。名前つきのエージェントが自分で持っているコピー
 （複製やインポートの時点で取り込まれたもので、別のエージェントからのものや、ホストを移す前のものの
-こともあります）は無視されます。`cron.provider` だけは、これまでどおり有効なプロファイルから読みます。
+こともあります）は無視されます。`cron.provider` だけは、これまでどおり有効なエージェントから読みます。
 
 `callback_url` / `portal_url` が空か、エージェントが Nous にログインしていなければ、
 `is_available()` は False を返し、解決処理はプロセス内の組み込みの刻み処理にフォールバックします。
@@ -246,6 +248,11 @@ cron が発火のきっかけを失うことはありません。
 組み込みの刻み処理を動かします。こうすれば、遅れて走る取りこぼしの掃除（`cron.misfire_grace_minutes`）
 だけに頼らず、ジョブは時間どおり発火し続けます。一時的な失敗（5xx や通信のエラー）では切り替えません。
 次の突き合わせで再試行します。
+
+**プロファイルが 2 つ以上ある場合。** NAS の登録はプロファイル単位ではなくインスタンス単位なので、
+Chronos が対応するのはプロファイルが 1 つだけのホストに限られます。それ以外では gateway が組み込みの刻み処理を動かし、
+仕掛ける経路はどれも同じ `effective_cron_scheduler()` に問い合わせるので、NAS には何も仕掛けられません。
+フォールバックした gateway は、起動時に各プロファイルのジョブ用に仕掛けてあった単発タイマーを取り消します（ベストエフォート）。
 
 ## 非常口（既定ではありません） {#escape-hatch-not-default}
 

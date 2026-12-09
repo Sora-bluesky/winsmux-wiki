@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Buzz 連携"
 description: "Block の Nostr ベースの人間 + エージェント作業空間 Buzz と Hermes Agent をつなぐ 3 通りの方法"
 upstream_path: integrations/buzz.md
-upstream_blob: 32074ebb087eba68cf57dc61fd774ec4a1adfe35
+upstream_blob: 56639236719fd74a5605e2973f578f91a2f069db
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/buzz
 ---
@@ -54,7 +54,7 @@ hermes gateway setup   # pick Buzz
 - **自分でリレーを運用していて、エージェントの名義を Buzz 側に管理させたい** → ②。
 - **すでに Hermes を自分のエージェントとして動かしていて、Buzz を連絡経路のひとつに加えたい** → ③。いちばん深くつながる方法で、Hermes の機能をひとつも失いません。
 
-①② と ③ では名義も転送経路も別になります。③ を使うときは専用の Nostr 鍵ペアを用意してください。この連携部分はリレーと公開鍵の組み合わせごとに排他ロックを取るので、2 つの Hermes プロファイルが同じ Buzz 名義をうっかり同時に動かしてしまうことはありません。
+①② と ③ では名義も転送経路も別になります。③ を使うときは専用の Nostr 鍵ペアを用意してください。この連携部分はリレーと公開鍵の組み合わせごとに排他ロックを取るので、2 つの Hermes エージェントが同じ Buzz 名義をうっかり同時に動かしてしまうことはありません。
 
 ## 謝辞 {#credits}
 

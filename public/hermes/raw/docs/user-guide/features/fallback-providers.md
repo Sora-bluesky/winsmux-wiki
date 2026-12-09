@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "フォールバックプロバイダー"
 description: "メインのモデルが使えなくなったとき、控えの LLM プロバイダーへ自動で切り替わるように設定します。"
 upstream_path: user-guide/features/fallback-providers.md
-upstream_blob: 285abce9a64b315891d3685f9cbbc40933d483b7
+upstream_blob: 0a865880c6a9c91866be0666e253cbf89f4ec125
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers
 ---
@@ -40,7 +40,7 @@ fallback_providers:
     model: anthropic/claude-sonnet-4
 ```
 
-各エントリーには `provider` と `model` の両方が必要です。どちらかが欠けているエントリーは無視されます。
+各エントリーには `provider` と `model` の両方が必要です。どちらかが欠けているエントリー（および `custom/my-model` のような文字列だけのエントリー）は無視されます。その際 Hermes は、無視したエントリーを 1 つずつ挙げた警告を 1 回だけログに残します。また、`hermes fallback list` / `hermes fallback check` では、そうしたエントリーが位置（`fallback_providers[1]`）と欠けているキーで示されます。エントリーに書かれた値そのものが表示されることはありません。
 
 レート制限の応答が制限の解ける時刻を示している場合、メインはちょうどその時刻まで控えに回されます（何も示さないプロバイダーには、60 秒から 4 時間まで伸びていく指数的な待ち時間が適用されます）。必要なら、メインがすぐに使えるようになるときは切り替えないようにもできます。
 
@@ -74,7 +74,7 @@ hermes fallback check --live --json
 
 各エントリーは、フォールバックの切り替えが解決するときとまったく同じやり方で解決されます（その `provider`、`model`、`base_url` と `api_key`/`key_env`）。連鎖を順にたどることはしないので、あるエントリーの問題が別のエントリーに隠れて見えなくなることはありません。`--live` は、静的な確認で準備ができているエントリーごとに、そのプロバイダー自身の API（OpenAI 互換、Anthropic Messages、Codex Responses、Bedrock、ACP）を通じて短い補完のリクエストを 1 回送ります。再試行はしません（SDK の再試行は切ってあります。ストリーミングを拒む Anthropic のエンドポイントに対しては、アダプターがいつも行う非ストリーミングでの再送が 1 回だけ行われます）。別のプロバイダーが代わりに答えることもありません。空の応答や壊れた応答、状態が `failed`/`cancelled` の応答、選択肢にエラーを報告している応答（OpenRouter の `finish_reason: "error"`）は失敗として数えます（トークン上限に達した `incomplete` は、答えたものとして数えます）。HTTP 200 の本文に載せて中継されたプロバイダーのエラーは、そこに書かれたリクエストエラーと同じように報告されます。プロバイダーが別のモデルを報告した場合、そのエントリーは `model_mismatch` として失敗します（要求したモデルの日付付きスナップショット、たとえば `gpt-4o` に対する `gpt-4o-2024-08-06` は一致として数えます）。報告されたモデルが何の裏付けにもならない場合は、モデルの確認を飛ばします。Anthropic Messages と Codex Responses のアダプターは実際に応答したモデルを明かさず、Azure はデプロイ名ではなく元のモデルを報告し、ルーターのメタモデル（`openrouter/auto`、`@preset/...`、`<model>@preset/...`）は自分が選んだモデルの名前で答え、Bedrock の ARN はそのまま返ってこず、ローカルやプライベートネットワークのサーバー（llama.cpp、LM Studio、Ollama、LAN 内のマシン）は仮の名前を報告することが多いからです。ライブのリクエストのタイムアウトは、プロバイダーに `request_timeout_seconds` が設定されていればその値（切り替えのときと同じです）、なければ 30 秒です。ストリーミングのリクエストでは、このタイムアウトは答え全体ではなく、1 回ごとの読み取りに適用されます。Bedrock（AWS SDK の認証情報チェーン）や外部プロセスのプロバイダーは、静的な確認に通っても経路が解決できるというだけの意味です。実際に動くことを確かめるには `--live` を使ってください。静的モードは推論のリクエストを送りませんが、認証情報はセッションと同じやり方で解決するので、期限の近い OAuth トークンが更新されて保存されることがあります。`provider: auto`（呼び出しごとにバックエンドを選ぶ）や `provider: moa`（複数のモデルへ振り分けるプリセット）のエントリーは決まった 1 つの経路ではないため、ライブのリクエストは送られず、静的な確認の判定のままになります。ライブのリクエストは、フォールバックの切り替えが組み立てるのと同じクライアントへ送られます。Nous と Codex のエントリーでは、切り替えのときと同じく、そのクライアントが保存済みのログイン情報を使います。
 
-準備ができていないエントリーが 1 つでもあると、コマンドは終了ステータス 1 で終わります。そのため、cron ジョブや CI でこの結果を通過の条件にできます。`--json` を付けると、`profile`、`live`、`ready`、`checked_at` と、エントリーごとの結果（`provider`、`model`、`base_url`、`api_mode`、`auth_source`、`configured`、`auth_ready`、`inference_ready`、`latency_ms`、`model_returned`、`error_class`、`error`、`ready`、`status`）を出力します。`status` は `ready`、`ready (static)`、`config`、`auth`、`model_mismatch`、`live_response`（使える補完が含まれていない応答）、またはリクエストが失敗した場合の `live_<reason>`（`live_auth`、`live_timeout`、`live_rate_limit`、`live_model_not_found` など）のいずれかです。認証情報が表示されることはなく、プロバイダーのエラー文は伏せ字にされます。別のプロファイルの連鎖を確かめるには `hermes -p <profile> fallback check` を使います。
+準備ができていないエントリーが 1 つでもあると、コマンドは終了ステータス 1 で終わります。そのため、cron ジョブや CI でこの結果を通過の条件にできます。`--json` を付けると、`profile`、`live`、`ready`、`checked_at`、`dropped_entries`（書かれているのに連鎖が無視するエントリーそれぞれの位置と理由）と、エントリーごとの結果（`provider`、`model`、`base_url`、`api_mode`、`auth_source`、`configured`、`auth_ready`、`inference_ready`、`latency_ms`、`model_returned`、`error_class`、`error`、`ready`、`status`）を出力します。`status` は `ready`、`ready (static)`、`config`、`auth`、`model_mismatch`、`live_response`（使える補完が含まれていない応答）、またはリクエストが失敗した場合の `live_<reason>`（`live_auth`、`live_timeout`、`live_rate_limit`、`live_model_not_found` など）のいずれかです。認証情報が表示されることはなく、プロバイダーのエラー文は伏せ字にされます。別のプロファイルの連鎖を確かめるには `hermes -p <profile> fallback check` を使います。
 
 ### 対応プロバイダー {#supported-providers}
 

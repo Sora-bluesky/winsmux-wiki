@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: dd502855cff6f3963e837af3c0c8c80ef7486798
+upstream_blob: ccc91c727977e5c6167976a15c726ddedf62fcb2
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -28,10 +28,10 @@ Hermes にはいくつも異なるプラグイン可能なインターフェー�
 | **動画生成バックエンド** | [Video Generation Provider Plugins](/hermes/docs/developer-guide/video-gen-provider-plugin/) |
 | **Web 検索 / 抽出バックエンド** | [Web Search Provider Plugins](/hermes/docs/developer-guide/web-search-provider-plugin/) |
 | **クラウドブラウザバックエンド**（Browserbase 型の CDP セッションプロバイダー） | [Browser Provider Plugins](/hermes/docs/developer-guide/browser-provider-plugin/) |
-| **委任の方針**（サブエージェントごとにプロファイルや名前付きのモデルを選ぶもの） | [Delegation Provider Plugins](/hermes/docs/developer-guide/delegation-provider-plugin/) — `ctx.register_delegation_provider()` |
+| **委任の方針**（サブエージェントごとにエージェントや名前付きのモデルを選ぶもの） | [Delegation Provider Plugins](/hermes/docs/developer-guide/delegation-provider-plugin/) — `ctx.register_delegation_provider()` |
 | **コンピューター操作のドライバー**（`computer_use` ツールの裏でデスクトップを操作するもの） | [Computer-use backend plugins](#computer-use-backend-plugins) — `ctx.register_computer_use_provider()` |
 | **シークレットマネージャーバックエンド**（vault / パスワードマネージャー / OS キーストア） | [Secret Source Plugins](/hermes/docs/developer-guide/secret-source-plugin/) |
-| **ダッシュボードの OIDC / 認証プロバイダー** | [Web Dashboard — custom providers](/hermes/docs/user-guide/features/web-dashboard/#custom-providers) — `ctx.register_dashboard_auth_provider()` |
+| **Webapp / ダッシュボードの OIDC / 認証プロバイダー** | [Webapp Authentication — custom providers](/hermes/docs/user-guide/features/webapp-auth/#custom-providers) — `ctx.register_dashboard_auth_provider()` |
 | **TTS バックエンド**（任意の CLI — Piper、VoxCPM、Kokoro、音声クローンなど） | [TTS custom command providers](/hermes/docs/user-guide/features/tts/#custom-command-providers) — 設定駆動で Python は不要 |
 | **STT バックエンド**（カスタム whisper / ASR CLI） | [Voice Message Transcription](/hermes/docs/user-guide/features/tts/#voice-message-transcription-stt) — `HERMES_LOCAL_STT_COMMAND` に argv トークン化されたテンプレートを設定する |
 | **MCP 経由の外部ツール**（filesystem、GitHub、Linear、任意の MCP サーバー） | [MCP](/hermes/docs/user-guide/features/mcp/) — `config.yaml` に `mcp_servers.<name>` を宣言する |
@@ -52,7 +52,7 @@ Hermes には、プラグイン作者向けに次の機能がすでに入って�
 
 - **カタログの検査を手元で実行する:** `hermes plugins validate /path/to/your-plugin --install-deps` は、カタログの CI と同じ検査を実行します。[プラグインカタログへの提出](/hermes/docs/developer-guide/plugins/catalog-submission/)を参照してください。
 - **プラグインを切り離してテストする:** `hermes plugins doctor [path-or-id]` は、Hermes が使うのと同じ検出、マニフェストパーサー、`register(ctx)`、レジストリを、一時的な `HERMES_HOME` で実行します。[Plugin Doctor で検証する](#validate-with-plugin-doctor)を参照してください。
-- **更新をまたいで状態を保つ:** `plugin_data_dir()` と `plugin_db()` は、`hermes plugins update` や `remove` を経ても残り、使用中のプロファイルに従うデータディレクトリをプラグインに用意します。[永続的な状態を保存する](#store-durable-state)を参照してください。
+- **更新をまたいで状態を保つ:** `plugin_data_dir()` と `plugin_db()` は、`hermes plugins update` や `remove` を経ても残り、使用中のエージェントに従うデータディレクトリをプラグインに用意します。[永続的な状態を保存する](#store-durable-state)を参照してください。
 - **Python の依存関係を宣言する:** `plugin.yaml` の `python_dependencies` の下か、その隣に置いた `pyproject.toml` に並べます。[Python の依存関係](#python-dependencies)を参照してください。
 - **プラグインにスキルを同梱する:** `ctx.register_skill()` で登録します。[スキルを同梱する](#bundle-skills)を参照してください。
 - **特権が要るホストの機能を求める:** `capabilities:` の下に宣言すると、利用者には同意画面が 1 回だけ表示されます。[capabilities を宣言する](#declaring-capabilities)を参照してください。
@@ -83,9 +83,9 @@ hermes plugins enable <plugin-name>
 
 ポータブルパッケージはインストール後、明示的に有効化しない限り無効のままです。有効化されたパッケージは、`skills/*/SKILL.md` ディレクトリと、ルートの `mcp.json` による stdio MCP サーバーを即座に提供できます。スキルは読み取り専用で名前空間化され、`skills_list` と `skill_view` を通じて読み込まれます。MCP コマンドは、シェルを経由せず、単一の実行可能トークンと別個の引数リストとして渡されます。ポータブルパッケージのスキルは、ネイティブのプラグインと同じく、プラグインの名前を付けた `<plugin-name>:<skill>` という名前になります（`blender:blender`）。読み込まれた 2 つのプラグインが同じ修飾名を登録しようとした場合は、後のほうのスキルが、両方の名前を挙げた警告とともにスキップされます。データディレクトリ `plugin-data/agent-plugin-<slug>-<hash>` は、検出されたプラグインキーから導出した名前を保つため、サニタイズ後の名前がディスク上で衝突することはありません。ポータブルパッケージの MCP サーバーは、`mcp.json` で付けられた名前をそのまま使います。ユーザー自身の `mcp_servers` ブロックと同じ規則です。これにより、モデルから見える `mcp__<server>__<tool>` という名前でも、プロバイダーの64文字の上限の中にツールの動詞が収まります。サーバー名の重複は読み込み時の衝突として扱われます。`config.yaml` のサーバーはパッケージより優先され、先に読み込まれたパッケージが後のものより優先されます。負けた側は、両方の名前を挙げた警告とともにスキップされます。
 
-Hermes は `plugin.json`、Agent Skills のフロントマター、固定されたコンポーネントの配置、`mcp.json`、解決済みパス、シンボリックリンクの内包関係をローカルで検証します。パッケージの読み込み中に JSON スキーマを取得することはありません。不正なスキルや MCP エントリは、有効な兄弟コンポーネントがまだ読み込める場合、その境界だけでスキップされます。`PLUGIN_ROOT` は解決済みのパッケージルートを指します。`PLUGIN_DATA` は Hermes が管理する、プロファイルスコープの書き込み可能なディレクトリを指します。
+Hermes は `plugin.json`、Agent Skills のフロントマター、固定されたコンポーネントの配置、`mcp.json`、解決済みパス、シンボリックリンクの内包関係をローカルで検証します。パッケージの読み込み中に JSON スキーマを取得することはありません。不正なスキルや MCP エントリは、有効な兄弟コンポーネントがまだ読み込める場合、その境界だけでスキップされます。`PLUGIN_ROOT` は解決済みのパッケージルートを指します。`PLUGIN_DATA` は Hermes が管理する、エージェントスコープの書き込み可能なディレクトリを指します。
 ポータブル MCP の `env` に宣言された値は可視のパッケージデータであり、シークレット保管の仕組みではありません。`mcp.json` に認証情報を置かないでください。
-ユーザーの環境変数を stdio サーバーへそのまま渡すには（そうしないと Hermes は MCP サーバーに絞り込んだ環境しか渡しません）、`"NAME": "${NAME}"` の形で宣言します。値はユーザーのシェルかプロファイルの `.env` から取られます。その変数が未設定（または空）なら、このエントリは無かったものとして扱われます。サーバーには `${NAME}` という文字列がそのまま渡ることはなく、`NAME` はこの行が無い場合と同じ値（ふつうは未設定）のままです。省略可能な変数も安心して渡せます。
+ユーザーの環境変数を stdio サーバーへそのまま渡すには（そうしないと Hermes は MCP サーバーに絞り込んだ環境しか渡しません）、`"NAME": "${NAME}"` の形で宣言します。値はユーザーのシェルかエージェントの `.env` から取られます。その変数が未設定（または空）なら、このエントリは無かったものとして扱われます。サーバーには `${NAME}` という文字列がそのまま渡ることはなく、`NAME` はこの行が無い場合と同じ値（ふつうは未設定）のままです。省略可能な変数も安心して渡せます。
 
 現在サポートされているポータブルのサブセットは、stdio と Streamable HTTP の MCP エントリです。ポータブルな `streamable-http` エントリは、Hermes の既存のネイティブなリモート MCP クライアント（URL ベースの `mcp_servers` 設定を支えるのと同じランタイム）を通じてルーティングされ、v1 の境界規則が適用されます: URL はユーザー情報やフラグメントを含まない絶対 http(s) でなければならず、プレーンな HTTP は `localhost` / ループバックホストに対してのみ許可され、設定されたヘッダーはクロスオリジンのリダイレクトを越えて転送されることはありません。旧来の `sse` エントリは報告されてスキップされます。Agent Plugins v1 は、trust、permissions、provenance、sandbox のいずれも定義していません。パッケージを有効化すると、その instructions とローカル実行ファイルには、他のインストール済み Hermes プラグインと同じフルトラストの扱いが与えられます。
 
@@ -512,11 +512,11 @@ def mint_client_secret(session: dict) -> dict:
   スタック上にプラグインのフレームが残らないため、呼び出しは拒否されます。
 - **プロバイダーのオリジンだけ。** `openai-codex` の場合、トークンが送られるのは
   `https://chatgpt.com` と `https://api.openai.com` だけです。それ以外の URL では、リクエストを送る前に
-  `PermissionError` になります。Codex の認証情報が独自のゲートウェイへ向かうプロファイルも拒否されます。
+  `PermissionError` になります。Codex の認証情報が独自のゲートウェイへ向かうエージェントも拒否されます。
   そのキーはゲートウェイのものだからです。
 - **リダイレクトしない。** 3xx のレスポンスはそのまま返り、追いかけることはありません。そのため
   ヘッダーが第三のホストに届くことはありません。
-- **プロファイル単位。** 使われる認証情報は、アクティブなプロファイルの Codex サインインです。
+- **エージェント単位。** 使われる認証情報は、アクティブなエージェントの Codex サインインです。
   チャットが使うものと同じです（`hermes auth add openai-codex`、またはデスクトップアプリの Codex
   サインイン）。サインインがない場合は `ProviderNotSignedIn` になり、そのメッセージに
   サインインのコマンドが示されます。
@@ -572,7 +572,7 @@ Google より厳しい認可サーバー向けに、省略可能なフィール�
   IdP がどちらの区切りで返しても読み取れます。
 
 ユーザーはターミナルから `hermes auth add gemini-voice:google`（プラグインのキー、コロン、エントリの `id`）を実行して、一度だけサインインします。これはモデルプロバイダー用のヘルパーが行うのと同じ PKCE ログインで、`127.0.0.1` へのループバックのリダイレクトを使い、Hermes がリモートのホストで動いているときは SSH トンネルのヒントを出します。IdP が許可したスコープが宣言より少なければ、何も保存されません。`hermes auth status|refresh|logout
-gemini-voice:google` で、許可の表示・更新・削除ができます。許可は有効なプロファイルの `auth.json` に保存されます。Hermes は使うときに残り時間が2分を切っていれば更新し、ゲートウェイや cron の下でサインインを始めることはありません。
+gemini-voice:google` で、許可の表示・更新・削除ができます。許可は有効なエージェントの `auth.json` に保存されます。Hermes は使うときに残り時間が2分を切っていれば更新し、ゲートウェイや cron の下でサインインを始めることはありません。
 
 プラグインは同じヘルパーを通して API を呼びます。プロバイダーにはエントリの `id` を指定します。
 
@@ -696,7 +696,7 @@ dependencies = [
 両方が存在する場合は `pyproject.toml` が優先されます。Hermes がこれらに対して行うことは次のとおりです。
 
 - **インストール / 有効化** — PM は、core・選択した追加パッケージ・有効なプラグインの和集合を、
-  依存関係のホームを共有するすべてのプロファイルにわたって解決します。独自の `HERMES_HOME` のルートも含みます。
+  依存関係のホームを共有するすべてのエージェントにわたって解決します。独自の `HERMES_HOME` のルートも含みます。
   新しいプラグインは無効の状態でダウンロードされ、有効にする前に Python の依存関係への同意が必要です。
   `pyproject.toml` は、`python_dependencies` や旧来の `pip_dependencies` より優先されます。
 - **不可分な反映** — PM は、有効化や、有効なプラグインの差し替えを反映する前に、新しい環境の世代を
@@ -937,7 +937,7 @@ def register(ctx):
 - `ctx.register_cli_command()` は CLI サブコマンド（例: `hermes my-plugin <subcommand>`）を登録します
 - `ctx.register_command()` はセッション内のスラッシュコマンド（例: CLI / ゲートウェイのチャット内で `/myplugin <args>`）を登録します — 下の [スラッシュコマンドを登録する](#register-slash-commands) を参照してください
 - `ctx.dispatch_tool(name, arguments)` — 承認、認証情報、task_id といった親エージェントのコンテキストを自動的に配線した状態で、他の任意のツール（組み込みでも別プラグインのものでも）を呼び出します。モデルが直接呼んだかのように `terminal`、`read_file`、その他のツールを呼び出す必要があるスラッシュコマンドハンドラーから使うと便利です。
-- `ctx.get_config()` / `ctx.set_config()` はこのプラグインの設定名前空間だけにアクセスします。`ctx.state` は、アクティブなプロファイル下でプラグインが所有するランタイムデータを保存します。
+- `ctx.get_config()` / `ctx.set_config()` はこのプラグインの設定名前空間だけにアクセスします。`ctx.state` は、アクティブなエージェントの下でプラグインが所有するランタイムデータを保存します。
 - この関数がクラッシュした場合、そのプラグインは無効化されますが Hermes は問題なく続行します
 
 **`dispatch_tool` の例 — ツールを実行するスラッシュコマンド:**
@@ -982,7 +982,7 @@ def register(ctx):
     ctx.state.set("cursor", {"page": cursor["page"] + 1})
 ```
 
-state はプロファイルスコープで、アトミックに置き換えられ、複数の書き手に対して安全で、プラグインごとに 10 MiB に制限されます。ポータブルパッケージは、`PLUGIN_DATA` として同じディレクトリを共有します。ネイティブプラグインは、衝突耐性のある Windows 安全な名前空間を受け取ります。既存の state が壊れている場合は、それが報告され、保持されます。
+state はエージェントスコープで、アトミックに置き換えられ、複数の書き手に対して安全で、プラグインごとに 10 MiB に制限されます。ポータブルパッケージは、`PLUGIN_DATA` として同じディレクトリを共有します。ネイティブプラグインは、衝突耐性のある Windows 安全な名前空間を受け取ります。既存の state が壊れている場合は、それが報告され、保持されます。
 
 設定と state は所有者が異なります: 設定は `config.yaml` にあるユーザーに見える振る舞いであり、state は `<HERMES_HOME>/plugin-data/` にあるプラグイン所有のランタイムデータです。どちらの API も、他プラグインの名前空間を公開しません。
 
@@ -1147,7 +1147,7 @@ with open(_DATA_FILE) as f:
 
 ### 永続的な state を保存する {#store-durable-state}
 
-ランタイムの state をプラグインディレクトリに書き込んではいけません。それはインストールツリーであり、`hermes plugins update` / `remove` は git-pull するか削除します — ユーザーのデータはそれと一緒に失われます。正しい保存先は、両方を生き延び、アクティブなプロファイルに追従する、プラグインごとのデータルートです。
+ランタイムの state をプラグインディレクトリに書き込んではいけません。それはインストールツリーであり、`hermes plugins update` / `remove` は git-pull するか削除します — ユーザーのデータはそれと一緒に失われます。正しい保存先は、両方を生き延び、アクティブなエージェントに追従する、プラグインごとのデータルートです。
 
 ```python
 from plugins.plugin_storage import plugin_data_dir, plugin_db
@@ -1160,7 +1160,7 @@ conn = plugin_db("my-plugin")
 conn.execute("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY)")
 ```
 
-セッションがまだ紐づいている間に、使用中の名前付きプロファイルが削除されたり名前を変えられたりした場合、`plugin_data_dir()` はそのプロファイルのディレクトリを作り直さず、`FileNotFoundError` を送出します。バックグラウンドのフックから書き込むプラグインで、その場合は書き込みを飛ばしたいときは、この例外を捕捉してください。
+セッションがまだ紐づいている間に、使用中の名前付きエージェントが削除されたり名前を変えられたりした場合、`plugin_data_dir()` はそのエージェントのディレクトリを作り直さず、`FileNotFoundError` を送出します。バックグラウンドのフックから書き込むプラグインで、その場合は書き込みを飛ばしたいときは、この例外を捕捉してください。
 
 プラグインごとに1つのディレクトリを使うことで、どのプラグインのデータも1つの予測可能な場所で調べられます。シークレットはここには属しません — 認証情報の読み取りは、他のどこでも同じように、標準の `.env` / secret-scope の経路を通ります。
 
@@ -1227,7 +1227,7 @@ skill_view("my-workflow")              # → built-in version (unchanged)
 |---|---|
 | `tools.skills_tool.find_all_skills(*, skip_disabled=False)` | 読み込めるスキルを `{"name", "description", "category"}` の辞書で返します。`skills_list` が使う走査と同じもので、結果はキャッシュされ、先に見つかったものが優先され、プラットフォームと環境による絞り込みがかかります。`name` は `skill_view()` にそのまま渡せる値です。 |
 | `tools.skills_tool.sort_skills(skills)` | 唯一の並び順（カテゴリ、次に名前）で並べます。 |
-| `tools.skills_tool.skill_search_dirs()` | `(roots, active_dir)` を返します。優先順（プロジェクト、ローカル、`create_dir`、外部）に並んだ `(tier, dir)` のルートと、使用中のプロファイルのスキルディレクトリです。 |
+| `tools.skills_tool.skill_search_dirs()` | `(roots, active_dir)` を返します。優先順（プロジェクト、ローカル、`create_dir`、外部）に並んだ `(tier, dir)` のルートと、使用中のエージェントのスキルディレクトリです。 |
 | `tools.skills_tool.skill_lookup_path_error(name)` | `name` が絶対パスか `..` を含むときはエラー文字列を、それ以外は `None` を返します。探す前に必ず確認してください。 |
 | `tools.skills_tool.locate_skill(name, local_category_name, roots)` | `roots` の中から 1 つの名前を探し、`(error_json, skill_dir, skill_md)` を返します。階層の優先順位、同じ階層での名前の衝突の拒否、プロジェクトスキルの隔離チェックが適用されます。`local_category_name` は追加で試す相対パスで（カテゴリの絞り込みではありません）、必要なとき以外は `None` を渡してください。`skill_md` が入るのは `error_json` が `None` のときだけです。 |
 | `tools.skills_sync.dir_hash(directory)` | 同梱スキルの同期が保存しているパッケージのハッシュです。利用者のコピーがインストール時のままかどうかを判定できます。 |
@@ -1312,7 +1312,7 @@ def wait_before_retry(response, fallback=5.0):
 
 ### Hermes と同じキーでメインエンドポイントの呼び出しの料金を求める {#price-a-main-endpoint-call-with-the-key-hermes-uses}
 
-Hermes は、カスタムの OpenAI 互換エンドポイント上のモデルの料金を、そのエンドポイントの `/models` 一覧から求めます。キーが必要なエンドポイント（LiteLLM や、`--api-key` を付けた vLLM）は、そのキーがないとこの一覧を返しません。observability のエクスポーターのように呼び出しの料金を自分で計算するプラグインは、`agent.aux_accounting.main_endpoint_pricing_key(base_url)` から、Hermes 自身の料金計算が送るのと同じキーを受け取れます。キーが返るのは `base_url` が設定済みのメインエンドポイント（`model.base_url`）のときだけなので、保存されたキーがほかのホストへ送られることはありません。認証情報のソース（`key_cmd`）がそのエンドポイントを受け持っているときや、設定を読めないときは `None` を返すので、その場合はキーなしで料金を求めてください。この関数はリクエストごとに呼んでください。そのとき応答しているプロファイルの設定を読むためです。
+Hermes は、カスタムの OpenAI 互換エンドポイント上のモデルの料金を、そのエンドポイントの `/models` 一覧から求めます。キーが必要なエンドポイント（LiteLLM や、`--api-key` を付けた vLLM）は、そのキーがないとこの一覧を返しません。observability のエクスポーターのように呼び出しの料金を自分で計算するプラグインは、`agent.aux_accounting.main_endpoint_pricing_key(base_url)` から、Hermes 自身の料金計算が送るのと同じキーを受け取れます。キーが返るのは `base_url` が設定済みのメインエンドポイント（`model.base_url`）のときだけなので、保存されたキーがほかのホストへ送られることはありません。認証情報のソース（`key_cmd`）がそのエンドポイントを受け持っているときや、設定を読めないときは `None` を返すので、その場合はキーなしで料金を求めてください。この関数はリクエストごとに呼んでください。そのとき応答しているエージェントの設定を読むためです。
 
 ```python
 from agent.aux_accounting import main_endpoint_pricing_key
@@ -1334,7 +1334,7 @@ def request_headers(api_key):
 
 ### Hermes が解決した認証情報で xAI を呼ぶ {#call-xai-with-the-credentials-hermes-resolves}
 
-`hermes_cli.auth_xai.resolve_xai_http_credentials()` は、xAI への直接の HTTP 呼び出しに使う `{"provider", "api_key", "base_url"}` を返します。サインイン済みの xAI の OAuth アカウントを優先し、なければ `XAI_API_KEY` を使います。どちらもプロファイルのシークレットの範囲を通して読み取ります。`HERMES_XAI_BASE_URL` / `XAI_BASE_URL` が設定されていれば、`base_url` はそれに従います。ベアラートークンは、その URL にだけ送ってください。API キーで課金されるエンドポイントには `prefer_api_key=True` を渡します。401 が返ったあとは `force_refresh=True, api_key_hint=<rejected bearer>` を渡すと、そのベアラーを発行したアカウントが更新されます。この関数は認証ストアをロックしたり、ネットワーク越しにトークンを更新したりすることがあるため、`is_available()` では代わりに `has_xai_credentials()` を使います。これはキーと保存済みのトークンを確かめるだけで、`auth.json` を読む以外の I/O は行いません。
+`hermes_cli.auth_xai.resolve_xai_http_credentials()` は、xAI への直接の HTTP 呼び出しに使う `{"provider", "api_key", "base_url"}` を返します。サインイン済みの xAI の OAuth アカウントを優先し、なければ `XAI_API_KEY` を使います。どちらもエージェントのシークレットの範囲を通して読み取ります。`HERMES_XAI_BASE_URL` / `XAI_BASE_URL` が設定されていれば、`base_url` はそれに従います。ベアラートークンは、その URL にだけ送ってください。API キーで課金されるエンドポイントには `prefer_api_key=True` を渡します。401 が返ったあとは `force_refresh=True, api_key_hint=<rejected bearer>` を渡すと、そのベアラーを発行したアカウントが更新されます。この関数は認証ストアをロックしたり、ネットワーク越しにトークンを更新したりすることがあるため、`is_available()` では代わりに `has_xai_credentials()` を使います。これはキーと保存済みのトークンを確かめるだけで、`auth.json` を読む以外の I/O は行いません。
 
 ```python
 from hermes_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
@@ -1601,7 +1601,7 @@ def register(ctx):
     ctx.register_hook("transform_llm_output", redact, hold_stream=True)
 ```
 
-すると、そのプラグインを読み込むプロファイルのすべてのセッションで、返答のストリーミングが止まります。フックの一覧ページに挙げた画面では、ユーザーには入力中や考え中の表示が出て、そのあと書き換え後の最終的な返答だけが表示されます。そのターンでは、ツール呼び出しの合間の解説は捨てられます。また、フックが例外を出したりタイムアウトしたりすると、ユーザーには元の返答の代わりに「返答を保留しました」という短い通知が届きます。フッターや見た目の調整のような飾りの書き換えでは、このフラグを付けずにおき、返答がストリーミングされ続けるようにしてください。画面ごとの詳細は [書き換えが終わるまで返答を止める](/hermes/docs/user-guide/features/hooks/#hold-stream) にあります。
+すると、そのプラグインを読み込むエージェントのすべてのセッションで、返答のストリーミングが止まります。フックの一覧ページに挙げた画面では、ユーザーには入力中や考え中の表示が出て、そのあと書き換え後の最終的な返答だけが表示されます。そのターンでは、ツール呼び出しの合間の解説は捨てられます。また、フックが例外を出したりタイムアウトしたりすると、ユーザーには元の返答の代わりに「返答を保留しました」という短い通知が届きます。フッターや見た目の調整のような飾りの書き換えでは、このフラグを付けずにおき、返答がストリーミングされ続けるようにしてください。画面ごとの詳細は [書き換えが終わるまで返答を止める](/hermes/docs/user-guide/features/hooks/#hold-stream) にあります。
 
 ### フック一覧 {#hook-reference}
 
@@ -1610,6 +1610,7 @@ def register(ctx):
 | フック | 発火するタイミング | コールバックのシグネチャ | 戻り値 |
 |------|-----------|-------------------|---------|
 | [`pre_tool_call`](/hermes/docs/user-guide/features/hooks/#pre_tool_call) | 任意のツールが実行される前 | `tool_name: str, args: dict, task_id: str` | 任意の指示: `{"action": "block", "message": ...}` はその呼び出しを拒否する。`{"action": "approve", "message": ...}` は人間の承認ゲートへエスカレーションする |
+| [`on_tool_start`](/hermes/docs/user-guide/features/hooks/#on_tool_start) | `pre_tool_call`、ガードレール、ACP の編集承認が実行を認めた後（ハンドラーが動く前） | `tool_name: str, args: dict, task_id: str, session_id: str, conversation_id: str, tool_call_id: str, turn_id: str, api_request_id: str, middleware_trace: list` | 無視される（時間に上限があり、失敗しても処理は続行する。実行を止めることはない） |
 | [`post_tool_call`](/hermes/docs/user-guide/features/hooks/#post_tool_call) | 任意のツールが戻った後 | `tool_name: str, args: dict, result: str, task_id: str, duration_ms: int` | 無視される |
 | [`pre_llm_call`](/hermes/docs/user-guide/features/hooks/#pre_llm_call) | 各ターンにつき1回、ツール呼び出しループの前 | `session_id: str, user_message: str, conversation_history: list, is_first_turn: bool, model: str, platform: str` | [コンテキストの注入](#pre_llm_call-context-injection) |
 | [`post_llm_call`](/hermes/docs/user-guide/features/hooks/#post_llm_call) | 各ターンにつき1回、ツール呼び出しループの後（成功したターンのみ） | `session_id: str, user_message: str, assistant_response: str, conversation_history: list, model: str, platform: str, side_question_token: str \| None, review_signals: dict` | 無視される |
@@ -1644,7 +1645,8 @@ kanban のライフサイクルフックは、board の DB 変更がコミット
 
 | フック | 発火させる箇所 |
 |------|----------|
-| `pre_tool_call` | `hermes_cli/plugins.py` `_dispatch_pre_tool_call_hooks`。呼び出し元は `agent/tool_executor.py` `_pre_tool_block`、`agent/agent_runtime_helpers.py` `_pre_tool_block_message`、`model_tools.py` `_pre_dispatch_guards` |
+| `pre_tool_call` | `hermes_cli/plugins.py` `_dispatch_pre_tool_call_hooks`。呼び出し元は `agent/tool_executor.py` `_pre_tool_block`、`agent/agent_runtime_helpers.py` `_pre_tool_block_message`、`tools/calls.py` `_pre_dispatch_guards` |
+| `on_tool_start` | `tools/calls.py` `_emit_on_tool_start_hook`（レジストリとブリッジのツール。`pre_tool_call`、ガードレール、ACP の編集承認が実行を認めた直後）と `agent/inline_tool_executors.py` `emit_on_tool_start`（インライン、コンテキストエンジン、メモリプロバイダーのツール。呼び出し元は `agent/tool_executor.py` `_dispatch_authorized_once` と `agent/agent_runtime_helpers.py` `invoke_tool`）。`post_tool_call` と同じく時間に上限があり、失敗しても処理は続行する。ツールの実行を止めることはない |
 | `post_tool_call` | `model_tools.py` `_emit_post_tool_call_hook` |
 | `transform_terminal_output` | `tools/terminal_tool_result.py` `_apply_output_transform_hook` |
 | `transform_tool_result` | `model_tools.py` `_apply_transform_tool_result_hook` |
@@ -1866,8 +1868,8 @@ def register(ctx):
 - Hermes は、セッションのためにローカルのプロセスを起動するたびに `resolver(session_id)` を呼びます。対象は、フォアグラウンドまたはバックグラウンドの `terminal` コマンド、`execute_code` からの `terminal()` 呼び出し、そしてセッションの `HERMES_SESSION_*` 変数を受け取るその他のサブプロセスです。値はその時点で読まれるので、状況が変わったとき（会話が別のペインに移ったときなど）は次のコマンドから反映されます。
 - `session_id` は、そのプロセスを動かす対象のセッションです。サブエージェントのコマンドにはサブエージェントの ID が渡されます。親の値を使う必要があるときは、resolver の中でその ID を親セッションに対応づけてください。
 - 宣言した名前から文字列への対応を返してください。値が `None` の名前は、プロセスの環境から削除されます。含めなかった名前は、ゲートウェイ自身の値のままです。宣言していない名前は無視されます。
-- 宣言した名前が共有のシェルスナップショットに保存されることはありません。そのため、あるセッションの値が別のセッションの後のコマンドに届くことはなく、これらの名前を `export` しても次のコマンドには引き継がれません。これが当てはまるのは、そのプラグイン自身のプロファイルだけです。同じゲートウェイが受け持つ別のプロファイルでは、その名前を自分で export した値がそのまま保たれます。
-- 1つの名前を宣言できるのは、プロファイルごとに1つのプラグインだけです。同じプロファイルで読み込まれている別のプラグインがすでに宣言した名前を宣言すると、そのプラグインの名前を示した `ValueError` が発生します。プラグインをアンロードするとその名前は解放され、同じプラグインを再読み込みすると、名前はもう一度宣言されます。自分のプラグインであれば、同じ名前を複数の呼び出しで宣言できます。その場合は後から登録した値が優先され、それを破棄すると前に登録した値に戻ります。
+- 宣言した名前が共有のシェルスナップショットに保存されることはありません。そのため、あるセッションの値が別のセッションの後のコマンドに届くことはなく、これらの名前を `export` しても次のコマンドには引き継がれません。これが当てはまるのは、そのプラグイン自身のエージェントだけです。同じゲートウェイが受け持つ別のエージェントでは、その名前を自分で export した値がそのまま保たれます。
+- 1つの名前を宣言できるのは、エージェントごとに1つのプラグインだけです。同じエージェントで読み込まれている別のプラグインがすでに宣言した名前を宣言すると、そのプラグインの名前を示した `ValueError` が発生します。プラグインをアンロードするとその名前は解放され、同じプラグインを再読み込みすると、名前はもう一度宣言されます。自分のプラグインであれば、同じ名前を複数の呼び出しで宣言できます。その場合は後から登録した値が優先され、それを破棄すると前に登録した値に戻ります。
 - 名前は有効な環境変数名でなければなりません。`HERMES_*` の名前は拒否されます（core のものだからです）。サブプロセスの環境を消去するときに取り除かれるプロバイダーや Hermes の認証情報の名前も、返した値から取り除かれます。
 - raise した resolver はログに記録され、何も渡しません。コマンドはそのまま実行されます。起動のたびに呼ばれるので、速く、ローカルで完結する処理にしてください。
 - 値が適用されるのは、ローカルのターミナルバックエンドだけです。リモートのバックエンド（Docker、SSH、Modal などのサンドボックス）には渡りません。
@@ -2066,11 +2068,11 @@ def register(ctx):
 
 これは、プラグインコマンドからツールをディスパッチするための、公開された安定インターフェースです。プラグインは `ctx._cli_ref.agent` のような private な状態に手を伸ばすべきではありません。
 
-### フックの内側から動く（プロファイル + ツール） {#act-from-inside-a-hook-profile-tools}
+### フックの内側から動く（エージェント + ツール） {#act-from-inside-a-hook-profile--tools}
 
 `ctx._cli_ref` は**対話的な CLI** セッションでのみ設定されます。ゲートウェイ、非対話的な `hermes chat -q` の実行、そして**kanban が起動したワーカーセッション**では `None` です — そのため、`_cli_ref` を経由するプラグインのロジックは、まさにそれらの文脈で無音に何もしなくなります。フックが実際に必要とするものは、2つの安定した、セッションに依存しない API でカバーされます。
 
-- **`ctx.profile_name`** — アクティブなプロファイル名（例: `"default"`、あるいは kanban ワーカーでの assignee のプロファイル）。`HERMES_HOME` から導出されるため、`_cli_ref` への依存なしにどこでも動作します。
+- **`ctx.profile_name`** — アクティブなエージェント名（例: `"default"`、あるいは kanban ワーカーでの assignee のエージェント）。`HERMES_HOME` から導出されるため、`_cli_ref` への依存なしにどこでも動作します。
 - **`ctx.dispatch_tool(name, args)`** — 登録済みの任意のツール（組み込みでもプラグインでも）を呼び出します。`kanban_*` ツール、`delegate_task`、`terminal`、`read_file` なども含みます。どのプロセスでフックが発火していても、フックのコールバックから機能します。
 
 これらを組み合わせると、kanban のライフサイクルフックは、フレームワークの内部に触れずに、遷移を観測して board に対して動くことができます。
@@ -2117,7 +2119,7 @@ def register(ctx):
   `plugin.<plugin_id>.<event>` を送ります。`name` と `event` は、名前空間を付けないドット区切りの名前（各区切りは `[A-Za-z0-9_-]`）で、
   `broadcast_plugin_event` と同じ決まりです。id が `[a-z0-9_-]{1,64}` に当てはまらないプラグイン（
   `image_gen/x` のようなカテゴリのプラグイン）は登録できず、呼び出すと `ValueError` が発生します。
-- **ハンドラー**は、ゲートウェイのループの外で、所有するプロファイルのスコープの中で `handler(params, session_id=...)` として
+- **ハンドラー**は、ゲートウェイのループの外で、所有するエージェントのスコープの中で `handler(params, session_id=...)` として
   呼ばれます。`async def` でもかまいません。その場合はそのワーカースレッドの中にある専用のイベントループで動き、
   ゲートウェイのループで動くことはありません。プラグインのスラッシュコマンドと同じです。`**kwargs` を受け入れてください。今後のリリースでコンテキストが増えることがあります。戻り値は
   JSON にエンコードできる必要があり、それが呼び出しの `result` になります。例外が起きたときや、JSON にエンコードできない値を返したときは、
@@ -2131,11 +2133,11 @@ def register(ctx):
   ID（圧縮でエージェントには新しい ID が付きます）のどちらを渡してもよいので、ツールやフックは受け取った `session_id` をそのまま渡せます。
   `payload` は JSON の dict です。表示中のクライアントがフレームを受け取ったときは `True` を返し、表示しているクライアントが
   いないときや、このプロセスにそのセッションがないときは `False` を返します。`ctx.emit_to_session` は、自分で起動したスレッドから呼んだ場合も、
-  プラグイン自身のプロファイルの中でセッションを探します。`ctx` を持たないコードからは、`hermes_cli.plugin_events.emit_plugin_session_event(plugin_id, session_id, event, payload)`
-  で同じ呼び出しができます。ただし、こちらは呼び出し元のプロファイルのスコープを使うので、複数のプロファイルを受け持つゲートウェイで
+  プラグイン自身のエージェントの中でセッションを探します。`ctx` を持たないコードからは、`hermes_cli.plugin_events.emit_plugin_session_event(plugin_id, session_id, event, payload)`
+  で同じ呼び出しができます。ただし、こちらは呼び出し元のエージェントのスコープを使うので、複数のエージェントを受け持つゲートウェイで
   自分で起動したスレッドから呼ぶときは、`ctx.emit_to_session` を使ってください。
 - **`plugins.isolation: host` の場合:** ハンドラーはプラグインホストのプロセスで動き、どちらの送信呼び出しも
-  ゲートウェイのプロセスへ転送されて、ホストのプロファイルの中でセッションが探されます。この場合、`emit_plugin_session_event`
+  ゲートウェイのプロセスへ転送されて、ホストのエージェントの中でセッションが探されます。この場合、`emit_plugin_session_event`
   は、呼び出しを行ったコードのプラグインとして送られます。`plugin_id` がそのプラグイン自身のものでないときや、
   コードがすでにアンロードされた読み込みのものであるとき（再読み込みをまたいで動き続けているタスクも含みます）は、`False` を返して何も送りません。
   自分で起動したスレッドから呼んだ場合も、同じ結果になることがあります（そのスレッドがどのプラグインのものか、ホストには分からないことがあるためです）。
@@ -2155,7 +2157,7 @@ def register(ctx):
 
 **セキュリティ。** プラグインのメソッドには、そのゲートウェイでのプラグインのスラッシュコマンドと同じ関門がかかります。接続には
 `session:control` の capability が必要で、`session_id` を指定する呼び出しは、そのセッションの
-認可を通らなければなりません（正しいプロファイルであること、ローカルのセッションの所有者であること、置き換えられた会話は読み取り専用であること）。
+認可を通らなければなりません（正しいエージェントであること、ローカルのセッションの所有者であること、置き換えられた会話は読み取り専用であること）。
 それ以外では、ゲートウェイが認証したクライアントなら、どのプラグインメソッドでも任意のパラメータで呼び出せます。Hermes は
 メソッドごとに呼び出し元を確かめません（`SECURITY.md` §2.6、ルール 4）。プラグインのメソッドはプラグインのツールと同じように扱い、
 パラメータを検証し、プラグイン自身のデータと操作を超えるものをメソッド経由で公開しないでください。
@@ -2181,7 +2183,7 @@ def register(ctx):
 
 実験的な機能です。シグネチャは今後のリリースで変わる可能性があります（[詳細](/hermes/docs/developer-guide/plugin-llm-access/#idle-tasks-ctxregister_idle_task)）。
 
-処理の中には、きっかけになるターンがないものもあります。プラグインのデータを1日1回採点し直す、片付けを提案する、キャッシュを詰める、といったものです。`ctx.register_idle_task` を使うと、こうした処理を、スキルの[キュレーター](/hermes/docs/user-guide/features/curator/)と同じスケジューラーで、同じ場所（提供しているすべてのプロファイルに対するゲートウェイの定期メンテナンス、CLI/TUI の起動時、`hermes serve` の定期メンテナンス）から実行できます。
+処理の中には、きっかけになるターンがないものもあります。プラグインのデータを1日1回採点し直す、片付けを提案する、キャッシュを詰める、といったものです。`ctx.register_idle_task` を使うと、こうした処理を、スキルの[キュレーター](/hermes/docs/user-guide/features/curator/)と同じスケジューラーで、同じ場所（提供しているすべてのエージェントに対するゲートウェイの定期メンテナンス、CLI/TUI の起動時、`hermes serve` の定期メンテナンス）から実行できます。
 
 ```python
 def register(ctx):
@@ -2207,7 +2209,7 @@ def register(ctx):
 - 一時停止されていないこと（`hermes plugins idle-tasks <plugin> --pause <task>`）。
 - このプロセスでもほかのプロセスでも、そのタスクの別の実行が進行中でないこと。
 
-`fn` は、それを登録したプロファイルの中で専用のスレッドで動き、ホストはその完了を待ちません。ポーリングはすぐに戻り、実行中は同じタスクの2回目の実行は始まりません。1回の実行は短く、繰り返しても問題のない処理にしてください。ゲートウェイが停止したとき、まだ動いている実行は何も記録されず、あとで改めて実行されます（[停止時の契約](/hermes/docs/developer-guide/plugin-llm-access/#idle-tasks-ctxregister_idle_task)）。例外はログに出され、`last_status: error` として記録されるだけで、ホストまで伝わることはありません。状態はプラグインのデータディレクトリにある `<data dir>/idle-tasks/<name>.json`（`last_run_at`、`run_count`、`paused`、`last_summary`、`last_status`、`last_error`）に保存されるので、プロファイルごとにそれぞれ別のスケジュールで動きます。
+`fn` は、それを登録したエージェントの中で専用のスレッドで動き、ホストはその完了を待ちません。ポーリングはすぐに戻り、実行中は同じタスクの2回目の実行は始まりません。1回の実行は短く、繰り返しても問題のない処理にしてください。ゲートウェイが停止したとき、まだ動いている実行は何も記録されず、あとで改めて実行されます（[停止時の契約](/hermes/docs/developer-guide/plugin-llm-access/#idle-tasks-ctxregister_idle_task)）。例外はログに出され、`last_status: error` として記録されるだけで、ホストまで伝わることはありません。状態はプラグインのデータディレクトリにある `<data dir>/idle-tasks/<name>.json`（`last_run_at`、`run_count`、`paused`、`last_summary`、`last_status`、`last_error`）に保存されるので、エージェントごとにそれぞれ別のスケジュールで動きます。
 
 この機能を制限する capability はありません。スケジューラーは、あなた自身の関数を呼ぶだけだからです。その関数が特権の要る処理を行うときは、処理ごとの関門を通ります（モデルの呼び出しなら [`ctx.llm` の信頼の関門](/hermes/docs/developer-guide/plugin-llm-access/#trust-gate) を通る、など）。
 
@@ -2233,9 +2235,9 @@ CDP ハンドルを取得し、`call(method, params=None, *, session_id=None, ti
 | `source` | どの経路でこの回が起動されたか: `"builtin"`（組み込みのスケジューラ）、`"direct"`（スケジューラの外から起動された回。例: `hermes cron run`）、または外部スケジューラの名前。 |
 | `scheduled_instant` | この回が起動するスケジュール上の時点。手動実行などスケジュール外の回では `None` になるので、予約実行と手動実行を見分けるにはこのフィールドを確認します。 |
 | `started_at` | この回が始まった時刻。 |
-| `profile` | ジョブを所有するプロファイル。 |
+| `profile` | ジョブを所有するエージェント。 |
 
-スケジューラがこの値を設定するのは、その回が実行権の取得に勝ったあとだけで、回が終わると消去します。値は回ごとに分かれているため、同時に起動した2つのジョブやプロファイルが互いの値を見ることはありません。モデルがこの値を偽造することもできません。フックの引数は Hermes が渡すもので、ツールのサブプロセス（terminal、`execute_code`）は別のインタプリタで動くからです。`delegate_task` で起動したサブエージェントは予約実行の回そのものではないため、`None` を受け取ります。
+スケジューラがこの値を設定するのは、その回が実行権の取得に勝ったあとだけで、回が終わると消去します。値は回ごとに分かれているため、同時に起動した2つのジョブやエージェントが互いの値を見ることはありません。モデルがこの値を偽造することもできません。フックの引数は Hermes が渡すもので、ツールのサブプロセス（terminal、`execute_code`）は別のインタプリタで動くからです。`delegate_task` で起動したサブエージェントは予約実行の回そのものではないため、`None` を受け取ります。
 
 ```python
 def register(ctx):
@@ -2248,7 +2250,7 @@ def register(ctx):
 
 ### ルートの Hermes ホームの設定を読む {#read-the-root-hermes-homes-config}
 
-設定の中には、プロファイルではなくマシンそのものを表すものがあります。たとえば、ホストの公開コールバック URL や、マネージドサービスに対するそのホストの身元です。こうした設定はルートの `config.yaml` に置き、`hermes_cli.config_effective.load_root_config()` で読んでください。この関数は、呼び出し元がどのプロファイルで動いていても、ルートのホームのマージ済みの設定（既定値を含む）を返します。多重化された `/p/<profile>/` へのリクエストや、`-p <name>` で起動したプロセスでも同じです。`${VAR}` の参照は、呼び出し元のプロファイルではなくルート自身の `.env` で解決され、外部のシークレットソースは実行されません。マネージドワーカーが持っているのは、そのセッションの固定された設定だけです。ルートのホームのセッションならその設定が返り、名前付きのプロファイルを担当するワーカーは、そのプロファイルの設定をルートのものとして返す代わりに `RootConfigUnavailable` を送出します。
+設定の中には、エージェントではなくマシンそのものを表すものがあります。たとえば、ホストの公開コールバック URL や、マネージドサービスに対するそのホストの身元です。こうした設定はルートの `config.yaml` に置き、`hermes_cli.config_effective.load_root_config()` で読んでください。この関数は、呼び出し元がどのエージェントで動いていても、ルートのホームのマージ済みの設定（既定値を含む）を返します。多重化された `/p/<profile>/` へのリクエストや、`-p <name>` で起動したプロセスでも同じです。`${VAR}` の参照は、呼び出し元のエージェントではなくルート自身の `.env` で解決され、外部のシークレットソースは実行されません。マネージドワーカーが持っているのは、そのセッションの固定された設定だけです。ルートのホームのセッションならその設定が返り、名前付きのエージェントを担当するワーカーは、そのエージェントの設定をルートのものとして返す代わりに `RootConfigUnavailable` を送出します。
 
 ```python
 from hermes_cli.config import cfg_get
@@ -2269,11 +2271,11 @@ callback_url = cfg_get(load_root_config(), "myplugin", "callback_url", default="
 - 新しいジョブは、`hermes cron add` と同じやり方で作成・登録されます。新しいジョブでも既存のジョブでも、登録に失敗すると、呼び出しは `CronSchedulerRegistrationError`（同じモジュールから import できます）を送出します。これは `RuntimeError` の一種で、`.job` には保存済みのジョブが、`.cause` にはプロバイダーのエラーが入っています。ジョブはすでに保存されているので、もう一度 `ensure_named_job` を呼べば、2つ目を作らずにそのジョブを登録します。
 - 検索と作成は、プロセスをまたいでアトミックではありません。プラグインが2か所から同時に呼び出す可能性があるなら、それらの呼び出しを自分で直列化してください（ファイルロックを使うなど）。
 
-`ctx.cron_delivery_platforms(job_id=None)` と `delivery_platforms(job_id=None, *, home=None)` は、cron がいまの時点でジョブの出力を配信するプラットフォームを、小文字の名前のタプルとして、cron の順序で重複なく返します。`()` は、そのジョブがどこにも配信しない（`local`）ことを表します。答えるのはジョブの通常の配信先（`deliver`）についてで、失敗の通知の送り先を決める `failure_deliver` の上書きは参照しません。`job_id=None` の場合は、いま発火している cron の回について、その回が始まった時点の設定で答えます。実行中にジョブストアへ保存された編集や削除で答えが変わることはありません。cron の回の外（または委任された子）では `None` を返します。`job_id` を明示すると、いまストアにある保存済みのジョブについて事前に確かめられます（その id のジョブが保存されていなければ `None` を返します）。`plugins.isolation: host` のもとでは、フックは cron の回が結び付いていないプラグインホストのプロセスで動きます。そのため、フックからは `ctx.cron_delivery_platforms()` を呼んでください。これは呼び出したフックのコンテキストでゲートウェイの中で動き、どちらの分離モードでも機能します。`delivery_platforms(job_id, home=...)` は、コードが `ctx` を持たないときや、別のプロファイルを対象にするときに使います。どちらも cron 自身の解決処理を使うので、`all`、ホームチャンネルへの `origin` のフォールバック、`bot-chat` は cron の規則に従います。チャット ID、スレッド ID、トークンは返しません。cron がすでに出力をあなたのプラットフォームへ配信している場合に、自前の通知を省くために使ってください。どちらも cron が配信するときと同じ処理を行います。`all` の場合は、ホームチャンネルが環境変数で設定されていないプラットフォームごとに、ゲートウェイの設定を1回ずつ読みます。呼ぶのは1回の実行につき1回にとどめ、答えを保持しておいてください。
+`ctx.cron_delivery_platforms(job_id=None)` と `delivery_platforms(job_id=None, *, home=None)` は、cron がいまの時点でジョブの出力を配信するプラットフォームを、小文字の名前のタプルとして、cron の順序で重複なく返します。`()` は、そのジョブがどこにも配信しない（`local`）ことを表します。答えるのはジョブの通常の配信先（`deliver`）についてで、失敗の通知の送り先を決める `failure_deliver` の上書きは参照しません。`job_id=None` の場合は、いま発火している cron の回について、その回が始まった時点の設定で答えます。実行中にジョブストアへ保存された編集や削除で答えが変わることはありません。cron の回の外（または委任された子）では `None` を返します。`job_id` を明示すると、いまストアにある保存済みのジョブについて事前に確かめられます（その id のジョブが保存されていなければ `None` を返します）。`plugins.isolation: host` のもとでは、フックは cron の回が結び付いていないプラグインホストのプロセスで動きます。そのため、フックからは `ctx.cron_delivery_platforms()` を呼んでください。これは呼び出したフックのコンテキストでゲートウェイの中で動き、どちらの分離モードでも機能します。`delivery_platforms(job_id, home=...)` は、コードが `ctx` を持たないときや、別のエージェントを対象にするときに使います。どちらも cron 自身の解決処理を使うので、`all`、ホームチャンネルへの `origin` のフォールバック、`bot-chat` は cron の規則に従います。チャット ID、スレッド ID、トークンは返しません。cron がすでに出力をあなたのプラットフォームへ配信している場合に、自前の通知を省くために使ってください。どちらも cron が配信するときと同じ処理を行います。`all` の場合は、ホームチャンネルが環境変数で設定されていないプラットフォームごとに、ゲートウェイの設定を1回ずつ読みます。呼ぶのは1回の実行につき1回にとどめ、答えを保持しておいてください。
 
-`ensure_named_job` と `delivery_platforms` は `home` を受け取ります。これはプロファイルの Hermes ホームで、`~` と環境変数は1回だけ展開されます。`delivery_platforms` は、`home` が `None` でないときは `job_id` の明示が必要で、指定がなければ `ValueError` を送出します。発火しているジョブの配信先を調べるには、両方の引数を省略してください。その場合、調べる対象は発火したプロファイルのままです。`home` を明示すると、呼び出しはそのプロファイルのホーム、cron ストア、シークレット（その `.env`。したがってホームチャンネルも含みます）、設定（スケジュールに使うタイムゾーン）で実行されます。終わったあとは、例外が発生した場合も含めて、呼び出し元の値が元に戻されます。シークレットは、すでにアクティブなプロファイルを指定した場合でも、そのプロファイル自身のファイルから読み込まれます。プロセス自身のものではないプロファイルが外部のシークレットソースを設定している場合は、最初の呼び出しでそのソースが実行されます。Hermes がそのプロファイルの処理を始めるときと同じ動きです。プロセス自身のプロファイルでは、呼び出しはソースを実行しません。そのプロファイルの `.env` と、このプロセスがすでに読み込んだ外部の値を読むだけなので、それらを読み込んでいない単独のプロセスからは見えません。既存のディレクトリでない `home` が作成されることはありません。その場合、`ensure_named_job` は `FileNotFoundError` を送出し、`delivery_platforms` は `None` を返します。ホストされたアクティビティはプロファイルの代わりに動けないため、`home` を結び付ける必要がある呼び出しはそこで例外を送出します。`home=None` ではアクティブなプロファイルが使われます。`agent_scheduling_allowed` も同じ `home` を受け取りますが、それが原因で例外を送出することはありません。既存のディレクトリでない `home` や、結び付けられないもの（ホストされたアクティビティの中の場合も含みます）では `False` を返します。
+`ensure_named_job` と `delivery_platforms` は `home` を受け取ります。これはエージェントの Hermes ホームで、`~` と環境変数は1回だけ展開されます。`delivery_platforms` は、`home` が `None` でないときは `job_id` の明示が必要で、指定がなければ `ValueError` を送出します。発火しているジョブの配信先を調べるには、両方の引数を省略してください。その場合、調べる対象は発火したエージェントのままです。`home` を明示すると、呼び出しはそのエージェントのホーム、cron ストア、シークレット（その `.env`。したがってホームチャンネルも含みます）、設定（スケジュールに使うタイムゾーン）で実行されます。終わったあとは、例外が発生した場合も含めて、呼び出し元の値が元に戻されます。シークレットは、すでにアクティブなエージェントを指定した場合でも、そのエージェント自身のファイルから読み込まれます。プロセス自身のものではないエージェントが外部のシークレットソースを設定している場合は、最初の呼び出しでそのソースが実行されます。Hermes がそのエージェントの処理を始めるときと同じ動きです。プロセス自身のエージェントでは、呼び出しはソースを実行しません。そのエージェントの `.env` と、このプロセスがすでに読み込んだ外部の値を読むだけなので、それらを読み込んでいない単独のプロセスからは見えません。既存のディレクトリでない `home` が作成されることはありません。その場合、`ensure_named_job` は `FileNotFoundError` を送出し、`delivery_platforms` は `None` を返します。ホストされたアクティビティはエージェントの代わりに動けないため、`home` を結び付ける必要がある呼び出しはそこで例外を送出します。`home=None` ではアクティブなエージェントが使われます。`agent_scheduling_allowed` も同じ `home` を受け取りますが、それが原因で例外を送出することはありません。既存のディレクトリでない `home` や、結び付けられないもの（ホストされたアクティビティの中の場合も含みます）では `False` を返します。
 
-`ctx.cron_agent_scheduling_allowed()` と `agent_scheduling_allowed(*, home=None)` は、プロファイルが `cron.allow_agent_scheduling: true` を設定しているときだけ `True` を返します。これは、cron の回に `cronjob` ツールセットを渡すかどうかを決めるときに cron が読む設定です。設定がないかオフのときは `False` を返します。プロファイルの設定を読み込めないか解析できないとき（最後に正常だった設定のコピーで代用されることはありません）や、`cron` セクションがマッピングでないときも同様です。cron の回の中で動くツールやフックが `ensure_named_job` で後続のジョブを予約する前に、これを確認してください。そうすれば、エージェントによる予約をオフにしているプロファイルで、あなたのプラグインを経由して cron ジョブが連鎖するのを防げます。どちらも対象のプロファイル自身の設定だけを読みます。`home=None` ならアクティブなプロファイルの設定を、`home` を明示すればそのプロファイルの設定を読みます。`ctx.cron_agent_scheduling_allowed()` は、呼び出したスレッドでどのプロファイルがアクティブであっても、あなたのプラグインを所有するプロファイルの設定を読みます。既存のディレクトリでない `home` や、`config.yaml` のないプロファイルでは `False` を返します。`plugins.isolation: host` のもとでは、`ctx.cron_agent_scheduling_allowed()` はゲートウェイの中で動きます。
+`ctx.cron_agent_scheduling_allowed()` と `agent_scheduling_allowed(*, home=None)` は、エージェントが `cron.allow_agent_scheduling: true` を設定しているときだけ `True` を返します。これは、cron の回に `cronjob` ツールセットを渡すかどうかを決めるときに cron が読む設定です。設定がないかオフのときは `False` を返します。エージェントの設定を読み込めないか解析できないとき（最後に正常だった設定のコピーで代用されることはありません）や、`cron` セクションがマッピングでないときも同様です。cron の回の中で動くツールやフックが `ensure_named_job` で後続のジョブを予約する前に、これを確認してください。そうすれば、エージェントによる予約をオフにしているエージェントで、あなたのプラグインを経由して cron ジョブが連鎖するのを防げます。どちらも対象のエージェント自身の設定だけを読みます。`home=None` ならアクティブなエージェントの設定を、`home` を明示すればそのエージェントの設定を読みます。`ctx.cron_agent_scheduling_allowed()` は、呼び出したスレッドでどのエージェントがアクティブであっても、あなたのプラグインを所有するエージェントの設定を読みます。既存のディレクトリでない `home` や、`config.yaml` のないエージェントでは `False` を返します。`plugins.isolation: host` のもとでは、`ctx.cron_agent_scheduling_allowed()` はゲートウェイの中で動きます。
 
 ```python
 from cron.plugin_api import AmbiguousJobReference, ensure_named_job
@@ -2292,9 +2294,9 @@ def register(ctx):
     ctx.register_hook("post_llm_call", on_post_llm_call)
 ```
 
-### 動いているゲートウェイでプロファイルのプラットフォームを同期する {#reconcile-a-profiles-platforms-in-a-running-gateway}
+### 動いているゲートウェイでエージェントのプラットフォームを同期する {#reconcile-a-profiles-platforms-in-a-running-gateway}
 
-プラグインがプロファイルのプラットフォーム設定を変更したあと（たとえば、デバイスのペアリングや解除を行うダッシュボードのルート）、`hermes_cli.gateway_platform_live.reconcile_running_gateway_platforms(profile_name, home, *, timeout=15.0)` を呼ぶと、そのプロファイルを担当している動作中のゲートウェイに、次の再起動を待たずにいますぐそのプロファイルのアダプターを起動・再起動・停止するよう依頼できます。ダッシュボードでメッセージングの設定を保存したときや `hermes config set` が呼んでいるのも、この関数です。`profile_name` はプロファイルの名前（既定のプロファイルなら `"default"`）、`home` はその Hermes ホームで、`str` か `Path` で渡します（`~` と環境変数は展開され、相対パスは絶対パスに直されます）。多重化ゲートウェイが担当しているプロファイルは、どのプロファイルがそのゲートウェイをホストしていても、そのゲートウェイを通じて同期されます。それ以外のプロファイルは、そのプロファイル自身のゲートウェイを通じて同期されます。戻り値はゲートウェイの応答の dict（`changed`、`started`、`restarted`、`stopped`、`pending`、`platforms` などのキー）です。どのゲートウェイも応答しなかったときや、ゲートウェイが古くてこのリクエストに対応していないときは `None` を返します。ゲートウェイが動いていなくても例外は送出しません。`timeout` はコントロールソケットでの操作1回ごとのソケットタイムアウトで、全体の所要時間の上限ではありません。少しずつゆっくり応答するゲートウェイの場合や、リクエストの前に多重化ゲートウェイを探す時間が加わる場合は、それより長くかかることがあります。非同期のコードからは、ワーカースレッドで呼んでください。
+プラグインがエージェントのプラットフォーム設定を変更したあと（たとえば、デバイスのペアリングや解除を行うダッシュボードのルート）、`hermes_cli.gateway_platform_live.reconcile_running_gateway_platforms(profile_name, home, *, timeout=15.0)` を呼ぶと、そのエージェントを担当している動作中のゲートウェイに、次の再起動を待たずにいますぐそのエージェントのアダプターを起動・再起動・停止するよう依頼できます。ダッシュボードでメッセージングの設定を保存したときや `hermes config set` が呼んでいるのも、この関数です。`profile_name` はエージェントの名前（既定のエージェントなら `"default"`）、`home` はその Hermes ホームで、`str` か `Path` で渡します（`~` と環境変数は展開され、相対パスは絶対パスに直されます）。多重化ゲートウェイが担当しているエージェントは、どのエージェントがそのゲートウェイをホストしていても、そのゲートウェイを通じて同期されます。それ以外のエージェントは、そのエージェント自身のゲートウェイを通じて同期されます。戻り値はゲートウェイの応答の dict（`changed`、`started`、`restarted`、`stopped`、`pending`、`platforms` などのキー）です。どのゲートウェイも応答しなかったときや、ゲートウェイが古くてこのリクエストに対応していないときは `None` を返します。ゲートウェイが動いていなくても例外は送出しません。`timeout` はコントロールソケットでの操作1回ごとのソケットタイムアウトで、全体の所要時間の上限ではありません。少しずつゆっくり応答するゲートウェイの場合や、リクエストの前に多重化ゲートウェイを探す時間が加わる場合は、それより長くかかることがあります。非同期のコードからは、ワーカースレッドで呼んでください。
 
 ```python
 from hermes_cli.gateway_platform_live import reconcile_running_gateway_platforms
@@ -2330,9 +2332,9 @@ def register(ctx):
 ユーザーは `/blueprint teamtools:standup`（または単に `/blueprint standup`）を実行するか、Desktop やダッシュボードのフォームで選ぶと、これを使えます。
 
 - **キーには名前空間が付きます。** カタログ上のキーは `<plugin>:<key>`（`teamtools:standup`）になるので、プラグインが組み込みのブループリントやほかのプラグインのブループリントを置き換えることはできません。キーはそのまま渡してください。`:` を含むキーは拒否されます。
-- **スロットとテンプレート。** スロットの `type` は `time`（`HH:MM`）、`enum`、`weekdays`、`text` のいずれかです。`prompt_template` では、どのスロットも `{name}` の形で使えます。`schedule_template` では、スロット名に加えて `{minute}`/`{hour}`（`time` という名前のスロットから取られる）と `{dow}`（`recurrence`/`day` のスロットから取られ、なければ `*`）が使えます。`deliver` という名前のスロットには、Desktop とダッシュボードのフォームで、そのプロファイルの実際の配信先が選択肢として入ります。
+- **スロットとテンプレート。** スロットの `type` は `time`（`HH:MM`）、`enum`、`weekdays`、`text` のいずれかです。`prompt_template` では、どのスロットも `{name}` の形で使えます。`schedule_template` では、スロット名に加えて `{minute}`/`{hour}`（`time` という名前のスロットから取られる）と `{dow}`（`recurrence`/`day` のスロットから取られ、なければ `*`）が使えます。`deliver` という名前のスロットには、Desktop とダッシュボードのフォームで、そのエージェントの実際の配信先が選択肢として入ります。
 - **登録時に検証されます。** 未知のプレースホルダー、不正なスロットの型、重複したキー、解釈できないスケジュールがあると、警告をログに出してそのブループリントだけを飛ばします。プラグインの残りは通常どおり読み込まれます。すべてのスロットに既定値があるときは、Hermes が読み込み時に一度ブループリントを埋めてみるので、壊れたテンプレートはユーザーが初めて *Schedule it* を押したときではなく、その時点で失敗します。
-- **プロファイルごとです。** プラグインはプロファイルごとに読み込まれるので、ブループリントが一覧に出るのは、そのプラグインを有効にしたプロファイルだけです。
+- **エージェントごとです。** プラグインはエージェントごとに読み込まれるので、ブループリントが一覧に出るのは、そのプラグインを有効にしたエージェントだけです。
 - **ジョブはプラグインより長く残ります。** ブループリントで予約すると、プロンプトとスケジュールが埋められた普通の cron ジョブができます。プラグインを無効にしたりアンインストールしたりすると、ブループリントはカタログから消えますが、作られたジョブは動き続けます。ジョブの `skills` がプラグイン同梱のスキルを指している場合、プラグインが無効の間、そのジョブはそのスキルを飛ばします（飛ばしたことはログに残ります）。
 
 マニフェストでの機能宣言は要りません。スロットはただの dict なので、プラグインのホスト分離のもとでも動きます。
@@ -2477,10 +2479,10 @@ install`/`enable`、Desktop やダッシュボードからのインストール�
 ゲートウェイに合図を送ったあと（コントロールソケットの `reload-plugins` 動詞）にこれを表示し、`plugins.manage install/toggle/update` は `activation` と
 `gateway_reloaded` を返します（`restart_required` が true になるのは、どのゲートウェイも応答しなかったときだけです）。
 
-CLI からインストールしたときは、動いているダッシュボード / Desktop のバックエンドにも、指定したプロファイルでプラグインを読み込むよう依頼します。
+CLI からインストールしたときは、動いているダッシュボード / Desktop のバックエンドにも、指定したエージェントでプラグインを読み込むよう依頼します。
 この有効化の POST は、ダッシュボードへのログインが必要な設定でも、バックエンドがすでに持っているプロセスの認証情報を受け付けます。
 ただし、その認証情報でほかの保護されたエンドポイントが使えるようになるわけではありません。ブラウザーからのリクエストには引き続きダッシュボードへのログインが必要で、
-有効化の処理もプラグイン名とプロファイルのホームを引き続き検証します。
+有効化の処理もプラグイン名とエージェントのホームを引き続き検証します。
 
 バックエンドへの有効化リクエストが失敗すると、有効化の結果に `backend_error` が含まれ、CLI はその失敗を別に報告します。
 ゲートウェイの再読み込みが成功しても、ダッシュボード / Desktop のバックエンドがプラグインを読み込んだとは限りません。
@@ -2625,7 +2627,7 @@ def register(ctx):
 
 プロバイダーが一般的なプラグインとしても読み込まれる場合、そのライフサイクルフックは一般的な検出の側が所有します。メモリローダーは、その同じプラグインのソースが一般的な検出を通じて正常に読み込まれるまでの、フォールバックとしてのみフックを供給します。プロバイダーが繰り返し読み込まれると、フォールバックのフックグループは置き換えられますが、そのグループ内の異なるコールバックは保持されます。これは、異なるプラグインのソース由来のフックを重複排除するものではなく、プロバイダーの有効化を変えるものでもありません。
 
-**完全なガイド:** [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/) — `MemoryProvider` ABC の全体、スレッドの契約、プロファイルの分離、`cli.py` による CLI コマンドの登録。
+**完全なガイド:** [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/) — `MemoryProvider` ABC の全体、スレッドの契約、エージェントの分離、`cli.py` による CLI コマンドの登録。
 
 ### コンテキストエンジンプラグイン — コンテキスト圧縮器を置き換える {#context-engine-plugins-replace-the-context-compressor}
 
@@ -2756,7 +2758,7 @@ computer_use:
 - **有効なプロバイダーは一度に1つだけです。** import されてインスタンスが作られるのは、選ばれたものだけです。選ばれていない
   インストール済みのプロバイダーはディスクに置かれたままで、選択肢として（`plugin.yaml` から）一覧に出るだけです。
   プロバイダーが自分で自分を有効にすることはありません。
-- **選択はプロファイルごとで、セッションがドライバーを起動するときに読まれます。** 設定した名前が見つからないと、
+- **選択はエージェントごとで、セッションがドライバーを起動するときに読まれます。** 設定した名前が見つからないと、
   その名前とインストール済みのプロバイダーを示すエラーで呼び出しが失敗します。Hermes がほかのドライバーに切り替えて動くことはありません。
 - **モデルから見えるスキーマはどのプロバイダーでも同じ**なので、ドライバーを差し替えてもプロンプトキャッシュはそのまま使えます。
   できない操作は、操作ごとに `ActionResult(ok=False, code="unsupported_action", ...)` で知らせてください。

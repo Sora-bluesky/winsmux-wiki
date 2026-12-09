@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: a92ce0da97c6167b82e85acde4e17122fc4d951e
+upstream_blob: 43c9cd63a3503fe1bdeda13b72687c3f7677d16d
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -122,14 +122,14 @@ Hermes は環境変数をプロセスの環境から読み、利用者が管理�
 | `VOICE_TOOLS_OPENAI_KEY` | OpenAI の音声認識・読み上げで優先して使われる OpenAI のキー |
 | `HERMES_LOCAL_STT_COMMAND` | 手元で音声認識をするコマンドの雛形（任意）。`{input_path}`、`{output_dir}`、`{language}`、`{model}` を差し込めます |
 | `HERMES_LOCAL_STT_LANGUAGE` | 音声認識で使う言語のヒントの最後の予備です。提供元ごとの `language` と全体の `stt.language` がどちらも空のときだけ使われます。コマンドで動くバックエンド（`HERMES_LOCAL_STT_COMMAND`、手元の `whisper` CLI）は、ヒントが決まらないときに独自の既定値（`en`）を使うことがあります。 |
-| `HERMES_HOME` | 設定と利用者データを置くホームを選びます。値の中の `~` や `$VAR` は展開されるので（fish は `VAR=~/…` の中の `~` を展開しません）、現在のディレクトリからの相対にはなりません。既定は POSIX では `~/.hermes`、Windows では `%LOCALAPPDATA%\hermes` で、公式の Docker イメージは `/opt/data` を使います。プロファイルや実行時の状況によって、より個別のホームが選ばれることもあります。 |
-| `HERMES_CONFIG_BACKEND` | プロファイルの `config.yaml` のうち、利用者が設定する層をどこで読み書きするかを選びます。`file`（既定）は手元の `config.yaml`、`remote` は [Remote Config](/hermes/docs/user-guide/remote-config/) です。これ以外の値を指定した場合や、リモートのバックエンドが設定を返せない場合、Hermes は既定値で代用せず、起動時にエラーを出して止まります。`.env` で明示的に空の値を指定すると、シェルに残っている古い値が `file` に戻ります。この値は起動時の環境、起動したホームの `.env`、管理用の `.env` から読み取り、`config.yaml` からは読みません。[設定のバックエンド](/hermes/docs/developer-guide/config-backend/) を参照してください。 |
+| `HERMES_HOME` | 設定と利用者データを置くホームを選びます。値の中の `~` や `$VAR` は展開されるので（fish は `VAR=~/…` の中の `~` を展開しません）、現在のディレクトリからの相対にはなりません。既定は POSIX では `~/.hermes`、Windows では `%LOCALAPPDATA%\hermes` で、公式の Docker イメージは `/opt/data` を使います。エージェントや実行時の状況によって、より個別のホームが選ばれることもあります。 |
+| `HERMES_CONFIG_BACKEND` | エージェントの `config.yaml` のうち、利用者が設定する層をどこで読み書きするかを選びます。`file`（既定）は手元の `config.yaml`、`remote` は [Remote Config](/hermes/docs/user-guide/remote-config/) です。これ以外の値を指定した場合や、リモートのバックエンドが設定を返せない場合、Hermes は既定値で代用せず、起動時にエラーを出して止まります。`.env` で明示的に空の値を指定すると、シェルに残っている古い値が `file` に戻ります。この値は起動時の環境、起動したホームの `.env`、管理用の `.env` から読み取り、`config.yaml` からは読みません。[設定のバックエンド](/hermes/docs/developer-guide/config-backend/) を参照してください。 |
 | `HERMES_CONFIG_REMOTE_URL` | [Remote Config](/hermes/docs/user-guide/remote-config/) の配信基盤のベース URL です（既定は `https://config-config.nousresearch.com`。使えるのは `https://` だけで、素の `http://` はループバック宛てに限ります。URL にユーザー情報は含められません）。設定をどこから取ってくるかを示すもので、どの設定よりも先に必要になるため、環境変数になっています。 |
 | `HERMES_CONFIG_INSTANCE_ID` | [Remote Config](/hermes/docs/user-guide/remote-config/) の配信基盤における、このエージェントの ID です。`HERMES_CONFIG_BACKEND=remote` のときは必須です。最初に設定を読み込む時点で配信基盤がこの ID を必要とするため、環境変数になっています。 |
 | `HERMES_DISABLE_WINDOWS_UTF8` | **Windows 専用。** `1` にすると UTF-8 の入出力の下駄（`configure_windows_stdio()`）を切り、コンソールのロケールのコードページに戻します。文字化けの原因を切り分けるときには便利ですが、ふだんの運用で正しい設定であることはまずありません |
-| `HERMES_KANBAN_HOME` | かんばんの盤（DB、作業場、ワーカーのログ）の土台になる共有の Hermes ルートを上書きします。指定が無ければ `get_default_hermes_root()`（有効なプロファイルの親）になります。テストや変わった構成で役に立ちます |
+| `HERMES_KANBAN_HOME` | かんばんの盤（DB、作業場、ワーカーのログ）の土台になる共有の Hermes ルートを上書きします。指定が無ければ `get_default_hermes_root()`（有効なエージェントの親）になります。テストや変わった構成で役に立ちます |
 | `HERMES_KANBAN_BOARD` | このプロセスで使うかんばんの盤を固定します。`~/.hermes/kanban/current` より優先されます。ディスパッチャーはこれをワーカーの子プロセスの環境に入れるので、ワーカーは物理的に別の盤のタスクを見られません。既定は `default` です。slug の条件は、小文字の英数字とハイフンとアンダースコアで 1〜64 文字です |
-| `HERMES_KANBAN_DB` | かんばんのデータベースファイルのパスを直接固定します（最優先。`HERMES_KANBAN_BOARD` と `HERMES_KANBAN_HOME` より強いです）。ディスパッチャーはこれをワーカーの子プロセスの環境に入れるので、プロファイルのワーカーもディスパッチャーの盤に揃います |
+| `HERMES_KANBAN_DB` | かんばんのデータベースファイルのパスを直接固定します（最優先。`HERMES_KANBAN_BOARD` と `HERMES_KANBAN_HOME` より強いです）。ディスパッチャーはこれをワーカーの子プロセスの環境に入れるので、エージェントのワーカーもディスパッチャーの盤に揃います |
 | `HERMES_KANBAN_WORKSPACES_ROOT` | かんばんの作業場のルートを直接固定します（作業場については最優先で、`HERMES_KANBAN_HOME` より強いです）。ディスパッチャーはこれをワーカーの子プロセスの環境に入れます |
 | `HERMES_KANBAN_DISPATCH_IN_GATEWAY` | `kanban.dispatch_in_gateway` を実行時に上書きします。`0`、`false`、`no`、`off` のいずれかにすると、ゲートウェイが内蔵のかんばんディスパッチャーを起動しなくなります。空でない他の値では有効になります。別のディスパッチャーのプロセスが盤を持っているときに便利です。 |
 
@@ -139,8 +139,8 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 
 | 変数 | 説明 |
 |----------|-------------|
-| `HERMES_PORTAL_BASE_URL` | Nous Portal の URL を上書きします（開発・検証用）。多重化しているときはプロファイルごとに、対象プロファイルの `.env` に設定します。 |
-| `NOUS_INFERENCE_BASE_URL` | Nous の推論 API の URL を上書きします。Portal の応答が名乗ってよい、本番以外の唯一のホストでもあります。Portal が返した推論 URL がこの上書きと一致すれば、本番へ直されずにそのまま受け入れて保存します。多重化しているときはプロファイルごとです。 |
+| `HERMES_PORTAL_BASE_URL` | Nous Portal の URL を上書きします（開発・検証用）。多重化しているときはエージェントごとに、対象エージェントの `.env` に設定します。 |
+| `NOUS_INFERENCE_BASE_URL` | Nous の推論 API の URL を上書きします。Portal の応答が名乗ってよい、本番以外の唯一のホストでもあります。Portal が返した推論 URL がこの上書きと一致すれば、本番へ直されずにそのまま受け入れて保存します。多重化しているときはエージェントごとです。 |
 | `HERMES_NOUS_MIN_KEY_TTL_SECONDS` | エージェントのキーを作り直すまでの最小の残り時間（既定: 1800 = 30 分） |
 | `HERMES_NOUS_TIMEOUT_SECONDS` | Nous の資格情報・トークンのやり取りにおける HTTP のタイムアウト |
 | `HERMES_DUMP_REQUESTS` | API リクエストの中身をログファイルへ書き出します（`true`/`false`） |
@@ -168,7 +168,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `BROWSER_CDP_URL` | ブラウザのツールが Chromium を起動する代わりにつなぐ Chrome DevTools Protocol のエンドポイント（`/browser connect` で設定します。たとえば `ws://localhost:9222`。`browser.cdp_url` と同じです） |
 | `CAMOFOX_*` | Camofox プラグイン（`hermes plugins install camofox`）だけが読みます。Hermes 本体は無視します。 |
 | `BROWSER_INACTIVITY_TIMEOUT` | ブラウザセッションを操作しないまま置いておける時間（秒） |
-| `AGENT_BROWSER_*` | もう読みません。更新時に、プロファイルの `.env` にある値は、config 側のキーが未設定であれば config へ写されます（`browser.engine: auto` と `browser.headed: false` は未設定とみなします。相対パスの `AGENT_BROWSER_PROFILE` は絶対パスになります）: `AGENT_BROWSER_EXECUTABLE_PATH` → `browser.executable_path`、`AGENT_BROWSER_PROFILE` → `browser.user_data_dir`、`AGENT_BROWSER_ARGS` → `browser.chromium_args`、`AGENT_BROWSER_HEADED` → `browser.headed`、`AGENT_BROWSER_ENGINE` → `browser.engine`。 |
+| `AGENT_BROWSER_*` | もう読みません。更新時に、エージェントの `.env` にある値は、config 側のキーが未設定であれば config へ写されます（`browser.engine: auto` と `browser.headed: false` は未設定とみなします。相対パスの `AGENT_BROWSER_PROFILE` は絶対パスになります）: `AGENT_BROWSER_EXECUTABLE_PATH` → `browser.executable_path`、`AGENT_BROWSER_PROFILE` → `browser.user_data_dir`、`AGENT_BROWSER_ARGS` → `browser.chromium_args`、`AGENT_BROWSER_HEADED` → `browser.headed`、`AGENT_BROWSER_ENGINE` → `browser.engine`。 |
 | `FAL_KEY` | 画像生成（[fal.ai](https://fal.ai/)） |
 | `KREA_API_KEY` | Krea 3 と Krea 2 での画像生成に使う Krea の API キー（[krea.ai](https://krea.ai/)） |
 | `GROQ_API_KEY` | Groq の Whisper による音声認識の API キー（[groq.com](https://groq.com/)） |
@@ -560,33 +560,33 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `API_SERVER_CORS_ORIGINS` | API サーバーをブラウザから直接呼べるようにするオリジンをカンマ区切りで（たとえば `http://localhost:3000,http://127.0.0.1:3000`）。既定は無効です。 |
 | `API_SERVER_PORT` | API サーバーのポート（既定: `8642`） |
 | `API_SERVER_HOST` | API サーバーが待ち受けるアドレス（既定: `127.0.0.1`）。ループバックでも `API_SERVER_KEY` は必要です。ブラウザから使うなら `API_SERVER_CORS_ORIGINS` を狭く絞ってください。 |
-| `API_SERVER_MODEL_NAME` | `/v1/models` で名乗るモデル名。既定はプロファイル名（既定のプロファイルなら `hermes-agent`）です。Open WebUI のような画面が接続ごとに別々のモデル名を必要とする、複数人での構成で役に立ちます。 |
+| `API_SERVER_MODEL_NAME` | `/v1/models` で名乗るモデル名。既定はエージェント名（既定のエージェントなら `hermes-agent`）です。Open WebUI のような画面が接続ごとに別々のモデル名を必要とする、複数人での構成で役に立ちます。 |
 | `GATEWAY_PROXY_URL` | メッセージを転送する先の、遠隔の Hermes API サーバーの URL（[プロキシ方式](/hermes/docs/user-guide/messaging/matrix/#proxy-mode-e2ee-on-macos)）。設定すると、ゲートウェイはプラットフォームとの入出力だけを担い、エージェントの処理はすべて遠隔のサーバーに任せます。`config.yaml` の `gateway.proxy_url` でも設定できます。 |
 | `GATEWAY_PROXY_KEY` | プロキシ方式で遠隔の API サーバーへ認証するための bearer トークン。遠隔側の `API_SERVER_KEY` と一致させる必要があります。 |
 | `MESSAGING_CWD` | ゲートウェイの作業ディレクトリを指定する、互換のために残っている古い方法です。`config.yaml` の `terminal.cwd` をおすすめします。 |
 | `GATEWAY_ALLOWED_USERS` | すべてのプラットフォームで共通して許可するユーザー ID をカンマ区切りで |
 | `GATEWAY_ALLOW_ALL_USERS` | 許可一覧なしですべての利用者を受け入れます（`true`/`false`。既定: `false`）。`config.yaml` の `gateway.allow_all_users` でも設定でき、両方あれば環境変数が勝ちます。 |
 
-### ウェブのダッシュボードと Hermes Desktop {#web-dashboard-hermes-desktop}
+### Webapp と Hermes Desktop {#web-dashboard--hermes-desktop}
 
-[ウェブのダッシュボード](/hermes/docs/user-guide/features/web-dashboard/) の認証と、[Hermes Desktop を遠隔のバックエンドにつなぐ](/hermes/docs/user-guide/features/web-dashboard/#connecting-hermes-desktop-to-a-remote-backend) ための設定です。秘密だけを環境変数に置くという決まりに従い、資格情報は `~/.hermes/.env` に置きます。OAuth の `client_id` は `config.yaml` の `dashboard.oauth` の下に書くほうが向いています（環境変数があればそちらが勝ちます）。
+ゲートウェイの [Webapp](/hermes/docs/user-guide/features/webapp-auth/) の認証と、[Hermes Desktop を遠隔のバックエンドにつなぐ](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) ための設定です。CLI から対話形式で設定するなら、`hermes webapp register`（Nous Portal の OAuth）か `hermes webapp password`（ユーザー名とパスワード）を使ってください。下の `HERMES_DASHBOARD_*` の環境変数は、コンテナやホスティング、宣言的な構成（Portal、Fly、Docker、Nix）向けに引き続き使えます。空でない値を設定すれば、環境変数が `config.yaml` より優先されます。
 
-ダッシュボードの認証は 3 種類が同梱されています。Hermes Desktop を遠隔につなぐ場合や、インターネットに面したダッシュボードでは、**OAuth（Nous Portal）** がおすすめです。`HERMES_DASHBOARD_OAUTH_CLIENT_ID` を設定してください（`hermes dashboard register` で発行できます）。同梱の**ユーザー名とパスワード**の方式（`HERMES_DASHBOARD_BASIC_AUTH_*`）は、信頼できる LAN や VPN の内側にあるバックエンドに最も手早い選択肢ですが、そのままインターネットに公開するのには向きません。自前の認証基盤で認証したい場合は、**自前運用の OIDC**（`HERMES_DASHBOARD_OIDC_*`）を使ってください。いずれの場合も、ループバック以外に待ち受ける（`hermes dashboard --host 0.0.0.0`）と認証の関門が働きます。全体像は [ウェブのダッシュボード → 認証](/hermes/docs/user-guide/features/web-dashboard/#authentication-gated-mode) をご覧ください。
+サインインの方式は 4 種類が同梱されています。Hermes Desktop を遠隔につなぐ場合や、インターネットに面した Webapp では、**OAuth（Nous Portal）** がおすすめです。`hermes webapp register` を実行する（クライアントは `<gateway_home>/webapp/sign-in-registration.json` に保存されます）か、ホスティングやコンテナでの運用なら `HERMES_DASHBOARD_OAUTH_CLIENT_ID` を渡してください。同梱の**ユーザー名とパスワード**の方式（`hermes webapp password` または `HERMES_DASHBOARD_BASIC_AUTH_*`）は、信頼できる LAN や VPN の内側で最も手早い選択肢ですが、そのままインターネットに公開するのには向きません。自前の認証基盤で認証したい場合は、**自前運用の OIDC**（`HERMES_DASHBOARD_OIDC_*`）を使ってください。秘密を管理の仕組みで扱い、トークンだけで認証する運用では `HERMES_DASHBOARD_SESSION_TOKEN` を使います。いずれの場合も、ループバック以外に待ち受ける（`hermes webapp --host 0.0.0.0`）か、ループバック以外の `webapp.public_url` を設定すると、サインインの関門が働きます。全体像は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
-| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | 同梱のユーザー名 / パスワード方式（`plugins/dashboard_auth/basic`）で使うユーザー名。パスワードと一緒に設定すると、この方式が有効になります。`dashboard.basic_auth.username` より優先されます。 |
+| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | 同梱のユーザー名 / パスワードのサインイン方式（`plugins/dashboard_auth/basic`）で使うユーザー名。パスワードと一緒に設定すると、この方式が有効になります。`dashboard.basic_auth.username` より優先されます（`hermes webapp password` でも設定できます）。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | この方式で使う平文のパスワード（読み込み時にメモリー上でハッシュ化されます）。設定の `password_hash` より優先されるので、環境変数で入れ替えられます。`dashboard.basic_auth.password` より優先されます。 |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | この方式で使う scrypt のパスワードハッシュ（平文が残らないのでこちらがおすすめ）。`python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('PW'))"` で作れます。`dashboard.basic_auth.password_hash` より優先されます。 |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | この方式で使う scrypt のパスワードハッシュ（平文が残らないのでこちらがおすすめ）。`hermes webapp password` で設定するか、`python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('PW'))"` で作れます。`dashboard.basic_auth.password_hash` より優先されます。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | この方式の、状態を持たないセッショントークンに署名する HMAC のキー（32 バイト以上。base64 / 16 進 / そのままの文字列）。再起動をまたいでセッションを保ちたい場合や、複数のワーカーで共有する場合は明示的に設定してください。空だとプロセスごとにランダムになり、再起動のたびにログアウトします。`$(openssl rand -base64 32)` のように、シェルで展開されないまま残った文字列が値に入っている場合は、エラーを出してその値を無視し、代わりにプロセスごとのランダムなキーを使います。`dashboard.basic_auth.secret` より優先されます。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | この方式のアクセストークンの有効時間（既定 12 時間）。`dashboard.basic_auth.session_ttl_seconds` より優先されます。 |
-| `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | 認証付き / 公開のダッシュボードで使う OAuth のクライアント ID（`agent:{instance_id}`）。設定すると Nous の方式（`plugins/dashboard_auth/nous`）が有効になります。`dashboard.oauth.client_id` より優先されます。`hermes dashboard register` で発行してください。 |
-| `HERMES_DASHBOARD_SESSION_TOKEN` | ダッシュボードの取り扱いに注意が要る `/api` の経路で使う、プロセスごとのセッショントークン。`hermes dashboard` を起動した側（デスクトップの外枠、リンク型の連携）が発行します。親プロセスが渡した値はそのまま保たれ、`~/.hermes/.env` に `HERMES_DASHBOARD_SESSION_TOKEN` の行があっても置き換わりません。設定が無ければ、サーバーが起動のたびに新しいトークンを作ります。 |
-| `HERMES_DASHBOARD_PUBLIC_URL` | リバースプロキシの背後で、ダッシュボードに実際にたどり着く完全な公開 URL。OAuth のコールバックの組み立てに使われ、そのホスト名が HTTP の Host と WebSocket の Origin の検査に加わります。バックエンドがループバックに待ち受けていても、ループバック以外の公開ホストでは認証の関門が必須になります。`dashboard.public_url` より優先されます。 |
+| `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | ホスティングやコンテナでの運用で、Nous の方式（`plugins/dashboard_auth/nous`）を使うときの OAuth のクライアント ID（`agent:{instance_id}`）。`dashboard.oauth.client_id` より優先されます。自分で動かす Webapp では、`hermes webapp register`（`<gateway_home>/webapp/sign-in-registration.json` に書き込みます）のほうをおすすめします。 |
+| `HERMES_DASHBOARD_SESSION_TOKEN` | 関門付きでトークンだけで認証する運用（`plugins/dashboard_auth/session_token`。`file:<path>` にも対応）で使うセッショントークンです。ランチャーが起動したバックエンドでは、プロセスごとのトークンにもなります。親プロセスが渡した値はそのまま保たれ、`~/.hermes/.env` に `HERMES_DASHBOARD_SESSION_TOKEN` の行があっても置き換わりません。[運用向けのセッショントークン](/hermes/docs/user-guide/features/webapp-auth/#deployment-session-token) を参照してください。 |
+| `HERMES_DASHBOARD_PUBLIC_URL` | 廃止予定の単独の `hermes dashboard` / `hermes serve` のプロセスだけで使う、以前からの公開 URL（`dashboard.public_url` より優先されます）。ゲートウェイの Webapp は `config.yaml` の `webapp.public_url` を読み、この変数は無視します。 |
 | `HERMES_DASHBOARD_OIDC_ISSUER` | 同梱の自前運用の OIDC（`plugins/dashboard_auth/self_hosted`）で使う発行者の URL。有効にするには必須です。`dashboard.oauth.self_hosted.issuer` より優先されます。 |
 | `HERMES_DASHBOARD_OIDC_CLIENT_ID` | 自前運用の OIDC で使う公開のクライアント ID（認可コード + PKCE）。有効にするには必須です。`dashboard.oauth.self_hosted.client_id` より優先されます。 |
 | `HERMES_DASHBOARD_OIDC_SCOPES` | 自前運用の OIDC で要求するスコープ（既定 `openid profile email`）。`dashboard.oauth.self_hosted.scopes` より優先されます。 |
-| `HERMES_DESKTOP_REMOTE_URL` | （デスクトップ側）遠隔のバックエンドのベース URL。たとえば `http://host:9119` です。設定するとアプリ内のゲートウェイの URL より優先されます。ログインは引き続きゲートウェイの設定画面から行います（バックエンドが示す方式に応じて、OAuth の転送かユーザー名 / パスワードになります）。 |
+| `HERMES_DESKTOP_REMOTE_URL` | （デスクトップ側）遠隔のバックエンドのベース URL。たとえば `http://host:9119` です。設定するとアプリ内のマシンの URL より優先されます。ログインは引き続きマシンの設定画面から行います（バックエンドが示す方式に応じて、OAuth の転送かユーザー名 / パスワードになります）。 |
 | `HERMES_DESKTOP_HERMES` | デスクトップのバックエンドのコマンドを上書きします。パッケージの作成者や Nix、あるいは不具合の調査で、書き換え可能な管理下のインストールを確かめる前に特定の `hermes` を Electron に指させたいときに使います。 |
 | `HERMES_DESKTOP_HERMES_ROOT` | `hermes desktop --hermes-root` が使う、ソースを取得した場所の指定。同梱の初回起動時のインストールや、`PATH` 上の既存の `hermes` より先に見られます。 |
 | `HERMES_DESKTOP_IGNORE_EXISTING` | `1` にすると、バックエンドを決めるときにインストール済みの実行環境（`~/.hermes/hermes-agent`、Windows では `%LOCALAPPDATA%\hermes\hermes-agent`）を飛ばします。ローカルのバックエンドは起動せず、Desktop は接続するかインストールするかの選択を表示します。同梱の実行環境、`HERMES_DESKTOP_HERMES_ROOT`、パッケージ化されていないソースのチェックアウト、`HERMES_DESKTOP_HERMES` はこれまでどおり優先されます。この起動の間にインストールした実行環境は使われます。`hermes desktop --ignore-existing` と同じです。 |
@@ -795,7 +795,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_VISION_MAX_CONCURRENCY` | プロセス全体で、画像の**変換やサイズ変更**を同時に走らせる上限（`auxiliary.vision.max_concurrency` の上書き。既定: ホストの CPU のコア数で、上限なし）。CPU を使う変換の段だけを抑えるので、動画のコマを一気に展開してもすべてのコアを食い尽くしてイベントループを止めることがありません。LLM の呼び出し自体は同時に走ったままです。`< 1` の値は無視されます。 |
 | `HERMES_RESTART_DRAIN_TIMEOUT` | ゲートウェイ: `agent.restart_drain_timeout` を上書きします。ゲートウェイが停止または再起動したあと、進行中のチャットのターンを中断するまでに動かし続けてよい秒数です（既定: `0`、すぐに中断します）。[ゲートウェイ再起動時の待ち時間](/hermes/docs/user-guide/configuration/#gateway-restart-drain)を参照してください。 |
 | `HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT` | ゲートウェイの起動時と再接続時の、プラットフォームごとの接続の待ち時間（秒。`0` や負の値なら無制限に待ちます）。接続の試行*と*、Discord のアダプターの準備待ちの両方に効くので、同期するスラッシュコマンドが多いアカウントでも起動の途中で切られません。`config.yaml` の `gateway.platform_connect_timeout`（既定 `30`）から引き継がれ、この環境変数を明示すればそちらが勝ちます。 |
-| `HERMES_GATEWAY_BUSY_INPUT_MODE` | 処理中に入力が来たときのゲートウェイの既定の振る舞い: `queue`、`steer`、`interrupt`。有効なプロファイルでは `/busy` で上書きできます。 |
+| `HERMES_GATEWAY_BUSY_INPUT_MODE` | 処理中に入力が来たときのゲートウェイの既定の振る舞い: `queue`、`steer`、`interrupt`。有効なエージェントでは `/busy` で上書きできます。 |
 | `HERMES_GATEWAY_BUSY_ACK_ENABLED` | エージェントが処理中に入力が来たとき、ゲートウェイが受け取りの合図（⚡/⏳/⏩）を送るか（既定: `true`）。`false` にするとこのメッセージだけを止められます。入力は従来どおり溜められ、向きを変え、割り込みます。黙るのはチャットへの返事だけです。`config.yaml` の `display.busy_ack_enabled` から引き継がれます。 |
 | `HERMES_GATEWAY_NO_SUPERVISE` | s6-overlay の Docker イメージの中で、`hermes gateway run` のときの自動の見守りをやめ、s6 より前の前面での動き方（自動の再起動なし、ゲートウェイがコンテナの主プロセス）にします。有効な値は `1`、`true`、`yes` です。CLI の `--no-supervise` と同じです。s6 のイメージの外では何も起きません。 |
 | `HERMES_GATEWAY_BOOTSTRAP_STATE` | s6-overlay の Docker イメージの中で、まっさらなボリュームでのゲートウェイの**最初の**状態を宣言します。空のボリュームには `gateway_state.json` が無いので、起動時の調停は `gateway-default` の枠を登録しつつ**止めたまま**にします（記録された実行の意図が `running` のときだけ自動で起動するためです）。これを `running` にすると、初回起動時の設定の処理が調停より*前*に `gateway_state.json` を用意するので、いちばん最初の起動からゲートウェイが立ち上がります。値は `running` という文字だけが効きます。初回だけのもので、すでにある `gateway_state.json` は決して上書きしないので、意図して止めたゲートウェイは再起動をまたいでも止まったままです。s6 のイメージの外では何も起きません。 |
@@ -824,7 +824,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 
 | 変数 | 説明 |
 |----------|-------------|
-| `HERMES_MAX_ITERATIONS` | 1 回の会話でツールを呼ぶ最大の回数（既定: 500） |
+| `HERMES_MAX_ITERATIONS` | 1 回の会話でツールを呼ぶ最大の回数（既定: 無制限） |
 | `HERMES_INFERENCE_MODEL` | プロセス単位でモデル名を上書きします（そのセッションでは `config.yaml` より優先されます）。`-m`/`--model` でも指定できます。 |
 | `HERMES_YOLO_MODE` | `1` にすると、危ないコマンドの確認をとばします。`--yolo` と同じです。 |
 | `HERMES_ACCEPT_HOOKS` | `config.yaml` に書かれた未確認のシェルのフックを、端末での確認なしに自動で承認します。`--accept-hooks` や `hooks_auto_accept: true` と同じです。 |
@@ -833,11 +833,11 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_SAFE_MODE` | 以前からある、プロセス内で効く切り分け用のスイッチです。そのプロセスでは、プラグインの探索、MCP サーバーの読み込み、シェルのフックの登録をとばします。`hermes chat --safe-mode` はもうこの変数を設定しません。代わりにゲートウェイが安全側の方針をセッションに固定し、隔離したワーカーで実行します。そのため、動いているデーモンの環境が書き換わることはありません。 |
 | `HERMES_TOOL_PROGRESS` | config-v12 を下限にして以降は使えません。この変数は無視されます。`config.yaml` の `display.tool_progress` を使ってください。 |
 | `HERMES_TOOL_PROGRESS_MODE` | ツールの進み具合の表示を指定する、互換のために残っている変数です（ゲートウェイは今も予備として読みます）。`config.yaml` の `display.tool_progress` をおすすめします。 |
-| `HERMES_HUMAN_DELAY_MODE` / `HERMES_HUMAN_DELAY_MIN_MS` / `HERMES_HUMAN_DELAY_MAX_MS` | もう読まれません。返事の間合いは、プロファイルごとの `config.yaml` の `human_delay`（`mode`、`min_ms`、`max_ms`）で決めるので、多重化したプロファイルはそれぞれ別の間合いを保てます。 |
+| `HERMES_HUMAN_DELAY_MODE` / `HERMES_HUMAN_DELAY_MIN_MS` / `HERMES_HUMAN_DELAY_MAX_MS` | もう読まれません。返事の間合いは、エージェントごとの `config.yaml` の `human_delay`（`mode`、`min_ms`、`max_ms`）で決めるので、多重化したエージェントはそれぞれ別の間合いを保てます。 |
 | `HERMES_QUIET` | 必須でない出力を抑えます（`true`/`false`） |
 | `CODEX_HOME` | [Codex app-server のランタイム](/hermes/docs/user-guide/features/codex-app-server-runtime/) を有効にしているとき、Codex CLI が設定と認証を読むディレクトリを上書きします（既定: `~/.codex`）。Hermes の移行処理は、管理する設定の塊を `<CODEX_HOME>/config.toml` へ書きます。 |
 | `HERMES_KANBAN_TASK` | かんばんのディスパッチャーがワーカーを起動するときに設定します（タスクの UUID）。ワーカーと、そこから起動される `hermes-tools` の MCP の子プロセスが引き継ぐので、かんばんのツールが正しく制御されます。手で設定しないでください。 |
-| `HERMES_ACP_SKIP_CONFIGURED_MCP` | 廃止されました。もう読み込まれず、効果もありません。`hermes acp` はゲートウェイのデーモンを見る側にすぎず、`config.yaml` の MCP サーバーを自分で起動することはありません。ゲートウェイが起動時にそのプロファイルの `mcp_servers` を立ち上げ（ACP 向けには `platform_toolsets.acp` で絞り込みます）、エディターが `session/new` で渡す `mcpServers` も、どちらの場合もゲートウェイがつなぎます。[ACP のホスト連携](/hermes/docs/user-guide/features/acp/#host-integration) を参照してください。 |
+| `HERMES_ACP_SKIP_CONFIGURED_MCP` | 廃止されました。もう読み込まれず、効果もありません。`hermes acp` はゲートウェイのデーモンを見る側にすぎず、`config.yaml` の MCP サーバーを自分で起動することはありません。ゲートウェイが起動時にそのエージェントの `mcp_servers` を立ち上げ（ACP 向けには `platform_toolsets.acp` で絞り込みます）、エディターが `session/new` で渡す `mcpServers` も、どちらの場合もゲートウェイがつなぎます。[ACP のホスト連携](/hermes/docs/user-guide/features/acp/#host-integration) を参照してください。 |
 | `HERMES_API_TIMEOUT` | LLM の API 呼び出しのタイムアウト（秒。既定: `1800`） |
 | `HERMES_API_CALL_STALE_TIMEOUT` | 逐次配信でない呼び出しが固まったと見なすまでの時間（秒。既定: `90`）。設定しなければ手元の提供元では自動で無効になり、とても大きな文脈では長くなることがあります。`config.yaml` の `providers.<id>.stale_timeout_seconds` や `providers.<id>.models.<model>.stale_timeout_seconds` でも設定できます。 |
 | `HERMES_STREAM_READ_TIMEOUT` | 逐次配信のソケットの読み取りのタイムアウト（秒。既定: `120`）。手元の提供元では自動で `HERMES_API_TIMEOUT` まで延びます。手元の LLM で長いコード生成が途切れるなら増やしてください。 |
@@ -849,7 +849,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_GATEWAY_MAX_STARTS` | 起動を繰り返してしまうのを止める仕組みです。一定の時間の中でゲートウェイの（再）起動がこの回数を超えると、間隔を延ばしながら待って連鎖を断ち切ります（既定: `5`。`0` で無効）。`config.yaml` の `gateway.respawn_storm.max_starts` でも設定できます。 |
 | `HERMES_GATEWAY_START_WINDOW_S` | その仕組みで見る時間の幅（秒。既定: `120`）。`config.yaml` の `gateway.respawn_storm.window_seconds` でも設定できます。 |
 | `HERMES_STARTUP_WATCHDOG` | `hermes gateway run` の起動の見張りです。決めた時間内に処理のループが動き出さず、進行中の印も持たず、CPU も動いていなければ、すべてのスレッドの状態を `logs/gateway-startup-watchdog.log` へ書き出し、終了コード `75` で終わります。これで監視の仕組み（systemd、s6、Windows のタスク）が起動し直します。`0` で切れます。`config.yaml` の読み込み自体が見張りの対象に入るので、この設定は環境変数だけです。設定が無ければ `config.yaml` の `gateway.startup_watchdog: false` がこの変数へ引き継がれます。 |
-| `HERMES_STARTUP_WATCHDOG_TIMEOUT_S` | 起動の見張りの制限時間（秒。既定: `300`）。遅くても生きている段（state.db の構造の移行、修復、作成時の保管・整理・VACUUM）は自分で進行中の印を持つので、*それ以外*のところで大きな導入の起動が本当に 5 分を超えるとき（多数のプロファイルを多重化している、遅いディスクに何千ものスキルがある）にだけ延ばしてください。設定が無ければ `config.yaml` の `gateway.startup_watchdog_timeout_seconds` から引き継がれます。 |
+| `HERMES_STARTUP_WATCHDOG_TIMEOUT_S` | 起動の見張りの制限時間（秒。既定: `300`）。遅くても生きている段（state.db の構造の移行、修復、作成時の保管・整理・VACUUM）は自分で進行中の印を持つので、*それ以外*のところで大きな導入の起動が本当に 5 分を超えるとき（多数のエージェントを多重化している、遅いディスクに何千ものスキルがある）にだけ延ばしてください。設定が無ければ `config.yaml` の `gateway.startup_watchdog_timeout_seconds` から引き継がれます。 |
 | `HERMES_AGENT_TIMEOUT_WARNING` | ゲートウェイ: 何も動かない時間がこの秒数を超えたら警告を送ります（既定: `HERMES_AGENT_TIMEOUT` の 75%）。 |
 | `HERMES_AGENT_NOTIFY_INTERVAL` | ゲートウェイ: 長くかかるエージェントのターンで、進み具合を知らせる間隔（秒）。 |
 | `HERMES_CHECKPOINT_TIMEOUT` | ファイルシステムの控えを作るときのタイムアウト（秒。既定: `30`）。 |
@@ -880,7 +880,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 
 公式の Docker イメージでは `HERMES_HOME=/opt/data` と並べて `HERMES_WRITE_SAFE_ROOT=/opt/data` が設定され、エージェントがマウントしたデータの領域から出られないようになっています。
 
-**書き込みを閉じ込めるつもりがないなら、これを `~/.hermes/.env` に書かないでください。** よくある失敗は、プロジェクトのディレクトリを指しておきながら、エージェントに `~/.hermes/cron/jobs.json` や `~/.hermes/skills/`、プロファイルの下のスクリプトを直させようとすることです。それらは閉じ込めた範囲の外なので、`write_file`/`patch` はすべて `outside HERMES_WRITE_SAFE_ROOT` のエラーになります。
+**書き込みを閉じ込めるつもりがないなら、これを `~/.hermes/.env` に書かないでください。** よくある失敗は、プロジェクトのディレクトリを指しておきながら、エージェントに `~/.hermes/cron/jobs.json` や `~/.hermes/skills/`、エージェントの下のスクリプトを直させようとすることです。それらは閉じ込めた範囲の外なので、`write_file`/`patch` はすべて `outside HERMES_WRITE_SAFE_ROOT` のエラーになります。
 
 作業用のディレクトリと Hermes の状態の両方を許すには、どちらの接頭辞も並べてください（順番は問いません）。
 

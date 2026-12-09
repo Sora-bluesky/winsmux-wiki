@@ -1,8 +1,9 @@
 ---
+license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "送信プロキシの内部構造"
 description: "iron-proxy の送信ファイアウォールが Hermes とどう結びついているか — モジュール構成、ライフサイクル、セキュリティ上の不変条件、拡張ポイント"
 upstream_path: developer-guide/egress-internals.md
-upstream_blob: b20f63702a069a384abdac60a135ac777c515931
+upstream_blob: b94988b537f3f530f83da21a09b1de11f74fe2b8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/egress-internals
 ---
@@ -317,8 +318,8 @@ CLI は argparse を使っているので、「足したフラグがちゃんと
 
 ## あわせて読む {#see-also}
 
-- 利用者向けの設定と困ったときの対処: [送信プロキシ](https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy)
-- Docker 実行基盤の内部構造: [Docker](https://hermes-agent.nousresearch.com/docs/user-guide/docker)
-- Bitwarden Secrets Manager との連携: [`hermes secrets bitwarden`](https://hermes-agent.nousresearch.com/docs/user-guide/secrets/bitwarden)
-- CLI コマンドの一覧: [`hermes egress`](https://hermes-agent.nousresearch.com/docs/reference/cli-commands#hermes-egress)
-- サンドボックスへ差し込まれる環境変数: [送信プロキシ（サンドボックスへの差し込み）](https://hermes-agent.nousresearch.com/docs/reference/environment-variables#egress-proxy-sandbox-injected)
+- 利用者向けの設定と困ったときの対処: [送信プロキシ](https://hermesagent.com/docs/user-guide/egress/iron-proxy)
+- Docker 実行基盤の内部構造: [Docker](https://hermesagent.com/docs/user-guide/docker)
+- Bitwarden Secrets Manager との連携: [`hermes secrets bitwarden`](https://hermesagent.com/docs/user-guide/secrets/bitwarden)
+- CLI コマンドの一覧: [`hermes egress`](https://hermesagent.com/docs/reference/cli-commands#hermes-egress)
+- サンドボックスへ差し込まれる環境変数: [送信プロキシ（サンドボックスへの差し込み）](https://hermesagent.com/docs/reference/environment-variables#egress-proxy-sandbox-injected)

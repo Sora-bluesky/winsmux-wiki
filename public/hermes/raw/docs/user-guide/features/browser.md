@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: e0a428776d8e598c833c423d332f27a5903e0071
+upstream_blob: 88121d5a68aa12d1eb3631ef7752fdac5965e476
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -540,11 +540,11 @@ Hermes が WSL2 の中で動いていて、操りたい Chrome の窓が Windows
 
 - [Hermes で MCP を使う](/hermes/docs/guides/use-mcp-with-hermes/#wsl2-bridge-hermes-in-wsl-to-windows-chrome)
 
-## Bot Desktop の画面 {#bot-desktop-screen}
+## エージェントの画面 {#bot-desktop-screen}
 
-[Bot Desktop の画面](/hermes/docs/user-guide/features/bot-screen/)を動かしているゲートウェイでは、bot の
-ブラウザとドックの **Browser** のアイコンは同じ画面ありの Chromium で、bot ごとに
-残り続けるプロファイルを1つ持ちます。そのため、こちらが操作を引き取ってサイトにサインインし、
+[エージェントの画面](/hermes/docs/user-guide/features/bot-screen/)を動かしているマシンでは、エージェントの
+ブラウザとドックの **Browser** のアイコンは同じ画面ありの Chromium で、エージェントごとに
+残り続けるブラウザのプロファイルを1つ持ちます。そのため、こちらが操作を引き取ってサイトにサインインし、
 そのセッションをエージェントに返せます。プロファイルの場所と、そこで
 `browser.executable_path` / `browser.user_data_dir` がどう効くかは、そのページを見てください。
 
@@ -632,11 +632,11 @@ hermes tools disable browser --platform telegram  # one gateway platform
 
 Camofox はプラグインに移りました: `hermes plugins install camofox`。すでにある Camofox の
 設定（`CAMOFOX_URL` が設定されている、または `browser.cloud_provider: camofox`）は、更新のときに
-自動で移されます。プラグインが入り、そのプロファイルでは本体の `browser` の道具一式が無効になります。
-`browser` をどこでも無効にしていたプロファイル（`agent.disabled_toolsets`）では `camofox` も
+自動で移されます。プラグインが入り、そのエージェントでは本体の `browser` の道具一式が無効になります。
+`browser` をどこでも無効にしていたエージェント（`agent.disabled_toolsets`）では `camofox` も
 無効になるので、ブラウザは使わないままです。
 `CAMOFOX_URL` のない `browser.camofox` の節は、Camofox の設定とは見なされません。更新のあとで
-プラグインを設定したプロファイルでは、`browser_exec` もそのまま並んで使えます。
+プラグインを設定したエージェントでは、`browser_exec` もそのまま並んで使えます。
 
 ## 実際の例 {#practical-examples}
 

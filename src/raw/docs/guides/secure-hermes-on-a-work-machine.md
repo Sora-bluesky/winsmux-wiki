@@ -2,7 +2,7 @@
 title: "個人の端末や仕事用の端末で Hermes を動かす"
 description: "普段使いの端末で Hermes Agent を動かすときの安全策をひととおり見ていきます。既定で守られること、さらに締めるための設定、そして失敗を取り消す方法です"
 upstream_path: guides/secure-hermes-on-a-work-machine.md
-upstream_blob: 2ecf8cc20faac235a1e55a5b847e5c0f057643a5
+upstream_blob: be805c48ad1f17e676d042047906913216b8cae7
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/secure-hermes-on-a-work-machine
 ---
@@ -73,7 +73,7 @@ export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes
 制限の内側にあっても、重要な場所への書き込みは引き続き遮断されます。`$HOME` を指定したからといって `~/.ssh/id_rsa` に書けるようにはなりません。
 
 :::caution
-これを軽い気持ちで `~/.hermes/.env` に書かないでください。プロジェクトのディレクトリだけを指定すると、エージェントは `~/.hermes/cron/jobs.json` やプロファイルのスキル、そのほか配下の外にある Hermes の状態を書き換えられなくなります。上の例のように、Hermes のホームも 2 つめの起点として含めてください。
+これを軽い気持ちで `~/.hermes/.env` に書かないでください。プロジェクトのディレクトリだけを指定すると、エージェントは `~/.hermes/cron/jobs.json` やエージェントのスキル、そのほか配下の外にある Hermes の状態を書き換えられなくなります。上の例のように、Hermes のホームも 2 つめの起点として含めてください。
 :::
 
 ### コマンドの実行そのものを端末の外へ出す {#move-command-execution-off-the-host}

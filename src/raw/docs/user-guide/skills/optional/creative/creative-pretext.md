@@ -2,7 +2,7 @@
 title: "Pretext — DOM を使わない文字組みで、ブラウザで動く作品を作る"
 description: "DOM を使わない文字組みで、ブラウザで動く作品を作る"
 upstream_path: user-guide/skills/optional/creative/creative-pretext.md
-upstream_blob: 7f11acc13b0e62c8ac2ea82a90da5f21765cad80
+upstream_blob: 28d1d00ea0f44c2b04730e03d13a283305f4dd35
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-pretext
 ---
@@ -181,8 +181,8 @@ while (true) {
 4. **見た目を詰めます**。フォント、配色、構図、操作。ここが本番なので、飛ばさないでください。
 5. **手元で確認します**。
    ```sh
-   cd <dir-with-html> && python -m http.server 8765
-   # then open http://localhost:8765/<file>.html
+   cd <dir-with-html> && python -m http.server --bind 127.0.0.1 8765
+   # then open http://127.0.0.1:8765/<file>.html
    ```
 6. **コンソールを見ます**。`prepareWithSegments` に不正なフォント指定を渡すと pretext は例外を投げます。`Intl.Segmenter` は最近のブラウザならどれでも使えます。
 7. コードだけでなく、**ファイルの場所も伝えてください**。開いてみたいはずです。
@@ -217,14 +217,14 @@ while (true) {
 
 ## 確認する項目 {#verification-checklist}
 
-- [ ] デモが 1 枚で完結する `.html` になっていて、ダブルクリックか `python -m http.server` で開ける
+- [ ] デモが 1 枚で完結する `.html` になっていて、ダブルクリックか `python -m http.server --bind 127.0.0.1` で開ける
 - [ ] `@chenglou/pretext` を `esm.sh` からバージョン固定で読み込んでいる
 - [ ] 並べる文章がダミー文ではなく本物で、デモの主題に合っている
 - [ ] `prepare` に渡すフォント指定が CSS のフォントと完全に一致している
 - [ ] `prepare()` / `prepareWithSegments()` を毎フレームではなく一度だけ呼んでいる
 - [ ] 背景が暗く、配色を練ってある。canvas の既定の白のままではない
 - [ ] 操作への反応（ドラッグ・ホバー・スクロール・クリック）か、放っておいても動く仕掛けが 1 つ以上ある
-- [ ] `python -m http.server` で手元で動かし、コンソールにエラーが出ないことを確かめた
+- [ ] `python -m http.server --bind 127.0.0.1` で手元で動かし、コンソールにエラーが出ないことを確かめた
 - [ ] そこそこの性能のノートパソコンで 60fps 出る（出ないなら、どう見た目を落とすかを書いてある）
 - [ ] 頼まれていないけれど一歩踏み込んだ工夫が 1 つある
 

@@ -1,23 +1,13 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-09",
   "sources": {
     "nous": {
       "ok": true,
-      "fetchedAt": "2026-12-07",
-      "attemptedAt": "2026-12-07",
+      "fetchedAt": "2026-12-09",
+      "attemptedAt": "2026-12-09",
       "errorCode": null,
       "url": "https://inference-api.nousresearch.com/v1/models",
       "models": [
-        {
-          "id": "stealth/tinsel-alpha",
-          "name": "Tinsel Alpha",
-          "ctx": 1048576,
-          "tools": true,
-          "expires": null,
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
-        },
         {
           "id": "upstage/solar-mini-4-5:free",
           "name": "Upstage: Solar Mini 4.5 (free)",
@@ -33,21 +23,11 @@
     },
     "openrouter": {
       "ok": true,
-      "fetchedAt": "2026-12-07",
-      "attemptedAt": "2026-12-07",
+      "fetchedAt": "2026-12-09",
+      "attemptedAt": "2026-12-09",
       "errorCode": null,
       "url": "https://openrouter.ai/api/v1/models",
       "models": [
-        {
-          "id": "baidu/ernie-5.5-flash-preview:free",
-          "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
-          "ctx": 1024000,
-          "tools": true,
-          "expires": null,
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
-        },
         {
           "id": "google/gemma-4-26b-a4b-it:free",
           "name": "Google: Gemma 4 26B A4B  (free)",
@@ -92,6 +72,16 @@
           "id": "liquid/lfm-3-1.7b:free",
           "name": "LiquidAI: LFM3-1.7B (free)",
           "ctx": 262144,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
+          "id": "meta/muse-ember-1.1:free",
+          "name": "Meta: Muse Ember 1.1 (free)",
+          "ctx": 1048576,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",
@@ -172,16 +162,6 @@
           "id": "scaledown/toolcall:free",
           "name": "ScaleDown: Toolcall (free)",
           "ctx": 1000000,
-          "tools": true,
-          "expires": null,
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
-        },
-        {
-          "id": "stealth/tinsel-alpha",
-          "name": "Tinsel Alpha",
-          "ctx": 1048576,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",

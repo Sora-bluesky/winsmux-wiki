@@ -2,7 +2,7 @@
 title: "インストール"
 description: "デスクトップ版パッケージ、ソースからのインストーラー、Docker、Nix、Termux の APT パッケージで Hermes Agent を導入する"
 upstream_path: getting-started/installation.md
-upstream_blob: cea816c0c98a2e469da8d6974e0591f527c71753
+upstream_blob: 89c33fa00e76387098c7bb818bcbe28b1586ed89
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/installation
 ---
@@ -25,7 +25,7 @@ Hermes Agent は 2 分もかからずに動く状態になります。
 ### macOS・Windows・Linux のデスクトップ版パッケージ {#desktop-packages-on-macos-windows-and-linux}
 
 macOS 版または Windows 版のパッケージを
-[Hermes の公式サイト](https://hermes-agent.nousresearch.com/)からダウンロードします。Linux 向けの AppImage は、
+[Hermes の公式サイト](https://hermesagent.com/)からダウンロードします。Linux 向けの AppImage は、
 canary 版と、`--with linux` を指定したときだけ作られる安定版リリースでビルドされていますが、まだどのダウンロードページにも
 載っていません。載るまでは、Linux では [`install.sh`](#linux--macos--wsl2) で Hermes をインストールするか、
 `scripts/build-bundle.sh` を使って AppImage を自分でビルドしてください（
@@ -64,7 +64,7 @@ canary 版と、`--with linux` を指定したときだけ作られる安定版�
 ダウンロードしてインストールし、デスクトップアプリをビルドします。[Hermes Desktop](/hermes/docs/user-guide/desktop/) をご覧ください。
 
 リモート専用のデスクトップ版を別にダウンロードする形はありません。別の端末にある Hermes のバックエンドを
-デスクトップ版から使うには、上のパッケージのどれかを入れてから、**Settings → Gateways** で接続します。
+デスクトップ版から使うには、上のパッケージのどれかを入れてから、**Settings → Machines** で接続します。
 [リモートバックエンドへの接続](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) をご覧ください。
 
 :::note デスクトップ版の対応 OS と代わりの入れ方
@@ -78,14 +78,14 @@ Hermes Desktop なしでコマンドライン版だけを入れるときは、�
 
 #### Linux / macOS / WSL2 {#linux-macos-wsl2}
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 #### Windows（ネイティブ） {#windows-native}
 
 PowerShell で実行します。
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+iex (irm https://hermesagent.com/install.ps1) 
 ```
 
 コマンドライン版だけを入れたあとで Hermes Desktop も導入して起動したくなったら、次を実行するだけです。
@@ -185,7 +185,7 @@ hermes setup --portal
 :::
 
 :::tip すでに別のマシンで Hermes を動かしていますか？
-設定を一から作り直す必要はありません。`hermes import` でバックアップを丸ごと復元する（[Exporting Hermes to another machine](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine) を参照）か、`hermes profile import` でエージェントを 1 つだけ移す（[Moving a single profile to another machine](/hermes/docs/reference/faq/#moving-a-single-profile-to-another-machine) を参照）ことができます。なお、プロファイルのエクスポートは設計上、認証情報を含みません。つまりエクスポートだけでは完全なバックアップになりません。どちらを使うべきかは [`hermes backup` vs `hermes profile export`](/hermes/docs/reference/faq/#hermes-backup-vs-hermes-profile-export) で説明されています。
+設定を一から作り直す必要はありません。`hermes import` でバックアップを丸ごと復元する（[Exporting Hermes to another machine](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine) を参照）か、`hermes profile import` でエージェントを 1 つだけ移す（[Moving a single agent to another machine](/hermes/docs/reference/faq/#moving-a-single-profile-to-another-machine) を参照）ことができます。なお、エージェントのエクスポートは設計上、認証情報を含みません。つまりエクスポートだけでは完全なバックアップになりません。どちらを使うべきかは [`hermes backup` vs `hermes profile export`](/hermes/docs/reference/faq/#hermes-backup-vs-hermes-profile-export) で説明されています。
 :::
 
 ---
@@ -242,7 +242,7 @@ Nix は **明示的にサポートされるインストール経路ではなく�
 2. サービス用ユーザーとして、通常のインストーラーを実行します。
 
    ```bash
-   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+   curl -fsSL https://hermesagent.com/install.sh | bash
    ```
 
 3. 実際のランチャーがあるディレクトリを、サービス用ユーザーのシェル環境に追加します。

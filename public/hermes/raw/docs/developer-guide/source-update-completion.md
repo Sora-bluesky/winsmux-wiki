@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ソース版の更新の仕上げを誰が受け持つか"
 description: ""
 upstream_path: developer-guide/source-update-completion.md
-upstream_blob: 9bd1b6c9a8c3286ec149ebbcf11efa3cfb76a9a8
+upstream_blob: feeb25269db6df381dd5b1921967934d35bda1de
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/source-update-completion
 ---
@@ -13,7 +13,7 @@ sources:
 ## 段階の継ぎ目 {#phase-seam}
 
 コマンドのプロセスが受け持つのは、受け入れの判定、更新のロックと出力の寿命、更新前の
-棚卸し、すべてのプロファイルのスナップショット、ゲートウェイの一時停止、Git の選択・stash・復元と
+棚卸し、すべてのエージェントのスナップショット、ゲートウェイの一時停止、Git の選択・stash・復元と
 構文・HEAD の検査、そして ZIP のダウンロード・展開・未コミット変更の再確認・リリースの接ぎ木・入れ替えです。
 コードを入れ替える前に、仕上げ用の受け渡しの仕組みを読み込んでおきます。最終的なツリーが
 選ばれたら（上流のマージも含みます）、Git、すでに最新だった場合の再試行、ZIP のいずれの経路も、
@@ -40,7 +40,7 @@ sources:
 実行環境の受け持ちが選ばれた世代を借り受けて有効にします。アプリの仕上げのコードを読み込むのは、このインタプリタだけです。同じ
 受領記録と対応付けの識別子が、この準備の境目をまたいで引き継がれます（PM の結果も含みます）。
 選ばれた Python による仕上げが受け持つのは、起動用ファイルの公開、ビルド処理、キャッシュの
-無効化、すべてのプロファイルの設定・状態・スキルの手入れ、プロセスの走査、
+無効化、すべてのエージェントの設定・状態・スキルの手入れ、プロセスの走査、
 一群のプロセスの再起動、Windows での再開、ダッシュボードの重複の整理、そして検証です。
 
 種類ごとの既存の再起動と中断からの回復の手順はそのまま残ります。監視役やプロセスの一時的な失敗は、
@@ -70,7 +70,7 @@ sources:
 行き止まりにせずもう一度再起動します。終了コード 2（拒否 / 同時実行）と終了コード 1（何もコミットされなかった、または
 巻き戻された）の意味は変わりません。
 
-プロファイルの同期は、できる範囲で行うものです。`_sync_profiles_after_update` はプロファイルごとのエラーを表示して
+エージェントの同期は、できる範囲で行うものです。`_sync_profiles_after_update` はエージェントごとのエラーを表示して
 処理を続けるので、そのエラーは未済の責務にはなりません。段階の外へ抜け出した同期（たとえば
 `SystemExit` によるもの）だけが `profile_sync` の後続作業となり、`source-completion-pending` を有効なまま残します。
 
@@ -85,7 +85,7 @@ Windows のゲートウェイの再開は、コミット地点のあとで 1 回
 更新するので、強制終了された更新も自分の記録を残します。次の更新は、プロセスがもう存在しない
 `running` の記録を `interrupted` とし（最後の段階の名前を添えます）、それを報告します。
 受領記録と `update.log` への写しは、ルートのホーム
-（`hermes_constants.get_default_hermes_root()`）に解決され、固定されたプロファイルのホームには決して置かれません。それを読む側
+（`hermes_constants.get_default_hermes_root()`）に解決され、固定されたエージェントのホームには決して置かれません。それを読む側
 （`hermes logs update`、デバッグ用のバンドル、ダッシュボードの更新状況、pm の同期の受領記録）も同じです。
 
 仕上げのブートストラップによる依存関係の準備（`ensure_tools_for_sync`、`pm.sync_venv`）も、

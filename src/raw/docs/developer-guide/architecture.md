@@ -2,7 +2,7 @@
 title: "アーキテクチャ"
 description: "Hermes Agent の内部構造 — 主要なサブシステム、実行経路、データの流れ、次に読むべき場所"
 upstream_path: developer-guide/architecture.md
-upstream_blob: d258b993ad235675491c45f939c582a5203b03b8
+upstream_blob: d53027044cb93908d7c47bee6daa013ddabdbffe
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
 ---
@@ -272,7 +272,7 @@ stdio と JSON-RPC を通じて、VS Code・Zed・JetBrains にとってエデ�
 | **途中で止められる** | API の呼び出しもツールの実行も、利用者の入力やシグナルで途中で打ち切れます。 |
 | **中核はプラットフォームに依存しない** | 一つの AIAgent クラスが CLI・ゲートウェイ・ACP・バッチ・API サーバのすべてを賄います。プラットフォームごとの違いは入口の側にあり、エージェントの中にはありません。 |
 | **結合をゆるく保つ** | 任意のサブシステム（MCP、プラグイン、記憶のプロバイダ、RL 環境）は、固い依存ではなく登録簿の形と check_fn による出し分けで組み込まれます。 |
-| **プロファイルごとに独立** | プロファイル（`hermes -p <name>`）ごとに、専用の HERMES_HOME・設定・記憶・セッション・ゲートウェイの PID を持ちます。複数のプロファイルを同時に走らせられます。 |
+| **エージェントごとに独立** | エージェント（`hermes -p <name>`）ごとに、専用の HERMES_HOME・設定・記憶・セッション・ゲートウェイの PID を持ちます。複数のエージェントを同時に走らせられます。 |
 
 ## ファイルの依存の連なり {#file-dependency-chain}
 

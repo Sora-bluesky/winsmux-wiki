@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ACP ホスト連携"
 description: "ACP に対応したエディタや共同作業ツールの中で Hermes Agent を使う"
 upstream_path: user-guide/features/acp.md
-upstream_blob: 02a807814249869598540c9abeabaf5e0748acb9
+upstream_blob: 0f48b5f11ace766a936c720dfca5ada831cc7e9a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/acp
 ---
@@ -351,7 +351,7 @@ ACP モードは CLI と同じ Hermes の設定を使います。
 |----------|-------|--------|
 | `HERMES_ACP_SKIP_CONFIGURED_MCP` | `1` | **効果はありません。** Hermes はもうこの変数を読みません。`hermes acp` / `hermes-acp` はゲートウェイのデーモンの表示役として動き、`config.yaml` の MCP サーバーを自分で起動することはないので、ACP 側で飛ばす起動処理がそもそもありません。 |
 
-ACP のプロセスは MCP の検出をしません。ゲートウェイのデーモンが、自分のプロファイルの `config.yaml` にある
+ACP のプロセスは MCP の検出をしません。ゲートウェイのデーモンが、自分のエージェントの `config.yaml` にある
 `mcp_servers` をゲートウェイ起動時に 1 回だけ立ち上げ、ACP
 セッションは[前述](#what-hermes-exposes-in-acp-mode)の `platform_toolsets.acp` の規則を通してそれらのサーバーを使います。
 この変数を ACP の子プロセスやゲートウェイに設定しても、この動きは変わりません。設定済みのサーバーを

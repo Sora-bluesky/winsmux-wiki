@@ -2,7 +2,7 @@
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: 6e5c0ddbe708e97dfe09a39743255c7e36cee1ef
+upstream_blob: ceee3584f26c716cf4abb32c430988d62300ee18
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -22,7 +22,7 @@ Hermes は次の 4 か所からメモリープロバイダーを見つけます�
 | 取得元 | 場所 | 補足 |
 |---|---|---|
 | 同梱 | `plugins/memory/<name>/` | Hermes に最初から入っています。新しいプロバイダーの追加は受け付けていません — [CONTRIBUTING](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md) を参照してください。 |
-| ユーザー | `$HERMES_HOME/plugins/<name>/` | 利用者が自分で置きます。プロファイルごとに分かれます。 |
+| ユーザー | `$HERMES_HOME/plugins/<name>/` | 利用者が自分で置きます。エージェントごとに分かれます。 |
 | プロジェクト | `./.hermes/plugins/<name>/` | `HERMES_ENABLE_PROJECT_PLUGINS=1` を設定したときだけ有効になります。 |
 | パッケージ | `hermes_agent.memory_providers` のエントリーポイント | インストールの管理者が用意した配布物を使います。ファイルをコピーする必要はありません。 |
 
@@ -126,17 +126,17 @@ class MyMemoryProvider(MemoryProvider):
 
 | キーワード | 意味 |
 |---|---|
-| `hermes_home` | 有効なプロファイルの保存先ディレクトリ。 |
+| `hermes_home` | 有効なエージェントの保存先ディレクトリ。 |
 | `platform` | セッションの利用面。`cli`、`gui`、`acp`、`telegram` など。 |
 | `session_title` | 保存されているセッションのタイトル（ある場合）。表示用のラベルが、利用者の選んだ識別名とは限りません。 |
 | `session_title_source` | 保存されているタイトルの出どころ（ある場合）。`derived`、`llm`、`user` のいずれか。自動で付いたタイトルを、明示的な識別名の指定と取り違えないでください。出どころがなければ、プロバイダーは従来の挙動のままです。値は `persistence.conversation.sessions.TitleSource` で定義されています。 |
 | `cwd` | `AIAgent(cwd=...)` で渡された空でない論理ワークスペース。プロバイダーの初期化より前から使えます。`None` や空文字列のときは含まれません。 |
 | `gateway_session_key` | チャットごとにセッションを分けるための、メッセージングのチャットの安定した識別子。 |
 | `user_id`, `user_id_alt`, `user_name`, `chat_id` | ゲートウェイの識別情報。ある場合に含まれます。 |
-| `agent_identity` | 有効なプロファイル名（ある場合）。 |
+| `agent_identity` | 有効なエージェント名（ある場合）。 |
 | `resumed` | このセッション ID で以前のターンが実行されていた場合は `True` です（エージェントが保存済みの会話記録の続きから動く場合です。たとえば `--resume`、再起動後のゲートウェイのチャット、開き直した Desktop/TUI のセッションなど）。新しいセッション ID では `False` です（サブエージェント、cron での実行、新しいチャットなど）。コピーした履歴から始まる `/branch` の子は `True` です。プロセスの途中で行う `/resume` は、これではなく `on_session_switch()` を通じて届きます。 |
 | `message_count` | このセッション ID にすでに保存されているメッセージの数。TUI や Desktop では送信中のプロンプトも数に入ることがあるため、新しいチャットでも `resumed` が `False` のまま `1` になることがあります。 |
-| `agent_workspace`, `agent_context` | 実行時のエージェントの範囲。`agent_workspace` は `hermes` です。`agent_context` はスケジューラーからの実行なら `cron`、`delegate_task` で生まれた子なら `subagent`、それ以外は `primary` になります。primary 以外の値のときは自動での書き込みを飛ばしてください。 |
+| `agent_workspace`, `agent_context` | 実行時のエージェントの範囲。`agent_workspace` は `hermes` です。`agent_context` はスケジューラーからの実行なら `cron`、`delegate_task` で生まれた子なら `subagent`、それ以外は `primary` になります。primary 以外の値のときは自動での書き込みを飛ばしてください。cron のターンも残すことを選んだプロバイダーでも、何も届けなかった実行がプロバイダーに渡ることはありません。ジョブの最後の返答が `[SILENT]`（または空）のときは、ホストがその実行の `sync_turn`、`queue_prefetch`、`on_session_end` を呼ばずに飛ばします。 |
 | `notice_callback` | クレジット切れや認証情報の拒否などで、プロバイダーがそのセッションで一時停止したり機能が制限されたりしたときに、`AgentNotice`（`agent.credits_tracker.AgentNotice`）を渡して一度だけ呼び出します。`AIAgent` の組み立てでは毎回渡されます（`kwargs.get` で読み、`None` の場合にも備えてください。古い Hermes では渡されず、`MemoryManager.initialize_all()` を直接呼んだ場合も渡されないことがあります）。呼び出した時点で、有効なドライバーの通知の受け取り先につながります。通知はためておかれないため、受け取り先がつながっていないときに出した通知は失われます。ゲートウェイの利用面では、組み立てのあとにターンごとに受け取り先をつなぎます。そのため、セッションの途中で起きた機能の制限は届きますが、`initialize()` の実行中に出した通知は届きません。`plugins.isolation: host` の設定では、コールバックは呼び出し可能な参照として境界を越えて渡され、同じように動きます。受け取る側がすでになくなっている場合（新しいターンに置き換えられた場合など）は、コールバックを呼んでも何も起きません。 |
 
 省略可能なキーは `kwargs.get(...)` で読んでください。古い Hermes のバージョンでは、新しく加わったキー（`resumed`、
@@ -209,14 +209,14 @@ app-server のセッションは、構築時の cwd ではなく現在のワー�
 | `on_pre_compress(messages)` | コンテキスト圧縮の前 | 捨てられる前に気づきを保存する |
 | `on_memory_write(action, target, content, metadata=None)` | 組み込みメモリーへの書き込み時 | 自前のバックエンドにも同じ内容を残す |
 | `shutdown()` | プロセス終了時 | 接続の後始末 |
-| `on_profile_created(profile_name, hermes_home)` | このプロバイダーを選んでいるプロファイルが作られたとき（複製したプロファイルは `memory.provider` を引き継ぎます）。CLI、ダッシュボード、Desktop のどこから作っても呼ばれます | プロファイルごとの状態（ピアやホストのエントリーなど）を用意する |
-| `on_profile_renamed(old_name, new_name, hermes_home)` | そのプロファイルの名前が変わったとき（`hermes_home` は新しいディレクトリ） | 古い名前で保存していた状態のキーを付け替える |
+| `on_profile_created(profile_name, hermes_home)` | このプロバイダーを選んでいるエージェントが作られたとき（複製したエージェントは `memory.provider` を引き継ぎます）。CLI、ダッシュボード、Desktop のどこから作っても呼ばれます | エージェントごとの状態（ピアやホストのエントリーなど）を用意する |
+| `on_profile_renamed(old_name, new_name, hermes_home)` | そのエージェントの名前が変わったとき（`hermes_home` は新しいディレクトリ） | 古い名前で保存していた状態のキーを付け替える |
 
-この 2 つのプロファイル用フックは、初期化していないインスタンスの上で、そのプロファイルの保存先と、そのプロファイル自身の
+この 2 つのエージェント用フックは、初期化していないインスタンスの上で、そのエージェントの保存先と、そのエージェント自身の
 秘密情報（`.env` と、設定済みの秘密情報の取得元。1Password など）を結びつけた状態で実行されます。そこに無いキーは未設定として扱われ、呼び出し元の環境が
 使われることはありません。例外（`SystemExit` も含む）はログに記録されるだけで、作成や名前の変更を失敗させることはありません。これらのフックは、
 どの画面から操作しても作成・名前変更の要求の中で実行されるので、ネットワークを使う処理はバックグラウンドのスレッドで行ってください。
-`plugins.isolation: host` の設定では、これらのフックはプロファイル共有のホストとは別の専用プラグインホストで実行され、戻った時点でそのホストは停止します。
+`plugins.isolation: host` の設定では、これらのフックはそのエージェントの共有ホストとは別の専用プラグインホストで実行され、戻った時点でそのホストは停止します。
 そのため、共有ホストが import したときのモジュールレベルの状態はフックからは見えません。
 
 組み込みの `replace` と `remove` では、`metadata["previous_content"]` に、組み込みの保存先の
@@ -233,7 +233,7 @@ app-server のセッションは、構築時の cwd ではなく現在のワー�
 プロバイダーが関連度の順に並べた想起の結果が保たれます。ただし安全のための上限があり、
 `hooks.output_spill.max_chars` の 10 倍（最低でも 100,000 文字）を超えた分は、
 それでも退避されます。プロバイダー自身の想起の量は、この上限よりかなり小さく抑えてください。
-大きすぎる結果を退避させたいときは、使用中のプロファイルで次のように設定します:
+大きすぎる結果を退避させたいときは、使用中のエージェントで次のように設定します:
 
 ```yaml
 memory:
@@ -418,7 +418,7 @@ def get_config_schema(self):
 `STORAGE_*` の定数）を `plugins.memory.config_schema` から import します。これは、このファイルが import してよい唯一の Hermes のモジュールです。
 既定は `storage=STORAGE_FLAT_JSON` で、設定パネルのために本体が
 `$HERMES_HOME/<name>/config.json` を読み書きします。設定が独自の構成になっているプロバイダー
-（1 つのファイルに複数のプロファイルを持つ、設定の隣に OAuth トークンを置くなど）は `storage=STORAGE_PROVIDER` を宣言し、
+（1 つのファイルに複数のエージェントの設定を持つ、設定の隣に OAuth トークンを置くなど）は `storage=STORAGE_PROVIDER` を宣言し、
 次の 2 つのメソッドを実装します。この場合、本体がそのファイルを開くことはありません。
 
 ```python
@@ -490,7 +490,7 @@ hooks:
 
 ## スレッドの取り決め {#threading-contract}
 
-**`sync_turn()` は処理をせき止めてはいけません。** バックエンドに待ち時間がある場合（API 呼び出しや LLM の処理など）は、デーモンスレッドで実行してください。スレッドは `agent.memory_provider.spawn_context_thread` で起動し、素の `threading.Thread` は決して使いません。プロファイルの分離（有効な `HERMES_HOME` や、ターンごとのシークレットの範囲）は `contextvars` に入っていますが、素のスレッドは空のコンテキストで始まります。そのため、複数のプロファイルを同時に扱う構成では、*既定の*プロファイルの保存先へ気づかないうちに書き込んでしまい、そこでは `get_secret()` が安全側に倒れて失敗します。
+**`sync_turn()` は処理をせき止めてはいけません。** バックエンドに待ち時間がある場合（API 呼び出しや LLM の処理など）は、デーモンスレッドで実行してください。スレッドは `agent.memory_provider.spawn_context_thread` で起動し、素の `threading.Thread` は決して使いません。エージェントの分離（有効な `HERMES_HOME` や、ターンごとのシークレットの範囲）は `contextvars` に入っていますが、素のスレッドは空のコンテキストで始まります。そのため、複数のエージェントを同時に扱う構成では、*既定の*エージェントの保存先へ気づかないうちに書き込んでしまい、そこでは `get_secret()` が安全側に倒れて失敗します。
 
 ```python
 from agent.memory_provider import spawn_context_thread
@@ -520,7 +520,7 @@ def sync_turn(self, user_content, assistant_content, *, session_id="", messages=
 書き残してください。ツール呼び出しやその実行結果には、ファイルのパス、コマンドの
 出力、その他の作業内容が入っていることがあります。
 
-## プロファイルの分離 {#profile-isolation}
+## エージェントの分離 {#profile-isolation}
 
 保存先のパスは **必ず** `initialize()` に渡される `hermes_home` の値を使ってください。`~/.hermes` を直接書き込んではいけません。
 
@@ -535,15 +535,15 @@ data_dir = Path("~/.hermes/my-provider").expanduser()
 
 ### 複数のプロファイルを扱うゲートウェイ {#multiplexed-gateways}
 
-1 つのゲートウェイのプロセスが複数のプロファイルを同時に受け持つことがあり、それぞれのターンは別々のスレッドで並行して動きます。エージェントごとに専用の `MemoryManager` と専用のプロバイダーのインスタンスがあり、それぞれ 1 つのプロファイル向けに初期化されます。プロバイダーは次を守る必要があります。
+1 つのゲートウェイのプロセスが複数のエージェントを同時に受け持つことがあり、それぞれのターンは別々のスレッドで並行して動きます。エージェントごとに専用の `MemoryManager` と専用のプロバイダーのインスタンスがあり、それぞれ 1 つのエージェント向けに初期化されます。プロバイダーは次を守る必要があります。
 
-- **読み込むたびに新しいインスタンスを返す。** `register(ctx)` ではプロバイダーを生成してください（`ctx.register_memory_provider(MyProvider())`）。モジュール単位のシングルトンを渡してはいけません。別のプロファイルの稼働中のマネージャーがすでに結びつけたインスタンスは、複数のプロファイルを受け持つホストであれば、同時に扱う構成かどうかにかかわらず、マネージャーが初期化を拒み、`memory_provider_instance_shared` をログに残します。
+- **読み込むたびに新しいインスタンスを返す。** `register(ctx)` ではプロバイダーを生成してください（`ctx.register_memory_provider(MyProvider())`）。モジュール単位のシングルトンを渡してはいけません。別のエージェントの稼働中のマネージャーがすでに結びつけたインスタンスは、複数のエージェントを受け持つホストであれば、同時に扱う構成かどうかにかかわらず、マネージャーが初期化を拒み、`memory_provider_instance_shared` をログに残します。
 - **`initialize()` で結びつける。** 保存先、パス、クライアント、バンク、テナントはすべて `hermes_home` キーワード（と、`initialize` の中で `get_secret()` を通して読んだ秘密情報）から導き、その結びつきを `self` に保持してください。
-- **プロファイル固有のものをモジュールやクラスの単位に置かない。** 全体で共有する「現在の保存先」を持たず、呼び出しのたびに共有の結びつきを付け替えることもしないでください。2 つのプロファイルの呼び出しは交互に入り込むので、呼び出しごとの付け替えは競合を起こします。
+- **エージェント固有のものをモジュールやクラスの単位に置かない。** 全体で共有する「現在の保存先」を持たず、呼び出しのたびに共有の結びつきを付け替えることもしないでください。2 つのエージェントの呼び出しは交互に入り込むので、呼び出しごとの付け替えは競合を起こします。
 
-残りの半分はマネージャーが強制します。ツール呼び出しとすべてのライフサイクルフック（`prefetch`、`queue_prefetch`、`sync_turn`、`on_memory_write`、`on_session_end` など）は、インスタンスを初期化したプロファイルからしか実行されません。複数のプロファイルを扱うゲートウェイでは、プロファイルを名乗らない呼び出し元は拒否され、その拒否はプロファイルの `errors.log`（`hermes logs errors`）と `gateway.log` に `memory_caller_profile_unresolved` として記録されます。バックグラウンドのフックは、持ち主のプロファイルの `HERMES_HOME` で動きます。`handle_tool_call(..., **kwargs)` には `hermes_home`、`agent_identity`、`caller_gsk` も渡されます。これらはインスタンスがすでに結びついているプロファイルを示すので、確認のために使うのはかまいませんが、ここから結びつけ直さないでください。
+残りの半分はマネージャーが強制します。ツール呼び出しとすべてのライフサイクルフック（`prefetch`、`queue_prefetch`、`sync_turn`、`on_memory_write`、`on_session_end` など）は、インスタンスを初期化したエージェントからしか実行されません。複数のエージェントを扱うゲートウェイでは、エージェントを名乗らない呼び出し元は拒否され、その拒否はエージェントの `errors.log`（`hermes logs errors`）と `gateway.log` に `memory_caller_profile_unresolved` として記録されます。バックグラウンドのフックは、持ち主のエージェントの `HERMES_HOME` で動きます。`handle_tool_call(..., **kwargs)` には `hermes_home`、`agent_identity`、`caller_gsk` も渡されます。これらはインスタンスがすでに結びついているエージェントを示すので、確認のために使うのはかまいませんが、ここから結びつけ直さないでください。
 
-Hermes はプロバイダーの内部までは検証できません。プロセス全体で共有する結びつきを持つプロバイダーは、こうした検査があっても複数のプロファイルのメモリーを混ぜてしまいます。
+Hermes はプロバイダーの内部までは検証できません。プロセス全体で共有する結びつきを持つプロバイダーは、こうした検査があっても複数のエージェントのメモリーを混ぜてしまいます。
 
 ## テスト {#testing}
 
@@ -606,7 +606,7 @@ def register_cli(subparser) -> None:
 
 ### 手本になる実装 {#reference-implementation}
 
-13 個のサブコマンド、プロファイルをまたいだ管理（`--target-profile`）、設定の読み書きまでそろった完全な例として、Honcho プラグインの [`cli.py`](https://github.com/plastic-labs/honcho/blob/main/hermes-plugin-honcho/cli.py) を参照してください。
+13 個のサブコマンド、エージェントをまたいだ管理（`--target-profile`）、設定の読み書きまでそろった完全な例として、Honcho プラグインの [`cli.py`](https://github.com/plastic-labs/honcho/blob/main/hermes-plugin-honcho/cli.py) を参照してください。
 
 ### CLI を含むディレクトリ構成 {#directory-structure-with-cli}
 
@@ -626,7 +626,7 @@ plugins/memory/my-provider/
 
 ここでの対象は、実行環境を Hermes が管理する Python の外にあるサイドカーの venv に置くラッパー型のプロバイダーです（走査されるプラグインのルートに依存関係の定義 — `pyproject.toml`、`pip_dependencies`、`python_dependencies` のどれも — が無いもの。外部または入れ子のサイドカーだけに属する `pyproject.toml` は走査されません）。
 
-- **場所。** `$HERMES_HOME/plugins/<name>/` がプロファイルごとのプラグインの置き場所です。`HERMES_HOME` は、有効なコンテキストの上書き、次に `$HERMES_HOME`、次にプラットフォームの既定値の順で決まります。プロファイルの分離を保つため、ラッパーやサイドカーを起動するときは `HERMES_HOME` を引き継いでください。`MemoryManager.initialize_all` は、有効な `hermes_home` をすべてのプロバイダーに渡します。
-- **残ること。** 通常の Hermes の更新（pm による管理 venv の再構築や置き換えを含む）は、`$HERMES_HOME/plugins/**` を削除も書き換えもしません。インストール済みのラッパーのディレクトリと、その目印のファイル（例: `mnemosyne-wrapper.json`）は残ります。プラグインを明示的に更新・削除する流れ（`hermes uninstall`、`hermes plugins remove`、プロファイルの削除、利用者による削除）は、この保証の対象外です。
+- **場所。** `$HERMES_HOME/plugins/<name>/` がエージェントごとのプラグインの置き場所です。`HERMES_HOME` は、有効なコンテキストの上書き、次に `$HERMES_HOME`、次にプラットフォームの既定値の順で決まります。エージェントの分離を保つため、ラッパーやサイドカーを起動するときは `HERMES_HOME` を引き継いでください。`MemoryManager.initialize_all` は、有効な `hermes_home` をすべてのプロバイダーに渡します。
+- **残ること。** 通常の Hermes の更新（pm による管理 venv の再構築や置き換えを含む）は、`$HERMES_HOME/plugins/**` を削除も書き換えもしません。インストール済みのラッパーのディレクトリと、その目印のファイル（例: `mnemosyne-wrapper.json`）は残ります。プラグインを明示的に更新・削除する流れ（`hermes uninstall`、`hermes plugins remove`、エージェントの削除、利用者による削除）は、この保証の対象外です。
 - **サイドカーの分離。** 依存関係の定義が無いプラグインのルートは、pm のワークスペースの依存関係の集合に加わりません。再同期や venv の再構築をしても、その依存関係を用意することも、そのツリーに触れることもありません。
 - **衝突。** 共有 venv を使うネイティブのプラグインでは、依存関係の集合が解決できないと、はっきり失敗します。候補のプラグインは有効化されず、import もされません（受け入れを判断する側が、設定を反映する前に拒否し、プラグインの識別名と依存解決の理由を報告します。再有効化や再試行の手順と、機械で読める pm の受領記録も付きます）。依存関係の解決が、ほかのプラグインを自動で無効にしたり、原因の切り分け（bisect）を走らせたりすることはありません。プラグインの明示的な更新や削除、独立したセキュリティの確認は、別の操作です。

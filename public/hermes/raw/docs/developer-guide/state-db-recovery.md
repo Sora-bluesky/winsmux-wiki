@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "state.db の復旧"
 description: "FTS インデックスやファイルそのものが壊れたときに、Hermes が state.db をどう復旧するか"
 upstream_path: developer-guide/state-db-recovery.md
-upstream_blob: cb70aaae1e7af943e51e2b78e2cccbc8abdfae91
+upstream_blob: 959081ca08c9754832e38e899aea508052a96d59
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/state-db-recovery
 ---
@@ -75,7 +75,7 @@ HERMES_HOME="$HOME/.hermes" hermes sessions recover --source "$HOME/.hermes/stat
 
 ## 明示的な修復 {#explicit-repair}
 
-修復する前に、プロファイルのデータベースを開く可能性のあるプロセスをすべて止めてください。
+修復する前に、エージェントのデータベースを開く可能性のあるプロセスをすべて止めてください。
 修復と確認が終わるまで、止めたままにしておきます。
 
 ```bash

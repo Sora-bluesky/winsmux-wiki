@@ -2,7 +2,7 @@
 title: "スキンとテーマ"
 description: "組み込みのスキンと自分で作ったスキンで Hermes CLI の見た目を変えます"
 upstream_path: user-guide/features/skins.md
-upstream_blob: dbf4b2f749294294982d93c9ed846d4e5fb9db2d
+upstream_blob: c5449d94ee94ca9e2bdf8640f55a96895d2b3b3b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skins
 ---
@@ -289,7 +289,7 @@ npm start
 6. **Save** を押して、スキンの YAML を `~/.hermes/skins/` に書き出します。
 7. **Activate** を押して、いまのスキンに設定します（`config.yaml` の `display.skin` が更新されます）。
 
-Hermes Mod は `HERMES_HOME` 環境変数に対応しているので、[プロファイル](/hermes/docs/user-guide/profiles/)と組み合わせても動きます。
+Hermes Mod は `HERMES_HOME` 環境変数に対応しているので、[エージェント](/hermes/docs/user-guide/profiles/)と組み合わせても動きます。
 
 ## 運用上の注意 {#operational-notes}
 

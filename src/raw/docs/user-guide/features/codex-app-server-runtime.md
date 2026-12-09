@@ -2,7 +2,7 @@
 title: "Codex App-Server ランタイム（任意）"
 description: ""
 upstream_path: user-guide/features/codex-app-server-runtime.md
-upstream_blob: a3ea20939e2836dfdbe1953231f8f7c692762250
+upstream_blob: 27febf60d61529540426901a67c19e5dd81afe50
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/codex-app-server-runtime
 ---
@@ -11,7 +11,7 @@ sources:
 
 Hermes は、`openai/*`、`openai-codex/*`、[名前付きのカスタムプロバイダ](#named-custom-providers)のターンを、自前のツールループで回す代わりに [Codex CLI app-server](https://github.com/openai/codex) へ任せることもできます。これを有効にすると、端末のコマンド、ファイルの編集、サンドボックス、MCP のツール呼び出しが、すべて Codex のランタイムの中で動きます。Hermes はその外側を包む殻になります（セッションの DB、スラッシュコマンド、ゲートウェイ、記憶とスキルの見直し）。
 
-これは**自分で選んだときだけ有効になる**仕組みです。フラグを切り替えないかぎり、Hermes のふるまいはこれまでどおりです。Hermes が勝手にこのランタイムへ振り分けることはありません。どちらを使うか迷っている場合は、[Hermes Agent vs Codex](https://hermes-agent.nousresearch.com/compare/codex) で、選べるモデル、対応する環境、料金を出典付きで比べられます。
+これは**自分で選んだときだけ有効になる**仕組みです。フラグを切り替えないかぎり、Hermes のふるまいはこれまでどおりです。Hermes が勝手にこのランタイムへ振り分けることはありません。どちらを使うか迷っている場合は、[Hermes Agent vs Codex](https://hermesagent.com/compare/codex) で、選べるモデル、対応する環境、料金を出典付きで比べられます。
 
 :::tip
 OpenAI Codex は使っていないという場合、`hermes setup --portal` を使えば Claude や Gemini などを使う Codex 以外のバックエンドをひと息で用意できます。[Nous Portal](/hermes/docs/integrations/nous-portal/) をご覧ください。
@@ -107,7 +107,7 @@ MCP のコールバックが出しているおかげで、次のものも動き�
 
 ### cron のジョブ {#cron-jobs}
 
-**とくに検証はしていません。** cron のジョブは `cronjob` から `AIAgent.run_conversation` へ渡って動き、CLI と同じ経路をたどります。その cron のジョブの設定に `openai_runtime: codex_app_server` があれば、Codex で動きます。ツールが使えるかどうかの決まりも同じで、Codex 内蔵のツールとプラグインと MCP のコールバックは動き、エージェントループのツール（delegate_task、memory、session_search、todo）は動きません。cron のジョブがそれらに頼っているなら、既定のランタイムを使うプロファイルへ cron を寄せてください。
+**とくに検証はしていません。** cron のジョブは `cronjob` から `AIAgent.run_conversation` へ渡って動き、CLI と同じ経路をたどります。その cron のジョブの設定に `openai_runtime: codex_app_server` があれば、Codex で動きます。ツールが使えるかどうかの決まりも同じで、Codex 内蔵のツールとプラグインと MCP のコールバックは動き、エージェントループのツール（delegate_task、memory、session_search、todo）は動きません。cron のジョブがそれらに頼っているなら、既定のランタイムを使うエージェントへ cron を寄せてください。
 
 ## それぞれの得手不得手 {#trade-offs}
 
@@ -373,18 +373,18 @@ hermes -p work codex-runtime migrate    # a named profile's mcp_servers
 
 これは `/model --runtime codex_app_server` が走らせるのと同じ移し替えです。何度やっても結果は同じで、書き込みは途中で壊れない形で行われ、報告にエラーが含まれていれば 0 以外の終了コードで終わります。書き込み先は、`CODEX_HOME` が設定されていれば `$CODEX_HOME/config.toml`（後述）、そうでなければ `~/.codex/config.toml` です。
 
-## 複数プロファイル・複数テナントでの使い方 {#multi-profile-multi-tenant-setups}
+## 複数エージェント・複数テナントでの使い方 {#multi-profile--multi-tenant-setups}
 
-既定では、Hermes はどの Hermes のプロファイルが有効かに関わらず、Codex のサブプロセスを `~/.codex/` に向けます。つまり `hermes -p work` と `hermes -p personal` は、Codex の認証、プラグイン、設定を共有します。ほとんどの場合これが望ましいふるまいで、`codex` の CLI を直に動かしたときと同じになります。
+既定では、Hermes はどの Hermes のエージェントが有効かに関わらず、Codex のサブプロセスを `~/.codex/` に向けます。つまり `hermes -p work` と `hermes -p personal` は、Codex の認証、プラグイン、設定を共有します。ほとんどの場合これが望ましいふるまいで、`codex` の CLI を直に動かしたときと同じになります。
 
-プロファイルごとに Codex を切り離したい（認証も、入れてあるプラグインも、設定も別にしたい）ときは、プロファイルごとに `CODEX_HOME` をはっきり指定します。いちばんすっきりするのは、`HERMES_HOME` の下のディレクトリを指す形です。
+エージェントごとに Codex を切り離したい（認証も、入れてあるプラグインも、設定も別にしたい）ときは、エージェントごとに `CODEX_HOME` をはっきり指定します。いちばんすっきりするのは、`HERMES_HOME` の下のディレクトリを指す形です。
 
 ```bash
 # Inside the work profile, you might wrap hermes:
 CODEX_HOME=~/.hermes/profiles/work/codex hermes chat
 ```
 
-その `CODEX_HOME` を設定した状態で `codex login` を一度やり直し、OAuth のトークンがプロファイルごとの場所に置かれるようにする必要があります。そのあとは `hermes -p work` が切り離された Codex の状態を扱います。
+その `CODEX_HOME` を設定した状態で `codex login` を一度やり直し、OAuth のトークンがエージェントごとの場所に置かれるようにする必要があります。そのあとは `hermes -p work` が切り離された Codex の状態を扱います。
 
 これを自動でやらないのは、すでにある `~/.codex/` を動かすと、その人の Codex CLI の認証を黙って無効にしてしまうからです。すでに `codex login` を済ませていた人は、認証をやり直すはめになります。驚かせるくらいなら、自分で選んでもらうほうが安全だと考えました。
 

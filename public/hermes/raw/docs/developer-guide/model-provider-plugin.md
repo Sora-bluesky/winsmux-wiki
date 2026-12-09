@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: 7f500c6510c4b850723746ab86e0d2786b84649b
+upstream_blob: 01b08716156e8f232e8dd3cb79c6da874a9b6dc4
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
@@ -25,9 +25,9 @@ sources:
 3. **インストール済みのプラグイン** — `$HERMES_HOME/plugins/<name>/`（`hermes plugins install owner/repo` がクローンする場所）— `plugin.yaml` が `kind: model-provider` と宣言しているときだけ読み込まれます。それ以外の種類は、汎用の PluginManager の担当です。`model-providers` は手順 2 のフォルダーなので、`hermes plugins install` は、プラグイン自身の名前が `model-providers`（大文字・小文字を問わない）のものを拒否します。ただし、その名前ですでにインストールされているものを、記録された入手元から入れ直す場合は除きます
 4. **従来の単一ファイル** — `<repo>/providers/<name>.py` — ツリー外の editable インストール向けの後方互換です
 
-手順 2 と 3 は**プロファイルの HOME ごと**に効きます。複数のプロファイルを 1 プロセスで受け持つ場合（ローカルの Desktop がつながる多重化ゲートウェイや、`hermes serve` のバックエンド）、検索した時点で結び付いている `$HERMES_HOME` のプラグインが解決されるので、あるプロファイルに入れたプラグインは別のプロファイルからは見えません。使いたいプロファイルすべてにインストールしてください（`hermes -p <profile> plugins install ...`）。
+手順 2 と 3 は**エージェントの HOME ごと**に効きます。複数のエージェントを 1 プロセスで受け持つ場合（ローカルの Desktop がつながる多重化ゲートウェイや、`hermes serve` のバックエンド）、検索した時点で結び付いている `$HERMES_HOME` のプラグインが解決されるので、あるエージェントに入れたプラグインは別のエージェントからは見えません。使いたいエージェントすべてにインストールしてください（`hermes -p <profile> plugins install ...`）。
 
-更新も、動いているプロセスに反映されます。`hermes plugins update`、ダッシュボードや Desktop からの更新、ゲートウェイが定期的に行う自動適用は、どれも最後にプラグインの強制的な再走査を行い、そのプロファイルのプロバイダープラグインを調べ直します。ファイル構成が変わったプラグインは、パッケージもサブモジュールもまとめて破棄されてから読み込み直されるので、そのプラグインのプロファイルは新しいバージョンから登録し直されます。変わったかどうかは、`.hermes-catalog.json` に記録された一覧上の固定バージョンで判断し、それが無ければ Python ファイルとマニフェストの更新時刻で判断します。新しいリクエストには新しいバージョンが使われます。すでに作られたクライアントは手元のオブジェクトをそのまま使い続けますが、そのあとに読み込むものはすべて新しいパッケージから来るので、2 つのバージョンが混ざることはありません。
+更新も、動いているプロセスに反映されます。`hermes plugins update`、ダッシュボードや Desktop からの更新、ゲートウェイが定期的に行う自動適用は、どれも最後にプラグインの強制的な再走査を行い、そのエージェントのプロバイダープラグインを調べ直します。ファイル構成が変わったプラグインは、パッケージもサブモジュールもまとめて破棄されてから読み込み直されるので、そのプラグインのプロファイルは新しいバージョンから登録し直されます。変わったかどうかは、`.hermes-catalog.json` に記録された一覧上の固定バージョンで判断し、それが無ければ Python ファイルとマニフェストの更新時刻で判断します。新しいリクエストには新しいバージョンが使われます。すでに作られたクライアントは手元のオブジェクトをそのまま使い続けますが、そのあとに読み込むものはすべて新しいパッケージから来るので、2 つのバージョンが混ざることはありません。
 
 **同じ名前なら、利用者のプラグインが同梱のものを上書きします。** `register_provider()` は後から書いたほうが勝つからです。`$HERMES_HOME/plugins/model-providers/gmi/` というディレクトリを置けば、リポジトリを触らずに組み込みの GMI のプロファイルを置き換えられます。
 
@@ -288,7 +288,7 @@ class AcmeProfile(ProviderProfile):
 | `account_status` | そのカードに出す現在の状態です。サブプロセスもネットワークも使いません | `None`（`auth.get_auth_status(name)`） |
 | `start_device_login` | アプリ内でのデバイスコードによるサインインです。`{user_code, verification_url, expires_in, interval, state}` を返します | `None` |
 | `poll_device_login` | そのログインの状態を 1 回問い合わせます。`{status, interval?, credential?, message?}` を返します | `None` |
-| `save_device_login` | 承認された資格情報を保存します（中核はセッションのプロファイルの範囲でこれを呼びます） | `None` |
+| `save_device_login` | 承認された資格情報を保存します（中核はセッションのエージェントの範囲でこれを呼びます） | `None` |
 | `model_setup_flow` | そのプロバイダー独自の `hermes model` の手順です（資格情報の入力、一覧、保存） | `None`（`auth_type` に応じた共通の流れ） |
 | `setup_reasoning_efforts` | 初期設定の選択画面がモデルごとに示す推論の強度です。`()` なら推論の制御はありません | `None`（共通の段階） |
 | `fetch_account_usage()` | 組み込みの利用状況の取得処理がそのプロバイダーを受け持っていないときに返す `/usage` のスナップショットです | `None` |
@@ -343,8 +343,9 @@ class AcmeProfile(ProviderProfile):
 | `replay_message_carriers()` | 再生するアシスタントのメッセージに戻す、取り込み済みの `message_carrier_*` の値です | `{}` |
 | `replays_function_thought_signature()` | 再生するツール呼び出しが `function.thought_signature` を保ちます | `False` |
 | `picker_catalog` | `(force_refresh) -> list`。そのプロバイダー独自のモデル選択画面の一覧で、共通の取得より先に試されます | `None` |
-| `static_models` | 固定の一覧のうち、このプロバイダーの行として返す選りすぐりの ID です（プロファイルの HOME ごとに参照され、共有の表には写されません） | `()` |
+| `static_models` | 固定の一覧のうち、このプロバイダーの行として返す選りすぐりの ID です（エージェントの HOME ごとに参照され、共有の表には写されません） | `()` |
 | `catalog_credential_files` | 更新時刻が、キャッシュされたすべての一覧の指紋に加わる資格情報ファイルです | `()` |
+| `relay_aware_catalog` | `True` にすると、`model.base_url` が `base_url` と異なるとき（プロバイダー自身のプランや地域ごとのホスト）に、中核による中継先の問い合わせの代わりに一覧の取得元が動きます。このとき取得元は、そのエンドポイントが提供するものを一覧にします。プロバイダーが運営していないホストに対しては、資格情報をプロバイダー自身のホストへ送らずに、選りすぐりの一覧か `None` を返します | `False`（中核が設定された URL を問い合わせ、それ以外では選りすぐりの一覧を返します） |
 | `probe_models()` | このプロバイダーが受け持つ `/models` の問い合わせの結果 `(ids or None, probed_url, resolved_base_url)` です | `None`（共通の HTTP の問い合わせ） |
 | `invalidate_catalog_cache()` | プロセス内に覚えている一覧を捨てます（`/model --refresh`） | 何もしない |
 | `picker_after` | プロバイダーの一覧で、この行の直前に来るプロバイダーのスラッグです | `""`（末尾に追加） |
@@ -420,7 +421,7 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
 | `process_args` | 既定の引数の並びです。たとえば `("--mode", "acp")` |
 | `process_command_env_vars` | バイナリを上書きする環境変数です。並べた順に確認されます |
 | `process_args_env_var` | 引数を上書きする環境変数です（shlex で分割されます） |
-| `login_args` | バイナリのあとに続ける、CLI 自身のサインイン用の引数です。たとえば `("auth", "login")`。エラーの返信、cron の通知、Desktop のサインイン用のカードには、バイナリにこの引数を付けたものが表示されます。空のままなら `hermes model` が表示されます。値は宣言からだけ読み取られ、CLI を実行して調べることはありません |
+| `login_args` | バイナリのあとに続ける、CLI 自身のサインイン用の引数です。たとえば `("auth", "login")`。エラーの返信、cron の通知、Desktop のサインイン用のカードには、バイナリにこの引数を付けたものが表示されます。プラグインが `auth_handler` を用意している場合も同じです（その `hermes auth add` はプールに行を加えるだけで、CLI 自身のログインを更新するわけではないからです）。空のままなら `hermes model` が表示され、`auth_handler` がある場合は `hermes auth add` が表示されます。値は宣言からだけ読み取られ、CLI を実行して調べることはありません |
 
 `process_command_env_vars` と `process_args_env_var` に書く名前は、何を実行するかを決める権限を持ちます。そのため Hermes の汎用の環境変数の書き込み処理（ダッシュボード、MCP やコネクターのインストール、`save_env_value`）はこれらを拒みます。`.env` かシェルで設定してください。
 
@@ -456,9 +457,9 @@ class MyAgentProfile(ProviderProfile):
 
 クラス属性は、プロファイルの `process_*` のフィールドと揃えておいてください。ほかの種類の `session/update` を描画するには、`_handle_server_message(msg, *, process, cwd, text_parts, reasoning_parts, allow_file_requests=True)` を上書きします（それ以外の種類については `super()` を呼んでください）。`hermes_cli.auth.resolve_external_process_provider_credentials(name)` は、`fetch_models()` での問い合わせに使えるよう、解決済みの `command`/`args`/`base_url` を返します。
 
-### 1 つのプロファイルで複数のログインを使う（資格情報のプール） {#several-logins-in-one-profile-credential-pool}
+### 1 つのエージェントで複数のログインを使う（資格情報のプール） {#several-logins-in-one-profile-credential-pool}
 
-エージェント CLI は、ログインの情報を Hermes の外（設定ディレクトリ、キーチェーンの項目、長期間有効なトークン）に持っています。そのため既定では、1 つのプロファイルにつきログインは 1 つです。利用者が自分の複数のログインを 1 つのプロファイルにまとめられるようにするには、`add` の手順でログインごとに資格情報のプールの行を 1 つずつ保存する `auth_handler` を用意してください（`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`）。行の `access_token` には、あなたの CLI に対してそのログインを指し示すものなら何でも入れられます。トークンでも、`my-cli-config-dir:/home/u/.my-cli-work` のような参照でもかまいません。あとは中核が、プール自身の仕組みを使って処理します。
+エージェント CLI は、ログインの情報を Hermes の外（設定ディレクトリ、キーチェーンの項目、長期間有効なトークン）に持っています。そのため既定では、1 つのエージェントにつきログインは 1 つです。利用者が自分の複数のログインを 1 つのエージェントにまとめられるようにするには、`add` の手順でログインごとに資格情報のプールの行を 1 つずつ保存する `auth_handler` を用意してください（`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`）。行の `access_token` には、あなたの CLI に対してそのログインを指し示すものなら何でも入れられます。トークンでも、`my-cli-config-dir:/home/u/.my-cli-work` のような参照でもかまいません。あとは中核が、プール自身の仕組みを使って処理します。
 
 | 場面 | 中核がすること |
 |---|---|
@@ -466,7 +467,7 @@ class MyAgentProfile(ProviderProfile):
 | 利用上限 | `status_code = 429` のエラー（`body` に UNIX 秒の `resets_at` があれば、その時刻まで休止させます）はその行を休止させ、1 回再試行したあと、次のリクエストから次の行に切り替えます（拒否されたプランの期間の `anthropic-ratelimit-unified-*` ヘッダーを、エラーが `response.headers` として持っている場合は、すぐに切り替えます）。`status_code = 402` のときはすぐに切り替えます。既定の `fill_first` の方式は、休止になるまで最初の行を使い続けるので、1 つのアカウントでプロンプトキャッシュが温まったまま保たれます。`round_robin` と `least_used` は、実行時の解決のたびに次の行へ進みます（ターンごとではありません。セッションは休止になるまで同じ行を使い続け、1 回きりの実行では解決が複数回起きることもあります）。どの行を選んだかは認証ストアのロックのもとで保存されるので、同時に動いているほかのプロセスでも同じように次へ進みます。 |
 | サインアウト | `status_code = 401` で `body = {"type": "invalid_token"}` のエラー（プールで終了扱いになる理由ならどれでも同じ）は、その行をローテーションから外します。`hermes auth list` は、`hermes auth reset <name> <row>` を実行するまで、その行をサインアウト済みとして表示します。 |
 
-`hermes auth list/remove/reset/priority` は、引き続き中核が受け持ちます。行はプロファイルごとに持ちます。名前付きのプロファイルが、API キーのプールで使われるルートの `auth.json` へのフォールバックを通して、エージェント CLI の行を読むことはありません（`hermes_cli.auth_plugin_providers.pool_is_per_profile`）。ローテーションはリクエストとリクエストのあいだで起きる（中核が新しいクライアントを作る）ので、1 つのクライアントは作られてから使い終わるまで、同じログインを使い続けます。
+`hermes auth list/remove/reset/priority` は、引き続き中核が受け持ちます。行はエージェントごとに持ちます。名前付きのエージェントが、API キーのプールで使われるルートの `auth.json` へのフォールバックを通して、外部のエージェント CLI の行を読むことはありません（`hermes_cli.auth_plugin_providers.pool_is_per_profile`）。ローテーションはリクエストとリクエストのあいだで起きる（中核が新しいクライアントを作る）ので、1 つのクライアントは作られてから使い終わるまで、同じログインを使い続けます。
 
 `agent.copilot_acp_client.CopilotACPClient` は、以前の GitHub Copilot 向けの起動の既定値を持つ、`ACPClient` の非推奨の別名です。このモジュールは、これに固定している一覧掲載のプラグインのために、以前に公開していたものをすべて残しています（`ACP_MARKER_BASE_URL`、以前の非公開のヘルパー、`Popen` を差し替えるための `subprocess`）。そのいずれかの名前に最初にアクセスすると、プロセスごとに 1 回だけ警告が出ます。代わりに `ACPClient` を継承してください（`placeholder_model` には自分の仮の ID を設定します）。この別名は、少なくとも 2 回のマイナーリリースのあいだ残ります。
 
@@ -506,7 +507,7 @@ models.dev が知らない一覧のために、`model_aliases`（`{"sonnet": "cl
 | プラグイン | 見どころ |
 |---|---|
 | `plugins/model-providers/openrouter/` | プロバイダーの優先設定を持つ集約型。モデル一覧が公開されています |
-| `plugins/model-providers/google/` | `thinking_config` の変換（ネイティブ形式と OpenAI 互換の入れ子形式の両方） |
+| `plugins/model-providers/vertex/` | Gemini の `thinking_config` の変換（OpenAI 互換の入れ子形式） |
 | `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、トップレベルの `reasoning_effort`、キーの接頭辞で決める `runtime_base_url` |
 | `plugins/model-providers/zai/` | `runtime_base_url` で地域ごとのエンドポイントを探り、うまくいった結果をキャッシュできます |
 | `plugins/model-providers/qwen-oauth/` | メッセージの正規化、`cache_control` の差し込み、VL の高解像度対応 |
@@ -638,7 +639,7 @@ register_provider(ProviderProfile(
 | `auth_handler(action, args)` | CLI からの操作では、`args` は `hermes auth` を解析した名前空間です。対話的な初期設定の選択画面からは `provider` だけを持つ最小限の名前空間が渡されるので、オプションは `getattr(args, name, None)` で読んでください。真を返すと「処理した」の意味になります（Hermes はそれ以上何も表示せず、終了コード 0 です）。偽を返すと、**その操作については**組み込みの経路に戻ります。例外は `SystemExit("<provider> auth handler failed for `&lt;action&gt;`: …")` になります。 |
 | `refresh_credential(entry)` | `PooledCredential` を受け取り、更新後の値の対応表か `None` を返します。`PooledCredential` のフィールド名にあたるキー（`access_token`、`refresh_token`、`expires_at_ms` など）は、その行のフィールドを置き換えます。それ以外のキー（`expires_in`、`token_type`、`scope` といった、トークンのエンドポイントが返す生の形）は `entry.extra` に入り、`auth.json` を経由して往復します。`None` や空の対応表を返すのは、プラグインが更新できなかったという意味です。その行は、更新のリクエストが失敗したときとまったく同じように休ませます（更新済みとは報告されないので、死んだトークンが使い回されることはありません）。このフックがあること自体が、そのプロバイダーを*更新できる*ものにします。`hermes auth refresh <name>` とメインループの 401 からの復帰は、中核に名前の一覧を持たずにプール経由でこれを呼びます。補助クライアントの 401 からの復帰がここに届くのは、もともと復帰対象として扱っているプール内の行（API キーの行と組み込みの OAuth の経路）に限られます。 |
 | 更新の失敗 | 許可そのものが死んでいるときは `hermes_cli.auth_constants.AuthError(..., relogin_required=True)` を投げてください（`code` に `invalid_grant` / `invalid_token` / `refresh_token_reused` を付けても構いません）。その行は **DEAD** になって回転から外れ、Hermes は `hermes auth add <name>` を案内する WARNING をログに出します。それ以外の例外（ネットワーク、429、5xx）は一時的なものとして扱われ、その行は 1 回分の冷却期間だけ休んでから再試行されます。 |
-| 同時実行 | このフックは `auth.json` の共通ロックのもとで走ります。呼ぶ前にプールはその行を読み直し、別の Hermes のプロセス（ゲートウェイと CLI、2 つのプロファイル）がすでに組を更新していれば、そちらを採用してフックは**呼びません**。1 回しか使えない更新用トークンでも安全です。フックが戻ると、更新された行は `auth.json` へ書き出されます。 |
+| 同時実行 | このフックは `auth.json` の共通ロックのもとで走ります。呼ぶ前にプールはその行を読み直し、別の Hermes のプロセス（ゲートウェイと CLI、2 つのエージェント）がすでに組を更新していれば、そちらを採用してフックは**呼びません**。1 回しか使えない更新用トークンでも安全です。フックが戻ると、更新された行は `auth.json` へ書き出されます。 |
 | フックが無い場合 | `api_key` のプロファイルはこれまでどおりです。それ以外の `auth_type` で `auth_handler` が無い場合、`hermes auth add` ではっきり失敗します。 |
 
 `hermes auth add|status|logout|refresh <provider>` は、組み込みの資格情報プールの流れより**先に**
@@ -755,7 +756,7 @@ export HERMES_HOME=$HOME/hermes-plugin-test
 
 このディレクトリは、`~/.hermes/cache/scratch` など、古くなると自動で消される一時ディレクトリの外に置いてください。
 動いている Hermes は、Hermes のルートの下にある
-`runtime/provider-plugins/` のコピーからプラグインを読み込みます（ルートは `$HERMES_HOME` そのもので、名前付きのプロファイルなら `profiles/` の 1 つ上です）。
+`runtime/provider-plugins/` のコピーからプラグインを読み込みます（ルートは `$HERMES_HOME` そのもので、名前付きのエージェントなら `profiles/` の 1 つ上です）。
 掃除の仕組みがこのコピーを消してしまうと、プロセスを再起動するまで、
 そのプラグインのその後の読み込みが失敗します。
 

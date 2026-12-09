@@ -46,6 +46,9 @@
           "id": "user-guide/desktop"
         },
         {
+          "id": "user-guide/features/webapp-auth"
+        },
+        {
           "id": "user-guide/bot-mode"
         },
         {
@@ -270,6 +273,9 @@
             },
             {
               "id": "user-guide/features/computer-use"
+            },
+            {
+              "id": "user-guide/features/execution-on-this-computer"
             },
             {
               "id": "user-guide/features/bot-screen"
@@ -1297,6 +1303,9 @@
           "id": "guides/aws-bedrock"
         },
         {
+          "id": "guides/google-gemini"
+        },
+        {
           "id": "guides/google-vertex"
         },
         {
@@ -1605,6 +1614,7 @@
     "user-guide/cli",
     "user-guide/tui",
     "user-guide/desktop",
+    "user-guide/features/webapp-auth",
     "user-guide/bot-mode",
     "user-guide/windows-native",
     "user-guide/windows-wsl-quickstart",
@@ -1671,6 +1681,7 @@
     "user-guide/features/browser",
     "user-guide/features/credential-vault",
     "user-guide/features/computer-use",
+    "user-guide/features/execution-on-this-computer",
     "user-guide/features/bot-screen",
     "user-guide/features/vision",
     "user-guide/features/image-generation",
@@ -1937,6 +1948,7 @@
     "guides/webhook-github-pr-review",
     "guides/migrate-from-openclaw",
     "guides/aws-bedrock",
+    "guides/google-gemini",
     "guides/google-vertex",
     "guides/azure-foundry",
     "guides/xai-grok-oauth",

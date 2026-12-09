@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Claude Code — Claude Code CLI にコーディングを任せる（機能追加、PR）"
 description: "Claude Code CLI にコーディングを任せる（機能追加、PR）"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md
-upstream_blob: fcb8610ecdf3b5d54bbf39a24daa94f8ab5bd175
+upstream_blob: 30cd6811b02c7b83fef8bb8c76fcf546163baaf5
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code
 ---
@@ -12,7 +12,7 @@ sources:
 
 Claude Code CLI にコーディングを任せます（機能追加、PR）。
 
-両者を並べて詳しく比べたい場合は、[Hermes Agent と Claude Code の比較](https://hermes-agent.nousresearch.com/compare/claude-code)をご覧ください。
+両者を並べて詳しく比べたい場合は、[Hermes Agent と Claude Code の比較](https://hermesagent.com/compare/claude-code)をご覧ください。
 
 ## skill の情報 {#skill-metadata}
 

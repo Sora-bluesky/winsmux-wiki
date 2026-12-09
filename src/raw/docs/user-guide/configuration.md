@@ -2,7 +2,7 @@
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.md
-upstream_blob: dd5df1e12e3a07e25b2372a82896019d32da1817
+upstream_blob: f1f447da88d45eb16f961f6b6bf9015d97982e7c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -72,7 +72,7 @@ hermes config set OPENROUTER_API_KEY sk-or-...  # Saves to .env
 
 ### Hermes が書き込む認証情報 {#credentials-written-by-hermes}
 
-Hermes 自身が設定項目の認証情報を書き込むときは、値はプロファイルの `.env` に保存され、`config.yaml` にはその値への参照だけが書かれます。対象になるのは、次の項目に対する `hermes config set`、ダッシュボードや Desktop のモデルと補助モデル（auxiliary）の選択画面、そして `hermes model` のカスタムエンドポイントと補助モデルの設定手順です。
+Hermes 自身が設定項目の認証情報を書き込むときは、値はエージェントの `.env` に保存され、`config.yaml` にはその値への参照だけが書かれます。対象になるのは、次の項目に対する `hermes config set`、ダッシュボードや Desktop のモデルと補助モデル（auxiliary）の選択画面、そして `hermes model` のカスタムエンドポイントと補助モデルの設定手順です。
 
 | 項目 | `.env` での保存名 | `config.yaml` に書かれる内容 |
 |---|---|---|
@@ -128,7 +128,7 @@ runtime:
 Hermes のサーバープロセス自体にだけ適用されます。そこから実行するコマンド（ターミナルのツール、
 MCP サーバー、ビルド）は glibc の既定のままです。`MALLOC_ARENA_MAX`（または
 `GLIBC_TUNABLES=glibc.malloc.arena_max=…`）を明示的に指定した場合は、起動前に export したものでも、
-プロファイルの `.env` に書いたものでも、そちらが優先されます。glibc の既定のままにするには、値を `0`、`false`、`null` のいずれかにします。
+エージェントの `.env` に書いたものでも、そちらが優先されます。glibc の既定のままにするには、値を `0`、`false`、`null` のいずれかにします。
 ほかのプラットフォームでは、この設定は無視されます。
 
 ## データベースの設定 {#database-settings}
@@ -170,7 +170,7 @@ Hermes は警告を出し（プロセスごと、データベースごとに1回
 `database.journal_mode` を示します。逆方向の切り替えが自動で起きることはありません。
 すでに WAL モードになっているデータベースは、`journal_mode: delete` を設定しても稼働中に
 ダウングレードされません（接続が開いたままダウングレードすると、データベースが壊れるおそれがあるためです）。
-そのプロファイルの Hermes プロセスをすべて止めて
+そのエージェントの Hermes プロセスをすべて止めて
 `hermes sessions set-journal-mode delete` を実行するまで、`hermes doctor` は
 `<db> is in WAL mode despite database.journal_mode=delete` という警告を出し続けます
 （このコマンドは、まだ何かがファイルを開いている間は実行を拒み、変換後のヘッダーを検証します）。
@@ -194,9 +194,9 @@ delegation:
 
 1つの値に複数の参照を書くこともできます（例: `url: "${HOST}:${PORT}"`）。参照した変数が設定されていない場合、プレースホルダーは書いたとおりに残り（`${UNDEFINED_VAR}` はそのままになります）、警告がログに記録されます。波括弧のない `$VAR` は展開されません。
 
-[複数のプロファイルを多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) では、プロファイルの `config.yaml` にある参照は、共有のプロセス環境ではなく**そのプロファイル自身の** `.env`（そのプロファイルのシークレットの範囲）をもとに解決されます。たとえばプロファイル B にある `${MATRIX_ACCESS_TOKEN}` は、B 自身がその変数を定義していない限り未解決のまま残ります（書いたとおりに残り、警告がログに記録されます）。これは、マルチプレクサーの中で B の設定が読み込まれるすべての場面に当てはまります。ゲートウェイで振り分けられたターン、B のアダプターの起動、B の cron ジョブのどれでも同じです。単一プロファイルでの実行は変わりません。全項目は [プロファイルごとに切り離されるもの](/hermes/docs/user-guide/multi-profile-gateways/#what-is-isolated-per-profile) を参照してください。
+[複数のエージェントを多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) では、エージェントの `config.yaml` にある参照は、共有のプロセス環境ではなく**そのエージェント自身の** `.env`（そのエージェントのシークレットの範囲）をもとに解決されます。たとえばエージェント B にある `${MATRIX_ACCESS_TOKEN}` は、B 自身がその変数を定義していない限り未解決のまま残ります（書いたとおりに残り、警告がログに記録されます）。これは、マルチプレクサーの中で B の設定が読み込まれるすべての場面に当てはまります。ゲートウェイで振り分けられたターン、B のアダプターの起動、B の cron ジョブのどれでも同じです。単一エージェントでの実行は変わりません。全項目は [エージェントごとに切り離されるもの](/hermes/docs/user-guide/multi-profile-gateways/#what-is-isolated-per-profile) を参照してください。
 
-ゲートウェイが受け持つローカルの `hermes chat` / TUI のセッションでは、こうした参照と `provider_routing`、`prefill_messages_file` は、ゲートウェイがセッションを作るときに、そのプロファイルのその時点の `config.yaml` と `.env` から解決されます。これらを書き換えると、ゲートウェイを再起動しなくても次に作る新しいセッションから反映され、開いているセッションは作られた時点の値を使い続けます。ゲートウェイを再起動しても、読み直されるわけではありません。再起動のあとに復元されたセッションは、一緒に保存されていた振り分けの設定と prefill のパスをそのまま使い、prefill ファイルの中身は、最初に必要になったときに、その保存されたパスから読み直します。ゲートウェイを起動したときのプロファイルでは、`.env` から消した変数も、ゲートウェイの起動時に読み込んだ値に解決され続けます。見つからないときはプロセスの環境変数へ戻って探すからです。消した変数を使わせないようにするには、ゲートウェイを再起動してください。
+ゲートウェイが受け持つローカルの `hermes chat` / TUI のセッションでは、こうした参照と `provider_routing`、`prefill_messages_file` は、ゲートウェイがセッションを作るときに、そのエージェントのその時点の `config.yaml` と `.env` から解決されます。これらを書き換えると、ゲートウェイを再起動しなくても次に作る新しいセッションから反映され、開いているセッションは作られた時点の値を使い続けます。ゲートウェイを再起動しても、読み直されるわけではありません。再起動のあとに復元されたセッションは、一緒に保存されていた振り分けの設定と prefill のパスをそのまま使い、prefill ファイルの中身は、最初に必要になったときに、その保存されたパスから読み直します。ゲートウェイを起動したときのエージェントでは、`.env` から消した変数も、ゲートウェイの起動時に読み込んだ値に解決され続けます。見つからないときはプロセスの環境変数へ戻って探すからです。消した変数を使わせないようにするには、ゲートウェイを再起動してください。
 
 Cursor 形式の SecretRef の書き方も使えます。`${env:VAR_NAME}` は `${VAR_NAME}` とまったく同じように解決されます（`env:` というプレフィックスは取り除かれます）。そのため、Cursor や Claude の設定からコピーした MCP やプロバイダーの設定例は、`config.yaml` でも `mcp_servers` ブロックでも、書き換えずにそのまま使えます。それ以外の SecretRef の参照元（`${file:...}`、`${vault:...}`、`${bitwarden:...}`）は、その場では解決**されません**。外部のシークレット用バックエンドは、起動時に `secrets:` ブロックを通じて値を環境変数に注入するので、代わりに `${env:NAME}` の形で参照してください。未知のプレフィックスは1回だけ警告を出し、書いたとおりに残ります。
 
@@ -293,7 +293,7 @@ terminal:
 
 `terminal.temp_dir` とは関係なく、すべての Hermes プロセス（CLI、TUI、ゲートウェイ、Desktop の
 バックエンド、cron）と、それが起動するすべての子プロセスでは、起動時に `TMPDIR`、`TMP`、`TEMP` が
-**`~/.hermes/cache/scratch`**（プロファイルごと）に向けられます。そのため `tempfile.mkdtemp()`、
+**`~/.hermes/cache/scratch`**（エージェントごと）に向けられます。そのため `tempfile.mkdtemp()`、
 `mktemp`、ブラウザーのプロファイル、調査用のスクリプトはどれも、RAM 上のシステムの一時ディレクトリではなく
 実際のストレージに書き込まれます。システムプロンプトでは、このディレクトリを作業用の一時
 ディレクトリとして示しています。Hermes がこれらを設定するのは、まだ設定されていないときだけです。
@@ -317,7 +317,7 @@ terminal:
 
 `desktop.font_family` は、チャットと、それ以外の Hermes Desktop の画面のフォントを設定します（ターミナルのペインには、前述の専用のキーがあります）。インストール済みのフォントファミリー名を1つ（例: `OpenDyslexic`、`Atkinson Hyperlegible`）か、CSS のフォントスタックを指定します。Hermes はその後ろに現在のテーマのフォントスタックを残すので、CJK の文字や絵文字も引き続き表示できます。空にするとテーマのフォントが使われます。**Settings → Appearance → Chat Font** で変更できます。
 
-`terminal.font_family` は、Hermes Desktop に組み込まれたターミナルのフォントを設定します。手元にインストール済みのフォントファミリー名を1つ（例: `MesloLGS NF`）か、CSS のフォントスタックを指定できます。Hermes は同梱の JetBrains Mono のスタックをフォールバックとして後ろに付け足し、空にすると既定のフォントのままになります。このプロファイル単位の設定は **Settings → Appearance → Terminal Font** でも変更できます。Google Fonts のダウンロードや、システムフォントへのアクセス許可は必要ありません。
+`terminal.font_family` は、Hermes Desktop に組み込まれたターミナルのフォントを設定します。手元にインストール済みのフォントファミリー名を1つ（例: `MesloLGS NF`）か、CSS のフォントスタックを指定できます。Hermes は同梱の JetBrains Mono のスタックをフォールバックとして後ろに付け足し、空にすると既定のフォントのままになります。このエージェント単位の設定は **Settings → Appearance → Terminal Font** でも変更できます。Google Fonts のダウンロードや、システムフォントへのアクセス許可は必要ありません。
 
 Modal、Daytona、Vercel Sandbox、Sprites のようなクラウドのサンドボックスでは、`container_persistent: true` を設定すると、サンドボックスを作り直してもファイルシステムの状態が残るよう Hermes が試みます。稼働中の同じサンドボックス、PID 空間、バックグラウンドプロセスが、あとでも動き続けていることまでは保証しません。
 
@@ -346,7 +346,7 @@ terminal:
 既定では、ローカルで動くツールのサブプロセスは、実際の OS ユーザーの `HOME` をそのまま使います。そのため
 `git`、`ssh`、`gh`、`az`、`npm`、Claude Code、Codex などの外部 CLI は、
 普段のシェルで使っている認証情報や設定をそのまま見つけられます。それでも Hermes の
-状態は `HERMES_HOME` によってプロファイル単位に分かれています。プロファイルが設定、記憶、セッション、
+状態は `HERMES_HOME` によってエージェント単位に分かれています。エージェントが設定、記憶、セッション、
 スキルを選ぶ仕組みは `HOME` ではありません。
 
 Hermes は、システム全体の `HOME`、シェルの起動ファイル、
@@ -392,15 +392,15 @@ Linux でゲートウェイが systemd のサービスとして動き、ゲー�
 | モード | ホストへのインストール | コンテナ | トレードオフ |
 |---|---|---|---|
 | `auto` | 実際の OS ユーザーの `HOME` をそのまま使います | `{HERMES_HOME}/home` を使います | 推奨の既定値。ホストの CLI はそのまま動き、コンテナの状態も残ります。 |
-| `real` | 実際の OS ユーザーの `HOME` を必ず使います | 見えていれば、実際の OS ユーザーの `HOME` を必ず使います | 親プロセスが誤って `HOME` をプロファイルのホームに向けたまま起動した場合に役立ちます。 |
-| `profile` | 存在すれば `{HERMES_HOME}/home` を使います | 存在すれば `{HERMES_HOME}/home` を使います | CLI の設定をプロファイルごとに厳密に分けられます。ただし、通常の `~/.ssh`、`~/.gitconfig`、`~/.azure`、`~/.config/gh`、Claude や Codex の認証、npm の状態などは、プロファイルのホームの中で初期化するかリンクしない限り見えません。 |
+| `real` | 実際の OS ユーザーの `HOME` を必ず使います | 見えていれば、実際の OS ユーザーの `HOME` を必ず使います | 親プロセスが誤って `HOME` をエージェントのホームに向けたまま起動した場合に役立ちます。 |
+| `profile` | 存在すれば `{HERMES_HOME}/home` を使います | 存在すれば `{HERMES_HOME}/home` を使います | CLI の設定をエージェントごとに厳密に分けられます。ただし、通常の `~/.ssh`、`~/.gitconfig`、`~/.azure`、`~/.config/gh`、Claude や Codex の認証、npm の状態などは、エージェントのホームの中で初期化するかリンクしない限り見えません。 |
 
-既定の欠点は、ホスト上のプロファイルが、`~` の下にある通常のユーザー単位の
+既定の欠点は、ホスト上のエージェントが、`~` の下にある通常のユーザー単位の
 CLI の認証情報や設定を共有してしまうことです。git のユーザー情報、SSH 鍵、GitHub CLI のログイン、
-npm の設定、クラウドの CLI のログインを別にしたプロファイルが必要なら、`home_mode: profile` を使い、
-そのプロファイルのホームの中で、それらのツールを意図して初期化してください。
+npm の設定、クラウドの CLI のログインを別にしたエージェントが必要なら、`home_mode: profile` を使い、
+そのエージェントのホームの中で、それらのツールを意図して初期化してください。
 
-ツールの設定をプロファイルごとに厳密に分けたい場合は、あえて次のように設定します。
+ツールの設定をエージェントごとに厳密に分けたい場合は、あえて次のように設定します。
 
 ```yaml
 terminal:
@@ -412,7 +412,7 @@ terminal:
 コンテナ系のバックエンドは、`auto` モードでも `{HERMES_HOME}/home` を使い続けます。
 このディレクトリは、Hermes のデータを残し続けるボリューム上にあるためです。
 
-プロファイルの状態と実際のユーザーのホームディレクトリを区別する必要があるスクリプトでは、
+エージェントの状態と実際のユーザーのホームディレクトリを区別する必要があるスクリプトでは、
 Hermes のデータには `HERMES_HOME` を、アカウントのホームディレクトリには `HERMES_REAL_HOME` を使うのがおすすめです。
 
 ```python
@@ -431,11 +431,11 @@ real_home = Path(os.environ.get("HERMES_REAL_HOME", os.environ["HOME"]))
 
 セキュリティを強化した Docker コンテナの中でコマンドを実行します（すべての capability を外し、権限昇格を禁止し、PID 数に上限を設けます）。
 
-**永続的なコンテナを、Hermes の各プロセスで共有します。** `container_persistent: true` と `docker_mount_cwd_to_workspace: false`（どちらも既定値）の組み合わせでは、同じプロファイルのセッションは、そのプロファイル本来のサンドボックスを共有します。このモードでは Desktop で作業ディレクトリを選んでもワークスペース用の別のサンドボックスは作られないため、CLI と Desktop は引き続き同じファイルにアクセスできます。ホストのワークスペースのマウントを有効にした場合は、永続的なコンテナがプロファイルと選択したワークスペースの組み合わせごとに分かれます。同じワークスペースのセッションは1つのコンテナを共有し、ワークスペースが違えば別々のままです。`delegate_task` のサブエージェントは親のコンテナを使います。
+**永続的なコンテナを、Hermes の各プロセスで共有します。** `container_persistent: true` と `docker_mount_cwd_to_workspace: false`（どちらも既定値）の組み合わせでは、同じエージェントのセッションは、そのエージェント本来のサンドボックスを共有します。このモードでは Desktop で作業ディレクトリを選んでもワークスペース用の別のサンドボックスは作られないため、CLI と Desktop は引き続き同じファイルにアクセスできます。ホストのワークスペースのマウントを有効にした場合は、永続的なコンテナがエージェントと選択したワークスペースの組み合わせごとに分かれます。同じワークスペースのセッションは1つのコンテナを共有し、ワークスペースが違えば別々のままです。`delegate_task` のサブエージェントは親のコンテナを使います。
 
-以前のビルドでは、マウントが無効でも Desktop のフォルダごとに専用のサンドボックスが作られていました。それらのディレクトリ（`TERMINAL_SANDBOX_DIR/docker` の下にある `*_ws_*`。既定ではプロファイルの Hermes ホーム内の `sandboxes/docker`）は削除されずに残りますが、ターミナルやファイルパネルからはもう使われません。まだ必要なものがあれば、プロファイルのサンドボックスの `workspace` か `home` にコピーしてください。
+以前のビルドでは、マウントが無効でも Desktop のフォルダごとに専用のサンドボックスが作られていました。それらのディレクトリ（`TERMINAL_SANDBOX_DIR/docker` の下にある `*_ws_*`。既定ではエージェントの Hermes ホーム内の `sandboxes/docker`）は削除されずに残りますが、ターミナルやファイルパネルからはもう使われません。まだ必要なものがあれば、エージェントのサンドボックスの `workspace` か `home` にコピーしてください。
 
-名前付きプロファイルでは、そのプロファイルのゲートウェイのチャット、Desktop のセッション、cron ジョブ、Kanban ワーカーが、すべてプロファイル専用の1つのサンドボックス（`TERMINAL_SANDBOX_DIR/docker` の下にある `profile_<name>-*`）を使います。以前のビルドでは、そのプロファイルとして起動したゲートウェイ（`hermes -p <name> gateway`）と、その cron や Kanban の作業が、プロファイルのホーム内にある別の `default` サンドボックスを使っていました。このディレクトリも削除されずに残りますが、もう使われません。まだ必要なものがあれば、上と同じ方法でコピーしてください。
+名前付きエージェントでは、そのエージェントのゲートウェイのチャット、Desktop のセッション、cron ジョブ、Kanban ワーカーが、すべてエージェント専用の1つのサンドボックス（`TERMINAL_SANDBOX_DIR/docker` の下にある `profile_<name>-*`）を使います。以前のビルドでは、そのエージェントとして起動したゲートウェイ（`hermes -p <name> gateway`）と、その cron や Kanban の作業が、エージェントのホーム内にある別の `default` サンドボックスを使っていました。このディレクトリも削除されずに残りますが、もう使われません。まだ必要なものがあれば、上と同じ方法でコピーしてください。
 
 ターミナル、ファイル、`execute_code` の呼び出しは、選択されたコンテナの中で `docker exec` を使って実行されます。インストールしたパッケージ、`/workspace` 内のファイル、そして**バックグラウンドプロセス**は、そのコンテナを使う呼び出しどうし、Hermes プロセスどうしの間で引き継がれます。TUI セッションを閉じても、`/quit` を実行しても、新しく `hermes` を起動しても、それだけではコンテナは削除されません。次のプロセスがラベルを手がかりにそのコンテナを再利用できます。破棄される正確な条件は、下の**コンテナのライフサイクル**を参照してください。
 
@@ -497,10 +497,10 @@ Hermes が管理するコンテナにはラベルが付き、あとから起動�
 
 - `hermes-agent=1` — Hermes が管理するコンテナであることを示します
 - `hermes-task-id=<sanitized task_id>` — タスクごとの再利用を照合するときのキーになります
-- `hermes-profile=<sanitized profile name>` — 既定では、再利用と回収の対象を現在の Hermes プロファイルに限定します。`docker_shared_container_key` を設定した場合は、その値をラベル用に整えたものが代わりに使われます
+- `hermes-profile=<sanitized profile name>` — 既定では、再利用と回収の対象を現在の Hermes エージェントに限定します。`docker_shared_container_key` を設定した場合は、その値をラベル用に整えたものが代わりに使われます
 - `hermes-environment=<digest>` — 共有キーを明示していないコンテナで、再利用の対象を、指定したイメージ・マウントの引数・現在の `HERMES_HOME` が一致するものに限定します。ホスト側のパスとボリュームの元の場所はハッシュにしてあり、このラベルにそのまま出ることはありません。プロセスごとの一時ディレクトリを元にするマウント（シンボリックリンクに対して安全なスキルのコピー）は、毎回変わるホスト側の一時ディレクトリではなく、変わらないコンテナ内のパスでハッシュにするので、再利用を妨げません
 
-起動時、Hermes は `docker ps --filter label=hermes-task-id=<id> --filter label=hermes-profile=<identity>` を実行し、既存のコンテナが見つかれば**そのコンテナに接続します**。このコマンドの identity の部分には、`docker_shared_container_key` で信頼できるプロファイルを明示的に共通の値へまとめていない限り、現在のプロファイルが入ります。コンテナが `exited` の状態なら（例: Docker デーモンの再起動後）、`docker start` で起動し直して再利用します。ファイルシステムの状態とインストールしたパッケージは残りますが、コンテナ内のバックグラウンドプロセスは残りません。
+起動時、Hermes は `docker ps --filter label=hermes-task-id=<id> --filter label=hermes-profile=<identity>` を実行し、既存のコンテナが見つかれば**そのコンテナに接続します**。このコマンドの identity の部分には、`docker_shared_container_key` で信頼できるエージェントを明示的に共通の値へまとめていない限り、現在のエージェントが入ります。コンテナが `exited` の状態なら（例: Docker デーモンの再起動後）、`docker start` で起動し直して再利用します。ファイルシステムの状態とインストールしたパッケージは残りますが、コンテナ内のバックグラウンドプロセスは残りません。
 
 共有キーを明示していない場合、再利用の照合では `hermes-environment` ラベルの一致も条件になります。イメージ、マウントの引数、`HERMES_HOME` のどれかを変えると、別の構成のコンテナを黙って使い回すのではなく、新しいコンテナを起動します。このラベルが導入される前に作られたコンテナは一致しないので、アップグレード後の最初のセッションでは新しいコンテナが起動します。すでに動いているコンテナが削除されることはありません。
 
@@ -512,14 +512,14 @@ Hermes のプロセスが終了しても（`/quit`、TUI セッションを閉�
 |---|---|
 | `docker_persist_across_processes: false` | プロセスごとに明示的に分離します。`cleanup()` のたびに `stop` と `rm -f` を行います。issue #20561 より前の動作と同じです。 |
 | アイドル時の回収処理（`lifetime_seconds`、既定は300秒） | 実行環境が `persist_across_processes=false` のときだけ動きます。永続モードの実行環境では何もしないので、コンテナはアイドル時の掃除でも残ります。 |
-| 次回起動時の孤立コンテナの回収処理 | Hermes のラベルが付いた **Exited** 状態のコンテナのうち、`2 × lifetime_seconds`（既定は600秒 = 10分）より古いものを、現在のプロファイルの範囲で削除します。**実行中のコンテナには一切触れません**（同時に動いている別のプロセスを守るためです）。無効にするには `docker_orphan_reaper: false` を設定します。 |
+| 次回起動時の孤立コンテナの回収処理 | Hermes のラベルが付いた **Exited** 状態のコンテナのうち、`2 × lifetime_seconds`（既定は600秒 = 10分）より古いものを、現在のエージェントの範囲で削除します。**実行中のコンテナには一切触れません**（同時に動いている別のプロセスを守るためです）。無効にするには `docker_orphan_reaper: false` を設定します。 |
 | ユーザーによる直接の操作 | `docker rm -f`、`docker system prune`、Docker Desktop の再起動。Hermes は `--restart=always` を設定しないので、ホストを再起動するとコンテナは `Exited` のままになります（CoW レイヤーは残って次回起動時に再利用されますが、バックグラウンドプロセスは消えます）。 |
 
 知っておきたい例外的なケース:
 
 - **コンテナ内の PID 1 が OOM で強制終了される**と、コンテナは `Exited` になります。次に再利用するときは `docker start` で起動し直します。ファイルシステムの状態は残りますが、バックグラウンドプロセスは残りません。
-- **プロファイルを切り替える**と、コンテナは互いに分離されます。`hermes-profile=work` のラベルが付いたコンテナは、`hermes-profile=research` で動く Hermes プロセスからは見えません。孤立コンテナの回収処理もプロファイル単位なので、別のプロファイルのコンテナが誤って回収されることはありません。ただし、元のプロファイルで Hermes をもう一度起動するまでは、自動で後片付けされることもありません。
-- **プロファイルをまたいだ明示的な共有** — 1つの信頼できるワークスペースで意図して協働させるプロファイルには、`terminal:` の下に同じ空でない `docker_shared_container_key` を設定します。これで置き換わるのはコンテナの識別ラベルだけで、タスク、外向きの通信、ネットワークの互換性のチェックは引き続き行われます。このキーを持たないプロファイルは分離されたままです。識別ラベルはキーに短いダイジェストの接尾辞を付けて作られるので、見た目の似たキー（`team/workspace` と `team_workspace`）が1つのコンテナにまとまってしまうことはありません。**重要: 共有コンテナは、最初に起動したプロファイルによって一度だけ作られます**。そのプロファイルの `docker_image`、ボリューム、shm のサイズなど、あとから変えられない Docker の設定が使われ、あとから来たプロファイルはそのままの状態のコンテナに接続します。それらのプロファイルの設定が違っていても、コンテナを削除して作り直すまでは無視されます。キーを共有するプロファイル同士では、イメージとマウントをそろえてください。
+- **エージェントを切り替える**と、コンテナは互いに分離されます。`hermes-profile=work` のラベルが付いたコンテナは、`hermes-profile=research` で動く Hermes プロセスからは見えません。孤立コンテナの回収処理もエージェント単位なので、別のエージェントのコンテナが誤って回収されることはありません。ただし、元のエージェントで Hermes をもう一度起動するまでは、自動で後片付けされることもありません。
+- **エージェントをまたいだ明示的な共有** — 1つの信頼できるワークスペースで意図して協働させるエージェントには、`terminal:` の下に同じ空でない `docker_shared_container_key` を設定します。これで置き換わるのはコンテナの識別ラベルだけで、タスク、外向きの通信、ネットワークの互換性のチェックは引き続き行われます。このキーを持たないエージェントは分離されたままです。識別ラベルはキーに短いダイジェストの接尾辞を付けて作られるので、見た目の似たキー（`team/workspace` と `team_workspace`）が1つのコンテナにまとまってしまうことはありません。**重要: 共有コンテナは、最初に起動したエージェントによって一度だけ作られます**。そのエージェントの `docker_image`、ボリューム、shm のサイズなど、あとから変えられない Docker の設定が使われ、あとから来たエージェントはそのままの状態のコンテナに接続します。それらのエージェントの設定が違っていても、コンテナを削除して作り直すまでは無視されます。キーを共有するエージェント同士では、イメージとマウントをそろえてください。
 
 `delegate_task(tasks=[...])` で並列に起動したサブエージェントは、この1つのコンテナを共有します。そのため、同時に行う `cd`、環境変数の変更、同じパスへの書き込みはぶつかります。サブエージェントに分離したサンドボックスが必要なら、`register_task_env_overrides()` でタスクごとのイメージの上書きを登録する必要があります。RL やベンチマークの環境（TerminalBench2、HermesSweEnv など）は、タスクごとの Docker イメージに対してこれを自動で行います。
 
@@ -547,7 +547,7 @@ Hermes のプロセスが終了しても（`/quit`、TUI セッションを閉�
 | `TERMINAL_DOCKER_SNAP_COMPAT` | `docker_snap_compat` | `true` / `false`（既定は `false`） |
 | `TERMINAL_DOCKER_NETWORK` | `docker_network` | `true` / `false`（既定は `true`）。`false` で `--network=none` になります |
 | `TERMINAL_DOCKER_PERSIST_ACROSS_PROCESSES` | `docker_persist_across_processes` | `true` / `false`（既定は `true`） |
-| `TERMINAL_DOCKER_SHARED_CONTAINER_KEY` | `docker_shared_container_key` | 信頼できるプロファイル用の明示的な共有識別子。既定は空 |
+| `TERMINAL_DOCKER_SHARED_CONTAINER_KEY` | `docker_shared_container_key` | 信頼できるエージェント用の明示的な共有識別子。既定は空 |
 | `TERMINAL_DOCKER_ORPHAN_REAPER` | `docker_orphan_reaper` | `true` / `false`（既定は `true`） |
 | `TERMINAL_CONTAINER_CPU` | `container_cpu` | CPU のコア数 |
 | `TERMINAL_CONTAINER_MEMORY` | `container_memory` | MB |
@@ -606,7 +606,7 @@ terminal:
   container_persistent: true       # Snapshot/restore filesystem
 ```
 
-**必須:** 環境変数 `MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の組、または `~/.modal.toml` 設定ファイルのどちらかが必要です。これらは Modal を直接使う場合に必要なもので、Nous が管理するツールゲートウェイを使う場合はどちらも要りません。`~/.modal.toml` のログイン情報が使われるのは、プロファイルが1つだけの Hermes に限られます。複数のプロファイルをまとめて扱う（多重化した）ゲートウェイでは、振り分け先のプロファイルが Modal を直接使うには、`MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の両方をそのプロファイル自身の `.env`（またはシークレットの取得元）に設定する必要があり、どちらかがないと Modal の利用は拒否されます。
+**必須:** 環境変数 `MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の組、または `~/.modal.toml` 設定ファイルのどちらかが必要です。これらは Modal を直接使う場合に必要なもので、Nous が管理するツールゲートウェイを使う場合はどちらも要りません。`~/.modal.toml` のログイン情報が使われるのは、エージェントが1つだけの Hermes に限られます。複数のエージェントをまとめて扱う（多重化した）ゲートウェイでは、振り分け先のエージェントが Modal を直接使うには、`MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の両方をそのエージェント自身の `.env`（またはシークレットの取得元）に設定する必要があり、どちらかがないと Modal の利用は拒否されます。
 
 **永続化:** 有効にすると、後片付けのときにサンドボックスのファイルシステムのスナップショットを取り、次のセッションで復元します。スナップショットは `~/.hermes/modal_snapshots.json` で管理され、削除するまで保持されます（Hermes は Modal SDK の30日でスナップショットが失効する設定を使いません）。保存されるのはファイルシステムの状態で、動作中のプロセス、PID 空間、バックグラウンドのジョブは保存されません。
 
@@ -666,6 +666,8 @@ VERCEL_OIDC_TOKEN="$(vc project token)" hermes chat
 
 OIDC トークンは有効期限が短いため、正式なデプロイ方法としては使わないでください。
 
+**複数のプロファイル:** 1つの Hermes プロセスが複数のプロファイルを受け持つ場合（マルチプロファイルゲートウェイ）、各プロファイルのサンドボックスは、そのプロファイル自身の `VERCEL_TOKEN`、`VERCEL_PROJECT_ID`、`VERCEL_TEAM_ID` で動きます。そのため、そうしたプロファイルはどれも、この3つすべてを自身のシークレットの範囲、つまり `.env` か、設定してあるシークレットの取得元に設定する必要があります。これらがないプロファイルには Vercel のサンドボックスが用意されません。ほかのプロファイルの認証情報で代用することはなく、`VERCEL_OIDC_TOKEN` が使えるのはプロファイルが1つだけの Hermes に限られます。`hermes doctor` と `hermes status --full` は、そのゲートウェイのバックエンドがそのプロファイルに対してどう動くかを報告します。どちらもゲートウェイと同じように、そのプロファイル自身のシークレットの範囲を読みます（空の値は未設定として数えます。既定のプロファイルでは、コマンドを実行した環境がゲートウェイ自身の環境の代わりになるので、ゲートウェイのサービスの環境にだけ設定した認証情報は、足りないものとして表示されます）。ゲートウェイが受け持たないプロファイル（`gateway.standalone: true`、待機中（parked）、またはプラグインが別の場所で動かしているもの）は飛ばし、既定のプロファイルの `config.yaml` を読めないときは、失敗にせず警告を出します。
+
 **イメージ:** `terminal.vercel_image` は、新しく作るサンドボックスのコンテナイメージを選びます。指定できるのは、`vercel/sandbox/universal:latest`（既定。Ubuntu、Node.js 24、Python 3.14）、`vercel/sandbox/node:26`、`vercel/sandbox/python:3.14` のような [Vercel が管理するイメージ](https://vercel.com/docs/sandbox/concepts/images)か、プロジェクトの Vercel Container Registry にあるリポジトリです（名前だけなら `latest` になり、タグやダイジェストを付けるとその版に固定されます）。以前の `terminal.vercel_runtime` のプリセット（`node24`、`node22`、`python3.13`）は [Vercel が非推奨にしています](https://vercel.com/docs/sandbox/concepts/runtimes)。ランタイムを固定している場合は引き続き動作し、イメージより優先されますが、両方を同時には指定できません。スナップショットから復元するときは、スナップショット自身がファイルシステムを持っているため、どちらも送りません。
 
 **永続化:** `container_persistent: true` のとき、Hermes は後片付けの際にサンドボックスのファイルシステムのスナップショットを取り、同じタスクであとから作るサンドボックスをそのスナップショットから復元します。スナップショットには、Hermes が同期してサンドボックスにコピーした認証情報、スキル、キャッシュファイルが含まれることがあります。保存されるのはファイルシステムの状態だけで、動作中のサンドボックスそのもの、PID 空間、シェルの状態、実行中のバックグラウンドプロセスは保存されません。
@@ -674,9 +676,11 @@ OIDC トークンは有効期限が短いため、正式なデプロイ方法と
 
 **ディスクのサイズ:** Vercel Sandbox は現在、Hermes の `container_disk` というリソースの設定項目に対応していません。`container_disk` は未設定にするか、共有の既定値 `51200` のままにしてください。既定以外の値を指定すると、黙って無視されるのではなく、診断とバックエンドの作成が失敗します。
 
+**CPU とメモリ:** Vercel はメモリを vCPU 1つあたり 2048 MB に固定しているので、サンドボックスの大きさは `container_cpu` で決まります。この値は Vercel が提供している数（1 または偶数で最大32、最小は1）に切り捨てられます。`container_memory` が使われるのは、`container_cpu` が `0` のときだけです。
+
 ### Singularity/Apptainer バックエンド {#singularityapptainer-backend}
 
-[Singularity/Apptainer](https://apptainer.org) のコンテナでコマンドを実行します。Docker を使えない HPC クラスターや共有マシン向けに作られています。これは公式の [`singularity` プラグイン](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)です（以前はコアに組み込まれていました。すでにこのバックエンドを使っているプロファイルには `hermes update` がインストールします）。次のコマンドで入れます。
+[Singularity/Apptainer](https://apptainer.org) のコンテナでコマンドを実行します。Docker を使えない HPC クラスターや共有マシン向けに作られています。これは公式の [`singularity` プラグイン](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)です（以前はコアに組み込まれていました。すでにこのバックエンドを使っているエージェントには `hermes update` がインストールします）。次のコマンドで入れます。
 
 ```bash
 hermes plugins install singularity
@@ -718,11 +722,11 @@ terminal:
 
 **必要なもの:** `~/.hermes/.env` に設定した `SPRITES_TOKEN`。トークンは、Fly.io のダッシュボードにある組織の Sprites の設定画面で作成します。`sprite login` を実行するだけでは、Hermes が使えるトークンは手に入りません。
 
-**状態の保持:** 永続化した Sprite はセッションが終わっても動き続け、次回は名前で再開されます。名前はプロファイルごとに分かれます。既定のプロファイルでは `hermes-{task_id}`、名前付きのプロファイルでは `hermes-{profile}-{task_id}-{digest}`（長さに収まるよう短縮されます）です。Sprite 自身のファイルシステムが正となるコピーなので、ホストへは何も書き戻されません。`container_persistent: false` にすると、実行のたびに固有の名前の Sprite が作られ、後片付けのときに削除されます。
+**状態の保持:** 永続化した Sprite はセッションが終わっても動き続け、次回は名前で再開されます。名前はエージェントごとに分かれます。既定のエージェントでは `hermes-{task_id}`、名前付きのエージェントでは `hermes-{profile}-{task_id}-{digest}`（長さに収まるよう短縮されます）です。Sprite 自身のファイルシステムが正となるコピーなので、ホストへは何も書き戻されません。`container_persistent: false` にすると、実行のたびに固有の名前の Sprite が作られ、後片付けのときに削除されます。
 
-**共有のしかた:** ゲートウェイと WebUI のセッションは、それぞれ専用の Sprite を使います。`delegate_task` のサブエージェントは親の Sprite を共有し、セッションを持たない処理（CLI、cron）はプロファイルの既定の Sprite を共有します。
+**共有のしかた:** ゲートウェイと WebUI のセッションは、それぞれ専用の Sprite を使います。`delegate_task` のサブエージェントは親の Sprite を共有し、セッションを持たない処理（CLI、cron）はエージェントの既定の Sprite を共有します。
 
-**任意の設定**は `plugins.entries.sprites.settings` の下に置きます（Plugins ハブでも変更できます）。`name_prefix`（すべての Sprite 名の `hermes-` の部分を置き換えます）、`scope`（`session` か、プロファイルごとに Sprite を1つにする `instance`）、そして新しく作る Sprite に使う `image`、`max_cpus`、`max_ram_gb`、`max_disk_gb` です。無効な値があるとバックエンドは起動せず、`hermes doctor` がその値を示します。詳しくは [プラグインの README](https://github.com/NousResearch/hermes-plugin-sprites#settings) を参照してください。
+**任意の設定**は `plugins.entries.sprites.settings` の下に置きます（Plugins ハブでも変更できます）。`name_prefix`（すべての Sprite 名の `hermes-` の部分を置き換えます）、`scope`（`session` か、エージェントごとに Sprite を1つにする `instance`）、そして新しく作る Sprite に使う `image`、`max_cpus`、`max_ram_gb`、`max_disk_gb` です。無効な値があるとバックエンドは起動せず、`hermes doctor` がその値を示します。詳しくは [プラグインの README](https://github.com/NousResearch/hermes-plugin-sprites#settings) を参照してください。
 
 ### ターミナルバックエンドのよくある問題 {#common-terminal-backend-issues}
 
@@ -731,7 +735,7 @@ terminal:
 - **Local** — 特別な要件はありません。使い始めるときに最も安全な既定の選択肢です。
 - **Docker** — `docker version` を実行して、Docker が動いているか確かめます。失敗する場合は Docker を直すか、`hermes config set terminal.backend local` で切り替えます。
 - **SSH** — `TERMINAL_SSH_HOST` と `TERMINAL_SSH_USER` の両方を設定する必要があります。どちらかが欠けていると、Hermes はわかりやすいエラーをログに出します。
-- **Modal** — Modal を直接使うには、`MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の組が必要です。プロファイルが1つだけの Hermes なら、代わりに `~/.modal.toml` でもかまいません。多重化したゲートウェイの振り分け先のプロファイルでは、両方のトークンをそのプロファイル自身の `.env`（またはシークレットの取得元）に設定する必要があります。Nous が管理する Modal（managed Modal）は、これらの代わりに Nous のツールゲートウェイを使います。確認するには `hermes doctor` を実行します。
+- **Modal** — Modal を直接使うには、`MODAL_TOKEN_ID` と `MODAL_TOKEN_SECRET` の組が必要です。エージェントが1つだけの Hermes なら、代わりに `~/.modal.toml` でもかまいません。多重化したゲートウェイの振り分け先のエージェントでは、両方のトークンをそのエージェント自身の `.env`（またはシークレットの取得元）に設定する必要があります。Nous が管理する Modal（managed Modal）は、これらの代わりに Nous のツールゲートウェイを使います。確認するには `hermes doctor` を実行します。
 - **Daytona** — `DAYTONA_API_KEY` が必要です。サーバー URL の設定は Daytona SDK が行います。
 - **Singularity** — `singularity` プラグイン（`hermes plugins install singularity`）と、`$PATH` にある `apptainer` か `singularity` が必要です。HPC クラスターではよく入っています。
 - **Sprites** — `sprites` プラグインと `SPRITES_TOKEN` が必要です。`hermes doctor` を実行すると、トークン、SDK、名前付けのチェック結果が表示されます。
@@ -929,7 +933,7 @@ skills:
     - github-pr-workflow
 ```
 
-このリストは、セッションごとにシステムプロンプトを最初に組み立てるときに1回だけ解決されます（そのためプロンプトはキャッシュが効いたままになり、編集は次のセッションから反映されます）。見つからないスキルや無効にしたスキルは、警告を出して飛ばします。`--ignore-rules` / `HERMES_IGNORE_RULES=1` を指定すると、このリストは使われません。設定はプロファイル単位です。[CLI 画面 — 設定でいつも自動読み込みする](/hermes/docs/user-guide/cli/#persistent-auto-load-via-config) を参照してください。
+このリストは、セッションごとにシステムプロンプトを最初に組み立てるときに1回だけ解決されます（そのためプロンプトはキャッシュが効いたままになり、編集は次のセッションから反映されます）。見つからないスキルや無効にしたスキルは、警告を出して飛ばします。`--ignore-rules` / `HERMES_IGNORE_RULES=1` を指定すると、このリストは使われません。設定はエージェント単位です。[CLI 画面 — 設定でいつも自動読み込みする](/hermes/docs/user-guide/cli/#persistent-auto-load-via-config) を参照してください。
 
 ### スキル一覧の説明の表示幅 {#skill-index-description-width}
 
@@ -940,7 +944,7 @@ skills:
   index_desc_limit: 200   # default: 60; accepted range 60–1024
 ```
 
-行を長くすると、セッションのたびにプロンプトのトークンを多く使います（説明が60文字より長いスキル1つにつき、増えた4文字ごとにおよそ1トークン）。`skill_manage`、`/learn`、キュレーターも同じ幅を使うので、エージェントはこの幅いっぱいまで説明を書くことがあります。同梱のスキルは、引き続き60文字という作成時の基準に従います。新しいセッションから反映され、設定はプロファイル単位です。
+行を長くすると、セッションのたびにプロンプトのトークンを多く使います（説明が60文字より長いスキル1つにつき、増えた4文字ごとにおよそ1トークン）。`skill_manage`、`/learn`、キュレーターも同じ幅を使うので、エージェントはこの幅いっぱいまで説明を書くことがあります。同梱のスキルは、引き続き60文字という作成時の基準に従います。新しいセッションから反映され、設定はエージェント単位です。
 
 ### エージェントによるスキル書き込みの検査 {#guard-on-agent-created-skill-writes}
 
@@ -1213,7 +1217,7 @@ compression:
   enabled: true
   threshold: 0.50
 ```
-メインのプロバイダーとメインモデルを使います。メインのチャットモデルより安いモデルで圧縮したい場合は、タスクごとに上書きしてください（例: `auxiliary.compression.provider: openrouter` + `model: google/gemini-2.5-flash`）。
+メインのプロバイダーとメインモデルを使います。メインのチャットモデルより安いモデルで圧縮したい場合は、タスクごとに上書きしてください（例: `auxiliary.compression.provider: openrouter` + `model: google/gemini-3.5-flash-lite`）。
 
 **特定のプロバイダーを指定する場合**（OAuth または API キーによる認証）:
 ```yaml
@@ -1295,8 +1299,8 @@ gateway:
 `warn` にすると、問題のある呼び出し箇所ごとに1回だけ、スタックと一緒にログに記録します。`raise` にすると、その呼び出しを
 失敗させます（開発や CI で役立ちます）。オフのときは負荷がまったくかかりません。ストレージのメソッドを一切
 ラップしないからです。設定は次にゲートウェイを起動したときに反映されます。このガードはプロセス全体に効くので、
-多重化して動かしている場合は、起動したプロファイルの `config.yaml` だけがこの設定を決めます。
-ほかのプロファイルに書いた値は無視されます。
+多重化して動かしている場合は、起動したエージェントの `config.yaml` だけがこの設定を決めます。
+ほかのエージェントに書いた値は無視されます。
 
 ## ゲートウェイ再起動時の待ち時間 {#gateway-restart-drain}
 
@@ -1415,7 +1419,7 @@ context:
 
 ## 反復回数の上限 {#iteration-budget}
 
-エージェントがツール呼び出しの多い複雑なタスクに取り組んでいると、反復回数の上限（既定値: 500ターン）を使い切ることがあります。Hermes は、作業の途中で上限が迫っていると警告することは**しません**。以前のビルドでは上限の70%/90%でモデルに警告していましたが、そのせいでモデルが複雑なタスクを早々に投げ出してしまったため、2026年4月に廃止されました。
+エージェントがツール呼び出しの多い複雑なタスクに取り組んでいると、反復回数の上限を設定している場合（`agent.max_turns`。既定では無制限）、その上限を使い切ることがあります。Hermes は、作業の途中で上限が迫っていると警告することは**しません**。以前のビルドでは上限の70%/90%でモデルに警告していましたが、そのせいでモデルが複雑なタスクを早々に投げ出してしまったため、2026年4月に廃止されました。
 
 代わりに、上限を実際に使い切ったとき（500/500）、Hermes はまとめに入るよう求めるメッセージを1つ差し込み、最終的な回答を返せるように**猶予の呼び出し**を1回だけ認めます。その猶予の呼び出しでもテキストが出てこなければ、エージェントに、達成できたことを要約するよう求めます。
 
@@ -1629,7 +1633,7 @@ prompt_caching:
 
 対象ごとの違いは次のとおりです。人が入力するチャット（CLI、TUI、Desktop、メッセージング）では4つの手順すべてが行われ、長いツール呼び出しの間とチャットがアイドルの間にキャッシュを有効に保ちます。サブエージェント、cron ジョブ、単発実行、`/background`、`/btw`、API サーバーでは、ツールの実行中にだけキャッシュを有効に保ち（ターンが終わると止まります）、キャッシュの期限際で圧縮することはありませんが、期限切れのあとに戻ってきたときには、これまでどおりツールの結果を書き出します。
 
-**Hermes は、モデルごとのキャッシュの動きを学習します。** どの応答もすでに報告している使用量（通常の返信とキープアライブ。Hermes が調査用のリクエストを送ることはありません）をもとに、プロバイダー、ホスト、モデル、目印の使用の組み合わせごとに、キャッシュから読み取れたことがあるか、ヒットのたびにプロンプト全体を書き込み直しているか、エントリーが実際にどれだけ持つかを記録します。2つの異なるセッションから、一致するサンプルが2つ集まると（たまたま起きたミス1回や、1つのチャットで振り分けによるミスが続いたことは数えません。別の提供元からのミスはサンプルにならず、学習した保持期間が、これまでに確認した最も長いキャッシュヒットより短くなることはありません）、次のように扱います。一度も読み取れないモデルにはキープアライブを送らず、キャッシュの目印を付けていた場合は付けるのをやめます（書き込みの割増料金がかかるだけだからです）。ヒットのたびにプロンプトを書き込み直すモデルには、キープアライブを送りません。想定より早く消えるキャッシュは、学習した保持期間（ティアより長くはしません）に合わせて有効に保ち、それが1分未満なら有効に保つ処理をしません。自動キャッシュは早く消えるのに目印付きのキャッシュは持つモデルには、目印を付けて送ります。学習した内容は7日で期限が切れ、改めて学習されます。プロファイルごとに小さなファイル（`cache/prompt_cache_routes.json`）を持ち、学習した規則が効いているときは、`/context` に一言加わります（`Learned: no-cache.`、`write-on-hit`、`short-lived`）。キープアライブのミスによるセッションごとの停止は、これに加えて引き続き適用されます。
+**Hermes は、モデルごとのキャッシュの動きを学習します。** どの応答もすでに報告している使用量（通常の返信とキープアライブ。Hermes が調査用のリクエストを送ることはありません）をもとに、プロバイダー、ホスト、モデル、目印の使用の組み合わせごとに、キャッシュから読み取れたことがあるか、ヒットのたびにプロンプト全体を書き込み直しているか、エントリーが実際にどれだけ持つかを記録します。2つの異なるセッションから、一致するサンプルが2つ集まると（たまたま起きたミス1回や、1つのチャットで振り分けによるミスが続いたことは数えません。別の提供元からのミスはサンプルにならず、学習した保持期間が、これまでに確認した最も長いキャッシュヒットより短くなることはありません）、次のように扱います。一度も読み取れないモデルにはキープアライブを送らず、キャッシュの目印を付けていた場合は付けるのをやめます（書き込みの割増料金がかかるだけだからです）。ヒットのたびにプロンプトを書き込み直すモデルには、キープアライブを送りません。想定より早く消えるキャッシュは、学習した保持期間（ティアより長くはしません）に合わせて有効に保ち、それが1分未満なら有効に保つ処理をしません。自動キャッシュは早く消えるのに目印付きのキャッシュは持つモデルには、目印を付けて送ります。学習した内容は7日で期限が切れ、改めて学習されます。エージェントごとに小さなファイル（`cache/prompt_cache_routes.json`）を持ち、学習した規則が効いているときは、`/context` に一言加わります（`Learned: no-cache.`、`write-on-hit`、`short-lived`）。キープアライブのミスによるセッションごとの停止は、これに加えて引き続き適用されます。
 
 ツール呼び出しの実行中に送るキープアライブは、同じプロンプトを使った別の補助的なリクエストです。会話には何も追加されず、モデルがそれを目にすることもなく、ツールの結果は通常どおり届きます。
 
@@ -1779,7 +1783,7 @@ auxiliary:
   # Image analysis (vision_analyze tool + browser screenshots)
   vision:
     provider: "auto"           # "auto", "openrouter", "nous", "codex", "main", etc.
-    model: ""                  # e.g. "openai/gpt-4o", "google/gemini-2.5-flash"
+    model: ""                  # e.g. "openai/gpt-4o", "google/gemini-3.5-flash-lite"
     base_url: ""               # Custom OpenAI-compatible endpoint (overrides provider)
     api_key: ""                # API key for base_url (OPENAI_API_KEY fallback: OpenAI hosts only)
     timeout: 120               # seconds — LLM API call timeout; vision payloads need generous timeout
@@ -1815,7 +1819,7 @@ auxiliary:
     #   - provider: nous
     #     model: deepseek/deepseek-chat
     #   - provider: openrouter
-    #     model: google/gemini-2.5-flash
+    #     model: google/gemini-3.5-flash-lite
     #     base_url: ""
     #     api_key: ""
     # max_concurrency: 2       # Optional: cap simultaneous compression LLM calls so
@@ -1884,7 +1888,7 @@ auxiliary:
       - provider: nous
         model: deepseek/deepseek-chat
       - provider: openrouter
-        model: google/gemini-2.5-flash
+        model: google/gemini-3.5-flash-lite
 ```
 
 第一候補の補助プロバイダー（`openrouter` / `openai/gpt-4o-mini`）がレート制限、接続タイムアウト、支払いが必要（payment-required）のいずれかのエラーを返すと、Hermes は `fallback_chain` を先頭から順にたどります。すでに失敗したプロバイダーと同じプロバイダーのエントリーは飛ばし、残りのエントリーを、どれかが成功するかチェーンを使い切るまで1つずつ試します。フォールバック（失敗したときの切り替え先）がすべて失敗した場合は、最後の安全網としてメインのエージェントのモデルに切り替えます。
@@ -2015,7 +2019,7 @@ auxiliary:
 auxiliary:
   vision:
     provider: "openrouter"
-    model: "openai/gpt-4o"      # or "google/gemini-2.5-flash", etc.
+    model: "openai/gpt-4o"      # or "google/gemini-3.5-flash-lite", etc.
 ```
 
 **Codex OAuth を使う場合**（ChatGPT Pro/Plus アカウント。API キーは不要）:
@@ -2101,7 +2105,7 @@ agent:
   daybreak: false   # true = request Daybreak Blue on models your account is approved for
 ```
 
-Desktop では、モデルのメニューでモデルのオプションを開きます。**Daybreak** のスイッチは **Fast** の隣に表示されますが、サインインしているアカウントの Codex カタログで Daybreak の対象になっているモデルにしか表示されません。Daybreak を利用できないアカウントには表示されません。このスイッチは Codex 自身の切り替えと同じくプロファイル全体に効き、次のターンから適用されます。
+Desktop では、モデルのメニューでモデルのオプションを開きます。**Daybreak** のスイッチは **Fast** の隣に表示されますが、サインインしているアカウントの Codex カタログで Daybreak の対象になっているモデルにしか表示されません。Daybreak を利用できないアカウントには表示されません。このスイッチは Codex 自身の切り替えと同じくエージェント全体に効き、次のターンから適用されます。
 
 リクエストのたびにカタログを確認し直すので、`access_programs.cyber: daybreak_blue` が送られるのは、スイッチがオンで、**かつ**そのリクエストのアカウントとモデルがカタログに載っている場合だけです。カタログに載っていないモデルに切り替えた場合、アクセス権のないアカウントにローテーションした場合、カタログを読み取れない場合は、通常のリクエストが送られます。API キーの経路や、オプトインの `codex_app_server` ランタイムでは送られません。また、これを使うのは自分自身のチャットのターン（Desktop、TUI、CLI）だけです。メッセージングプラットフォームでのチャット、ホスティングされたルーム、A2A のピア、サードパーティの `--source tool` 連携、エディター（ACP）のクライアント、cron ジョブ、サブエージェントでは、通常の安全対策が使われます。OpenAI は Daybreak をサードパーティや下流の利用者に使わせることを認めておらず、こうしたチャットの相手は別の人である可能性があるためです。この設定でアクセス権が得られるわけではありません。承認するのは OpenAI です。
 
@@ -2859,7 +2863,7 @@ streaming:
 **新しい最終メッセージ（Telegram）:** Telegram の `editMessageText` は元のメッセージのタイムスタンプを保つため、時間のかかるストリーミングの返信は、完了したあとも最初のトークンの時刻のままになります。`fresh_final_after_seconds > 0` を設定して明示的に有効にすると、古くなったプレビューを、まったく新しい最終メッセージとして届けます（プレビューの削除はベストエフォートで行います）。既定値は `0` で、ストリーミングした返信は常にその場で確定します。これにより、両方の操作を表示するクライアントで、メッセージが一瞬重複してから削除される流れを避けられます。
 
 :::note プラットフォームごとのストリーミングの既定値
-全体の切り替えである `streaming.enabled` は、既定で `false` です。これをオンにするまで、何もストリーミングされません。有効にしたあとは、ストリーミングするかどうかが**プラットフォームごとに**決まります。Telegram は `display.platforms.telegram.streaming: true`（ストリーミングする）、Discord は `display.platforms.discord.streaming: false`（ストリーミングしない）が初期設定です。そのため、ストリーミングを有効にすると、Telegram はそのままストリーミングされ、Discord はその切り替えを変えるまで、メッセージ全体を一度に返信します。これらのプラットフォームごとの切り替えは、ダッシュボードの **Channels** の切り替えスイッチか、`~/.hermes/config.yaml` を直接編集して調整できます。プラットフォームごとの切り替えはメッセージを受け取るたびに読み直されるため、再起動しなくても反映されます。一方、`streaming:` ブロックそのもの（`enabled`、`transport`、`edit_interval`、`buffer_threshold`、`cursor`、`fresh_final_after_seconds`）は、ゲートウェイの起動時に一度だけ読み込まれます。これらのキーを変更したら、ゲートウェイを再起動して変更を反映させてください。なお、プラットフォームごとの切り替えは全体の切り替えの範囲を狭めることしかできません。プラットフォームごとの切り替えだけでストリーミングを有効にすることはできません。`gateway.multiplex_profiles` を使っている場合、受け持つ各プロファイルのターンは、ホストのプロファイルではなく、そのプロファイル自身の `config.yaml` にある `streaming:` ブロックを使います（`hermes -p <profile> config set streaming.enabled true`）。自前の `streaming:` ブロックを持たないプロファイルには既定値（オフ）が使われます。ホストのプロファイルがストリーミングしているというだけでストリーミングされることは、もうありません。
+全体の切り替えである `streaming.enabled` は、既定で `false` です。これをオンにするまで、何もストリーミングされません。有効にしたあとは、ストリーミングするかどうかが**プラットフォームごとに**決まります。Telegram は `display.platforms.telegram.streaming: true`（ストリーミングする）、Discord は `display.platforms.discord.streaming: false`（ストリーミングしない）が初期設定です。そのため、ストリーミングを有効にすると、Telegram はそのままストリーミングされ、Discord はその切り替えを変えるまで、メッセージ全体を一度に返信します。これらのプラットフォームごとの切り替えは、ダッシュボードの **Channels** の切り替えスイッチか、`~/.hermes/config.yaml` を直接編集して調整できます。プラットフォームごとの切り替えはメッセージを受け取るたびに読み直されるため、再起動しなくても反映されます。一方、`streaming:` ブロックそのもの（`enabled`、`transport`、`edit_interval`、`buffer_threshold`、`cursor`、`fresh_final_after_seconds`）は、ゲートウェイの起動時に一度だけ読み込まれます。これらのキーを変更したら、ゲートウェイを再起動して変更を反映させてください。なお、プラットフォームごとの切り替えは全体の切り替えの範囲を狭めることしかできません。プラットフォームごとの切り替えだけでストリーミングを有効にすることはできません。`gateway.multiplex_profiles` を使っている場合、受け持つ各エージェントのターンは、ホストのエージェントではなく、そのエージェント自身の `config.yaml` にある `streaming:` ブロックを使います（`hermes -p <profile> config set streaming.enabled true`）。自前の `streaming:` ブロックを持たないエージェントには既定値（オフ）が使われます。ホストのエージェントがストリーミングしているというだけでストリーミングされることは、もうありません。
 :::
 
 ## グループチャットのセッション分離 {#group-chat-session-isolation}
@@ -2890,7 +2894,7 @@ max_concurrent_sessions: null  # null/0 = unlimited; positive integer = active s
 
 この上限はローカルの実行時のリース（占有権）ファイルで管理され、ベストエフォートで動きます。
 レジストリを読み込めない、またはロックできないときは、ユーザーが足止めされないよう、Hermes は失敗時は通す（fail open）側に倒れます。
-単一のホストやプロファイルでの実行を想定したもので、
+単一のホストやエージェントでの実行を想定したもので、
 複数の端末にマウントした共有の `$HERMES_HOME` での利用は想定していません。
 所有するプロセスは存在するものの、生存を確認できないリース（たとえば `hermes update` がバックエンドを
 再起動したあと、コンテナ内の `/proc` のエントリーが読み取れない場合）は、引き続き上限に数えられ、
@@ -2932,7 +2936,7 @@ hosted_rooms:
 （この場合、5人のメンバーがいるルームでも、10件の返信で止まらなくなります）。
 
 これらのキーは、ルームのストアを持つ Hermes ホーム（`shared-state.db` と同じ場所にあるルートのホーム）の
-`config.yaml` に設定してください。ルームの個々のメンバーのプロファイル設定に書くのではありません。
+`config.yaml` に設定してください。ルームの個々のメンバー自身の設定に書くのではありません。
 ゲートウェイが提供するルームにも、Desktop/TUI のバックエンドが提供するルームにも同じように適用されます。
 各サーバープロセスはこれらの値を起動時に1回だけ読み込みます。変更したら、そのルームのストアを共有している
 プロセスをすべて再起動してください。
@@ -3015,7 +3019,7 @@ human_delay:
   max_ms: 2500                 # Maximum delay (custom mode)
 ```
 
-設定は各プロファイル自身の `config.yaml` から読まれるので、1つのプロセスで複数のプロファイルを動かしていても、間合いはプロファイルごとに独立します。プロセスの環境変数で上書きする方法はありません。`custom` モードで `min_ms`/`max_ms` の組が整数でない、負の値である、または大小が逆になっている場合は、該当するキーを示した警告を出してその組を使わず、代わりに `natural` の範囲（800〜2500ミリ秒）を使います。
+設定は各エージェント自身の `config.yaml` から読まれるので、1つのプロセスで複数のエージェントを動かしていても、間合いはエージェントごとに独立します。プロセスの環境変数で上書きする方法はありません。`custom` モードで `min_ms`/`max_ms` の組が整数でない、負の値である、または大小が逆になっている場合は、該当するキーを示した警告を出してその組を使わず、代わりに `natural` の範囲（800〜2500ミリ秒）を使います。
 
 ## コード実行 {#code-execution}
 
@@ -3142,7 +3146,7 @@ Hermes が起動時に設定を移行した場合は、最初のセッション�
 削除された組み込みのブラウザーツール用のキーで、いまは効果がありません。
 `browser.camofox.*` のキーはコアではなく、Camofox プラグイン（`hermes plugins install camofox`）が読みます。
 以前の `AGENT_BROWSER_*` 環境変数はもう読まれません。更新時、対応するキーが未設定であれば、
-プロファイルの `.env` にある値がそのキーへコピーされます
+エージェントの `.env` にある値がそのキーへコピーされます
 （`AGENT_BROWSER_EXECUTABLE_PATH` → `executable_path`、`AGENT_BROWSER_PROFILE` → `user_data_dir`、
 `AGENT_BROWSER_ARGS` → `chromium_args`、`AGENT_BROWSER_HEADED` → `headed`、`AGENT_BROWSER_ENGINE` → `engine`）。
 以前は環境変数がこれらを上書きしていたため、`engine: auto` と `headed: false` は未設定として扱われます。
@@ -3325,7 +3329,7 @@ delegation:
   gateway_mode: auto                        # Gateway sessions: auto | inline | background. auto = join children inside the turn (one answer) on a messaging chat whose display.interim_assistant_messages is off. See Subagent Delegation → Messaging chats without interim messages.
 ```
 
-**委任の戦略（`backend`）:** `delegation.backend` は、各サブエージェントの経路を決める戦略プラグインを選びます。`default` は下のキーに従います（キーが空なら親の経路を使います）。`model_map`（タスクごとに名前付きのモデルを使う）や `profile_routes`（タスクごとに Hermes のプロファイルを使う）といったプラグインの戦略は、`delegation.backends.<backend name>` から設定を読みます。プラグインが見つからないか無効になっているバックエンドは、安全側に倒れて止まります。子を別の経路で動かす代わりに、`delegate_task` がそのバックエンド名と直し方（`/delegation default`、または `hermes config set delegation.backend default`）を示したツールエラーを返します。独自の `fallback_providers` を持たないバックエンドの経路は、`delegation.fallback_providers` を使います。詳しくは [サブエージェントへの委任 → 委任の戦略](/hermes/docs/user-guide/features/delegation/#delegation-strategies-delegationbackend) を参照してください。
+**委任の戦略（`backend`）:** `delegation.backend` は、各サブエージェントの経路を決める戦略プラグインを選びます。`default` は下のキーに従います（キーが空なら親の経路を使います）。`model_map`（タスクごとに名前付きのモデルを使う）や `profile_routes`（タスクごとに Hermes のエージェントを使う）といったプラグインの戦略は、`delegation.backends.<backend name>` から設定を読みます。プラグインが見つからないか無効になっているバックエンドは、安全側に倒れて止まります。子を別の経路で動かす代わりに、`delegate_task` がそのバックエンド名と直し方（`/delegation default`、または `hermes config set delegation.backend default`）を示したツールエラーを返します。独自の `fallback_providers` を持たないバックエンドの経路は、`delegation.fallback_providers` を使います。詳しくは [サブエージェントへの委任 → 委任の戦略](/hermes/docs/user-guide/features/delegation/#delegation-strategies-delegationbackend) を参照してください。
 
 **サブエージェントの provider:model の上書き:** 既定では、サブエージェントは親エージェントのプロバイダーとモデルを引き継ぎます。`delegation.provider` と `delegation.model` を設定すると、サブエージェントを別の provider:model の組み合わせに振り分けられます。たとえば、メインのエージェントには高価な推論モデルを使わせつつ、範囲の狭いサブタスクには安くて速いモデルを使う、といった使い方ができます。
 
@@ -3434,46 +3438,50 @@ onboarding:
   step: null             # internal setup-guide progress: preferences | model | null
 ```
 
-- `profile_build` — いちばん最初のメッセージで出す提案を決めます。対象は TUI、デスクトップアプリ、メッセージングのダイレクトメッセージです（グループチャットでは出しません）。`"ask"`（既定）は、ユーザープロファイルの作成を提案します。この提案は**ユーザーが明示的に受け入れたときだけ進み、同意が前提です**。エージェントは何かを調べる前に必ず尋ね、接続済みのアカウントを黙って読むことはなく、確認できた事実はユーザーメモリに保存します。`"off"` が止めるのは提案だけで、エージェントは簡単な自己紹介をします。この提案が出るのは、1つのプロファイルにつき多くても1回です。
+- `profile_build` — いちばん最初のメッセージで出す提案を決めます。対象は TUI、デスクトップアプリ、メッセージングのダイレクトメッセージです（グループチャットでは出しません）。`"ask"`（既定）は、ユーザープロファイルの作成を提案します。この提案は**ユーザーが明示的に受け入れたときだけ進み、同意が前提です**。エージェントは何かを調べる前に必ず尋ね、接続済みのアカウントを黙って読むことはなく、確認できた事実はユーザーメモリに保存します。`"off"` が止めるのは提案だけで、エージェントは簡単な自己紹介をします。この提案が出るのは、1つのエージェントにつき多くても1回です。
 - `seen` — 内部の状態です。Hermes は表示したヒントを1つずつここに記録し、二度と出さないようにします。最初のメッセージで出す提案も、一度表示されるとここに記録されます。手で編集しないでください。すべてのヒントをもう一度見たいときは、`onboarding` セクションを丸ごと消します。
-- `run` — デスクトップアプリが次に起動したときに、初回のセットアップを開くかどうかです。**Redesigned interface** を有効にしている場合はセッションを使わないガイドを、そうでなければ従来のオンボーディング用チャットを開きます。設定していなければ、新しくインストールしたとき（セッションもプロファイルもまだ無いとき）だけ開きます。Hermes は、オンボーディングが始まると `true` を、終わるか飛ばされると `false` を書き込みます。アプリがどのプロファイルで動いていても、この値は常に既定のプロファイルの `config.yaml` に置かれます。自動のセットアップを出したくなければ `false` にしてください。管理された環境へのインストールでは、この値を `false` に固定して、手動でやり直すこともできないようにできます。
+- `run` — デスクトップアプリが次に起動したときに、初回のセットアップを開くかどうかです。**Redesigned interface** を有効にしている場合はセッションを使わないガイドを、そうでなければ従来のオンボーディング用チャットを開きます。設定していなければ、新しくインストールしたとき（セッションもエージェントもまだ無いとき）だけ開きます。Hermes は、オンボーディングが始まると `true` を、終わるか飛ばされると `false` を書き込みます。アプリがどのエージェントで動いていても、この値は常に既定のエージェントの `config.yaml` に置かれます。自動のセットアップを出したくなければ `false` にしてください。管理された環境へのインストールでは、この値を `false` に固定して、手動でやり直すこともできないようにできます。
 - `step` — セッションを使わないガイドを、どこから再開するかを示す内部の位置です。完了するか飛ばすと消えます。手で編集せず、アプリに任せてください。
 
 ## Webapp {#webapp}
 
-ゲートウェイは、[デスクトップのワークスペースをブラウザで](/hermes/docs/user-guide/desktop/#use-the-desktop-workspace-from-a-browser)使うための画面を、専用の待ち受け口で配信できます。自分で有効にするまでは止まっています。
+ゲートウェイは、[デスクトップのワークスペースをブラウザで](/hermes/docs/user-guide/desktop/#use-the-desktop-workspace-from-a-browser)使うための画面を、専用の HTTP/WebSocket の待ち受け口で配信できます。`hermes webapp` を実行すると自動で有効になります。`config.yaml` を直接編集した場合は、変更を反映させるためにゲートウェイを再起動してください（`hermes gateway restart`）。
 
 ```yaml
 webapp:
-  enabled: false     # true: the gateway serves the Webapp
-  host: 127.0.0.1    # 127.0.0.1, ::1 or localhost; 0.0.0.0 / :: or one IP address of this machine for other machines (dashboard sign-in required)
-  port: 9120         # fixed, so the browser's address stays the same across gateway restarts
-  public_url: ""     # the https:// address a reverse proxy or tunnel serves the Webapp at (sign-in required)
+  enabled: false     # true: the gateway serves the Webapp (set automatically by `hermes webapp`)
+  host: 127.0.0.1    # 127.0.0.1, ::1, localhost, 0.0.0.0, ::, or one IP of this machine (remote binds require sign-in)
+  port: 9120         # fixed port so browser URLs stay stable across gateway restarts
+  public_url: ""     # external https:// URL served by a reverse proxy or tunnel (always requires sign-in)
 ```
 
-- `enabled` — ゲートウェイは起動時にこの値を読みます。変えたら、ゲートウェイを再起動してください（`hermes gateway restart`）。
-- `host` — `127.0.0.1`、`::1`、`localhost` のどれかにすると、Webapp はこの端末の中だけで使えます。`0.0.0.0` か `::` にすると、ほかの端末からもつながるようになり、[ダッシュボードのサインイン用プロバイダー](/hermes/docs/user-guide/features/web-dashboard/#authentication-gated-mode)が必要になります。プロバイダーが無いと、ゲートウェイはネイティブのクライアント向けにだけ配信し、その理由は `hermes webapp --status` で確かめられます。プロバイダーを追加したら、ゲートウェイを再起動してください。この端末の IP アドレスを1つ（`192.168.1.20` や `100.101.102.103` のような LAN や Tailscale のアドレス、または IPv6 アドレス）指定すると、そのアドレスからだけつながるようになり、`0.0.0.0` と同じサインインが必要になります。このときゲートウェイは同じポートでループバック（`127.0.0.1`、IPv6 アドレスなら `::1`）でも待ち受け、こちらにも同じサインインがかかるので、この端末の CLI、TUI、デスクトップアプリは引き続き接続できます。指定したアドレスがこの端末のどのネットワークインターフェースにも無いとき、またはループバックのポートがほかで使われているときは、ゲートウェイはどちらでも待ち受けず、ネイティブのクライアント向けにだけ配信し、その理由を `hermes webapp --status` が伝えます。使えるのは、インターフェースに割り当てられるユニキャストアドレスだけです（IPv4 のリンクローカル `169.254.x.x` は使えます）。それ以外の値では、Webapp は止まったままです。たとえば、ホスト名、`127.0.0.2` のような別のループバックアドレス、ブロードキャスト・マルチキャスト・予約済みのアドレス（`255.255.255.255`、`224.0.0.1`、`240.0.0.1`）、`0.0.0.x`、ゾーンの有無にかかわらず IPv6 のリンクローカルアドレス（`fe80::1`、`fe80::1%eth0`）、IPv4 射影 IPv6 アドレスがこれに当たります。`hermes webapp` は、サインインのためにそのアドレスを開きます。**Web Access → Start** が別のアドレス向けに Nous のサインインを登録していた場合は、その別のアドレスを開く代わりに、このアドレスでは Nous のサインインを完了できないと伝えます。コンテナの中では `0.0.0.0` にしてください。公開したポートや別のコンテナにあるプロキシからは、コンテナのループバックに届かないためです（[Docker → Webapp を動かす](/hermes/docs/user-guide/docker/#running-the-webapp)）。
-- `port` — 単独で動くプロファイルのゲートウェイには、既定のゲートウェイとは別のポートが必要です。ポートを設定していない単独のプロファイルでは、**Settings → Web Access → Start** がポートを1つ選び（9120 より大きい空きポートのうち、ほかのプロファイルが使っていない最初のもの）、ここに保存します。自分で設定したポートを置き換えることはありません。このポートがほかで使われているときも、ゲートウェイはネイティブのクライアント向けにだけ配信し、その理由を `hermes webapp --status` が伝えます。このときは、ほかのプログラムが受け取ってしまったおそれがあるので、Webapp のブラウザ用サインインも作り直します。そのため、ポートが空いたら、開いていたタブのために `hermes webapp` をもう一度実行する必要があります。
-- `public_url` — 自分で動かしているリバースプロキシやトンネルが、Webapp を独自のアドレスで配信する（`host:port` へ転送する）ときに設定します。設定すると、`host` がループバックでもダッシュボードのサインインが有効になります。その場合は、Webapp が受け付ける外からのホスト名もこの1つだけになり、サインイン後に戻るコールバックもこの値をもとに組み立てられます。サインイン用プロバイダーが無ければ、`0.0.0.0` のときと同じく、ゲートウェイはネイティブのクライアント向けにだけ配信します。値は `http://` か `https://` で始まり、認証情報・クエリ・フラグメントを含まないアドレスにしてください。それ以外の値では Webapp は止まったままです。`dashboard.public_url` は `hermes dashboard` 用の設定で、Webapp には使われません。一方、`dashboard.trusted_proxies` は Webapp にも使われます。Webapp がプロキシの `X-Forwarded-*` ヘッダーを受け入れるのは、ループバックと、そこに並べたアドレスからだけです（[Docker → トンネルやリバースプロキシの後ろに置く](/hermes/docs/user-guide/docker/#webapp-behind-a-proxy)）。
+- `enabled` — Webapp の待ち受け口のオンとオフを切り替えます。`hermes webapp` はこの値を自動で `true` にします。手で編集した場合は、`hermes gateway restart` のあとに反映されます。
+- `host` — ゲートウェイがどのネットワークインターフェースで待ち受けるかを決めます。
+  - **ループバック（`127.0.0.1`、`::1`、`localhost`）:** このマシンからしかつながりません。`public_url` を設定していない限り、サインイン用プロバイダーは要りません。
+  - **すべてのインターフェース（`0.0.0.0` か `::`）:** ほかのマシンからもつながるようになり、[Webapp のサインイン用プロバイダー](/hermes/docs/user-guide/features/webapp-auth/)（`hermes webapp register` か `hermes webapp password`）が必要になります。プロバイダーが無いと、ゲートウェイはネイティブのクライアント向けにだけ動き続け、その理由は `hermes webapp --status` が説明します。Docker のコンテナの中では、必ず `0.0.0.0` を使ってください（[Docker → Webapp を動かす](/hermes/docs/user-guide/docker/#running-the-webapp)）。
+  - **このマシンの IP を1つ（LAN や Tailscale のアドレス。例: `192.168.1.20` や `100.101.102.103`。IPv4 でも IPv6 でもかまいません）:** そのアドレスで、同じサインインのゲートの後ろに Webapp を配信します。あわせて同じポートでループバック（`127.0.0.1` か `::1`）の待ち受け口も開くので、手元の CLI、TUI、Desktop のクライアントは引き続き使えます。その IP がこのマシンのどのインターフェースにも割り当てられていないとき、またはループバックのポートがほかで使われているときは、Webapp は止まったままになり、その理由を `hermes webapp --status` が伝えます。Nous のサインインが別のアドレス向けに登録されていた場合（`hermes webapp register` か **Web Access → Start**）は、このアドレスではサインインを完了できないと `hermes webapp` が警告します。
+  - **受け付けないアドレス:** ホスト名、標準以外のループバック（`127.0.0.2`）、ブロードキャスト・マルチキャスト・予約済みの範囲（`255.255.255.255`、`224.0.0.1`、`240.0.0.1`、`0.0.0.x`）、IPv6 のリンクローカル（`fe80::1`、`fe80::1%eth0`）、IPv4 射影 IPv6 アドレスでは、Webapp は止まったままです。使えるのは、インターフェースのユニキャストアドレスだけです（IPv4 のリンクローカル `169.254.x.x` は使えます）。
+- `port` — 既定は `9120` です。専用のゲートウェイを持つ単独のエージェントには、専用のポートが必要です。未設定のときは **Settings → Web Access → Start** が `9120` より大きい最初の空きポートを選んでここに保存し、明示的に設定した値を上書きすることはありません。ポートがすでに使われている場合、ゲートウェイはネイティブのクライアント向けにだけ配信し、ブラウザのセッション用の認証情報を作り直し（そのため、ポートが空いたら、開いていたタブのために `hermes webapp` を実行する必要があります）、その衝突を `hermes webapp --status` で報告します。
+- `public_url` — リバースプロキシやトンネルが配信する（`host:port` へ転送する）、外部の `http://` か `https://` のアドレスです。設定すると、`host` がループバックでも Webapp のサインインのゲートが有効になり、そのホスト名が許可する `Host`/`Origin` の一覧に加わり、OAuth のコールバックのベース URL（`<public_url>/auth/callback`）が決まります。認証情報、クエリ文字列、フラグメントを含む値は受け付けません。`dashboard.public_url` は非推奨の `hermes dashboard` にだけ使われ、ここでは無視されます。一方、`dashboard.trusted_proxies` は*使われる*ので、Webapp はループバック以外にあるプロキシからの `X-Forwarded-*` ヘッダーを信頼します（[Docker → トンネルやリバースプロキシの後ろに置く](/hermes/docs/user-guide/docker/#webapp-behind-a-proxy)）。
 
-サインインが有効になるのは、`host` が `0.0.0.0`、`::`、またはこの端末の IP アドレスのとき、または host の値にかかわらず `public_url` を設定したときです。このとき `hermes webapp` は Webapp のアドレス（`public_url` を設定していればそのアドレスで、サインイン後はここへ戻ります）を開くので、ダッシュボードのアカウントでサインインしてください。このコマンドが出す一度だけ使えるリンクで開けるのは、サインインの要らない Webapp だけです。ネイティブのクライアント（CLI、TUI、デスクトップアプリ）はサインインしません。ゲートウェイがそれらのために用意している待ち受け口は、設定がどうであってもサインインを求めないからです。
+サインインは、`host` がループバック以外のとき、または `public_url` を設定したときに必ず有効になります。ゲートの後ろでは、`hermes webapp` は Webapp のアドレスを直接開きます（一度だけ使える起動用のリンクを使うのは、認証のないループバックで待ち受けるときだけです）。手元のネイティブのクライアント（CLI、TUI、デスクトップアプリ）は、ゲートウェイのローカルのソケットを通じて接続するので、ブラウザでのサインインは経由しません。
 
-Webapp の設定は、そのプロファイルを配信しているゲートウェイの設定から読まれます。ゲートウェイが配信する名前付きのプロファイルでは既定のプロファイルの設定から、単独で動くプロファイルではそのプロファイル自身の設定から読まれます。
+これらの設定は、常にそのエージェントを配信しているゲートウェイの設定から読まれます。多重化されたエージェントでは既定のエージェントの `config.yaml` から、単独で動くエージェントではそのエージェント自身の `config.yaml` から読まれます。
 
 ## ダッシュボード {#dashboard}
 
-[Web ダッシュボード](/hermes/docs/user-guide/features/web-dashboard/) の設定です。見た目のテーマ、公開 URL、認証プロバイダーを設定します。認証プロバイダー（OAuth、パスワードによるベーシック認証、drain）の詳細は Web ダッシュボードのページで説明しています。ここでは `config.yaml` での書き方を示します。
+非推奨になった [Web ダッシュボード](/hermes/docs/user-guide/features/web-dashboard/) の設定と、ゲートウェイの [Webapp](#webapp) も使う共通の認証プロバイダーの設定です。Webapp のサインインの設定手順の全体（`hermes webapp register`、`hermes webapp password`、OAuth、OIDC、`dashboard.trusted_proxies`）は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) を参照してください。ここでは `config.yaml` での書き方を示します。
 
 ```yaml
 dashboard:
   theme: "default"            # "default" | "midnight" | "ember" | "mono" | "cyberpunk" | "rose"
   show_token_analytics: false # Re-enable the (local-estimate-only) token/cost analytics surfaces
-  public_url: ""              # Full public authority for OAuth redirect_uri (env: HERMES_DASHBOARD_PUBLIC_URL)
-  trusted_proxies: []         # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers
-  oauth:                      # Portal OAuth gate (engaged with --host and not --insecure)
+  public_url: ""              # Legacy dashboard-only public URL (env: HERMES_DASHBOARD_PUBLIC_URL); Webapp uses webapp.public_url
+  trusted_proxies: []         # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers (shared with Webapp)
+  oauth:                      # Portal / self-hosted OIDC gate (or run `hermes webapp register`)
     client_id: ""             # agent:{instance_id} — Portal provisions this
     portal_url: ""            # blank → plugin default (production Portal)
-  basic_auth:                 # Self-hosted username/password gate (dashboard_auth/basic plugin)
+  basic_auth:                 # Self-hosted username/password gate (set with `hermes webapp password`)
     username: ""              # blank → plugin no-op
     password_hash: ""         # scrypt$... (preferred — no plaintext at rest)
     password: ""              # plaintext fallback (hashed in-memory at load)
@@ -3482,8 +3490,8 @@ dashboard:
   drain_auth:                 # Drain-control service-credential gate (dashboard_auth/drain plugin)
     scope: "drain"            # capability label on the verified principal
     min_secret_chars: 43      # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
-  ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds)
-  ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds)
+  ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds); null or 0 = off
+  ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds); null or 0 = off
   ws_orphan_reap_grace_s: 20.0 # Grace before a WS-detached session is reaped (seconds)
   ssh_isolated_idle_grace_s: 900.0 # Desktop-over-SSH backend exits after this long with no client and no running turn
   ws_orphan_activity_stale_s: 600.0 # Activity idle bound before a detached RUNNING turn is interrupted (seconds)
@@ -3492,12 +3500,12 @@ dashboard:
 ```
 
 - `theme` — ダッシュボードの見た目のテーマです。
-- `sessions` — `gateway`（既定値です。キーがない場合や空の場合もこれになります）にすると、単独で動く `hermes serve` / `hermes dashboard` が受け取ったチャットを、それぞれ同じプロファイルのゲートウェイに引き渡します。ゲートウェイが動いていなければ起動します。このゲートウェイは、そのプロファイルのスケジュールされたジョブとメッセージングプラットフォームも動かし、そうした仕事がある場合はダッシュボードを終了したあとも動き続けます。`legacy`（または `false` / `off` / `no`）にすると従来の動きのままで、serve が自分のプロセスの中でチャットを実行し、ゲートウェイは起動しません。それ以外の値も `legacy` として扱います。この値は serve の起動時に1回だけ読み込まれます。[ダッシュボードのチャットはゲートウェイで動く](/hermes/docs/user-guide/features/web-dashboard/#dashboard-chats-run-in-the-gateway-dashboardsessions)を参照してください。
+- `sessions` — `gateway`（既定値です。キーがない場合や空の場合もこれになります）にすると、単独で動く `hermes serve` / `hermes dashboard` が受け取ったチャットを、それぞれ同じエージェントのゲートウェイに引き渡します。ゲートウェイが動いていなければ起動します。このゲートウェイは、そのエージェントのスケジュールされたジョブとメッセージングプラットフォームも動かし、そうした仕事がある場合はダッシュボードを終了したあとも動き続けます。`legacy`（または `false` / `off` / `no`）にすると従来の動きのままで、serve が自分のプロセスの中でチャットを実行し、ゲートウェイは起動しません。それ以外の値も `legacy` として扱います。この値は serve の起動時に1回だけ読み込まれます。[ダッシュボードのチャットはゲートウェイで動く](/hermes/docs/user-guide/features/web-dashboard/#dashboard-chats-run-in-the-gateway-dashboardsessions)を参照してください。
 - `show_token_analytics` — 既定ではオフです。Analytics ページや、トークン数・費用の数字は、**手元で見積もった下限の値**です（補助モデルの呼び出し、再試行、フォールバック、キャッシュへの書き込みは含みません）。そのため、プロバイダーの請求額よりずっと低く出ることがあります。請求額ではないと理解したうえでのみ `true` にしてください。
-- `public_url` — 設定すると、OAuth の `redirect_uri` を組み立てるもとになる URL の先頭部分（スキーム + ホスト + 任意のパスのプレフィックス）として、この値がそのまま使われます。`X-Forwarded-*` ヘッダーを確実には転送しないリバースプロキシの後ろに置くときに設定します。空のままにすると、プロキシのヘッダーから組み立て直します。
+- `public_url` — `hermes dashboard` / `hermes serve` だけに使われる旧来の設定です。ゲートウェイの Webapp は代わりに `webapp.public_url` を読み、`dashboard.public_url` は無視します。
 - `trusted_proxies` — `X-Forwarded-Proto` と `X-Forwarded-For` を渡してよい IP アドレス、または範囲を限った CIDR ネットワークです。ループバックは設定しなくても信頼されます。TLS のリバースプロキシが別のコンテナやホストから接続してくる場合に設定します。できるだけプロキシの正確な IP を指定し、アドレスが変わる場合にだけ、小さな専用ネットワークを使ってください。ワイルドカードと `/0` のネットワークは受け付けません。ゲートウェイの [Webapp](#webapp) の待ち受け口も、同じリストを読みます。
-- `oauth` / `basic_auth` / `drain_auth` — 同梱の dashboard-auth プラグインが読む、認証プロバイダーの設定です。drain のシークレット自体はここでは**設定しません**。環境変数 `HERMES_DASHBOARD_DRAIN_SECRET` で渡します。認証の設定手順の全体は [Web ダッシュボード](/hermes/docs/user-guide/features/web-dashboard/) を参照してください。
-- `ws_ping_interval` / `ws_ping_timeout` — ループバック以外のアドレスで待ち受けるときの、WebSocket のキープアライブの調整です（ループバックの接続では ping を送りません）。遅延の大きい回線（Tailscale、遠くへの SSH トンネル）では、20秒の既定値のせいで本来起きないはずの 1006 の切断が起きることがあるので、値を上げてください。
+- `oauth` / `basic_auth` / `drain_auth` — 同梱のサインイン用プラグインが読む、認証プロバイダーの設定です。対話的なサインインを設定するには、`hermes webapp register` か `hermes webapp password` を使います。drain のシークレット自体は、環境変数 `HERMES_DASHBOARD_DRAIN_SECRET` で渡します。認証の設定手順の全体は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) を参照してください。
+- `ws_ping_interval` / `ws_ping_timeout` — ループバック以外のアドレスで待ち受けるときの WebSocket のキープアライブです。単独で動く `hermes serve` / `hermes dashboard` の待ち受け口と、ゲートウェイの [Webapp](#webapp) の待ち受け口の両方で使われます（ループバックの接続では ping を送りません）。OS に一時停止されたクライアント（バックグラウンドに回したデスクトップアプリや、スリープ中のノートパソコン）は pong を返さないため、以前は pong が1回返らなかっただけで、`interval + timeout`（既定値では40秒）でソケットが切られていました。現在は、pong が1回返らなくても判断を保留し、**2回続けて**返らなかったとき（`interval + 2 × timeout`、既定値では60秒）に初めて接続を失敗として扱います。そのため、その間に復帰したクライアントはソケットを保てます。2回まで待つのは `interval + 2 × timeout` が100秒以下に収まるときだけなので、片側だけ切れた接続は、Cloudflare Tunnel のおよそ100秒のアイドル上限より先に見つけられます。それより間隔の長い設定では、1回の周期で判断するままです。本当に遠くにあるクライアント（Tailscale、遠くへのトンネル）には、`ws_ping_interval: 60` と `ws_ping_timeout: 40` をおすすめします。1回の周期が100秒になり、それでもプロキシの上限より先に検出できます。`0.0.0.0` で待ち受けていても手元のクライアントしか接続しない場合は、どちらかのキーを `null` か `0` にすると、サーバーからの ping を完全に止められます（手元のクライアントが落ちたときは、その TCP 接続が閉じられます）。2回まで待つ仕組みには、既定の WebSocket の通信方式が独自のキープアライブを持つ uvicorn が必要です。古い uvicorn では、サーバーが警告を1回ログに出し、1回で切る動作のままになります。
 - `ssh_isolated_idle_grace_s`（既定は `900`）— SSH 経由でつなぐ、Desktop が管理する `hermes serve --isolated` のバックエンドは、わざと SSH セッションから切り離してあります。接続の途中でノートパソコンがスリープしても、バックエンドが止まらないようにするためです。以前は、スリープ中に画面を点けずに一時復帰（dark wake）して再接続するたびに、`state.db` を握ったままのバックエンドが1つずつ増えていました。現在は、クライアントの WebSocket がこの時間ずっと1つも接続されておらず、エージェントのターンも動いていなければ、バックエンドは自分で終了します（ターンが動いていれば生き続けます。ターンの状態が読み取れない場合も生き続けます）。ノートパソコンがスリープしたあとも、切り離されたバックエンドに長い作業を終わらせたい場合は、大きな値にしてください。こうしたバックエンドは、片側だけ切れたトンネルに気づけるように、間隔の長い WebSocket の ping（60秒ごと、タイムアウト10分）も送ります。この待ち時間とは別に、リモートのホスト上にある Desktop の所有ロックが、同じ接続からあとで起動された新しいバックエンドを指すようになった時点で、古いバックエンドは（ターンとターンの合間に）終了します。そのため、再接続が立て続けに起きても、切り離されたバックエンドが積み重なることはありません。これは POSIX の SSH ホストにも、ネイティブの Windows の SSH ホストにも当てはまります。
 - `ws_orphan_reap_grace_s` — WebSocket から切り離されたセッションを、孤立セッションの回収処理が片づけるまでの猶予時間です。クライアントの再接続に時間がかかる場合は、キープアライブの値と一緒に上げてください。定期的なセッションの保守処理も、閉じたソケットの後片付けを最後まで済ませ、なくなった孤立タイマーを張り直します。そのため、最初の後片付けやタイマーが失われたというだけの理由で、切り離されたチャットが所有権のリース（占有権）を持ち続けることはありません。再接続すると、このタイマーは取り消されます。進行中の委任の作業と、正常に動いているターンは、これまでどおり孤立セッションの回収処理の通常のチェックで守られます。（`HERMES_TUI_WS_ORPHAN_REAP_GRACE_S` は、内部向けの上書きとして残っています。）
 - `ws_orphan_activity_stale_s`（既定は `600`）— 切り離された**実行中**のターンについて、活動の時計がどれだけ止まっていたら孤立セッションの回収処理が中断するかを決めます。この時計は `agent.turn_liveness` の監視役が見ているものと同じで、API の待ち、ストリームのトークン、ツールのハートビートで進みます。クライアントがいなくても、まだ活発に出力を生み出しているターンは、切り離されたまま最後まで動き続けます。ノートパソコンを閉じても、モバイルアプリをバックグラウンドに回しても、Desktop を更新しても、正常に動いている長いターンが取り消されることはもうありません。中断されるのは、本当に固まってしまったターンだけです。活動の有無に関係なく、猶予時間が過ぎた時点で中断したい場合は `0` にします（以前の動き）。

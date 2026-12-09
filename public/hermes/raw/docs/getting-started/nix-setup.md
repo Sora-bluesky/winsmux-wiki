@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nix と NixOS のセットアップ"
 description: "Nix で Hermes Agent をインストールして動かす方法。手軽な `nix run` から、コンテナモードまで備えた完全に宣言的な NixOS モジュールまで"
 upstream_path: getting-started/nix-setup.md
-upstream_blob: 366a10354b6e478c389bf0f2c42b529248c11147
+upstream_blob: 08052f83a16cd50a49cb6fad97cf4a2512602597
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup
 ---
@@ -714,7 +714,7 @@ macOS に相当する設定はありません。`RunAtLoad` を付けた `launch
 }
 ```
 
-開くには `hermes webapp` を実行します。ループバック以外の `host` や `public_url` を使う場合は、ダッシュボードと同じく、[ダッシュボードのサインインプロバイダー](/hermes/docs/user-guide/features/web-dashboard/#authentication-gated-mode)のどれかが必要です。`nix build .#webapp` を実行すると、このバンドルだけを単独でビルドできます。ラッパーが `HERMES_WEBAPP_DIST` をそのバンドルに向けているので、`hermes webapp --force-build` を実行しても作り直すものがなく、その旨が表示されます。
+開くには `hermes webapp` を実行します。ループバック以外の `host` や `public_url` を使う場合は、[Webapp のサインインプロバイダー](/hermes/docs/user-guide/features/webapp-auth/)のどれかが必要です。`nix build .#webapp` を実行すると、このバンドルだけを単独でビルドできます。ラッパーが `HERMES_WEBAPP_DIST` をそのバンドルに向けているので、`hermes webapp --force-build` を実行しても作り直すものがなく、その旨が表示されます。
 
 ### バックエンドをゲートウェイへ移す {#moving-the-backend-to-the-gateway}
 

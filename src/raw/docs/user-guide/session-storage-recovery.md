@@ -2,14 +2,14 @@
 title: "セッション保存領域の復旧"
 description: "別のプロセスがセッションデータベースの先行書き込みログの古いコピーを保持していると Hermes に言われたときの対処と、state.db の横にあるファイルの正体"
 upstream_path: user-guide/session-storage-recovery.md
-upstream_blob: 17ee06cdffbe12b389b044a065f1c717cfa5bd3d
+upstream_blob: 3d074f6843886ca85fd694ec681131a058c3dc70
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery
 ---
 
 # セッション保存領域の復旧 {#session-storage-recovery}
 
-Hermes はすべての会話を、プロファイルごとに 1 つの SQLite ファイル `state.db` に保存しています。その横には、
+Hermes はすべての会話を、エージェントごとに 1 つの SQLite ファイル `state.db` に保存しています。その横には、
 SQLite 自身が管理する 2 つの付属ファイル `state.db-wal`（先行書き込みログ）と `state.db-shm` があります。
 このファイルは複数の Hermes プロセスで安全に共有できます。ゲートウェイ、Desktop アプリ、
 ダッシュボード、cron、CLI コマンドは、どれも SQLite 自身のロックを通して書き込むからです。
@@ -26,7 +26,7 @@ SQLite 自身が管理する 2 つの付属ファイル `state.db-wal`（先行�
 
 ## 3 ステップで直す {#the-fix-in-three-steps}
 
-1. **そのプロファイルの Hermes プロセスをすべて終了します。** Desktop アプリ、ゲートウェイ、ダッシュボード、cron です。
+1. **そのエージェントの Hermes プロセスをすべて終了します。** Desktop アプリ、ゲートウェイ、ダッシュボード、cron です。
 
    ```bash
    hermes gateway stop          # add -p <profile> for a named profile

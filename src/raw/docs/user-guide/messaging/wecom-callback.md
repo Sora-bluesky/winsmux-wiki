@@ -2,7 +2,7 @@
 title: "WeCom コールバック（自社開発アプリ）"
 description: "WeCom のコールバックモードは Hermes 本体から wecom Hermes Labs プラグインへ移りました"
 upstream_path: user-guide/messaging/wecom-callback.md
-upstream_blob: 56ff02cdd6677fedac1bdc3dfb97b6c74d45ec88
+upstream_blob: 90998a18568814f008f87221569e7ba3df8e1a7a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/wecom-callback
 ---
@@ -21,14 +21,14 @@ WeCom（企業向け WeChat）の自社開発アプリ用コールバックプ�
 hermes plugins install wecom
 ```
 
-プラグインを有効にするか聞かれたら「はい」と答えてください（または `--enable` を付けて実行します）。プラグインはプロファイルごとにインストールされます。別のプロファイルに入れる場合は `hermes -p <profile> plugins install wecom` を使います。インストール後はゲートウェイを再起動すると、このプラグインのプラットフォームが使えるようになります。
+プラグインを有効にするか聞かれたら「はい」と答えてください（または `--enable` を付けて実行します）。プラグインはエージェントごとにインストールされます。別のエージェントに入れる場合は `hermes -p <profile> plugins install wecom` を使います。インストール後はゲートウェイを再起動すると、このプラグインのプラットフォームが使えるようになります。
 
 名前はすべてこれまでと同じです。`WECOM_CALLBACK_*` 環境変数（`WECOM_CALLBACK_CORP_ID`、`WECOM_CALLBACK_CORP_SECRET`、`WECOM_CALLBACK_AGENT_ID`、`WECOM_CALLBACK_TOKEN`、`WECOM_CALLBACK_ENCODING_AES_KEY`、`WECOM_CALLBACK_HOST`、`WECOM_CALLBACK_PORT`、`WECOM_CALLBACK_ALLOWED_USERS` など）、`config.yaml` の `platforms.wecom_callback` ブロック（`extra.corp_id`、複数企業へのルーティング用の `extra.apps`、`extra.port` など）、そして `hermes-wecom-callback` ツールセット名も変わりません。コールバックの待ち受けポートも、これまでどおり既定で 8645 です。
 
 :::info WeCom が同梱されていたリリースからアップグレードする場合
-移行前の `config.yaml` を使っているプロファイルでは、特に作業は必要ありません。すでに WeCom のコールバックモードを使っていたプロファイル（`.env` に `WECOM_CALLBACK_CORP_ID` と `WECOM_CALLBACK_CORP_SECRET` がある、または `config.yaml` に `platforms.wecom_callback.extra.corp_id` / `extra.apps` がある）には、`hermes update` を実行したとき、またはそのプロファイルを初めて起動したとき（エージェントかゲートウェイの起動時。`security.allow_lazy_installs` の設定に従います）に、カタログからプラグインが自動でインストールされます。両方のモードを使っているプロファイルでも、プラグインのインストールは 1 回だけです。インストールに失敗した場合は、間隔を空けて再試行されます。`hermes update` では毎回再試行されます。あとでプラグインを削除した場合（`hermes plugins remove wecom`）は、削除されたままになります。
+移行前の `config.yaml` を使っているエージェントでは、特に作業は必要ありません。すでに WeCom のコールバックモードを使っていたエージェント（`.env` に `WECOM_CALLBACK_CORP_ID` と `WECOM_CALLBACK_CORP_SECRET` がある、または `config.yaml` に `platforms.wecom_callback.extra.corp_id` / `extra.apps` がある）には、`hermes update` を実行したとき、またはそのエージェントを初めて実行したとき（CLI かゲートウェイの起動時。`security.allow_lazy_installs` の設定に従います）に、カタログからプラグインが自動でインストールされます。両方のモードを使っているエージェントでも、プラグインのインストールは 1 回だけです。インストールに失敗した場合は、間隔を空けて再試行されます。`hermes update` では毎回再試行されます。あとでプラグインを削除した場合（`hermes plugins remove wecom`）は、削除されたままになります。
 
-アップグレード後に WeCom を設定したプロファイル（認証情報を設定した場合や、`enabled: true` だけを設定した場合）には、何もインストールされません。Hermes Labs のコードは利用者が求めたときにだけインストールされるため、エージェントとゲートウェイは `hermes plugins install wecom` を案内する 1 行のメッセージを表示します。このコマンドを実行し、プラグインを有効にするか聞かれたら「はい」と答えてください（既定は「いいえ」です。あとから `hermes plugins enable wecom` で有効にすることもできます）。ダッシュボードと Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは表示されません。ただし、プラグインを有効にして読み込まれると WeCom が表示され、ほかのチャンネルと同じように設定できます。
+アップグレード後に WeCom を設定したエージェント（認証情報を設定した場合や、`enabled: true` だけを設定した場合）には、何もインストールされません。Hermes Labs のコードは利用者が求めたときにだけインストールされるため、エージェントとゲートウェイは `hermes plugins install wecom` を案内する 1 行のメッセージを表示します。このコマンドを実行し、プラグインを有効にするか聞かれたら「はい」と答えてください（既定は「いいえ」です。あとから `hermes plugins enable wecom` で有効にすることもできます）。ダッシュボードと Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは表示されません。ただし、プラグインを有効にして読み込まれると WeCom が表示され、ほかのチャンネルと同じように設定できます。
 
-「移行前」とは、プロファイルの `config.yaml` に 55 未満のスキーマ番号（`_config_version`）が記録されている場合、または 55 に上がった時点で WeCom の利用が記録されていた場合を指します。WeCom の設定が `.env` にしかなく、番号の記録された `config.yaml` がないプロファイルは、新規セットアップとまったく区別がつきません。そのため、自動インストールではなくコマンドが案内されます。アップグレード前にこの方法で WeCom を使っていた場合は、`hermes plugins install wecom` を 1 回実行してください。
+「移行前」とは、エージェントの `config.yaml` に 55 未満のスキーマ番号（`_config_version`）が記録されている場合、または 55 に上がった時点で WeCom の利用が記録されていた場合を指します。WeCom の設定が `.env` にしかなく、番号の記録された `config.yaml` がないエージェントは、新規セットアップとまったく区別がつきません。そのため、自動インストールではなくコマンドが案内されます。アップグレード前にこの方法で WeCom を使っていた場合は、`hermes plugins install wecom` を 1 回実行してください。
 :::

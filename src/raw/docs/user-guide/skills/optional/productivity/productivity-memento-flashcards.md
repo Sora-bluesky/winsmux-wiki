@@ -2,7 +2,7 @@
 title: "Memento Flashcards — 間隔反復の暗記カード: 作成・復習・クイズ・書き出し"
 description: "間隔反復の暗記カード: 作成・復習・クイズ・書き出し"
 upstream_path: user-guide/skills/optional/productivity/productivity-memento-flashcards.md
-upstream_blob: ebcfb9b989a8657f91c2804840b68d155d03c278
+upstream_blob: 0060e25ac1f3e9425f0c51991d5db088af6ab20b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards
 ---
@@ -229,7 +229,7 @@ python -c "import youtube_transcript_api; print(youtube_transcript_api.__file__)
 ```
 
 用意する前に、
-[Package Management](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow)
+[Package Management](https://hermesagent.com/docs/reference/package-management#developer-workflow)
 にある分離した開発用ホームの設定に従ってください。そのうえで、その Python と、`skill_view` が返した実際の
 skill のディレクトリを使って `youtube_quiz.py` をもう一度実行します。リモートやサンドボックスの端末では、
 その端末の上に独立した補助用の環境を用意します。Hermes が選んでいる環境に pip で入れることは

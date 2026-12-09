@@ -1,8 +1,9 @@
 ---
+license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "ターミナル環境プロバイダプラグイン"
 description: ""
 upstream_path: developer-guide/terminal-environment-plugin.md
-upstream_blob: cbb570d926b81a5351057cdd37a54be896247d57
+upstream_blob: 8e168f134d65ec2e612c6d3ce7e2f0f2544b0156
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/terminal-environment-plugin
 ---
@@ -35,7 +36,7 @@ Hermes は、差し替えのきく**ターミナルバックエンド**の集ま
 | 危険なコマンドの承認を省くかどうか | `skip_container_guards` |
 | コンテナ内のパスと作業ディレクトリの扱い | `is_container` |
 | `terminal.cwd` が未設定か使えないときに、コマンドを始める場所 | `default_cwd` |
-| Bot Desktop、`computer_use`、ブラウザをターミナルに追従させる | `supports_streams` + 環境オブジェクトの `exec_prefix()` |
+| エージェントの画面、`computer_use`、ブラウザをターミナルに追従させる | `supports_streams` + 環境オブジェクトの `exec_prefix()` |
 | 同期したキャッシュファイルのパス変換 | `cache_path_base` |
 | 起動する子プロセスから秘密情報を取り除く処理 | `strip_env_keys` |
 | セッションごとのサンドボックス分離（`container_persistent: false`） | `session_isolated_when_nonpersistent` |
@@ -234,7 +235,7 @@ Hermes はバックエンドの既定値として `~` をそのまま保持す�
 `default_cwd` はコマンドを実行するたびに読み込まれるので、軽い処理にしてください（ネットワーク呼び出しはしない）。
 相対パスは無視されます。Hermes がホスト側を起点に解釈してしまうためです。
 
-## Bot Desktop と `computer_use` {#bot-desktop-and-computeruse}
+## エージェントの画面と `computer_use` {#bot-desktop-and-computer_use}
 
 画面、`computer_use`、ブラウザは、stdin と stdout を開いたままの常駐プロセスをサンドボックス内で起動することで、
 Docker と SSH のサンドボックス（および Singularity プラグインのもの）へターミナルと一緒に移ります。
@@ -257,7 +258,7 @@ class AcmeBoxEnvironment:
 ```
 
 サンドボックスのイメージには、デスクトップ一式（Xvnc、Xfce、Chromium、
-`cua-driver`）が別途必要です。`nousresearch/hermes-sandbox:desktop` にはそろっています。Bot Desktop と
+`cua-driver`）が別途必要です。`nousresearch/hermes-sandbox:desktop` にはそろっています。エージェントの画面と
 ブラウザは、作業用の一時ファイルを環境オブジェクトの `get_temp_dir()` の下に置きます。
 `BaseEnvironment` を継承せず、このメソッドも持たない環境には、`BaseEnvironment` と同じ既定の動作が使われます。
 
@@ -265,7 +266,7 @@ class AcmeBoxEnvironment:
 `exec_prefix()`、`~` によるホームの解決は、どれも環境オブジェクトそのものを操作するからです。
 `plugins.isolation: host` の下では、このオブジェクトはホストとの境界を越えられません。そのため環境を作る時点で、
 `plugins.isolation: in_process` という設定名を示すメッセージとともに拒否されます（ホストがサンドボックスを起動する前です）。
-Bot Desktop も `supports_streams` のバックエンドを同じように拒否します。
+エージェントの画面も `supports_streams` のバックエンドを同じように拒否します。
 
 ## セッション分離の考え方 {#session-isolation-semantics}
 
@@ -286,7 +287,7 @@ Bot Desktop も `supports_streams` のバックエンドを同じように拒否
 
 **識別。** サンドボックスはエージェントのものであり、タスクやセッションのものではありません。
 識別には `terminal_backends/hosted_scope.py` の `SandboxIdentity(scope.tenant, scope.agent)` を使い、
-ツールの引数、タスク ID、プロファイルのパスは決して使いません。1 つのエージェントのセッションはすべて
+ツールの引数、タスク ID、エージェントのホームのパスは決して使いません。1 つのエージェントのセッションはすべて
 1 つのサンドボックスを共有しますが、2 つのエージェントが共有することはありません。テナントが違えば、
 エージェント名が同じでも別々です。`create_environment` には、さらに `scope=`（結び付いているスコープ）と
 `sandbox=`（識別情報）が渡され、`task_id` は `sandbox.key` になります。作成または再開するのは、
@@ -317,7 +318,7 @@ Bot Desktop も `supports_streams` のバックエンドを同じように拒否
 **ホスト型スコープで拒否されるもの。** サンドボックスへの経路がまだないツールは、準備処理やファイル、プロセスに触れる前に
 安全側に倒して失敗します（`tools/context.py`）。対象は、ブラウザツール、コンピューター操作とデスクトップ UI、
 画像・動画生成、音声読み上げ、スキル、cron ジョブとそのスクリプト、委任、カンバン、カタログと接続の管理、
-オンボーディング、そしてプロファイルの設定にあるすべての MCP サーバー（stdio サーバーは起動されません）です。
+オンボーディング、そしてエージェント自身の設定にあるすべての MCP サーバー（stdio サーバーは起動されません）です。
 ツールの登録の外にあって、ホスト上で動いてしまう経路も同じく拒否されます。チェックポイントとロールバック、
 スキル内に直接書かれたシェル、`@` による参照、作業領域の git 検査、ホスト上のパスによるメディア送信、
 コネクタのファイル入力、文書からの抽出、音声の文字起こしです。

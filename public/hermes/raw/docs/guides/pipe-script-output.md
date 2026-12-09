@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スクリプトの出力をメッセージングプラットフォームへ流す"
 description: "シェルスクリプト、cron ジョブ、CI のフック、監視デーモンなどのテキストを、`hermes send` で Telegram・Discord・Slack・Signal などへ送ります。"
 upstream_path: guides/pipe-script-output.md
-upstream_blob: 008a7d27ba6a14ae21541bd3311992ab0b2b03cd
+upstream_blob: 8829e4710869877e4cd849b6f150280497d32384
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/pipe-script-output
 ---
@@ -190,7 +190,7 @@ msg_id=$(hermes send --to discord:#ops --json "build started" \
 Discord、Slack、Signal、SMS、WhatsApp Cloud API、そのほかほとんど）では、
 `hermes send` は `~/.hermes/.env` と `~/.hermes/config.yaml`（あるいは実際に解決さ
 れた Hermes ホーム配下の同じ役割のファイル。Windows なら `%LOCALAPPDATA%\hermes`、
-`HERMES_HOME` や `-p` を指定したときはそのプロファイルのディレクトリ）の認証情報を使って
+`HERMES_HOME` や `-p` を指定したときはそのエージェントのディレクトリ）の認証情報を使って
 プラットフォームの REST エンドポイントを直接呼びます。単独で動くプロセスで、
 メッセージを送り終えるとすぐ終了します。
 
@@ -201,9 +201,9 @@ C:\Users\me\AppData\Local\hermes\config.yaml (no platforms.discord block),
 environment (DISCORD_BOT_TOKEN unset), external secret sources (none configured)`
 のように出ます。同じホームから起動したゲートウェイでそのプラットフォームがつながって
 いる場合、トークンはゲートウェイのプロセス環境にしかありません。そのホームの `.env` に
-書き足せば `hermes send` からも使えます。シェル側はプロファイルのホーム
+書き足せば `hermes send` からも使えます。シェル側はエージェントのホーム
 （`HERMES_HOME=<root>/profiles/<name>`）を見ているのに、つながっているゲートウェイは
-既定のルートで動いている、という場合もそう表示されます。ゲートウェイはプロファイルの
+既定のルートで動いている、という場合もそう表示されます。ゲートウェイはエージェントの
 `.env` を読んでいませんし、`hermes send --list` はルート側の
 `channel_directory.json` を指しています。
 

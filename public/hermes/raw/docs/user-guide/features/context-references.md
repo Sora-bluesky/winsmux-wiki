@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキスト参照"
 description: "@ 記法をメッセージ中に書いて、ファイル・フォルダ・git の差分・URL をそのまま添付します"
 upstream_path: user-guide/features/context-references.md
-upstream_blob: b43c3e3b1cafb952482d51c9b3103cdf858a2d40
+upstream_blob: fda96db5f93dfeda91317854c8a6c6e7a774883e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/context-references
 ---
@@ -102,7 +102,7 @@ Check @file:main.py, and also @file:test.py.
 
 コンテキスト参照は、主に **CLI 向けの機能** です。対話型の CLI では `@` で入力補完が働き、メッセージがエージェントに送られる前に参照が展開されます。
 
-**メッセージングのプラットフォーム**（Telegram、Discord など）では、`@` の記法はゲートウェイで展開されず、メッセージはそのまま渡されます。ただしエージェント自身は、`read_file`、`search_files`、`web_extract` のツールでファイルを参照できます。
+**メッセージングのプラットフォーム**（Telegram、Discord など）では入力補完は使えませんが、送ったメッセージの中の参照はゲートウェイが展開します。参照先は、ゲートウェイの作業ディレクトリ（`terminal.cwd`）を起点に解決されます。参照として読み取られるのは、あなた自身のメッセージ（そこに添付したテキストファイルを含む）だけです。そのターンでメッセージのまわりにある文章は、書かれたとおりの文字列として扱われ、展開されません。引用した返信、チャンネルの最近の履歴、送信者の名前、画像の説明、音声の文字起こし、添付ファイルについての注記がこれにあたります。あなたが書いたものではなく、プラットフォームがメッセージに付け加えた文章も同じです。Slack のリンクのプレビュー、Slack でメンションした人やユーザーグループの表示名、共有された連絡先（Telegram、WhatsApp）、共有された場所の名前と住所（Telegram、WhatsApp、LINE）、LINE のスタンプのキーワードがこれにあたります。返信先である他の人のメッセージに添付されたテキストファイル、Discord や Slack で転送したメッセージに添付されたテキストファイル、Slack で共有した他のメンバーのファイルは、メッセージに貼り込まれるのではなく、保存されたファイルとしてエージェントに渡されます。ただし、プラットフォームによっては他の人の文章があなたのメッセージそのものに入ることがあり、その中の参照は読み取られます。転送したメッセージ（Discord、Slack、Telegram、WhatsApp。Telegram と WhatsApp では、転送したテキストファイルの中身も含まれます）、貼り付けた Slack のメッセージリンク、メールの返信で引用された以前のメールがこれにあたります。ただしエージェント自身は、`read_file`、`search_files`、`web_extract` のツールでファイルを参照できます。
 
 ## コンテキストの圧縮との関係 {#interaction-with-context-compression}
 

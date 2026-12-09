@@ -2,7 +2,7 @@
 title: "IRC"
 description: ""
 upstream_path: user-guide/messaging/irc.md
-upstream_blob: 4fd21061621fc5e44a64222b7813561b41b28dd9
+upstream_blob: 1ab84af9c75207d7c2f58d13fc9ceabdff16cae8
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/irc
 ---
@@ -84,4 +84,4 @@ hermes gateway start
 ## 補足 {#notes}
 
 - エージェントの返信が長いときは、IRC の行長制限（`max_message_length`。プロトコルのオーバーヘッドを引いた既定値は 450 バイト）に収まるよう、複数の `PRIVMSG` 行へ自動的に分割されます。
-- アダプターはサーバーとニックの組ごとに専用の認証情報ロックを取るため、2 つの Hermes プロファイルが同じ IRC の名義を奪い合うことはありません。
+- アダプターはサーバーとニックの組ごとに専用の認証情報ロックを取るため、2 つの Hermes エージェントが同じ IRC の名義を奪い合うことはありません。

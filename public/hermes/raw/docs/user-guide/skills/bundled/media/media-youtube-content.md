@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Youtube Content — YouTube の文字起こしを要約・スレッド・ブログ記事にする"
 description: "YouTube の文字起こしを要約・スレッド・ブログ記事にする"
 upstream_path: user-guide/skills/bundled/media/media-youtube-content.md
-upstream_blob: 94aed9d17793b3b63b3fdca5db0574879fd1bec2
+upstream_blob: dc2be64648dc9865fdc21c94a374f6b3f06e0945
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-youtube-content
 ---
@@ -45,7 +45,7 @@ PM で準備した Hermes のソースチェックアウトにある Python を�
 プロジェクトを自動検出する `uv run` で Hermes にパッケージを入れないでください。
 
 そのチェックアウトで、まず
-[パッケージ管理](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow)にある、分離した開発用ホームの設定を行います。
+[パッケージ管理](https://hermesagent.com/docs/reference/package-management#developer-workflow)にある、分離した開発用ホームの設定を行います。
 続けて追加機能を準備し、補助スクリプトを動かす前にもう一度環境を有効化します。
 
 ```bash

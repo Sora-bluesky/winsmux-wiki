@@ -20,7 +20,7 @@ for (const line of src.split('\n')) {
     sections.push(cur);
     continue;
   }
-  const m = line.match(/^- \[([^\]]+)\]\((https:\/\/hermes-agent\.nousresearch\.com\/docs[^)]*)\)/);
+  const m = line.match(/^- \[([^\]]+)\]\((https:\/\/(?:hermes-agent\.nousresearch\.com|hermesagent\.com)\/docs[^)]*)\)/);
   if (m && cur) cur.items.push([m[1], m[2]]);
 }
 
@@ -33,7 +33,7 @@ description: 公式 docs の全 URL の索引。正本は公式。
 sources:
   - https://hermes-agent.nousresearch.com/docs/
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "0.23.6"
+hermes_version: "1.0.0"
 confidence: high
 raw: /hermes/raw/all.md
 ---
@@ -50,7 +50,7 @@ raw: /hermes/raw/all.md
 const toSite = (u) =>
   '/hermes/docs/' +
   u
-    .replace('https://hermes-agent.nousresearch.com/docs/', '')
+    .replace(/^https:\/\/(?:hermes-agent\.nousresearch\.com|hermesagent\.com)\/docs\//, '')
     .replace(/\/$/, '')
     .replace(/\/index$/, '') +
   '/';
@@ -73,7 +73,7 @@ description: 公式 developer-guide の索引。Hermes 本体を拡張・貢献�
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "0.23.6"
+hermes_version: "1.0.0"
 confidence: high
 raw: /hermes/raw/dev.md
 ---

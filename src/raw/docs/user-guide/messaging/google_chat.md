@@ -2,7 +2,7 @@
 title: "Google Chat"
 description: "Cloud Pub/Sub を使って Hermes Agent を Google Chat のボットとして設定する"
 upstream_path: user-guide/messaging/google_chat.md
-upstream_blob: ebc8e582f909781101ee2374e793e5511be38f94
+upstream_blob: 2adf6e8288c3d18158afb1e8852b4145464d1a1d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/google_chat
 ---
@@ -166,13 +166,13 @@ GOOGLE_CHAT_MAX_BYTES=16777216                  # 16 MiB — cap on in-flight me
 プロジェクト ID は `GOOGLE_CLOUD_PROJECT` からも読めます。サービスアカウントの置き場所も
 `GOOGLE_APPLICATION_CREDENTIALS` から読めます。好きな書き方を選んでください。
 
-[複数プロファイルのゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) では、
-`GOOGLE_CHAT_*` の設定はすべて振り分け先のプロファイル自身の `.env` から読まれます。
-二つめ以降のプロファイルが既定プロファイルのプロジェクト・サブスクリプション・
-サービスアカウントを受け継ぐことはありません。あるプロファイルにサービスアカウントの設定がなく、
-プロセスの環境変数には別プロファイル用のものが入っている場合、アダプターは
-アプリケーションのデフォルト認証情報に頼ることを拒み（それでは別のプロファイルとして
-認証してしまうためです）、はっきりとエラーを記録します。そのプロファイルの `.env` に
+[複数エージェントのゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) では、
+`GOOGLE_CHAT_*` の設定はすべて振り分け先のエージェント自身の `.env` から読まれます。
+二つめ以降のエージェントが既定エージェントのプロジェクト・サブスクリプション・
+サービスアカウントを受け継ぐことはありません。あるエージェントにサービスアカウントの設定がなく、
+プロセスの環境変数には別エージェント用のものが入っている場合、アダプターは
+アプリケーションのデフォルト認証情報に頼ることを拒み（それでは別のエージェントとして
+認証してしまうためです）、はっきりとエラーを記録します。そのエージェントの `.env` に
 `GOOGLE_CHAT_SERVICE_ACCOUNT_JSON` を書いてください。
 
 Google Chat のアダプターが必要とするものは、専用の導入コマンドから入れます。
@@ -270,12 +270,12 @@ Google Chat の `media.upload` は、サービスアカウントでの認証を�
 受け付けないのです。そのためファイルを送るときだけ、ボットは*利用者として*ふるまう必要があります。
 具体的には、そのファイルを頼んだ本人としてです。
 
-### 一度だけの準備（プロファイルごと） {#one-time-setup-per-profile}
+### 一度だけの準備（エージェントごと） {#one-time-setup-per-profile}
 
 1. 同じ GCP プロジェクトで **APIs & Services → Credentials** を開きます。
 2. **Create credentials → OAuth client ID → Desktop app** と進みます。
 3. JSON をダウンロードし、Hermes を動かしている端末へ移します。
-4. そのクライアントを Hermes に登録します（対象にしたいプロファイルで実行します）。
+4. そのクライアントを Hermes に登録します（対象にしたいエージェントで実行します）。
 
 ```bash
 # Default profile:
@@ -287,12 +287,12 @@ hermes -p <profile> python -m plugins.platforms.google_chat.oauth \
     --client-secret /path/to/client_secret.json
 ```
 
-これで、いま使っているプロファイルの Hermes ホームにクライアントシークレットが書き込まれます
-（既定のプロファイルなら `~/.hermes/google_chat_user_client_secret.json` です）。
-クライアントシークレットは**プロファイルごとに分かれていて、共有されません**。
-それぞれのプロファイルが自分の分を登録します。これは意図した設計です。プロファイルは
-認証の境界として切り離されているので、二つのプロファイルが別々の Google の OAuth アプリや
-アカウントを向けます。Google Chat の添付を使うプロファイルごとに、一度ずつ登録してください。
+これで、いま使っているエージェントの Hermes ホームにクライアントシークレットが書き込まれます
+（既定のエージェントなら `~/.hermes/google_chat_user_client_secret.json` です）。
+クライアントシークレットは**エージェントごとに分かれていて、共有されません**。
+それぞれのエージェントが自分の分を登録します。これは意図した設計です。エージェントは
+認証の境界として切り離されているので、二つのエージェントが別々の Google の OAuth アプリや
+アカウントを向けます。Google Chat の添付を使うエージェントごとに、一度ずつ登録してください。
 
 ### 利用者ごとの許可（チャットの中で） {#per-user-authorization-in-chat}
 
@@ -372,9 +372,9 @@ Chat API の既定の上限は、スペースごとに 1 分あたり 60 通で�
 
 **`/setup-files start` が「No client credentials stored.」と返す。**
 
-一度だけの準備が*このプロファイルでは*済んでいません（クライアントシークレットは
-プロファイルごとなので、別のプロファイルでの登録は見えません）。
-ターミナルから、ゲートウェイが使っているプロファイルで実行してください。
+一度だけの準備が*このエージェントでは*済んでいません（クライアントシークレットは
+エージェントごとなので、別のエージェントでの登録は見えません）。
+ターミナルから、ゲートウェイが使っているエージェントで実行してください。
 
 ```bash
 # Default profile:

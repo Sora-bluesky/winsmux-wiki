@@ -2,7 +2,7 @@
 title: "Scrollcraft — スクロールがタイムラインになる、上質なランディングページ"
 description: "スクロールがタイムラインになる、上質なランディングページ"
 upstream_path: user-guide/skills/optional/web-development/web-development-scrollcraft.md
-upstream_blob: e5771e8fc805d35c729b72c13504d24a64e89585
+upstream_blob: 68f7ff2c97d0a4b738c619554d6d73e8fd5386df
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-scrollcraft
 ---
@@ -200,9 +200,9 @@ bash  <skill>/scripts/encode.sh out/01.mp4 assets/01-m.mp4 mobile
 ```bash
 cd <build project> && npm i playwright-core     # once
 node <skill>/scripts/serve.mjs --root . --port 4500 &
-node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/shots
-node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/mobile --width 390 --height 844
-node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/reduced --reduced-motion
+node <skill>/scripts/shoot.mjs --url http://127.0.0.1:4500 --out lab/shots
+node <skill>/scripts/shoot.mjs --url http://127.0.0.1:4500 --out lab/mobile --width 390 --height 844
+node <skill>/scripts/shoot.mjs --url http://127.0.0.1:4500 --out lab/reduced --reduced-motion
 ```
 
 このハーネスは各幕を 6 つの位置で順に見て、スクラブ動画が落ち着くのを待ち、

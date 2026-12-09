@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Spotify"
 description: ""
 upstream_path: user-guide/features/spotify.md
-upstream_blob: 99c7e5edbad8be9e68b7c6ee8cf251db6eec0eb5
+upstream_blob: c256fe11122370fa8c5da991c94dbde643532b74
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/spotify
 ---
@@ -20,10 +20,10 @@ Hermes に組み込みの OAuth 連携とは違い、Spotify では利用者一�
 hermes plugins install spotify
 ```
 
-プラグインはプロファイルごとにインストールします。別のプロファイルでも Spotify を使うなら、そちらにもインストールしてください（`hermes -p <profile> plugins install spotify`）。
+プラグインはエージェントごとにインストールします。別のエージェントでも Spotify を使うなら、そちらにもインストールしてください（`hermes -p <profile> plugins install spotify`）。
 
 :::info Spotify を同梱していたリリースから更新する場合
-作業は要りません。すでに Spotify を使っていたプロファイル（`auth.json` に Spotify のログインがある、または `platform_toolsets` に `spotify` ツール群が載っている）には、`hermes update` がカタログからプラグインを自動でインストールします。その段階が実行できなかった場合は、そのプロファイルを初めて起動したときにインストールされます（このとき `security.allow_lazy_installs` の設定に従います）。ログイン情報、`spotify` ツール群、ツール名はそのまま引き継がれます。目に見える変化は一つだけで、`hermes auth spotify` が `hermes spotify login` になりました（`hermes auth status spotify` / `hermes auth logout spotify` も `hermes spotify status` / `hermes spotify logout` になっています）。古い書き方で実行すると、新しい書き方が表示されます。あとでプラグインを外した場合（`hermes plugins remove spotify`）は、外れたままになります。
+作業は要りません。すでに Spotify を使っていたエージェント（`auth.json` に Spotify のログインがある、または `platform_toolsets` に `spotify` ツール群が載っている）には、`hermes update` がカタログからプラグインを自動でインストールします。その段階が実行できなかった場合は、そのエージェントを初めて起動したときにインストールされます（このとき `security.allow_lazy_installs` の設定に従います）。ログイン情報、`spotify` ツール群、ツール名はそのまま引き継がれます。目に見える変化は一つだけで、`hermes auth spotify` が `hermes spotify login` になりました（`hermes auth status spotify` / `hermes auth logout spotify` も `hermes spotify status` / `hermes spotify logout` になっています）。古い書き方で実行すると、新しい書き方が表示されます。あとでプラグインを外した場合（`hermes plugins remove spotify`）は、外れたままになります。
 :::
 
 ## 事前に必要なもの {#prerequisites}

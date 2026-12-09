@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: 063d158ffaf9e24bf566498b0c92298e78b2e55d
+upstream_blob: d600103c9ba456dc0e1b848f8dd9eb2974023b67
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -75,7 +75,7 @@ mcp_servers:
 | `sampling` | マッピング | 両方 | サーバー側から LLM を呼びたいと言ってきたときの扱いです（MCP のガイドをご覧ください） |
 | `elicitation` | マッピング | 両方 | サーバー側から利用者に入力を求めてきたときの扱いです。`enabled`（既定は `true`）と、秒で指定する `timeout`（既定は `300`）があります。フォーム形式の要求は承認の画面を通り、URL 形式は断ります（MCP のガイドをご覧ください） |
 | `events` | 真偽値 | 両方 | 試験段階の MCP イベントのクライアントで、webhook で配信します（既定は `false`）。このサーバー用に `list_event_types`、`subscribe_event`、`unsubscribe_event` を登録します。`platforms.webhook.extra.public_url`（HTTPS）と、稼働中のゲートウェイが必要です。Hermes が購読を更新するのはサーバーに接続している間だけなので、`lazy: true` や `idle_timeout_seconds` を使うと、次の接続で購読し直すまで購読が切れることがあります。[MCP Events](/hermes/docs/user-guide/features/mcp/#mcp-events-experimental) をご覧ください |
-| `trust` | 文字列 | 両方 | 信頼の度合いです。`full`（既定）か `untrusted` を指定します。`untrusted` のサーバーでは、どのツール呼び出しも、実行前に通常の承認画面で利用者の承認を求めます。信頼していないサーバーが自分で付けた `readOnlyHint: true` の注記は、承認についても、セッションが切れたときのやり直しについても無視されます（MCP の仕様に沿った扱いです）。確認では、今回だけ許可する Allow Once、そのツールをこのチャットが終わるまで許可する Session、ずっと許可する Always（`command_allowlist` に `mcp:<server>/<tool>` として書き込まれます。この項目を消すと、ほかのすべてのチャットで許可が取り消されます。ただし Always と答えたチャットだけは、そのチャットが終わるまで許可が残ります）を選べます。どれもひとつのツールだけが対象で、そのサーバーのほかのツールには及びません。[YOLO](/hermes/docs/user-guide/security/#yolo-mode) と `approvals.mode: off` はこの確認を省きます（`/yolo` はそのチャット、`--yolo` はそのプロセス、`approvals.mode: off` はそのプロファイルに効きます）。それでも `spend_limit` を宣言していれば確認が出ます。`trust: full` のサーバーでは、呼び出しの途中で通信のセッションが切れたとき、その呼び出しを黙ってやり直すかどうかを `readOnlyHint: true` で決めます。やり直すのは `readOnlyHint: true` のツールだけで、注記のない（書き込みのできる）ツールは `outcome_uncertain` のエラーを返します。つまり、使われていないセッションを切る Streamable-HTTP のサーバーでは、しばらく間が空いたあとの最初の注記なしの呼び出しが失敗することがあり、呼び直す前に結果を確かめる必要があります。知らない値が書かれていた場合は `untrusted` として扱います（安全側に倒します）。持ち運べるパッケージは、`plugin.json` で自分のサーバーに `untrusted` を求めることができます（[Portable Agent Plugins](/hermes/docs/developer-guide/plugins/#portable-agent-plugins-v1-packages) を参照）。同じ名前のエントリが `config.yaml` にあっても、そのエントリ自体で `trust` を指定していない限り、パッケージの求めた設定がそのまま使われます |
+| `trust` | 文字列 | 両方 | 信頼の度合いです。`full`（既定）か `untrusted` を指定します。`untrusted` のサーバーでは、どのツール呼び出しも、実行前に通常の承認画面で利用者の承認を求めます。信頼していないサーバーが自分で付けた `readOnlyHint: true` の注記は、承認についても、セッションが切れたときのやり直しについても無視されます（MCP の仕様に沿った扱いです）。確認では、今回だけ許可する Allow Once、そのツールをこのチャットが終わるまで許可する Session、ずっと許可する Always（`command_allowlist` に `mcp:<server>/<tool>` として書き込まれます。この項目を消すと、ほかのすべてのチャットで許可が取り消されます。ただし Always と答えたチャットだけは、そのチャットが終わるまで許可が残ります）を選べます。どれもひとつのツールだけが対象で、そのサーバーのほかのツールには及びません。[YOLO](/hermes/docs/user-guide/security/#yolo-mode) と `approvals.mode: off` はこの確認を省きます（`/yolo` はそのチャット、`--yolo` はそのプロセス、`approvals.mode: off` はそのエージェントに効きます）。それでも `spend_limit` を宣言していれば確認が出ます。`trust: full` のサーバーでは、呼び出しの途中で通信のセッションが切れたとき、その呼び出しを黙ってやり直すかどうかを `readOnlyHint: true` で決めます。やり直すのは `readOnlyHint: true` のツールだけで、注記のない（書き込みのできる）ツールは `outcome_uncertain` のエラーを返します。つまり、使われていないセッションを切る Streamable-HTTP のサーバーでは、しばらく間が空いたあとの最初の注記なしの呼び出しが失敗することがあり、呼び直す前に結果を確かめる必要があります。知らない値が書かれていた場合は `untrusted` として扱います（安全側に倒します）。持ち運べるパッケージは、`plugin.json` で自分のサーバーに `untrusted` を求めることができます（[Portable Agent Plugins](/hermes/docs/developer-guide/plugins/#portable-agent-plugins-v1-packages) を参照）。同じ名前のエントリが `config.yaml` にあっても、そのエントリ自体で `trust` を指定していない限り、パッケージの求めた設定がそのまま使われます |
 | `tool_costs` | マッピング | 両方 | 各ツールの費用を、MCP のツール名をキーにして書きます。値は 0 以上の数値、`[min, max]` の範囲、または `{credits: <number or range>, note: "per animation"}` の形です。承認の確認では、その費用と、そのチャットでの累計が表示されます。費用を書いていないツールと費用が 0 のツールには影響しません。[Tool costs and spend limits](/hermes/docs/user-guide/features/mcp/#tool-costs-and-spend-limits) をご覧ください |
 | `spend_limit` | 数値 | 両方 | このサーバーの費用付きツールに使える、チャットごとの予算です（`0` か未指定なら上限なし）。費用付きの呼び出しでチャットの累計がこの予算を超える場合は、`trust: full` のサーバーでも実行前に確認を求めます。答える人がいない場面（cron や `chat -q`）では実行を断ります |
 | `cost_unit` | 文字列 | 両方 | 費用と累計に添えて表示する単位の名前です（既定は `credits`） |
@@ -93,7 +93,7 @@ mcp_servers:
       GITHUB_PERSONAL_ACCESS_TOKEN: "${env:GITHUB_TOKEN}"   # same as "${GITHUB_TOKEN}"
 ```
 
-値は、いま使っているプロファイルの秘密情報の範囲から解決されます（見つからなければプロセスの環境変数を見ます）。ですので、秘密の値は `~/.hermes/.env` に置いてください。設定されていない（または空の）変数は、書いたままの文字列として残ります。ただし、例外が 2 つあります。1 つ目は stdio サーバーの `env` の項目で、値全体が未設定の変数 1 つへの参照になっているもの（`GHIDRA_INSTALL_DIR: "${GHIDRA_INSTALL_DIR}"`）です。これはその項目が無いものとして扱われます。サーバーには書いたままの文字列は渡らず、その変数は、その行が無かったときにサーバーが受け取る値のままになります（たいていは未設定です。`PATH`・`HOME`・`TERM` などの基本的な変数は、Hermes がどのサーバーにも渡す値のままです）。そのため、設定やプラグインから、あってもなくてもよい変数を安全に引き渡せます。設定されている変数は、その値がたまたま `${...}` のように見えても、常にそのまま渡されます。値の一部に参照を含むだけのもの（`"${OPT_DIR}/bin"`）は、書いたままの文字列を含んだ形で渡されます。2 つ目は、リモートのサーバーの `url` や `headers` です。そこで `${VAR}` をそのまま送ると必ず 401 になり、資格情報が間違っているように見えてしまうため、接続は安全側に倒して失敗させ、サーバーの状態にその変数名を出します（`MCP server 'name': ${VAR} in url/headers is not set in this profile's .env or secret source`）。プロファイルの `.env`（またはその秘密情報の取得元）を直してください。次に接続を試みるとき、参照はあらためて展開されます。
+値は、いま使っているエージェントの秘密情報の範囲から解決されます（見つからなければプロセスの環境変数を見ます）。ですので、秘密の値は `~/.hermes/.env` に置いてください。設定されていない（または空の）変数は、書いたままの文字列として残ります。ただし、例外が 2 つあります。1 つ目は stdio サーバーの `env` の項目で、値全体が未設定の変数 1 つへの参照になっているもの（`GHIDRA_INSTALL_DIR: "${GHIDRA_INSTALL_DIR}"`）です。これはその項目が無いものとして扱われます。サーバーには書いたままの文字列は渡らず、その変数は、その行が無かったときにサーバーが受け取る値のままになります（たいていは未設定です。`PATH`・`HOME`・`TERM` などの基本的な変数は、Hermes がどのサーバーにも渡す値のままです）。そのため、設定やプラグインから、あってもなくてもよい変数を安全に引き渡せます。設定されている変数は、その値がたまたま `${...}` のように見えても、常にそのまま渡されます。値の一部に参照を含むだけのもの（`"${OPT_DIR}/bin"`）は、書いたままの文字列を含んだ形で渡されます。2 つ目は、リモートのサーバーの `url` や `headers` です。そこで `${VAR}` をそのまま送ると必ず 401 になり、資格情報が間違っているように見えてしまうため、接続は安全側に倒して失敗させ、サーバーの状態にその変数名を出します（`MCP server 'name': ${VAR} in url/headers is not set in this profile's .env or secret source`）。エージェントの `.env`（またはその秘密情報の取得元）を直してください。次に接続を試みるとき、参照はあらためて展開されます。
 
 ### コンテキスト変数 {#context-variables}
 
@@ -361,10 +361,10 @@ mcp_servers:
 
 - Hermes は MCP SDK の OAuth 2.1 PKCE の流れ（メタデータの探索、クライアントの識別、トークンの取得、更新）を使います
 - 最初に接続するとき、承認のためにブラウザーの画面が開きます
-- トークンは `~/.hermes/mcp-tokens/<server>.json`（名前付きのプロファイルでは `~/.hermes/profiles/<name>/mcp-tokens/`）に保存され、次のセッションでも使い回されます
+- トークンは `~/.hermes/mcp-tokens/<server>.json`（名前付きのエージェントでは `~/.hermes/profiles/<name>/mcp-tokens/`）に保存され、次のセッションでも使い回されます
 - トークンの更新は自動です。更新に失敗したときだけ、もう一度承認を求めます
 - HTTP/StreamableHTTP でつなぐサーバー（`url` を書いたもの）だけが対象です
-- [多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) のもとでは、OAuth の接続がプロファイルをまたいで共有されることはありません。`mcp_servers` の設定がまったく同じでも、プロファイルごとに自分のトークンで認証し、自分の接続を開きます
+- [多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) のもとでは、OAuth の接続がエージェントをまたいで共有されることはありません。`mcp_servers` の設定がまったく同じでも、エージェントごとに自分のトークンで認証し、自分の接続を開きます
 
 ### デバイスコードでのログイン（RFC 8628） {#device-code-login-rfc-8628}
 
@@ -394,13 +394,13 @@ Hermes は承認されるまで問い合わせを続け、`authorization_pending
 設定してある `oauth.client_id`、`oauth.client_secret`、`oauth.token_endpoint_auth_method` を使います。
 登録したクライアントがデバイス認可を許している必要があります。ブラウザー向けの CIMD 文書は使いません。
 `oauth.scope` はデバイス認可の要求に付いて送られ、`oauth.user_agent` はトークンの問い合わせにも効きます。
-トークン、登録内容、発行元のメタデータは、動いているプロファイルの MCP トークン置き場に残り、
+トークン、登録内容、発行元のメタデータは、動いているエージェントの MCP トークン置き場に残り、
 これまでどおりの更新の仕組みが再起動後もそれらを使い回します。
 失敗したデバイス許可が、すでに保存してある認証情報を置き換えることはありません。
 
 最初のデバイスログインはターミナルからだけです。ダッシュボードやブラウザーからの折り返し、
 裏側での再接続では、デバイス認可は始まりません。ログインのコマンドは、ゲートウェイと
-**同じプロファイル・同じホスト** に対して実行してください。使える更新用トークンがないまま
+**同じエージェント・同じホスト** に対して実行してください。使える更新用トークンがないまま
 デバイス許可の期限が切れたり断られたりした場合は、もう一度はっきりログインし直す必要があります。
 
 ### クライアントの識別: CIMD と DCR {#client-identification-cimd-and-dcr}
@@ -420,7 +420,7 @@ Hermes は自分が何者かを認可サーバーに伝えるのに、**Client I
 - Hermes が一度もつないだことのないサーバーは、その初回ログインで固定のポートを使います。当てにいくしか CIMD を使う道がないからです。
 - コールバックの場所が変わる要素があると、その場限りのポートに戻ります。あらかじめ登録した `oauth.client_id`、`oauth.client_secret`、独自の `oauth.client_name` や `oauth.token_endpoint_auth_method`、`oauth.redirect_uri` や `oauth.redirect_port` の上書き、ダッシュボードやデスクトップからのログイン、ディスクに残っているクライアント登録、そして 5 つのポートすべてが他のプロセスに使われている場合です。
 
-固定したポートは、決まった時点ですぐ確保され、ブラウザーからのリダイレクトが届くまで押さえたままになります。ですので、同時に 2 つのログイン（別のプロファイルや、同じプロセス内の別のサーバー）が走っても、同じ待ち受け口に重なることはありません。
+固定したポートは、決まった時点ですぐ確保され、ブラウザーからのリダイレクトが届くまで押さえたままになります。ですので、同時に 2 つのログイン（別のエージェントや、同じプロセス内の別のサーバー）が走っても、同じ待ち受け口に重なることはありません。
 
 #### サーバーが文書を受け付けないとき {#when-a-server-rejects-the-document}
 

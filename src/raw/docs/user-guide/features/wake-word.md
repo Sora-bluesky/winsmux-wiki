@@ -2,7 +2,7 @@
 title: "ウェイクワード"
 description: "手を使わずに済む Hey Hermes のウェイクワード — 話しかけるだけで音声対話が始まる、Hey Siri と同じ感覚で"
 upstream_path: user-guide/features/wake-word.md
-upstream_blob: f5ee03f259007513a1705b7f455a326ffca3a787
+upstream_blob: a76de4e7ccefcaffbdf4980ac50ecd95fe7a8af4
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/wake-word
 ---
@@ -110,7 +110,7 @@ Porcupine の既定のキーワードは「hey hermes」ではなく**「jarvis�
 表示名にすぎず、検出する言葉を変えるには、組み込みのキーワードを選ぶか自作の
 `.ppn` モデルを用意してください。アクセスキーは
 [console.picovoice.ai](https://console.picovoice.ai) で取得し、`PORCUPINE_ACCESS_KEY` を
-`config.yaml` ではなくプロファイルの `.env` に保存します。
+`config.yaml` ではなくエージェントの `.env` に保存します。
 
 対応している `pyopen-wakeword` の wheel は、macOS 15 以降の Apple Silicon、
 glibc 2.35 以降の Linux、Windows x64 向けです。この条件はこのエンジンに限った話で、
@@ -230,28 +230,28 @@ wake_word:
   phrase: "hey coder"        # detection key — just type your phrase
 ```
 
-小さな英語の検出モデル（約 13 MB）が、初回の利用時に一度だけ落ちてきます。プロファイルごとに
-別の言葉を設定できるので、動かしているプロファイルすべてに「hey <プロファイル名>」を割り当てられます。
+小さな英語の検出モデル（約 13 MB）が、初回の利用時に一度だけ落ちてきます。エージェントごとに
+別の言葉を設定できるので、動かしているエージェントすべてに「hey <エージェント名>」を割り当てられます。
 
-### 特定のプロファイルを呼び起こす（デスクトップ） {#waking-a-specific-profile-desktop}
+### 特定のエージェントを呼び起こす（デスクトップ） {#waking-a-specific-profile-desktop}
 
-sherpa のエンジンなら、聞き役ひとつでどのプロファイルでも呼び起こせます。設定で
-`wake_word.enabled: true` になっているプロファイルは、自動で登録されます。言葉を設定していない場合は
-`hey <profile name>` が既定になります。あるプロファイルの言葉を口にすると、
-デスクトップアプリはそのプロファイルへその場で切り替わり、そこで新しい対話を開いて、
+sherpa のエンジンなら、聞き役ひとつでどのエージェントでも呼び起こせます。設定で
+`wake_word.enabled: true` になっているエージェントは、自動で登録されます。言葉を設定していない場合は
+`hey <profile name>` が既定になります。あるエージェントの言葉を口にすると、
+デスクトップアプリはそのエージェントへその場で切り替わり、そこで新しい対話を開いて、
 手ぶらでの音声を始めます。
 
-- 「hey hermes」→ 既定のプロファイル
-- 「hey coder」→ `coder` のプロファイル
-- 「hey trader」→ `trader` のプロファイル
+- 「hey hermes」→ 既定のエージェント
+- 「hey coder」→ `coder` のエージェント
+- 「hey trader」→ `trader` のエージェント
 
-聞き役になっているプロファイルの設定で `wake_word.profile_routing: false` にすると、この振り分けをやめて
-自分の言葉だけを聞くようになります。CLI と TUI はプロファイル1つで動くので、
-別のプロファイルの言葉が聞こえたときは、切り替えのコマンド（`hermes -p <profile>`）を表示するだけで振り分けはしません。
+聞き役になっているエージェントの設定で `wake_word.profile_routing: false` にすると、この振り分けをやめて
+自分の言葉だけを聞くようになります。CLI と TUI はエージェント1つで動くので、
+別のエージェントの言葉が聞こえたときは、切り替えのコマンド（`hermes -p <profile>`）を表示するだけで振り分けはしません。
 
 名前は英語の下位語の音として照合されます。はっきりした2音節以上の名前を使った
-2語の言葉がいちばんうまくいきます。とても短い名前、英語らしくない発音、似た響きの名前を持つプロファイルが2つある場合は
-精度が落ちるので、必要ならプロファイルごとに `sensitivity` を調整してください。
+2語の言葉がいちばんうまくいきます。とても短い名前、英語らしくない発音、似た響きの名前を持つエージェントが2つある場合は
+精度が落ちるので、必要ならエージェントごとに `sensitivity` を調整してください。
 
 ### 案B — openWakeWord（無料、学習済みモデル） {#option-b-openwakeword-free-trained-model}
 

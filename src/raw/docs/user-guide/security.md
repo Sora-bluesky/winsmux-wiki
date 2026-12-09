@@ -2,7 +2,7 @@
 title: "セキュリティ"
 description: "セキュリティモデル、危険なコマンドの承認、利用者の認可、コンテナによる隔離、本番運用のベストプラクティス"
 upstream_path: user-guide/security.md
-upstream_blob: 9f0de506318692e7c959dcc1f6590fb18c4126d4
+upstream_blob: 9211c4ad300e3b180eefdb8093576f9cf63aecce
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/security
 ---
@@ -99,7 +99,7 @@ YOLO が有効なあいだ、確認が飛ばされていることを忘れにく
 YOLO モードは、そのセッションで危険なコマンドの安全確認を **すべて** 止めます。ただし後述の絶対禁止リストだけは **例外** です。生成されるコマンドを完全に信頼できるときだけ使ってください（たとえば、使い捨ての環境で走らせる、十分に試した自動化スクリプトなど）。
 :::
 
-YOLO と `approvals.mode: off` は、MCP の [`trust: untrusted`](/hermes/docs/reference/mcp-config-reference/) の確認も飛ばします。信頼していないサーバーにある書き込みのできるツールが、それぞれの経路のふだんの届く範囲で、確認なしに実行されます。`/yolo` が効くのは、それを打ち込んだチャットだけです（別のチャットでは引き続き確認されます）。`--yolo` と `HERMES_YOLO_MODE` は、それを渡された Hermes のプロセスのセッションに効きます。`approvals.mode: off` は、そのプロファイルのすべてのチャットと cron ジョブに効きます。次のものは飛ばし**ません**。
+YOLO と `approvals.mode: off` は、MCP の [`trust: untrusted`](/hermes/docs/reference/mcp-config-reference/) の確認も飛ばします。信頼していないサーバーにある書き込みのできるツールが、それぞれの経路のふだんの届く範囲で、確認なしに実行されます。`/yolo` が効くのは、それを打ち込んだチャットだけです（別のチャットでは引き続き確認されます）。`--yolo` と `HERMES_YOLO_MODE` は、それを渡された Hermes のプロセスのセッションに効きます。`approvals.mode: off` は、そのエージェントのすべてのチャットと cron ジョブに効きます。次のものは飛ばし**ません**。
 
 - **MCP サーバーの支出の上限。** 宣言された [`spend_limit`](/hermes/docs/user-guide/features/mcp/#tool-costs-and-spend-limits) を超えそうな呼び出しは引き続き確認を求め、答えられる人がいない場面（cron ジョブ、`hermes chat -q`）では拒否されます。この上限は利用者が決めた予算であって、安全のための確認ではありません。
 - **MCP サーバーからの問いかけ**（[elicitation](/hermes/docs/user-guide/features/mcp/#mcp-elicitation-support)）。これは許可ではなく、入力を求めるものです。
@@ -197,6 +197,7 @@ approvals:
 - 利用者が定義した拒否ルールは、隔離されたコンテナも含めてすべてのターミナルのバックエンドに、バックエンド固有の承認の近道より前に適用されます。
 - あらかじめ確認済みの内部コマンド（`terminal(force=True)`）は承認の層（確認、smart の承認、許可リスト、`cron_mode` / `single_query_mode` / `unattended_mode` による拒否）を飛ばしますが、床は飛ばしません。拒否ルール、絶対禁止リスト、`sudo -S` の防護は引き続き効きます。また、絶対禁止の走査で最後まで読み切れないほど長い、または複雑なコマンドは、YOLO や `approvals.mode: off` のときと同じく拒否されます。隔離されたコンテナの中では、そこで動く他のコマンドと同じく、拒否ルールだけが効きます。
 - 拒否されたコマンドは、やり直したり言い換えたりしないようにという BLOCKED エラーをエージェントに返します。何も実行されません。
+- `config.yaml` が読めない、または解析できない場合でも、最後に正しく読み込めた写しによってルールは保たれます。その写しがなく（たいていは、このマシンで一度も読み込めたことのないファイルです）、ファイルに `deny` キーが書かれているかもしれない場合や、ファイルがまったく読めない場合は、ファイルを直すまで（`hermes config check`）**すべての** ターミナルのコマンドが止められます。読めなかったルールを、空の一覧として扱うことはありません。UTF-8 のテキストでないファイル（たとえば Windows PowerShell 5.1 の `>` が書き出す UTF-16）は、読めないファイルとして扱われます。`deny` にまったく触れていない壊れたファイルなら、これまでどおり動きます。
 
 承認まわりの他の設定と同じく、変更はすぐ効きます（設定のキャッシュは更新時刻で管理されています）。セッションを開き直す必要はありません。
 
@@ -342,7 +343,7 @@ approvals:
 
 - その確認を出したターンを始めたメッセージの送り主
 - `approvers` に挙げた利用者 ID の人。ID は各プラットフォーム独自の形式で書きます（Slack なら `U…`、Telegram なら数字の ID、Matrix なら `@user:server`）
-- 承認が出たチャットの、プラットフォームの管理者。DM では `allow_admin_from`、グループでは `group_allow_admin_from` で決まり（スラッシュコマンドと同じ範囲です。DM の管理者がグループの管理者になるわけではありません）、そのチャットを受け取ったボットのプロファイルの設定が使われます。
+- 承認が出たチャットの、プラットフォームの管理者。DM では `allow_admin_from`、グループでは `group_allow_admin_from` で決まり（スラッシュコマンドと同じ範囲です。DM の管理者がグループの管理者になるわけではありません）、そのチャットを受け取ったボットを持つエージェントの設定が使われます。
 
 別々の依頼者 2 人が同じコマンドを同時に出した場合は、それぞれに確認が 1 つずつ出るので、一方の答えがもう一方の分を決めてしまうことはありません。2 人のメンバーのメッセージを含むターン（エージェントが作業中のあいだに届いた続きのメッセージがまとめられたもの）には、依頼者が 1 人に決まりません。そのため、そのターンの承認には、一覧に挙げた承認者と管理者だけが答えられます。
 
@@ -366,7 +367,7 @@ approvals:
 
 選択カード（`/model`、`/reasoning`、`/fast`、それに利用上限に達したときの切り替えの提案）と、`/update` の はい / いいえ の確認は、`approvers` の設定にかかわらず、つねにそれを開いたメンバーのものです。カードを押せるのは（`/update` なら文字で答えられるのも）、そのメンバーと、そのチャットの範囲の管理者だけです。それ以外の人には同じく本人だけに見える知らせが返り、カードは開いたままです。その人が打ち込んだ文字は、ふつうのメッセージとして扱われます。そのため、管理者専用のコマンドを断られたメンバーが、代わりに管理者の開いたカードを使って適用することはできません。
 
-この設定は承認が出た時点で読まれるので、プロファイルを多重化している場合は、それぞれのプロファイル自身の `config.yaml` で決まります。ホスト側の窓口（CLI、TUI、Desktop、API サーバー）はホストとして答えるので、影響を受けません。Matrix では、独自のより厳しい `MATRIX_APPROVAL_REQUIRE_SENDER`（既定で有効）がそのまま効きます。ただし、独立した承認を求める実行の確認は例外です。QQBot は、もともとそのセッションの利用者からのクリックしか受け付けません。
+この設定は承認が出た時点で読まれるので、エージェントを多重化している場合は、それぞれのエージェント自身の `config.yaml` で決まります。ホスト側の窓口（CLI、TUI、Desktop、API サーバー）はホストとして答えるので、影響を受けません。Matrix では、独自のより厳しい `MATRIX_APPROVAL_REQUIRE_SENDER`（既定で有効）がそのまま効きます。ただし、独立した承認を求める実行の確認は例外です。QQBot は、もともとそのセッションの利用者からのクリックしか受け付けません。
 
 ほかのボットがコマンドを依頼できる共有の Matrix のルームでは、依頼した本人の身元に頼るのではなく、独立した承認を有効にしてください。
 
@@ -413,32 +414,56 @@ hermes approvals suggest --apply 1,3  # merge picks into command_allowlist
 hermes approvals suggest --json     # machine-readable output
 ```
 
-このコマンドはセッションのデータベース（`~/.hermes/state.db`）を調べ、危険と判定されたうえで実際に実行されたコマンド、つまり承認したコマンドを集めてパターンにまとめ（`git push *` や、複合コマンドなら危険分類のキー）、承認された回数の多い順に並べます。
+このコマンドはセッションのデータベース（`~/.hermes/state.db`）を調べ、危険と判定されたコマンドのうち確認の場面で承認したものを集めてコマンドのグロブ（`docker restart *`）にまとめ、承認した回数の多い順に並べます。
 
 ```
 Proposed command_allowlist additions (from approval history, last 90 days):
 
-  1. git push *    — approved 14x
-  2. docker restart/stop/kill (container lifecycle)    — approved 9x (class key)
+  1. docker restart *    — approved 14x
+       class: docker restart/stop/kill (container lifecycle)
+       e.g. docker restart web
+  2. docker stop *    — approved 9x
+       class: docker restart/stop/kill (container lifecycle)
+       e.g. docker stop web
 ```
 
 安全のための決まりごとです。
 
 - **自動で適用されることは決してありません。** 既定の実行は読み取りだけで、
   `--apply N[,M...]` をはっきり指定したときだけ `config.yaml` に書き込みます。
-- **破壊的な分類は、どれだけ承認されていても提案されません。** 再帰的な削除、
-  `sudo`、ディスクやデバイスへの書き込み、資格情報やシステム設定の書き換え、
-  シェルへの流し込み、SQL の DROP/TRUNCATE、プロセスの終了、そして絶対禁止の
-  分類はすべて最初から外されます。`rm -rf build/` を 100 回承認していても、
-  `rm` の項目が出てくることはありません。
-- すでに `command_allowlist` で覆われている提案は飛ばされます。
+- **数えるのは人による承認だけです。** smart の承認、許可リストの項目、
+  記憶された `session`/`always` の答え、YOLO、`approvals.mode: off` によって
+  通った実行は数えません。コマンドが出力した文字列も数えません。数えるのは、
+  確認の場面で承認したときに Hermes が記録する承認の記録だけです。
+- **提案されるのは、見直し済みのパターンだけです。** いまのところ対象は
+  コンテナのライフサイクルで、`docker restart *`、`docker stop *`、`docker kill *` の形をとり、
+  素の `docker` か、`/usr/bin`、`/bin`、`/usr/sbin`、`/sbin`、
+  `/snap/bin` にある `docker` を、そのとおりの綴りで書いたものです。それ以外のパスを名指しした項目は、
+  あとからそこに書き込まれたどんなファイルでも自動で承認してしまうので、`/tmp/docker`、 <!-- no-tmp: ok — an agent-writable path suggest refuses -->
+  `/opt/…/docker`、`/usr/local/bin/docker`（Homebrew では利用者の持ち物です）、
+  `/usr/bin/../../tmp/docker` は提案されません。それ以外のものは、どれだけ承認していても
+  決して提案されません。再帰的な削除、権限のフラグを付けた `sudo`、強制プッシュ、
+  リバースシェル、ゲートウェイの再起動と `hermes update`、承認の設定の変更、
+  アンインストール、インタープリターやシェルの `-c` に直接書いたコード、絶対禁止の
+  すべての分類、そしてあとから加わった分類のうち、まだ誰も見直していないものです。`rm -rf build/` を
+  100 回承認していても、`rm` の項目が出てくることはありません。
+- **分類より広いパターンは提案されません。** グロブが分類より広い範囲を
+  覆ってしまうコマンド（`timeout 30 docker restart web` → `timeout 30 *`、
+  `docker --debug restart web` → `docker *`）は提案されません。危険分類のキーも
+  提案されません。キーは、そのコマンドのあとにつなげたものまで何でも承認してしまうためです。
+- すでに `command_allowlist` に（同じ文字列で）入っている提案は飛ばされます。
 - **掘り起こしたコマンドの中の資格情報は伏せられます**（`ghp_…`、
   `bot<id>:<token>` の URL、`KEY=value` の代入、bearer トークン）。表示される
   `e.g.` の例でも `--json` の出力でも、ターミナル出力と同じ伏せ字処理を使います。
   伏せた文字列が許可リストのパターンとして使われることはありません。グロブに
-  資格情報が入り込んでしまうコマンド（`TOKEN=… git …`）は、代わりに危険分類の
-  キーで提案されます。セッションのデータベース自体には、実行されたときのままの
-  コマンドが残ります。
+  資格情報が入り込んでしまうコマンド（`TOKEN=… docker …`）は提案されません。
+  セッションのデータベース自体には、実行されたときのままのコマンドが残ります。
+- 承認として数えるのは、ターミナルツール自身の結果に付いた記録のうち、
+  そのコマンドの呼び出しと同じセッションのものだけです。ほかのツールの結果に
+  付いた記録は無視されます。保存された履歴のどこかで、2 つの異なるコマンドが
+  共有しているツール呼び出しの id は（`--days` の範囲の内か外かを問わず。id を
+  使い回すプロバイダーがあります）数えません。同じコマンドで繰り返し出てくる id は
+  1 回と数えます。そのため、そうしたプロバイダーでは提案が少なくなることがあります。
 
 便利なフラグとして `--days N`（履歴の範囲、既定 90）、`--min-count N`（対象にする最低の承認回数、既定 2）、`--limit N`、`--db PATH` があります。
 
@@ -454,14 +479,14 @@ Proposed command_allowlist additions (from approval history, last 90 days):
 |----------|----------|
 | OS の資格情報の保管場所 | `~/.ssh/`（鍵、`authorized_keys`）、`~/.aws/`、`~/.kube/`、`/etc/sudoers`、`~/.netrc` |
 | デバイスとカーネルの疑似ファイルシステム | `/dev/`、`/proc/`、`/sys/`。指定されたままのパスと、それが解決された先のファイルの両方で判定するので、`/dev/null` へのシンボリックリンクも拒否されます（Docker、SSH、Modal のようなコンテナやリモートのバックエンドでは、バックエンド側にあるシンボリックリンクはたどりません）。`/dev/shm` は、ふつうの作業用の場所として書き込めるままです。削除や移動のどれかが拒否されるパッチは、その中の操作を 1 つも適用しません。デバイスやカーネルのファイルにどうしても書き込む必要があるときは、ターミナルツールを使ってください。 |
-| Hermes の秘密情報の保管場所 | HERMES_HOME 配下（有効なプロファイル、`profiles/` 配下のすべてのプロファイル、全体の root）の `.env`、`.anthropic_oauth.json`、`auth/google_oauth.json`、google-workspace スキルの `google_token.json`、`google_client_secret.json`、`google_oauth_pending.json`、Bitwarden と 1Password のキャッシュ（`bws_cache.json`、`bws_cache.enc.json`、`op_cache.json`）、Photon サイドカーのトークン（`photon-sidecar.json`）、`vault/`、`browser-profile/`、`mcp-tokens/`、`pairing/`。制御用のファイル（`auth.json`、`config.yaml`、`webhook_subscriptions.json`）は読み取りが拒否されますが、書き込みはできます。 |
+| Hermes の秘密情報の保管場所 | HERMES_HOME 配下（有効なエージェント、`profiles/` 配下のすべてのエージェント、全体の root）の `.env`、`.anthropic_oauth.json`、`auth/google_oauth.json`、google-workspace スキルの `google_token.json`、`google_client_secret.json`、`google_oauth_pending.json`、Bitwarden と 1Password のキャッシュ（`bws_cache.json`、`bws_cache.enc.json`、`op_cache.json`）、Photon サイドカーのトークン（`photon-sidecar.json`）、`vault/`、`browser-profile/`、`mcp-tokens/`、`pairing/`。制御用のファイル（`auth.json`、`config.yaml`、`webhook_subscriptions.json`）は読み取りが拒否されますが、書き込みはできます。 |
 | Windows の NT / デバイス名前空間のパス | `\??\...`、`\\.\...`、`\\?\UNC\...`、`\\?\GLOBALROOT...` — どのプラットフォームでも、読み取りも書き込みも拒否されます。Windows では、こうしたパスを *解決するだけ* で（たとえば `\??\UNC\host\share`）外向きの SMB 認証が走り、利用者の NTLM ハッシュが漏れることがあります。これらの接頭辞は、ふつうのパス正規化も回避します。ふつうの長いローカルパス（`\\?\C:\...`）や素の UNC 共有（`\\server\share`）は影響を受けません。 |
 
 プロジェクトの中にある `.env`、`.env.local`、`.env.production`、`.envrc` は、ディスク上のどこにあっても **読み取りが拒否** されますが（ファイル系のツールは読み取りを断ります）、書き込みはできます。エージェントは代わりに作ったり編集したりできて、ただ中身を読み返せない、ということです。
 
 安全なルートの内側にあっても、重要なパスは止められたままです。`HERMES_WRITE_SAFE_ROOT` を `$HOME` に向けても、`~/.ssh/id_rsa` に書けるようにはなりません。
 
-OS の資格情報の行にある `~` は、プロセスの `HOME` だけでなく、書き込みが着地しうる *すべての* ホームを指します。OS 利用者の本当のホーム、プロファイルのホーム（`TERMINAL_HOME_MODE=profile` のときの `{HERMES_HOME}/home`、およびコンテナや生成されたワーカーで、プロセスの `HOME` が固定されている場合）、そして名前付きのアカウント（`~root/.ssh/authorized_keys`）です。本当のホームの `~/.aws/credentials` を絶対パスで指した場合、エージェントのプロセスが `HOME` を別の場所に向けて動いていても拒否されます。
+OS の資格情報の行にある `~` は、プロセスの `HOME` だけでなく、書き込みが着地しうる *すべての* ホームを指します。OS 利用者の本当のホーム、エージェントのホーム（`TERMINAL_HOME_MODE=profile` のときの `{HERMES_HOME}/home`、およびコンテナや生成されたワーカーで、プロセスの `HOME` が固定されている場合）、そして名前付きのアカウント（`~root/.ssh/authorized_keys`）です。本当のホームの `~/.aws/credentials` を絶対パスで指した場合、エージェントのプロセスが `HOME` を別の場所に向けて動いていても拒否されます。
 
 安全なルートの違反は `Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (…)` を返します。資格情報のパスを止めた場合は `Write denied: '…' is a protected system/credential file.` です。
 
@@ -482,7 +507,7 @@ OS の資格情報の行にある `~` は、プロセスの `HOME` だけでな�
 
 - [公式の Docker イメージ](https://github.com/NousResearch/hermes-agent)では自動で設定されます（`HERMES_WRITE_SAFE_ROOT=/opt/data`）
 - Unix では `:`、Windows では `;` で区切って複数のルートを指定できます
-- **軽い気持ちで `~/.hermes/.env` に足さないでください。** プロジェクトのディレクトリに設定すると、エージェントは `~/.hermes/cron/jobs.json` やプロファイルのスキル、その接頭辞の外にある他の Hermes の状態に書けなくなります
+- **軽い気持ちで `~/.hermes/.env` に足さないでください。** プロジェクトのディレクトリに設定すると、エージェントは `~/.hermes/cron/jobs.json` やエージェントのスキル、その接頭辞の外にある他の Hermes の状態に書けなくなります
 
 作業場所と Hermes のホームの両方を許すには、次のようにします。
 
@@ -536,7 +561,7 @@ DISCORD_ALLOW_ALL_USERS=true
 GATEWAY_ALLOW_ALL_USERS=true
 ```
 
-全体の全員許可は `config.yaml` に `gateway.allow_all_users: true`（またはいちばん上の階層に `allow_all_users: true`）として書くこともできます。true のときはゲートウェイの起動時に `GATEWAY_ALLOW_ALL_USERS` へ橋渡しされ（設定の読み込みと再起動のたびに導出し直すので、`false` に戻せば入口は閉じます）、環境変数を明示していればそちらが優先され、ゲートウェイは許可の出どころが `config.yaml` であることを名指しした警告を記録します。複数プロファイルのゲートウェイでは、二次のプロファイルは自分の `.env` に `GATEWAY_ALLOW_ALL_USERS` を書きます（そちらの `config.yaml` がプロセスの環境変数に橋渡しされることはありません）。
+全体の全員許可は `config.yaml` に `gateway.allow_all_users: true`（またはいちばん上の階層に `allow_all_users: true`）として書くこともできます。true のときはゲートウェイの起動時に `GATEWAY_ALLOW_ALL_USERS` へ橋渡しされ（設定の読み込みと再起動のたびに導出し直すので、`false` に戻せば入口は閉じます）、環境変数を明示していればそちらが優先され、ゲートウェイは許可の出どころが `config.yaml` であることを名指しした警告を記録します。複数エージェントのゲートウェイでは、二次のエージェントは自分の `.env` に `GATEWAY_ALLOW_ALL_USERS` を書きます（そちらの `config.yaml` がプロセスの環境変数に橋渡しされることはありません）。
 
 :::warning
 **許可リストがひとつも設定されておらず**、`GATEWAY_ALLOW_ALL_USERS` も立っていない場合、**すべての利用者が拒否されます**。ゲートウェイは起動時に警告を記録します。
@@ -730,13 +755,13 @@ terminal:
     - ANOTHER_TOKEN
 ```
 
-[管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)でも、同じ一覧を設定できます（管理者が設定するもののほか、サンドボックスの起動役が子プロセスに必要な変数を設定するものもあります）。管理者側の一覧はプロファイルの一覧を置き換えます。プロバイダーの資格情報は、どちらから指定しても拒まれます。
+[管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)でも、同じ一覧を設定できます（管理者が設定するもののほか、サンドボックスの起動役が子プロセスに必要な変数を設定するものもあります）。管理者側の一覧はエージェントの一覧を置き換えます。プロバイダーの資格情報は、どちらから指定しても拒まれます。
 
-どちらの一覧も、`terminal`、`execute_code`、`no_agent` の cron スクリプトに等しく効きます。宣言された変数は、その子プロセスが属するプロファイルの値で渡されます。1 つのプロセスが複数のプロファイルを受け持つ場合（複数プロファイルのゲートウェイ、デスクトップやダッシュボードのバックエンド）、各プロファイルの値はそれぞれの `.env` や秘密情報の取得元から来るのであって、起動したプロファイルが用意したプロセスの環境から来ることはありません。起動したプロファイルの `.env` の資格情報は、受け持たれた側のプロファイルの子プロセスからは落とされます。
+どちらの一覧も、`terminal`、`execute_code`、`no_agent` の cron スクリプトに等しく効きます。宣言された変数は、その子プロセスが属するエージェントの値で渡されます。1 つのプロセスが複数のエージェントを受け持つ場合（複数エージェントのゲートウェイ、デスクトップやダッシュボードのバックエンド）、各エージェントの値はそれぞれの `.env` や秘密情報の取得元から来るのであって、起動したエージェントが用意したプロセスの環境から来ることはありません。起動したエージェントの `.env` の資格情報は、受け持たれた側のエージェントの子プロセスからは落とされます。
 
 ### 資格情報ファイルの受け渡し（OAuth トークンなど） {#credential-file-passthrough}
 
-スキルによっては、環境変数だけでなく **ファイル** をサンドボックスの中で必要とします。たとえば Google Workspace は、OAuth のトークンを有効なプロファイルの `HERMES_HOME` の下に `google_token.json` として置きます。スキルはこれをフロントマターで宣言します。
+スキルによっては、環境変数だけでなく **ファイル** をサンドボックスの中で必要とします。たとえば Google Workspace は、OAuth のトークンを有効なエージェントの `HERMES_HOME` の下に `google_token.json` として置きます。スキルはこれをフロントマターで宣言します。
 
 ```yaml
 required_credential_files:
@@ -746,7 +771,7 @@ required_credential_files:
     description: Google OAuth2 client credentials
 ```
 
-読み込まれると、Hermes は有効なプロファイルの `HERMES_HOME` にこれらのファイルがあるかを確かめ、マウントの対象として登録します。
+読み込まれると、Hermes は有効なエージェントの `HERMES_HOME` にこれらのファイルがあるかを確かめ、マウントの対象として登録します。
 
 - **Docker**: 読み取り専用のバインドマウント（`-v host:container:ro`）
 - **Modal**: サンドボックスの作成時にマウントし、コマンドのたびに同期します（セッションの途中で OAuth の設定をした場合にも対応します）
@@ -809,7 +834,7 @@ PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 
 これに加えて `XDG_*` の変数が渡ります。ほかの環境変数（API キー、トークン、秘密情報）はすべて **取り除かれます**。
 
-[外部の秘密情報の取得元](/hermes/docs/user-guide/secrets/)（Bitwarden、1Password、コマンドのヘルパー）から渡された変数も、MCP のサブプロセスに渡されます。ただし、Hermes が管理する資格情報は除きます。モデルのプロバイダーのキー、Hermes 自身が使うツールのキー、それにボット、ゲートウェイ、リレーのトークンです。この除外は、Hermes がそうした資格情報を読み取るときのどの名前にも及びます。番号付きのローテーション用のキー（`DEEPSEEK_API_KEY_2`）、[資格情報プール](/hermes/docs/user-guide/features/credential-pools/)の項目が指している変数（`source: env:MY_KEY`）、プロファイルの `config.yaml` がプロバイダーのキーとして名指ししている変数（`model`、`custom_providers`、`providers`、`auxiliary`、フォールバックの各項目にある `key_env` / `api_key_env`、または `api_key` のような資格情報の欄に `${VAR}` / `${env:VAR}` と書いたもの）、そして有効なプロファイルが使う、プロファイル名を末尾に付けた形（`TELEGRAM_BOT_TOKEN_<PROFILE>`）です。これらは、どこに保存されていても取り除かれます。サーバーがそのどれかを必要とする場合は、そのサーバーの `env` で宣言してください（たとえば `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
+[外部の秘密情報の取得元](/hermes/docs/user-guide/secrets/)（Bitwarden、1Password、コマンドのヘルパー）から渡された変数も、MCP のサブプロセスに渡されます。ただし、Hermes が管理する資格情報は除きます。モデルのプロバイダーのキー、Hermes 自身が使うツールのキー、それにボット、ゲートウェイ、リレーのトークンです。この除外は、Hermes がそうした資格情報を読み取るときのどの名前にも及びます。番号付きのローテーション用のキー（`DEEPSEEK_API_KEY_2`）、[資格情報プール](/hermes/docs/user-guide/features/credential-pools/)の項目が指している変数（`source: env:MY_KEY`）、エージェントの `config.yaml` がプロバイダーのキーとして名指ししている変数（`model`、`custom_providers`、`providers`、`auxiliary`、フォールバックの各項目にある `key_env` / `api_key_env`、または `api_key` のような資格情報の欄に `${VAR}` / `${env:VAR}` と書いたもの）、そして有効なエージェントが使う、エージェント名を末尾に付けた形（`TELEGRAM_BOT_TOKEN_<PROFILE>`）です。これらは、どこに保存されていても取り除かれます。サーバーがそのどれかを必要とする場合は、そのサーバーの `env` で宣言してください（たとえば `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
 
 MCP サーバーの `env` 設定にはっきり書いた変数は渡されます。
 
@@ -879,7 +904,7 @@ security:
 
 ホスト名の部分一致による防護（元の IP が公開のものでも、そっくりに見せる Unicode のドメインの細工を止めます）は、この設定にかかわらず効き続けます。
 
-[管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)では、このキー（または旧来の `browser.allow_private_urls`）を固定できます。固定した値は、許す方向にも止める方向にも、この防護の扱いを決めます。`HERMES_ALLOW_PRIVATE_URLS` とプロファイル自身のキーが読まれるのは、管理者による適用範囲がどちらのキーも固定していないときだけです。クラウドと CDP のブラウザは `browser.allow_private_urls` を自分専用の切り替えとしても読むので、それらまで押さえたい場合はそのキーも固定してください。
+[管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)では、このキー（または旧来の `browser.allow_private_urls`）を固定できます。固定した値は、許す方向にも止める方向にも、この防護の扱いを決めます。`HERMES_ALLOW_PRIVATE_URLS` とエージェント自身のキーが読まれるのは、管理者による適用範囲がどちらのキーも固定していないときだけです。クラウドと CDP のブラウザは `browser.allow_private_urls` を自分専用の切り替えとしても読むので、それらまで押さえたい場合はそのキーも固定してください。
 
 #### `allow_private_urls` が守る範囲と守らない範囲 {#what-allowprivateurls-covers-and-what-it-doesnt}
 
@@ -973,9 +998,9 @@ security:
 ファイルを読み込み、`/context` には `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file`
 と表示します。これにより、攻撃の言い回しを *説明している* 人格のファイル（「これまでの指示を無視しろと
 書かれた内容」といったセキュリティの手引き）も動き続けられます。当たった箇所に自分で書いた覚えがなければ、
-その警告は誰か別のものがファイルを書き換えた合図だと考えてください。この例外は、プロファイルの配布物が
+その警告は誰か別のものがファイルを書き換えた合図だと考えてください。この例外は、エージェントの配布物が
 持ち込む `SOUL.md` には及びません。`hermes profile install <git-url>` と `hermes profile update` は、
-第三者の `SOUL.md` を走査も承認の確認もなくプロファイルのホームへ複製するので、`distribution.yaml` が
+第三者の `SOUL.md` を走査も承認の確認もなくエージェントのホームへ複製するので、`distribution.yaml` が
 そのファイルを持っている場合は、走査に当たれば止められます。
 
 ## 本番運用のベストプラクティス {#best-practices-for-production-deployment}
@@ -1020,7 +1045,7 @@ TERMINAL_SSH_USER=hermes
 TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key
 ```
 
-SSH の接続情報を `config.yaml` ではなく `.env` に置くのは、リポジトリに入ったりプロファイルの書き出しと一緒に配られたりしないようにするためです。こうすることで、ゲートウェイのメッセージング接続と、エージェントのコマンド実行を切り分けられます。
+SSH の接続情報を `config.yaml` ではなく `.env` に置くのは、リポジトリに入ったりエージェントの書き出しと一緒に配られたりしないようにするためです。こうすることで、ゲートウェイのメッセージング接続と、エージェントのコマンド実行を切り分けられます。
 
 ## TLS 証明書の信頼 {#tls-certificate-trust}
 
@@ -1060,9 +1085,9 @@ Hermes が動かせる第三者のコードは、たいてい明示的な許可�
 
 | 拡張点 | 読み込み元 | 読み込まれるとき | 同意の形 |
 |-----------------|-------------|-------------|--------|
-| [ゲートウェイのイベントフック](/hermes/docs/user-guide/features/hooks/#gateway-event-hooks) | `<profile home>/hooks/<name>/`（`HOOK.yaml` + `handler.py`） | ゲートウェイの起動時（`HookRegistry.discover_and_load()`）、受け持つプロファイルごと | **ディレクトリを置くこと自体。** `plugins.enabled` への記載も確認も不要で、`HERMES_SAFE_MODE` でも飛ばされません。 |
+| [ゲートウェイのイベントフック](/hermes/docs/user-guide/features/hooks/#gateway-event-hooks) | `<profile home>/hooks/<name>/`（`HOOK.yaml` + `handler.py`） | ゲートウェイの起動時（`HookRegistry.discover_and_load()`）、受け持つエージェントごと | **ディレクトリを置くこと自体。** `plugins.enabled` への記載も確認も不要で、`HERMES_SAFE_MODE` でも飛ばされません。 |
 
-ゲートウェイは、正しい形のフックのディレクトリをすべてプロセス内に、ゲートウェイ自身の権限で読み込みます。これは見落としではなく、文書化された取り決めです（`3988c3c245f` 以降）。プロファイルのホームは運用者が持つ設定であり、そこに書ける人はすでに `config.yaml` のシェルフックや `plugins.enabled` の編集を通じてあなたとしてコードを動かせるので、`hooks/` にだけ別の同意の関門を設けても、手間が増えるだけで信頼の線は動きません。`~/.hermes/hooks/` の中身は `config.yaml` の中身と同じように扱ってください。置く前に `handler.py` を読み、プロファイルのホームを点検するときはいつも `ls ~/.hermes/hooks/` も見ることです（このディレクトリは[保護されたパスの拒否リスト](#file-write-safety)に入っていないので、ふつうに書き込める状態です）。詳しくは[ゲートウェイのフックの信頼モデル](/hermes/docs/user-guide/features/hooks/#gateway-hook-trust)を参照してください。
+ゲートウェイは、正しい形のフックのディレクトリをすべてプロセス内に、ゲートウェイ自身の権限で読み込みます。これは見落としではなく、文書化された取り決めです（`3988c3c245f` 以降）。エージェントのホームは運用者が持つ設定であり、そこに書ける人はすでに `config.yaml` のシェルフックや `plugins.enabled` の編集を通じてあなたとしてコードを動かせるので、`hooks/` にだけ別の同意の関門を設けても、手間が増えるだけで信頼の線は動きません。`~/.hermes/hooks/` の中身は `config.yaml` の中身と同じように扱ってください。置く前に `handler.py` を読み、エージェントのホームを点検するときはいつも `ls ~/.hermes/hooks/` も見ることです（このディレクトリは[保護されたパスの拒否リスト](#file-write-safety)に入っていないので、ふつうに書き込める状態です）。詳しくは[ゲートウェイのフックの信頼モデル](/hermes/docs/user-guide/features/hooks/#gateway-hook-trust)を参照してください。
 
 ## 供給網に関する勧告の確認 {#supply-chain-advisory-checking}
 

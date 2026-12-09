@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Open WebUI"
 description: "OpenAI 互換の API サーバー経由で Open WebUI を Hermes Agent につなぐ"
 upstream_path: user-guide/messaging/open-webui.md
-upstream_blob: d000f936b22de2ac819a61fd0595ce8dcef3f11b
+upstream_blob: 9eea07616fd7648bb8859905f757d238ae5fdada
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
 ---
@@ -91,7 +91,7 @@ docker run -d -p 3000:8080 \
 
 ### 5. 画面を開く {#5-open-the-ui}
 
-**http://localhost:3000** にアクセスします。管理者アカウントを作成してください（最初のユーザーが管理者になります）。モデルの選択欄にエージェントが表示されているはずです（名前はプロファイル名、既定のプロファイルなら **hermes-agent** になります）。あとは話しかけるだけです。
+**http://localhost:3000** にアクセスします。管理者アカウントを作成してください（最初のユーザーが管理者になります）。モデルの選択欄にエージェントが表示されているはずです（エージェント名で表示され、既定のエージェントなら **hermes-agent** になります）。あとは話しかけるだけです。
 
 ## Docker Compose での構成 {#docker-compose-setup}
 
@@ -138,7 +138,7 @@ docker compose up -d
 7. **チェックマーク**をクリックして接続を確認します
 8. **Save** します
 
-これでモデルの選択欄にエージェントが表示されます（名前はプロファイル名、既定のプロファイルなら **hermes-agent** になります）。
+これでモデルの選択欄にエージェントが表示されます（エージェント名で表示され、既定のエージェントなら **hermes-agent** になります）。
 
 :::warning
 環境変数が効くのは Open WebUI の**初回起動時だけ**です。それ以降、接続設定は内部のデータベースに保存されます。あとから変更するときは、管理画面を使うか、Docker のボリュームを削除して作り直してください。
@@ -177,7 +177,7 @@ Responses API では、Open WebUI が Responses 形式（`input` の配列と `i
 Open WebUI でメッセージを送ると、次のことが起こります。
 
 1. Open WebUI が、入力したメッセージと会話の履歴を載せて `POST /v1/chat/completions` を送ります
-2. Hermes Agent が、API サーバーのプロファイル、モデルやプロバイダーの設定、記憶、スキル、API サーバー用に設定されたツール群を使って、サーバー側に `AIAgent` のインスタンスを作ります
+2. Hermes Agent が、API サーバーのエージェント、モデルやプロバイダーの設定、記憶、スキル、API サーバー用に設定されたツール群を使って、サーバー側に `AIAgent` のインスタンスを作ります
 3. エージェントがリクエストを処理します。その過程で API サーバーのホスト上のツール（ターミナル、ファイル操作、Web 検索など）を呼ぶことがあります
 4. ツールが動いている間、**進行状況が画面に随時流れる**ので、エージェントが何をしているかが分かります（例: `` `💻 ls -la` ``, `` `🔍 Python 3.12 release` ``）
 5. エージェントの最終的なテキスト応答が Open WebUI に流れてきます
@@ -235,13 +235,13 @@ Open WebUI 側の `OPENAI_API_KEY` が、Hermes Agent の `API_SERVER_KEY` と�
 Open WebUI は、初回起動後は OpenAI 互換の接続設定を自分のデータベースに保存します。管理画面で誤った鍵を保存してしまった場合、環境変数を直すだけでは足りません。**Admin Settings → Connections** で保存済みの接続を更新するか削除するか、Open WebUI のデータのディレクトリーやデータベースを初期化してください。
 :::
 
-## プロファイルを使った複数人での利用 {#multi-user-setup-with-profiles}
+## エージェントを使った複数人での利用 {#multi-user-setup-with-profiles}
 
-利用者ごとに設定・記憶・スキルを分けた Hermes を動かすには、[プロファイル](/hermes/docs/user-guide/profiles/)を使います。プロファイルごとに別のポートで API サーバーが動き、Open WebUI にはプロファイル名がモデル名として自動で表示されます。
+利用者ごとに設定・記憶・スキルを分けた Hermes を動かすには、[エージェント](/hermes/docs/user-guide/profiles/)を使います。エージェントごとに別のポートで API サーバーが動き、Open WebUI にはエージェント名がモデル名として自動で表示されます。
 
-### 1. プロファイルを作って API サーバーを設定する {#1-create-profiles-and-configure-api-servers}
+### 1. エージェントを作って API サーバーを設定する {#1-create-profiles-and-configure-api-servers}
 
-`API_SERVER_*` は YAML の設定キーではなく環境変数なので、それぞれのプロファイルの `.env` に書きます。ポートは、既定のプラットフォームが使う範囲（`8644` は webhook アダプター、`8645` は wecom-callback、`8646` は msgraph-webhook）を避けて、`8650+` のあたりを選んでください。
+`API_SERVER_*` は YAML の設定キーではなく環境変数なので、それぞれのエージェントの `.env` に書きます。ポートは、既定のプラットフォームが使う範囲（`8644` は webhook アダプター、`8645` は wecom-callback、`8646` は msgraph-webhook）を避けて、`8650+` のあたりを選んでください。
 
 ```bash
 hermes profile create alice
@@ -268,7 +268,7 @@ hermes -p bob gateway &
 
 ### 3. Open WebUI に接続を追加する {#3-add-connections-in-open-webui}
 
-**Admin Settings** → **Connections** → **OpenAI API** → **Manage** で、プロファイルごとに接続をひとつずつ追加します。
+**Admin Settings** → **Connections** → **OpenAI API** → **Manage** で、エージェントごとに接続をひとつずつ追加します。
 
 | 接続 | URL | API キー |
 |-----------|-----|---------|
@@ -278,7 +278,7 @@ hermes -p bob gateway &
 モデルの選択欄には `alice` と `bob` が別々のモデルとして並びます。管理画面から Open WebUI の利用者にモデルを割り当てれば、それぞれに独立した Hermes のエージェントを持たせられます。
 
 :::tip モデル名を自分で決める
-モデル名は既定でプロファイル名になります。別の名前にしたい場合は、そのプロファイルの `.env` に `API_SERVER_MODEL_NAME` を設定します。
+モデル名は既定でエージェント名になります。別の名前にしたい場合は、そのエージェントの `.env` に `API_SERVER_MODEL_NAME` を設定します。
 ```bash
 hermes -p alice config set API_SERVER_MODEL_NAME "Alice's Agent"
 ```

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LINE"
 description: "Hermes Agent を LINE Messaging API のボットとして設定する"
 upstream_path: user-guide/messaging/line.md
-upstream_blob: a5ad8e146bd5d534aa6d2136e52ca5d1b29310b2
+upstream_blob: 0ca4dc68377772fd028cc4cf0d23e3681961f28b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/line
 ---
@@ -193,7 +193,7 @@ LINE_HOME_CHANNEL=Uxxxxxxxxxxxxxxxxxxxx     # default delivery target
 
 **postback のボタンがいつまでも出ない。** LLM が `LINE_SLOW_RESPONSE_THRESHOLD` より速く返したか、別の吹き出し（ツールの進捗表示やストリーミング）が先に応答トークンを使ってしまっています。「LLM の応答が遅いとき」の抑制設定を見てください。
 
-**"already in use by another profile" が出る。** 同じチャネルアクセストークンが、別に動いている Hermes のプロファイルに結び付いています。もう一方のゲートウェイを止めるか、別のチャネルを使ってください。
+**"already in use by another profile" が出る。** 同じチャネルアクセストークンが、別に動いている Hermes のエージェントに結び付いています。もう一方のゲートウェイを止めるか、別のチャネルを使ってください。
 
 ---
 

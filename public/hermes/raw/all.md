@@ -4,14 +4,14 @@ description: 公式 docs の全 URL の索引。正本は公式。
 sources:
   - https://hermes-agent.nousresearch.com/docs/
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "0.23.6"
+hermes_version: "1.0.0"
 confidence: high
 raw: /hermes/raw/all.md
 ---
 
 # すべて
 
-公式 docs の全ページ（252 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
+公式 docs の全ページ（254 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
 
 日本語の導線は [Hermes Agentをインストールする](/hermes/docs/getting-started/quickstart/)、よく使うページは [よく使う](/hermes/guide/) にあります。
 
@@ -39,7 +39,7 @@ raw: /hermes/raw/all.md
 - [Security](/hermes/docs/user-guide/security/)
 - [Checkpoints & Rollback](/hermes/docs/user-guide/checkpoints-and-rollback/)
 - [Backup & Transfer](/hermes/docs/user-guide/backup-and-transfer/)
-- [Bot Mode](/hermes/docs/user-guide/bot-mode/)
+- [Agents](/hermes/docs/user-guide/bot-mode/)
 - [Hermes Desktop](/hermes/docs/user-guide/desktop/)
 - [Egress proxy](/hermes/docs/user-guide/egress/)
 - [Egress credential-injection proxy (iron-proxy)](/hermes/docs/user-guide/egress/iron-proxy/)
@@ -49,7 +49,7 @@ raw: /hermes/raw/all.md
 - [Managed Scope](/hermes/docs/user-guide/managed-scope/)
 - [Connecting Desktop to Many Hermes Instances](/hermes/docs/user-guide/multi-connection-desktop/)
 - [Running Many Gateways at Once](/hermes/docs/user-guide/multi-profile-gateways/)
-- [Profile Distributions: Share a Whole Agent](/hermes/docs/user-guide/profile-distributions/)
+- [Agent Distributions: Share a Whole Agent](/hermes/docs/user-guide/profile-distributions/)
 - [Remote Config](/hermes/docs/user-guide/remote-config/)
 - [Secrets](/hermes/docs/user-guide/secrets/)
 - [Bitwarden Secrets Manager](/hermes/docs/user-guide/secrets/bitwarden/)
@@ -62,7 +62,7 @@ raw: /hermes/raw/all.md
 - [Windows (Native) Guide](/hermes/docs/user-guide/windows-native/)
 - [Windows (WSL2) Guide](/hermes/docs/user-guide/windows-wsl-quickstart/)
 
-## Core Features（36）
+## Core Features（38）
 
 - [Features Overview](/hermes/docs/user-guide/features/overview/)
 - [Tools](/hermes/docs/user-guide/features/tools/)
@@ -75,12 +75,13 @@ raw: /hermes/raw/all.md
 - [Personality & SOUL.md](/hermes/docs/user-guide/features/personality/)
 - [Plugins](/hermes/docs/user-guide/features/plugins/)
 - [Built-in Plugins](/hermes/docs/user-guide/features/built-in-plugins/)
-- [Bot Screen](/hermes/docs/user-guide/features/bot-screen/)
+- [Agent Screen](/hermes/docs/user-guide/features/bot-screen/)
 - [Codex App-Server Runtime (optional)](/hermes/docs/user-guide/features/codex-app-server-runtime/)
 - [Computer Use](/hermes/docs/user-guide/features/computer-use/)
 - [Passwords & Logins](/hermes/docs/user-guide/features/credential-vault/)
 - [Deliverable Mode (Artifacts in Chat)](/hermes/docs/user-guide/features/deliverable-mode/)
 - [Document Extraction](/hermes/docs/user-guide/features/document-extraction/)
+- [Execution on This Computer](/hermes/docs/user-guide/features/execution-on-this-computer/)
 - [Extending the Dashboard](/hermes/docs/user-guide/features/extending-the-dashboard/)
 - [Session Heartbeats](/hermes/docs/user-guide/features/heartbeat/)
 - [Kanban Multi-Gateway Deployment](/hermes/docs/user-guide/features/kanban-multi-gateway/)
@@ -99,6 +100,7 @@ raw: /hermes/raw/all.md
 - [Wake Word](/hermes/docs/user-guide/features/wake-word/)
 - [Hermes Web Dashboard](/hermes/docs/user-guide/features/web-dashboard/)
 - [Web Search & Extract](/hermes/docs/user-guide/features/web-search/)
+- [Webapp Authentication](/hermes/docs/user-guide/features/webapp-auth/)
 - [X (Twitter) Search](/hermes/docs/user-guide/features/x-search/)
 
 ## Automation（8）
@@ -194,7 +196,7 @@ raw: /hermes/raw/all.md
 - [Script-Only Cron Jobs (No LLM)](/hermes/docs/guides/cron-script-only/)
 - [Cron Troubleshooting](/hermes/docs/guides/cron-troubleshooting/)
 - [Desktop Native Sign-In (RFC 8252)](/hermes/docs/guides/desktop-native-signin/)
-- [Google Gemini](/hermes/docs/guides/google-gemini/)
+- [Hermes Agent with Gemini](/hermes/docs/guides/google-gemini/)
 - [Google Vertex AI](/hermes/docs/guides/google-vertex/)
 - [Run Hermes Locally with Ollama — Zero API Cost](/hermes/docs/guides/local-ollama-setup/)
 - [Manage Hermes Cloud with MCP](/hermes/docs/guides/manage-hermes-cloud-with-mcp/)
@@ -247,7 +249,7 @@ raw: /hermes/raw/all.md
 - [Gateway Monitoring](/hermes/docs/developer-guide/gateway-monitoring/)
 - [Gateway Session Lifecycle](/hermes/docs/developer-guide/gateway-session-lifecycle/)
 - [Gateway over SSH: client contract](/hermes/docs/developer-guide/gateway-ssh-clients/)
-- [Hosted rooms across local profile owners](/hermes/docs/developer-guide/hosted-profile-owners/)
+- [Hosted rooms across local agent owners](/hermes/docs/developer-guide/hosted-profile-owners/)
 - [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/)
 - [macOS bundle updates](/hermes/docs/developer-guide/macos-bundle-updates/)
 - [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/)

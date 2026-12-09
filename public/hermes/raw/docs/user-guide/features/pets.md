@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ペット（Petdex のマスコット）"
 description: "CLI・TUI・デスクトップアプリを通じて、エージェントの動きに反応する動くマスコットを迎え入れる"
 upstream_path: user-guide/features/pets.md
-upstream_blob: aaf84232c0a82265175f50487cee01fde1c40d68
+upstream_blob: 18fe3131b53be94b5fc17ab965b84c05a04b9c25
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/pets
 ---
@@ -21,8 +21,8 @@ Hermes は動く **ペット** を表示できます。エージェントが何�
 
 ## 仕組み {#how-it-works}
 
-- ペットはプロファイルの `pets/` ディレクトリ
-  （`<HERMES_HOME>/pets/<slug>/`）に導入されるので、[プロファイル](/hermes/docs/user-guide/profiles/)ごとに
+- ペットはエージェントの `pets/` ディレクトリ
+  （`<HERMES_HOME>/pets/<slug>/`）に導入されるので、[エージェント](/hermes/docs/user-guide/profiles/)ごとに
   別々の顔ぶれを持てます。
 - ペットを選ぶと `display.pet.slug` と `display.pet.enabled` が
   `config.yaml` に書き込まれます。秘密情報や環境変数として保存されるものはありません。
@@ -230,7 +230,7 @@ display:
 - ペットが現れるのは、**導入して、さらに選んだ** ときだけです（`enabled: true`）。
 - パイプやリダイレクトの中（TTY がない状態）では、ターミナルへの描画は意図的に
   行いません。
-- petdex の npm 版 CLI は `~/.codex/pets` に導入しますが、Hermes はプロファイルごとの
+- petdex の npm 版 CLI は `~/.codex/pets` に導入しますが、Hermes はエージェントごとの
   `<HERMES_HOME>/pets/` を使います。導入は `hermes pets` から行ってください。
 
 ## 関連項目 {#see-also}

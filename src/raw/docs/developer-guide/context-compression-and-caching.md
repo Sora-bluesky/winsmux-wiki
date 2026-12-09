@@ -2,7 +2,7 @@
 title: "コンテキストの圧縮とキャッシュ"
 description: ""
 upstream_path: developer-guide/context-compression-and-caching.md
-upstream_blob: f53b2e62651ffc6b8730586cb6d89295f2244f06
+upstream_blob: 66cfe9e9b776f1440a1e40764dea8b613f0a21ab
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching
 ---
@@ -329,7 +329,7 @@ auxiliary:
 `min_tail_user_messages` の設定を使います。その場で圧縮するモードでは、いまの物理的なやり取りの記録を論理的に保管（ソフトアーカイブ）し、
 ローテーションするモードでは後継のセッションを公開します。どちらのモードでも、論理上の受け付けの持ち主と、
 これまでに発行した入力の ID は変わりません。やり取りの記録、世代、リビジョン、再試行の受領記録はまとめて確定します。
-セーフモードのセッションでは、プロファイルの圧縮設定ではなくコードの既定値を使います。
+セーフモードのセッションでは、エージェントの圧縮設定ではなくコードの既定値を使います。
 
 ### 補助モデルでの実現可能性と、末尾をどれだけ残すか {#auxiliary-feasibility-and-tail-retention}
 
@@ -386,7 +386,7 @@ ChatGPT Codex の OAuth バックエンドは、gpt-5.4 / 5.5 / 5.6 と gpt-6 As
 OAuth（`provider: openai-codex`）で、モデルがこれらの系統のとき（Astra は名前に `astra` を含むものが
 すべて当てはまります。任意で選ぶ `-900k` の選択肢は、すでに広いウィンドウが開いているので対象外です）、
 Hermes は発動点を **85%**（約 231K）へ引き上げ、無効化のコマンドを添えた案内を表示します。
-案内はプロファイルごとに 1 回だけ表示されます。`$HERMES_HOME` の下のマーカー
+案内はエージェントごとに 1 回だけ表示されます。`$HERMES_HOME` の下のマーカー
 （`.codex_gpt55_autoraise_notice`）に実行済みであることが記録されるため、エージェントやセッションの
 初期化が繰り返されても（たとえばゲートウェイへの受信メッセージごとに）再表示されません。引き上げ後の
 しきい値があとで変わった場合は、もう一度だけ通知します。影響を受けるのはこの経路だけで、

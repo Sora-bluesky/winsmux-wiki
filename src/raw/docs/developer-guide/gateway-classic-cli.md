@@ -2,7 +2,7 @@
 title: "従来型のゲートウェイクライアント"
 description: "hermes chat と --cli がゲートウェイの権限主体に接続するしくみ"
 upstream_path: developer-guide/gateway-classic-cli.md
-upstream_blob: 7b0e0e5d4be7502ba34f8fcdecda93ac13a5055c
+upstream_blob: 7ae063ec2031388911ed442e870dea747328b36a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-classic-cli
 ---
@@ -16,14 +16,14 @@ ensure ライフサイクルと使い捨ての非公開制御チケットを使�
 `HERMES_TUI_GATEWAY_URL` を明示した場合はリモート専用のままです。接続や
 認証に失敗しても、代わりにローカルのゲートウェイを起動することはありません。
 
-`hermes profile create` も同じ接続経路を使います（`hermes_cli/profile_provision_gateway.py`）。ターミナルのプロファイルに対応する準備済みの
+`hermes profile create` も同じ接続経路を使います（`hermes_cli/profile_provision_gateway.py`）。ターミナルのエージェントに対応する準備済みの
 オーナー（見つかれば使うだけで、このために起動することはありません）か、URL で指定したゲートウェイが、
-接続先のプロファイルで `profiles.create` を実行し、CLI が表示するレシートを返します
+接続先のエージェントで `profiles.create` を実行し、CLI が表示するレシートを返します
 （`report`）。オーナーがいない場合や、ローカルのオーナーがこれらの項目に対応する前のものである場合（`-32601` / `4000`）は、
 CLI が自分のプロセス内で作成します。URL で指定したゲートウェイが、ローカルでの作成に置き換えられることはありません。作成が拒否された場合は、
 その種別（`error.data.type`）をそのまま保ちます。リクエストを送ったあとにソケットが切れた場合や、レシートがそろっていない返答が届いた場合は、
 結果不明として報告し、再試行はしません。`~/.local/bin` のラッパーを書き込むのは CLI で、
-ゲートウェイが書き込むことはありません。それも、ゲートウェイが作ったプロファイルが、この端末で `-p <name>` が選ぶディレクトリと
+ゲートウェイが書き込むことはありません。それも、ゲートウェイが作ったエージェントが、この端末で `-p <name>` が選ぶディレクトリと
 一致する場合に限ります（ループバックの URL というだけでは足りません。トンネルやコンテナが別のホームを提供していることがあるためです）。
 
 クライアントは、保存された `Session:` の ID を stderr に出力します。再開するには
@@ -74,7 +74,7 @@ CLI が自分のプロセス内で作成します。URL で指定したゲート
 `--skills`（固定されるプロンプトに一度だけ展開されます）、`--checkpoints`、`--yolo`、
 `--accept-hooks`（`HERMES_ACCEPT_HOOKS=1` も可）、`--pass-session-id`、
 `--ignore-rules`、`--ignore-user-config` と `--safe-mode`（どちらも `--model` の明示が必要です。
-セーフモードでは、プロファイルを一切読まない隔離ワーカーでターンを実行します）。ほかに受け付けるもの: `--source <label>`、`--resume <id-or-title>`、`-c <title>`、
+セーフモードでは、エージェントを一切読まない隔離ワーカーでターンを実行します）。ほかに受け付けるもの: `--source <label>`、`--resume <id-or-title>`、`-c <title>`、
 `-c <title> --create-if-missing`、`--in <dir>`、`--query-file`、`--format
 stream-json`、`-z ... --usage-file`、値なしの `-c`（このターミナルが最後に使ったセッション、
 なければ最新の CLI セッション）、`--resume latest`（最新の CLI セッション。このワークスペースのものを優先。

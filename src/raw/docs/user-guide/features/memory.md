@@ -2,7 +2,7 @@
 title: "ずっと残る記憶"
 description: "Hermes Agent がセッションをまたいで覚えておく仕組み — MEMORY.md、USER.md、そしてセッションの検索"
 upstream_path: user-guide/features/memory.md
-upstream_blob: 1f46357a35a82af1fdf177c7e65dd7dccc26b940
+upstream_blob: 9b929680b6a41817c8a2ce6505d2b120da1a3efb
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/memory
 ---
@@ -23,7 +23,7 @@ Hermes Agent は、量に上限があり、手を入れて整えられた記憶�
 どちらも `~/.hermes/memories/` に保存され、セッションの開始時に凍らせた写しとしてシステムプロンプトへ差し込まれます。エージェントは `memory` ツールで自分の記憶を管理します — 項目の追加、部分の書き換え（patch）、削除ができます。
 
 :::caution Hermes ホーム1つにつきエージェントは1つ
-2つのエージェントのプロセスを同じ Hermes のホームディレクトリに向けないでください。記憶の書き込みは自動で行われ、セッションの開始時にシステムプロンプトへ読み戻されます。そのため1つのホームを共有する2人の書き手は、互いの項目を積み重ねて、どちらも（そしてこちらも）書いた覚えのない状態を作り上げてしまいます。記憶は設計として[プロファイル](/hermes/docs/user-guide/profiles/)ごとに区切られています — 2つ目のエージェントには自分のプロファイルを与えてください。記憶を共有させたいなら、代わりに[外部の記憶プロバイダ](/hermes/docs/user-guide/features/memory-providers/)を使います。
+2つのエージェントのプロセスを同じ Hermes のホームディレクトリに向けないでください。記憶の書き込みは自動で行われ、セッションの開始時にシステムプロンプトへ読み戻されます。そのため1つのホームを共有する2人の書き手は、互いの項目を積み重ねて、どちらも（そしてこちらも）書いた覚えのない状態を作り上げてしまいます。記憶は設計として[エージェント](/hermes/docs/user-guide/profiles/)ごとに区切られています — 2つ目のプロセスには専用のエージェントを与えてください。記憶を共有させたいなら、代わりに[外部の記憶プロバイダ](/hermes/docs/user-guide/features/memory-providers/)を使います。
 :::
 
 :::info
@@ -76,7 +76,7 @@ User prefers concise responses, dislikes verbose explanations
 
 2. **書き込みが保留になっていないかを確かめます。** `write_approval: true` にしていると、対話形式の CLI の外からの書き込みは確認待ちで止められ、承認するまでファイルには届きません。`/memory pending` と `/memory approve all` を実行してください。詳しくは [記憶への書き込みを制御する](#controlling-memory-writes-write_approval) をご覧ください。
 
-3. **書いたときと同じ記憶を読んでいるかを確かめます。** 記憶は [プロファイル](/hermes/docs/user-guide/profiles/) ごとに分かれています。`hermes -p work`（あるいは `work chat` / `work gateway start`）が読むのは `~/.hermes/profiles/work/memories/` で、`~/.hermes/memories/` ではありません。既定のプロファイルの CLI セッションと、別のプロファイルで動く Telegram のボットは、メモを共有しません。何があるかは `hermes profile list` で分かります。
+3. **書いたときと同じ記憶を読んでいるかを確かめます。** 記憶は [エージェント](/hermes/docs/user-guide/profiles/) ごとに分かれています。`hermes -p work`（あるいは `work chat` / `work gateway start`）が読むのは `~/.hermes/profiles/work/memories/` で、`~/.hermes/memories/` ではありません。既定のエージェントの CLI セッションと、別のエージェントで動く Telegram のボットは、メモを共有しません。何があるかは `hermes profile list` で分かります。
 
 4. **記憶が有効になっているかを確かめます。** `memory.memory_enabled: false`（または `agent.disabled_toolsets` の下の `memory`）を指定すると、道具そのものがなくなります。モデルが何と言おうと、保存はできません。詳しくは [設定](#configuration) をご覧ください。
 
@@ -265,7 +265,7 @@ hermes sessions list    # Browse past sessions
 - **TUI** — `/journey`（別名: `/learning`、`/memory-graph`）が、時間の流れを重ねて表示します。
 - **デスクトップアプリ** — `/journey` で Star Map（記憶のグラフ）のパネルが開きます。同じ節点を触って動かせる画面です。
 
-skill は、学びの手がかりができた時点で時間の流れに現れます。手がかりとは、この profile の中で作られたこと（`/learn` の結果や、前面での `skill_manage` による作成）、裏側の振り返りで作られたこと、または一度でも使われたことです。同梱の skill や、手で書いたまま一度も使われていない skill は、時間の流れには出てきません。
+skill は、学びの手がかりができた時点で時間の流れに現れます。手がかりとは、このエージェントの中で作られたこと（`/learn` の結果や、前面での `skill_manage` による作成）、裏側の振り返りで作られたこと、または一度でも使われたことです。同梱の skill や、手で書いたまま一度も使われていない skill は、時間の流れには出てきません。
 
 見るだけでなく、Hermes が学んだことを**間引いたり直したり**するのも、この道のりの画面です。
 
@@ -300,7 +300,7 @@ memory:
 上限は安全のための天井で、`hooks.output_spill.max_chars` の 10 倍（最低でも 100,000
 文字）です。それを超えた分は今もファイルへ逃がすので、暴走したプロバイダが
 コンテキストウィンドウをあふれさせることはありません。
-`memory.prefetch_spill_enabled: true` にすると、使用中のプロファイルでは、大きすぎる呼び戻しの結果を
+`memory.prefetch_spill_enabled: true` にすると、使用中のエージェントでは、大きすぎる呼び戻しの結果を
 先頭と末尾のプレビューとファイルのパスに置き換えるようになります。繰り返し読み込む文脈は減らせますが、
 関連度の順に並んだ中ほどの部分は、モデルからすぐには見えなくなります。プロバイダ自身に呼び戻す量の上限があるなら、そちらを使うほうがおすすめです。
 
@@ -407,7 +407,7 @@ auxiliary:
 
 ### 見直しに追加の道具を狭く許す（`extra_tools`） {#allowing-a-narrowly-scoped-extra-review-tool-extratools}
 
-裏側の見直しは、既定で記憶、skill の管理、読み取り専用のファイル操作の道具を使えます。人が見ていない見直しでも安全な道具をプロファイルが用意しているなら、名前を挙げて加えてください。
+裏側の見直しは、既定で記憶、skill の管理、読み取り専用のファイル操作の道具を使えます。人が見ていない見直しでも安全な道具をエージェントが用意しているなら、名前を挙げて加えてください。
 
 ```yaml
 auxiliary:

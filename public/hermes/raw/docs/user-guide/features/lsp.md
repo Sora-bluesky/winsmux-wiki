@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LSP — 意味を読み取る診断"
 description: "本物の言語サーバー（ty、tsrs、gopls、rust-analyzer など）を、write_file と patch の書き込み後チェックにつなぎます。"
 upstream_path: user-guide/features/lsp.md
-upstream_blob: f5a9a05575552db50baf67b916357a0473b8f51d
+upstream_blob: f693023cf8ee745da5d0db0a8f34cfaf43372eee
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/lsp
 ---
@@ -435,7 +435,7 @@ lsp:
 向けた `go install` で作られます。
 
 `/usr/local/` や `~/.local/` のような、みんなで共有する場所には何も
-入れません。置き場所は完全に Hermes のもので、プロファイルを初期化すると
+入れません。置き場所は完全に Hermes のもので、エージェントを初期化すると
 一緒に消えます。
 
 ## 速さのこと {#performance-characteristics}

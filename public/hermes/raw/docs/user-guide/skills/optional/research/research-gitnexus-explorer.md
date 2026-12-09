@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Gitnexus Explorer — コードベースの知識グラフを対話的な Web UI で見る"
 description: "コードベースの知識グラフを対話的な Web UI で見る"
 upstream_path: user-guide/skills/optional/research/research-gitnexus-explorer.md
-upstream_blob: 19adbafc1dcc4cabc496b63818e2ce566889c48c
+upstream_blob: 220a45f508e303f6fb2fe4b839a6540c3a88f80d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-gitnexus-explorer
 ---
@@ -160,7 +160,7 @@ function serveStatic(req, res) {
 http.createServer((req, res) => {
   if (req.url.startsWith('/api')) proxyToApi(req, res);
   else serveStatic(req, res);
-}).listen(PORT, () => console.log(`GitNexus proxy on http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`GitNexus proxy on http://127.0.0.1:${PORT}`));
 ```
 
 ### 5. サービスを起動する {#5-start-the-services}
@@ -173,7 +173,7 @@ npx gitnexus serve &
 node "$GITNEXUS_DIR/proxy.mjs" "$GITNEXUS_DIR/gitnexus-web/dist" 8888 &
 ```
 
-確認: `curl -s http://localhost:8888/api/repos` を叩くと、索引済みのリポジトリが返るはずです。
+確認: `curl -s http://127.0.0.1:8888/api/repos` を叩くと、索引済みのリポジトリが返るはずです。
 
 ### 6. Cloudflare でトンネルする（任意 — 外から見たいとき） {#6-tunnel-with-cloudflare-optional-for-remote-access}
 
@@ -188,7 +188,7 @@ if ! command -v cloudflared &>/dev/null; then
 fi
 
 # Start tunnel (--config /dev/null avoids conflicts with existing named tunnels)
-cloudflared tunnel --config /dev/null --url http://localhost:8888 --no-autoupdate --protocol http2
+cloudflared tunnel --config /dev/null --url http://127.0.0.1:8888 --no-autoupdate --protocol http2
 ```
 
 トンネルの URL（たとえば `https://random-words.trycloudflare.com`）は標準エラー出力に表示されます。

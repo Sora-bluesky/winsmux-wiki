@@ -2,7 +2,7 @@
 title: "Opencode — コーディングを OpenCode CLI に任せる（機能追加、PR レビュー）"
 description: "コーディングを OpenCode CLI に任せる（機能追加、PR レビュー）"
 upstream_path: user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode.md
-upstream_blob: 1cf842660eb881d57e6faf3ec75030d3a8a55c82
+upstream_blob: 9bfd580526d6a31c8400270ac25916c148c99757
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode
 ---
@@ -11,7 +11,7 @@ sources:
 
 コーディングを OpenCode CLI に任せます（機能追加、PR レビュー）。
 
-2 つを並べて詳しく比べたいときは、[Hermes Agent と OpenCode の比較](https://hermes-agent.nousresearch.com/compare/opencode)をご覧ください。
+2 つを並べて詳しく比べたいときは、[Hermes Agent と OpenCode の比較](https://hermesagent.com/compare/opencode)をご覧ください。
 
 ## skill の情報 {#skill-metadata}
 

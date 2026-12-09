@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Codex — OpenAI Codex CLI にコーディングを任せる（機能追加、PR）"
 description: "OpenAI Codex CLI にコーディングを任せる（機能追加、PR）"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md
-upstream_blob: b651955b3a7bad65d0f35c993ed1341152d8b822
+upstream_blob: 1a3faaa92acc187a280b715f942e3a4fd65e335c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex
 ---
@@ -12,7 +12,7 @@ sources:
 
 OpenAI Codex CLI にコーディングを任せます（機能追加、PR）。
 
-両者を並べて詳しく比べたいときは、[Hermes Agent と Codex の比較](https://hermes-agent.nousresearch.com/compare/codex)を読んでください。
+両者を並べて詳しく比べたいときは、[Hermes Agent と Codex の比較](https://hermesagent.com/compare/codex)を読んでください。
 
 ## skill の情報 {#skill-metadata}
 

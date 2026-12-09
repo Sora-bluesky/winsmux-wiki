@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "TUI"
 description: "Hermes の新しいターミナル画面を起動する — マウスが使えて、表示が豊かで、入力を待たせない"
 upstream_path: user-guide/tui.md
-upstream_blob: 42618825709e3f09f6f2b293d510105b5255520d
+upstream_blob: c129cf4019c85d858702247066cd6b0b85752398
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/tui
 ---
@@ -236,7 +236,7 @@ TUI のステータス行は、エージェントの状態をリアルタイム�
 
 ## 設定 {#configuration}
 
-TUI は Hermes の標準的な設定をすべて尊重します。`~/.hermes/config.yaml`、プロファイル、人格設定、スキン、クイックコマンド、認証情報のプール、メモリのプロバイダー、ツールとスキルの有効化がそのまま効きます。TUI 専用の設定ファイルはありません。
+TUI は Hermes の標準的な設定をすべて尊重します。`~/.hermes/config.yaml`、エージェント、人格設定、スキン、クイックコマンド、認証情報のプール、メモリのプロバイダー、ツールとスキルの有効化がそのまま効きます。TUI 専用の設定ファイルはありません。
 
 TUI の見た目に効くキーがいくつかあります。
 
@@ -293,7 +293,7 @@ TUI は、やり取りを記号の壁ではなく生きた記録として流す�
 
 ## TUI とゲートウェイのやり取り {#how-the-tui-talks-to-its-gateway}
 
-既定では、TUI はプロファイルで共有しているゲートウェイにつながります。`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームを受け持っているのと同じプロセスです。ゲートウェイが動いていなければ TUI が起動し、こうして起動したゲートウェイは、しばらく使われないと自分で止まります。TUI は、`hermes-gateway-v1` プロトコルで通信するローカルの WebSocket（`/api/ws`）を通じて、接続の手続きで受け取った使い捨てのチケットを使ってつながります。設定するものは何もありません。ほかのローカルのプログラムも、[`hermes gateway attach --json`](/hermes/docs/reference/cli-commands/#local-runtime-discovery-and-startup) で同じようにつなげます。
+既定では、TUI はエージェントで共有しているゲートウェイにつながります。`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームを受け持っているのと同じプロセスです。ゲートウェイが動いていなければ TUI が起動し、こうして起動したゲートウェイは、しばらく使われないと自分で止まります。TUI は、`hermes-gateway-v1` プロトコルで通信するローカルの WebSocket（`/api/ws`）を通じて、接続の手続きで受け取った使い捨てのチケットを使ってつながります。設定するものは何もありません。ほかのローカルのプログラムも、[`hermes gateway attach --json`](/hermes/docs/reference/cli-commands/#local-runtime-discovery-and-startup) で同じようにつなげます。
 
 コードやログの中で `HERMES_TUI_GATEWAY_URL` という環境変数を見かけることがあります。これは **Web ダッシュボードの内部的な配線** であって、利用者が遠隔接続に使うためのつまみではありません。ダッシュボードの「Chat」タブ（`hermes dashboard` → `/chat`）を開くと、ダッシュボードの Web サーバーが TUI を子プロセスとして起動し、`HERMES_TUI_GATEWAY_URL` を差し込みます。その子プロセスは、ループバックの WebSocket（`/api/ws`）を通じて、ダッシュボード自身のプロセス内 `tui_gateway` につながります。このエンドポイントはダッシュボードのサーバー（`hermes_cli/web_server.py`）の中にあり、そのプロセスの寿命と認証に結び付いています。
 
@@ -304,7 +304,7 @@ TUI は、やり取りを記号の壁ではなく生きた記録として流す�
 - **WebSocket が切れた場合:** TUI は *Connection to Hermes lost — reconnecting and reopening your chat…* と表示し、間隔を少しずつ延ばしながらつなぎ直して、同じセッションに戻ります。ゲートウェイでまだ流れている返答にも戻れます。何も送り直しはしません。
 - **ゲートウェイがなくなった場合**（クラッシュ、しばらく使われなかったことによる自動終了、`hermes gateway stop`）: TUI はゲートウェイを起動し直し（1分あたり数回まで）、同じ保存済みのセッションを開き直します。ゲートウェイがクラッシュしたときに返答の途中だった内容は、ゲートウェイとともに失われます。
 
-TUI、`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームは、もともとプロファイルのゲートウェイとそのセッションを共有しています（[セッション](/hermes/docs/user-guide/sessions/) を参照）。ゲートウェイの URL を手で設定しても、得られるものはありません。
+TUI、`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームは、もともとエージェントのゲートウェイとそのセッションを共有しています（[セッション](/hermes/docs/user-guide/sessions/) を参照）。ゲートウェイの URL を手で設定しても、得られるものはありません。
 
 ## 従来の CLI に戻す {#reverting-to-the-classic-cli}
 

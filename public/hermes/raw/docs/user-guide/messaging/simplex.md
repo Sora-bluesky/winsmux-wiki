@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "SimpleX Chat"
 description: ""
 upstream_path: user-guide/messaging/simplex.md
-upstream_blob: e1317f66b3e3d64741722738563e5508f17af65b
+upstream_blob: 2085ac8b24b58052621250ab5ad5a55299ef1c8c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex
 ---
@@ -34,10 +34,23 @@ SimpleX Chat のプロジェクトは、チャットのクライアント用に�
 ## 常駐させる {#start-the-daemon}
 
 ```bash
-simplex-chat -p 5225
+mkdir -p ~/.hermes/simplex/{files,temp}
+simplex-chat -p 5225 \
+  --files-folder ~/.hermes/simplex/files \
+  --temp-folder  ~/.hermes/simplex/temp
 ```
 
 初期状態では、`ws://127.0.0.1:5225` の WebSocket で待ち受けます。
+
+:::warning
+`--temp-folder` は、`--files-folder` と**同じファイルシステム**の上に置いてください。
+`--temp-folder` を指定しないと、常駐プロセスはダウンロード中のファイルをシステムの一時ディレクトリに置きます。
+`/tmp` が tmpfs になっているディストリビューション（Fedora やその派生など）では、 <!-- no-tmp: ok — names the system temp dir the daemon falls back to -->
+XFTP のダウンロードの最後にファイルシステムをまたいで移すところで失敗することがあり、
+転送が 100% のまま止まって、保存先のファイルが空になってしまいます。
+`--files-folder` を指定した場合は、`config.yaml` の `platforms.simplex.extra.files_folder` にも
+同じパスを書いてください（下で説明します）。
+:::
 
 ## Hermes を設定する {#configure-hermes}
 
@@ -69,6 +82,23 @@ SIMPLEX_HOME_CHANNEL=<contact-id>
 | `SIMPLEX_HOME_CHANNEL` | 任意 | 定期実行の仕事の届け先になる、連絡先またはグループの ID |
 | `SIMPLEX_HOME_CHANNEL_NAME` | 任意 | ホームチャンネルにつける、人が読むための名前 |
 | `HERMES_SIMPLEX_TEXT_BATCH_DELAY` | 任意 | 続けざまに届いた文字のメッセージを一つのできごとにまとめるための、静かになるまで待つ秒数（初期値: `0.8`） |
+
+### 受け取った添付ファイル（`config.yaml`） {#received-attachments-configyaml}
+
+常駐プロセスを `--files-folder` を付けて動かしている場合は、そのフォルダの場所を
+`~/.hermes/config.yaml` の `platforms.simplex.extra` に書いて Hermes に教えます。
+
+```yaml
+platforms:
+  simplex:
+    extra:
+      files_folder: /home/you/.hermes/simplex/files
+```
+
+常駐プロセスは、受け取った添付ファイルの場所を `--files-folder` からの相対パスで知らせてきますが、
+そのフォルダ自体を問い合わせる API はありません。そのため、この設定がないと、届いた画像や
+書類はエージェントまで届きません（SimpleX のアダプターが起動するたびに、ゲートウェイの記録に
+`relative file path ... but files_folder is unset` という警告が一つ出ます）。
 
 ## 連絡先の ID を調べる {#find-your-contact-id}
 

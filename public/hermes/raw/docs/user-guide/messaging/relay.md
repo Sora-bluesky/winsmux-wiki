@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Relay"
 description: "プラットフォームの認証情報をコネクタ側が持つ形で、Hermes をメッセージングのプラットフォームにつなぎます。登録・できること・設定・困ったときの対処まで"
 upstream_path: user-guide/messaging/relay.md
-upstream_blob: c70d5a7cb0a7b2ca66b077e6b2edbf3bee957ee0
+upstream_blob: b0d582b304a73e5774a98477db1b434071693395
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/relay
 ---
@@ -101,7 +101,7 @@ hermes gateway enroll \
 ## 設定 {#configuration}
 
 コネクタの relay の URL が設定されていると relay が有効になります。環境側が URL を
-差し込んでくる場合でも、特定のプロファイルを relay に乗せたくないときは、
+差し込んでくる場合でも、特定のエージェントを relay に乗せたくないときは、
 `config.yaml` でこのプラットフォームを無効にします。
 
 ```yaml
