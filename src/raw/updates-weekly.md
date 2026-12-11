@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-10、対象期間 = 2026-12-04 〜 2026-12-10（JST）
+生成日 = 2026-12-11、対象期間 = 2026-12-05 〜 2026-12-11（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -205,30 +205,12 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-05 [ゲートウェイのコマンド対応状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-command-parity/)
 - 2026-12-05 [共有バンドルビルド](https://wiki.winsmux.dev/hermes/docs/developer-guide/shared-bundle-builds/)
 - 2026-12-05 [ローカルモデル](https://wiki.winsmux.dev/hermes/docs/user-guide/local-models/)
-- 2026-12-04 [Teams Meeting Pipeline — Teams の会議のまとめ、ジョブの再実行、Graph の購読](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/)
-- 2026-12-04 [Dynamic Workflow — 計画をコードに持たせた並列展開、反証による検証、段階ごとの投入](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow/)
-- 2026-12-04 [Unreal Mcp — Unreal Engine のエディタでシーン・アクター・レンダリングを自動化する](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/creative/creative-unreal-mcp/)
-- 2026-12-04 [Llm Wiki — Karpathy の LLM Wiki: 相互にリンクした markdown のナレッジベースを作り、問い合わせる](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/)
-- 2026-12-04 [プロバイダーを追加する](https://wiki.winsmux.dev/hermes/docs/developer-guide/adding-providers/)
-- 2026-12-04 [ツールを追加する](https://wiki.winsmux.dev/hermes/docs/developer-guide/adding-tools/)
-- 2026-12-04 [ゲートウェイのセッションライフサイクル](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-session-lifecycle/)
-- 2026-12-04 [Android / Termux](https://wiki.winsmux.dev/hermes/docs/getting-started/termux/)
-- 2026-12-04 [Microsoft Graph のアプリケーションを登録する](https://wiki.winsmux.dev/hermes/docs/guides/microsoft-graph-app-registration/)
-- 2026-12-04 [Teams 会議パイプラインを運用する](https://wiki.winsmux.dev/hermes/docs/guides/operate-teams-meeting-pipeline/)
-- 2026-12-04 [外部サービス連携](https://wiki.winsmux.dev/hermes/docs/integrations/)
-- 2026-12-04 [セッションのハートビート](https://wiki.winsmux.dev/hermes/docs/user-guide/features/heartbeat/)
-- 2026-12-04 [Mixture of Agents](https://wiki.winsmux.dev/hermes/docs/user-guide/features/mixture-of-agents/)
-- 2026-12-04 [機能の概要](https://wiki.winsmux.dev/hermes/docs/user-guide/features/overview/)
-- 2026-12-04 [ツール検索](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tool-search/)
-- 2026-12-04 [Microsoft Graph webhook リスナー](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/msgraph-webhook/)
-- 2026-12-04 [Microsoft Teams](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/teams/)
-- 2026-12-04 [ゲートウェイをいくつも同時に動かす](https://wiki.winsmux.dev/hermes/docs/user-guide/multi-profile-gateways/)
 
 ## 週次まとめ
 
-対象週: 2026-W49
+対象週: 2026-W50
 
-開発者向けには、エージェントループや ACP、ストリーミング TTS、送信プロキシの内部構造、実行時のプロバイダー解決、設定バックエンドの境界層といった内部の仕組みのページと、ブラウザやウェブ検索、ターミナル環境、委任プロバイダーのプラグイン、オブザーバーフックやイベントフックのページが更新されています。MCP まわりでは、Hermes で MCP を使う方法や設定の早見表、画面のないゲートウェイでリモート MCP サーバーの OAuth を手作業で通す方法、MCP で Hermes Cloud を管理するページに手が入りました。ほかに、よくある質問とトラブル対処、エージェントが前より賢くなくなった気がするときの対処、CLI の記号集、スキルの仕組み、WhatsApp Business（Cloud API）のページが新しい内容になりました。
+公式ドキュメント全体で「プロファイル」や「ボット」の呼び名が「エージェント」に、デスクトップ版のゲートウェイが「マシン」に変わったため、インストールやクイックスタートからメッセージングの各プラットフォーム、開発者向けの内部構造、同梱 skill のページまで、広く訳を合わせました。新しく、Hermes をこのコンピューターで直接動かす方法と、Webapp の認証のページを加えています。12 月 10 日に公式ドキュメントのサイトが作り直されて原文の置き場所が変わったため、それ以降の公式の更新はまだこの日本語版に反映できていません。
 
 ## 正本
 
