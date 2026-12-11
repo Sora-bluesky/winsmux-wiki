@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-11、対象期間 = 2026-12-05 〜 2026-12-11（JST）
+生成日 = 2026-12-12、対象期間 = 2026-12-06 〜 2026-12-12（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -202,9 +202,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-07 [人格と SOUL.md](https://wiki.winsmux.dev/hermes/docs/user-guide/features/personality/)
 - 2026-12-07 [デスクトップ版を複数の Hermes につなぐ](https://wiki.winsmux.dev/hermes/docs/user-guide/multi-connection-desktop/)
 - 2026-12-06 [繰り返しのループ](https://wiki.winsmux.dev/hermes/docs/user-guide/features/loops/)
-- 2026-12-05 [ゲートウェイのコマンド対応状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-command-parity/)
-- 2026-12-05 [共有バンドルビルド](https://wiki.winsmux.dev/hermes/docs/developer-guide/shared-bundle-builds/)
-- 2026-12-05 [ローカルモデル](https://wiki.winsmux.dev/hermes/docs/user-guide/local-models/)
 
 ## 週次まとめ
 
