@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-13、対象期間 = 2026-12-07 〜 2026-12-13（JST）
+生成日 = 2026-12-14、対象期間 = 2026-12-08 〜 2026-12-14（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -193,14 +193,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-09 [TUI](https://wiki.winsmux.dev/hermes/docs/user-guide/tui/)
 - 2026-12-09 [Windows（ネイティブ）ガイド](https://wiki.winsmux.dev/hermes/docs/user-guide/windows-native/)
 - 2026-12-09 [Windows（WSL2）ガイド](https://wiki.winsmux.dev/hermes/docs/user-guide/windows-wsl-quickstart/)
-- 2026-12-07 [エージェントループの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/agent-loop/)
-- 2026-12-07 [Relay 共有メトリクス](https://wiki.winsmux.dev/hermes/docs/developer-guide/relay-shared-metrics/)
-- 2026-12-07 [委任と並行作業](https://wiki.winsmux.dev/hermes/docs/guides/delegation-patterns/)
-- 2026-12-07 [CLIコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/cli-commands/)
-- 2026-12-07 [Bot Mode](https://wiki.winsmux.dev/hermes/docs/user-guide/bot-mode/)
-- 2026-12-07 [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
-- 2026-12-07 [人格と SOUL.md](https://wiki.winsmux.dev/hermes/docs/user-guide/features/personality/)
-- 2026-12-07 [デスクトップ版を複数の Hermes につなぐ](https://wiki.winsmux.dev/hermes/docs/user-guide/multi-connection-desktop/)
 
 ## 週次まとめ
 
