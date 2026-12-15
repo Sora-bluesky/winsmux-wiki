@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "sources": {
     "nous": {
       "ok": true,
-      "fetchedAt": "2026-12-14",
-      "attemptedAt": "2026-12-14",
+      "fetchedAt": "2026-12-15",
+      "attemptedAt": "2026-12-15",
       "errorCode": null,
       "url": "https://inference-api.nousresearch.com/v1/models",
       "models": [
@@ -23,8 +23,8 @@
     },
     "openrouter": {
       "ok": true,
-      "fetchedAt": "2026-12-14",
-      "attemptedAt": "2026-12-14",
+      "fetchedAt": "2026-12-15",
+      "attemptedAt": "2026-12-15",
       "errorCode": null,
       "url": "https://openrouter.ai/api/v1/models",
       "models": [
@@ -159,9 +159,29 @@
           "criteriaReason": null
         },
         {
+          "id": "z-ai/glm-5.3:free",
+          "name": "Z.ai: GLM 5.3 (free)",
+          "ctx": 1048576,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
           "id": "~recursive/flint-latest:free",
           "name": "Recursive: Flint Latest (free)",
           "ctx": 262144,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
+          "id": "~z-ai/glm-latest:free",
+          "name": "Z.ai: GLM Latest (free)",
+          "ctx": 1048576,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",
