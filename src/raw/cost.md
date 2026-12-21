@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/guides/tips
   - https://hermes-agent.nousresearch.com/docs/guides/local-ollama-setup
   - https://portal.nousresearch.com/models
-hermes_version: "1.0.7"
+hermes_version: "1.0.8"
 confidence: medium
 raw: /hermes/raw/cost.md
 ---

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-21",
   "sources": {
     "nous": {
       "ok": true,
-      "fetchedAt": "2026-12-20",
-      "attemptedAt": "2026-12-20",
+      "fetchedAt": "2026-12-21",
+      "attemptedAt": "2026-12-21",
       "errorCode": null,
       "url": "https://inference-api.nousresearch.com/v1/models",
       "models": [
@@ -23,8 +23,8 @@
     },
     "openrouter": {
       "ok": true,
-      "fetchedAt": "2026-12-20",
-      "attemptedAt": "2026-12-20",
+      "fetchedAt": "2026-12-21",
+      "attemptedAt": "2026-12-21",
       "errorCode": null,
       "url": "https://openrouter.ai/api/v1/models",
       "models": [
