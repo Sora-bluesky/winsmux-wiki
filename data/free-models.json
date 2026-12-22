@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "sources": {
     "nous": {
       "ok": true,
-      "fetchedAt": "2026-12-22",
-      "attemptedAt": "2026-12-22",
+      "fetchedAt": "2026-12-23",
+      "attemptedAt": "2026-12-23",
       "errorCode": null,
       "url": "https://inference-api.nousresearch.com/v1/models",
       "models": [
@@ -23,8 +23,8 @@
     },
     "openrouter": {
       "ok": true,
-      "fetchedAt": "2026-12-22",
-      "attemptedAt": "2026-12-22",
+      "fetchedAt": "2026-12-23",
+      "attemptedAt": "2026-12-23",
       "errorCode": null,
       "url": "https://openrouter.ai/api/v1/models",
       "models": [
@@ -139,6 +139,16 @@
           "criteriaReason": null
         },
         {
+          "id": "particle-ai/particle-1:free",
+          "name": "Particle AI: Particle-1 (free)",
+          "ctx": 1048576,
+          "tools": true,
+          "expires": null,
+          "freeBasis": "pricing",
+          "criteria": true,
+          "criteriaReason": null
+        },
+        {
           "id": "prime-intellect/intellect-4:free",
           "name": "Prime Intellect: INTELLECT-4 (free)",
           "ctx": 1048576,
@@ -152,16 +162,6 @@
           "id": "recursive/flint-v1.1:free",
           "name": "Recursive: Flint 1.1 (free)",
           "ctx": 262144,
-          "tools": true,
-          "expires": null,
-          "freeBasis": "pricing",
-          "criteria": true,
-          "criteriaReason": null
-        },
-        {
-          "id": "scaledown/toolcall-fast:free",
-          "name": "ScaleDown: Toolcall Fast (free)",
-          "ctx": 100000,
           "tools": true,
           "expires": null,
           "freeBasis": "pricing",
@@ -183,7 +183,7 @@
           "name": "Z.ai: GLM 5.3 (free)",
           "ctx": 1048576,
           "tools": true,
-          "expires": null,
+          "expires": "2027-01-07",
           "freeBasis": "pricing",
           "criteria": true,
           "criteriaReason": null
@@ -203,7 +203,7 @@
           "name": "Z.ai: GLM Latest (free)",
           "ctx": 1048576,
           "tools": true,
-          "expires": null,
+          "expires": "2027-01-07",
           "freeBasis": "pricing",
           "criteria": true,
           "criteriaReason": null
