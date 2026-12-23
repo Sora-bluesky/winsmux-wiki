@@ -2,7 +2,7 @@
 title: "Hermes Relay"
 description: "プラットフォームの認証情報をコネクタ側が持つ形で、Hermes をメッセージングのプラットフォームにつなぎます。登録・できること・設定・困ったときの対処まで"
 upstream_path: user-guide/messaging/relay.md
-upstream_blob: b0d582b304a73e5774a98477db1b434071693395
+upstream_blob: 24d0fcbc9eeb1843840cfc7653a2cb0b46c70e93
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/relay
 ---
@@ -43,7 +43,7 @@ Hermes Relay はそれ自体がチャットのプラットフォームではあ�
 
 Relay は、ホスティングされた、あるいは共有のコネクタのサービスがプラットフォーム
 側を受け持つ構成のためのものです。たとえば 1 つの共有ボットが多くの利用者の
-エージェントを表から受け持つマルチテナントのホスティングや、ゲートウェイの端末に
+エージェントを表から受け持つマルチテナントのホスティングや、ゲートウェイのマシンに
 ボットトークンを置きたくない構成です。自前のボットを直接動かしているなら、
 プラットフォームごとの標準のアダプタ（[Telegram](/hermes/docs/user-guide/messaging/telegram/)、
 [Discord](/hermes/docs/user-guide/messaging/discord/) など）を使ってください。
@@ -125,6 +125,14 @@ platforms:
 変更したらゲートウェイを再起動してください。開いている relay のソケットは切断されません。
 実行中の relay を無効にしていても、`hermes gateway enroll` は使えます。
 
+コネクターの URL には `wss://` か `https://` を使う必要があります。暗号化されない `ws://` と `http://` は、
+同じマシン上のコネクター（`localhost`、`127.0.0.1`、`::1` などのループバックアドレス）に対してだけ
+受け付けられ、そのリクエストは設定済みの HTTP プロキシを通りません。
+それ以外のホストでは、`hermes gateway enroll` はエラーで止まり、ゲートウェイは
+自動での登録、関連度のポリシー、認証付きの WebSocket 接続を行いません。どれも、トークンか
+リレーのシークレットを暗号化せずに送ることになるためです。
+コネクターがこうした暗号化されない URL へリダイレクトした場合も、同じように拒否します。
+
 | 設定 | 置き場所 | 意味 |
 |---------|-------|---------|
 | `GATEWAY_RELAY_URL` | 環境変数（`~/.hermes/.env`） | コネクタの relay の WebSocket の URL。プラットフォームの設定で明示的に無効にしていない限り、relay が有効になります。 |
@@ -133,6 +141,7 @@ platforms:
 | `GATEWAY_RELAY_SECRET` | 環境変数 | WebSocket の接続時に認証されるゲートウェイごとの秘密鍵（`enroll` が書きます）。 |
 | `GATEWAY_RELAY_DELIVERY_KEY` | 環境変数 | テナントごとの配送鍵（`enroll` が書きます。将来の互換のために保持されます）。 |
 | `GATEWAY_RELAY_WAKE_URL` / `gateway.relay_wake_url` | 環境変数 / `config.yaml` | 任意。休止中や停止中のゲートウェイをつつく先。 |
+| `GATEWAY_RELAY_DISPLAY_NAME` / `gateway.relay_display_name` | 環境変数 / `config.yaml` | コネクターがこのゲートウェイについて表示する名前。既定はスキンのエージェント名です。 |
 | `GATEWAY_RELAY_PLATFORMS` | 環境変数 | このゲートウェイが 1 本の接続で表から受け持つプラットフォームのカンマ区切りの一覧（例: `discord,telegram`）。ふつうは配備側や統括側が書き込みます。 |
 | `GATEWAY_RELAY_BOT_IDS` | 環境変数 | プラットフォームごとのボットの識別子を並べた JSON。例: `{"discord": {"botId": "…"}}`。`GATEWAY_RELAY_PLATFORMS` と対で使います。 |
 | `gateway.idp.token_url` | `config.yaml` | 設定すると、登録と払い出しの認証先が Nous Portal ではなく自前の IdP になります。`gateway.idp.client_id`/`client_secret` も設定してあれば OAuth2 の client-credentials 方式、そうでなければ環境から渡されるトークンの取得口（素の GET で、そのままか `{"access_token": …}` の形でトークンを返すもの）として扱います。 |

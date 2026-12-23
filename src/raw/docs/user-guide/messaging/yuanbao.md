@@ -2,7 +2,7 @@
 title: "Yuanbao"
 description: "Yuanbao は Hermes 本体から Hermes Labs の yuanbao プラグインへ移りました"
 upstream_path: user-guide/messaging/yuanbao.md
-upstream_blob: 2fe17807983b60da6a5a9c94c9e223ef44a1470e
+upstream_blob: d02f26854eadcb5ef600c233f96946e3abc19f00
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/yuanbao
 ---
@@ -21,7 +21,7 @@ Yuanbao は現在、Hermes Labs プラグインとして提供されています
 hermes plugins install yuanbao
 ```
 
-プラグインはエージェントごとにインストールされます。別のエージェントに入れる場合は `hermes -p <profile> plugins install yuanbao` を実行してください。インストール後にゲートウェイを再起動すると、Yuanbao のプラットフォームが使えるようになります。
+プラグインを有効にするか尋ねられたら、はいと答えてください（`--enable` を付けて実行しても構いません）。プラグインはエージェントごとにインストールされます。別のエージェントに入れる場合は `hermes -p <profile> plugins install yuanbao` を実行してください。インストール後にゲートウェイを再起動すると、Yuanbao のプラットフォームが使えるようになります。
 
 名前はすべてこれまでと同じです。`YUANBAO_*` 環境変数（`YUANBAO_APP_ID` または旧来の `YUANBAO_APP_KEY`、`YUANBAO_APP_SECRET`、`YUANBAO_HOME_CHANNEL` など）、`config.yaml` 内の `platforms.yuanbao` ブロック（および旧来の `gateway.yuanbao` ブロック）、`yuanbao` ツールセット、各ツール名はいずれも変わりません。
 

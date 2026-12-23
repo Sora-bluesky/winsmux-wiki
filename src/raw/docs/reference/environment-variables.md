@@ -2,7 +2,7 @@
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: 43c9cd63a3503fe1bdeda13b72687c3f7677d16d
+upstream_blob: d88bf76943394e6db73d27e280dcb6ecc588678c
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -26,7 +26,7 @@ Hermes は環境変数をプロセスの環境から読み、利用者が管理�
 | `AI_GATEWAY_BASE_URL` | AI Gateway のベース URL を上書きします（既定: `https://ai-gateway.vercel.sh/v1`） |
 | `OPENAI_API_KEY` | OpenAI の API キー（`openai-api` プロバイダー）です。`OPENAI_BASE_URL` を設定しているときは、OpenAI 互換の独自エンドポイント用のキーになります。その場合、キーはその URL とまったく同じオリジン（スキーム・ホスト・ポート）にだけ送られ、別のポートや同じホストの `http://` に送られることはありません。OpenRouter のキーとして扱われるのは `sk-or-` で始まる場合だけです。OpenRouter のキーは `OPENROUTER_API_KEY` に入れてください |
 | `OPENAI_BASE_URL` | 独自エンドポイント（VLLM、SGLang など）のベース URL |
-| `HERMES_CODEX_BASE_URL` | `openai-codex`（ChatGPT の契約）の提供元を、既定の Codex バックエンドではなくプロキシ経由にします。この資格情報を使うすべての場面、つまりプールの解決、補助・生のクライアント、401/429 での資格情報の切り替えに効きます。これを設定しない場合は、`model.provider: openai-codex` の下の `model.base_url` が次点の上書きになります。 |
+| `HERMES_CODEX_BASE_URL` | `openai-codex`（ChatGPT の契約）の提供元を、既定の Codex バックエンドではなくプロキシ経由にします。この資格情報を使うすべての場面、つまりプールの解決、補助・生のクライアント、401/429 での資格情報の切り替えに効きます。これを設定しない場合は、`model.provider: openai-codex` の下の `model.base_url` が次点の上書きになります。ただし、`model.base_url` が別の提供元の接続先になっている場合（たとえば、インストーラーが書いた `https://openrouter.ai/api/v1` が Codex への切り替え後も残っている場合）は、警告を出して無視し、既定の Codex バックエンドを使います。 |
 | `LM_API_KEY` | LM Studio（`lmstudio` の提供元）の API キー。手元のサーバーでは形だけの値でかまわないことが多いです |
 | `LM_BASE_URL` | LM Studio のベース URL（既定: `http://localhost:1234/v1`） |
 | `GH_TOKEN` | GitHub のトークン（`gh` CLI も使います）。Hermes が `GITHUB_TOKEN` を読む場面では、どこでもこちらも参照されます |
@@ -342,7 +342,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `DISCORD_BOT_TOKEN` | Discord のボットのトークン |
 | `DISCORD_ALLOWED_USERS` | ボットを使える Discord のユーザー ID をカンマ区切りで |
 | `DISCORD_ALLOW_ALL_USERS` | どの Discord 利用者でもボットを動かせるようにします（開発時のみ）。 |
-| `DISCORD_ALLOWED_ROLES` | ボットを使える Discord のロール ID をカンマ区切りで（`DISCORD_ALLOWED_USERS` との「または」条件です）。Members の権限が自動で有効になります。運営チームの入れ替わりが多いときに便利で、ロールを付ければ自動で権限が行き渡ります。 |
+| `DISCORD_ALLOWED_ROLES` | 発言元のサーバー（ギルド）でボットを使える Discord のロール ID をカンマ区切りで（`DISCORD_ALLOWED_USERS` との「または」条件です）。Members の権限が自動で有効になります。`config.yaml` で `discord.dm_role_auth_guild` を設定しない限り、DM ではロールによる許可は働きません。ユーザーの許可リストと、承認済みの Hermes のペアリングは、それぞれ独立して許可を与えます。 |
 | `DISCORD_ALLOWED_CHANNELS` | Discord のチャンネル ID をカンマ区切りで。設定すると、ボットはこれらのチャンネル（と、許可していれば個別のチャット）でだけ応答します。`config.yaml` の `discord.allowed_channels` より優先されます。 |
 | `DISCORD_PROXY` | Discord への接続に使うプロキシの URL — `HTTPS_PROXY` より優先されます。`http://`、`https://`、`socks5://` に対応します |
 | `DISCORD_HOME_CHANNEL` | 定時実行の配信先になる既定の Discord のチャンネル |
@@ -495,6 +495,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `BLUEBUBBLES_PASSWORD` | BlueBubbles のサーバーのパスワード |
 | `BLUEBUBBLES_WEBHOOK_HOST` | webhook が待ち受けるアドレス（既定: `127.0.0.1`） |
 | `BLUEBUBBLES_WEBHOOK_PORT` | webhook が待ち受けるポート（既定: `8645`） |
+| `BLUEBUBBLES_WEBHOOK_URL` | BlueBubbles に登録するコールバック URL。たとえば、TLS プロキシやトンネルを通した HTTPS の URL です（既定: ホスト・ポート・パスから組み立てます） |
 | `BLUEBUBBLES_HOME_CHANNEL` | 定時実行や通知の配信先になる電話番号やメールアドレス |
 | `BLUEBUBBLES_ALLOWED_USERS` | 許可する利用者をカンマ区切りで |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | すべての利用者を受け入れます（`true`/`false`） |
@@ -568,9 +569,9 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 
 ### Webapp と Hermes Desktop {#web-dashboard--hermes-desktop}
 
-ゲートウェイの [Webapp](/hermes/docs/user-guide/features/webapp-auth/) の認証と、[Hermes Desktop を遠隔のバックエンドにつなぐ](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) ための設定です。CLI から対話形式で設定するなら、`hermes webapp register`（Nous Portal の OAuth）か `hermes webapp password`（ユーザー名とパスワード）を使ってください。下の `HERMES_DASHBOARD_*` の環境変数は、コンテナやホスティング、宣言的な構成（Portal、Fly、Docker、Nix）向けに引き続き使えます。空でない値を設定すれば、環境変数が `config.yaml` より優先されます。
+ゲートウェイの [Webapp](/hermes/docs/user-guide/features/webapp-auth/) の認証と、[Hermes Desktop を遠隔のバックエンドにつなぐ](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) ための設定です。CLI から対話形式で設定するなら、`hermes webapp register`（**Nous Portal の OAuth**、おすすめ）を使ってください。下の `HERMES_DASHBOARD_*` の環境変数は、コンテナやホスティング、宣言的な構成（Portal、Fly、Docker、Nix）向けに引き続き使えます。空でない値を設定すれば、環境変数が `config.yaml` より優先されます。
 
-サインインの方式は 4 種類が同梱されています。Hermes Desktop を遠隔につなぐ場合や、インターネットに面した Webapp では、**OAuth（Nous Portal）** がおすすめです。`hermes webapp register` を実行する（クライアントは `<gateway_home>/webapp/sign-in-registration.json` に保存されます）か、ホスティングやコンテナでの運用なら `HERMES_DASHBOARD_OAUTH_CLIENT_ID` を渡してください。同梱の**ユーザー名とパスワード**の方式（`hermes webapp password` または `HERMES_DASHBOARD_BASIC_AUTH_*`）は、信頼できる LAN や VPN の内側で最も手早い選択肢ですが、そのままインターネットに公開するのには向きません。自前の認証基盤で認証したい場合は、**自前運用の OIDC**（`HERMES_DASHBOARD_OIDC_*`）を使ってください。秘密を管理の仕組みで扱い、トークンだけで認証する運用では `HERMES_DASHBOARD_SESSION_TOKEN` を使います。いずれの場合も、ループバック以外に待ち受ける（`hermes webapp --host 0.0.0.0`）か、ループバック以外の `webapp.public_url` を設定すると、サインインの関門が働きます。全体像は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) をご覧ください。
+サインインの方式は 4 種類が同梱されています。遠隔からのアクセス（Tailscale Serve、Cloudflare Tunnel、TLS のリバースプロキシ、遠隔の Hermes Desktop）では、どの場合も **Nous Portal の OAuth（`nous`）がおすすめの方式**です。`hermes webapp register` を実行する（クライアントは `<gateway_home>/webapp/sign-in-registration.json` に保存されます）か、ホスティングやコンテナでの運用なら `HERMES_DASHBOARD_OAUTH_CLIENT_ID` を渡してください。自前の認証基盤で認証したい場合は、**自前運用の OIDC**（`HERMES_DASHBOARD_OIDC_*`）を使ってください。秘密を管理の仕組みで扱い、トークンだけで認証する運用では `HERMES_DASHBOARD_SESSION_TOKEN` を使います。同梱の**ユーザー名とパスワード**の方式（`hermes webapp password` または `HERMES_DASHBOARD_BASIC_AUTH_*`）は**おすすめしません**（1 つの資格情報を共有し、多要素認証もありません。隔離された、またはオフラインの LAN での代替手段に限り、インターネットへの公開には決して使わないでください）。SSL/TLS を終端するリバースプロキシやトンネルなしに、ポート `9120` を直接インターネットへポート転送しないでください。全体像は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
@@ -585,7 +586,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `HERMES_DASHBOARD_OIDC_ISSUER` | 同梱の自前運用の OIDC（`plugins/dashboard_auth/self_hosted`）で使う発行者の URL。有効にするには必須です。`dashboard.oauth.self_hosted.issuer` より優先されます。 |
 | `HERMES_DASHBOARD_OIDC_CLIENT_ID` | 自前運用の OIDC で使う公開のクライアント ID（認可コード + PKCE）。有効にするには必須です。`dashboard.oauth.self_hosted.client_id` より優先されます。 |
 | `HERMES_DASHBOARD_OIDC_SCOPES` | 自前運用の OIDC で要求するスコープ（既定 `openid profile email`）。`dashboard.oauth.self_hosted.scopes` より優先されます。 |
-| `HERMES_DESKTOP_REMOTE_URL` | （デスクトップ側）遠隔のバックエンドのベース URL。たとえば `http://host:9119` です。設定するとアプリ内のマシンの URL より優先されます。ログインは引き続きマシンの設定画面から行います（バックエンドが示す方式に応じて、OAuth の転送かユーザー名 / パスワードになります）。 |
+| `HERMES_DESKTOP_REMOTE_URL` | （デスクトップ側）遠隔の Hermes ゲートウェイの Webapp のベース URL。たとえば `https://hermes.example.com` や `http://host:9120` です。設定するとアプリ内のマシンの URL より優先されます。ログインは引き続きマシンの設定画面から行えます（バックエンドが示す方式に応じて、OAuth の転送かユーザー名 / パスワードになります）。`HERMES_DESKTOP_REMOTE_TOKEN` と組み合わせれば、対話なしにセッショントークンで認証できます。 |
 | `HERMES_DESKTOP_HERMES` | デスクトップのバックエンドのコマンドを上書きします。パッケージの作成者や Nix、あるいは不具合の調査で、書き換え可能な管理下のインストールを確かめる前に特定の `hermes` を Electron に指させたいときに使います。 |
 | `HERMES_DESKTOP_HERMES_ROOT` | `hermes desktop --hermes-root` が使う、ソースを取得した場所の指定。同梱の初回起動時のインストールや、`PATH` 上の既存の `hermes` より先に見られます。 |
 | `HERMES_DESKTOP_IGNORE_EXISTING` | `1` にすると、バックエンドを決めるときにインストール済みの実行環境（`~/.hermes/hermes-agent`、Windows では `%LOCALAPPDATA%\hermes\hermes-agent`）を飛ばします。ローカルのバックエンドは起動せず、Desktop は接続するかインストールするかの選択を表示します。同梱の実行環境、`HERMES_DESKTOP_HERMES_ROOT`、パッケージ化されていないソースのチェックアウト、`HERMES_DESKTOP_HERMES` はこれまでどおり優先されます。この起動の間にインストールした実行環境は使われます。`hermes desktop --ignore-existing` と同じです。 |
@@ -807,17 +808,16 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `GATEWAY_RELAY_BOT_ID` | 中継の能力の申告に載せるボットの識別子（任意）。 |
 | `GATEWAY_RELAY_ENDPOINT` | コールバックや素通しの URL が要る方式のために申告するゲートウェイの接続先（任意）。既定の WebSocket だけで受ける経路では不要です。`gateway.relay_endpoint` と同じです。 |
 | `GATEWAY_RELAY_ROUTE_KEYS` | つなぎ役に申告する中継の経路のキーをカンマ区切りで。`gateway.relay_route_keys` と同じです。 |
-| `HERMES_FILE_MUTATION_VERIFIER` | ターンごとに、ファイルの書き換えを確かめる注記を末尾に付けます（既定: `true`）。有効にすると、そのターンで失敗したまま成功した書き込みに置き換わらなかった `write_file` / `patch` の呼び出しを、Hermes が一覧にして添えます。`0`、`false`、`no`、`off` のいずれかで止められます。`config.yaml` の `display.file_mutation_verifier` と同じで、環境変数があればそちらが勝ちます。 |
 | `HERMES_CRON_TIMEOUT` | 定時実行でエージェントが動くときの、無操作のタイムアウト（秒。既定: `600`）。ツールを呼んでいるあいだや、応答が流れてきているあいだはいくらでも動けます。止まっているときだけ働きます。`0` で無制限になります。 |
 | `HERMES_CRON_SCRIPT_TIMEOUT` | 定時実行に付けた事前のスクリプトのタイムアウト（秒。既定: `3600`）。スクリプトだけを区切るもので、スキルやエージェントの仕事は別枠の `HERMES_CRON_TIMEOUT` に従います。`config.yaml` の `cron.script_timeout_seconds` でも設定できます。 |
 | `HERMES_CRON_MEDIA_SEND_TIMEOUT` | 動いているゲートウェイのアダプターから定時実行の結果を配信するとき、添付 1 つあたりの送信のタイムアウト（秒。既定: `300`）。大きな添付（長い読み上げの音声、大きな書き出し）のアップロードが間に合わないなら増やしてください。`config.yaml` の `cron.media_send_timeout_seconds` でも設定できます。 |
-| `HERMES_CRON_MAX_PARALLEL` | 1 回の実行で並行して動かす定時実行の上限（既定: `4`）。 |
+| `HERMES_CRON_MAX_PARALLEL` | 定時実行のプールについて、`cron.max_parallel_jobs` を上書きします。`1` にすると 1 件ずつ順に実行します。どちらも設定しなければ、プールの大きさは Python が決めます。 |
 
 ## NeMo Relay {#nemo-relay}
 
 | 変数 | 説明 |
 |----------|-------------|
-| `HERMES_NEMO_RELAY_PLUGINS_TOML` | Hermes の中核がプロセス全体で読み込む、標準の NeMo Relay の `plugins.toml` のパスを明示したいときに指定します（省略可）。設定が無ければ、Relay はいつもどおり利用者ごとの設定を読み、続いてそれより優先度の高い、端末全体のシステム設定を読みます。設定すると、このファイルが利用者ごとの設定の代わりになりますが、システム設定はその上から引き続き効きます。廃止された `HERMES_NEMO_RELAY_ATOF_*` と `HERMES_NEMO_RELAY_ATIF_*` は無視されます。`hermes update` / `hermes migrate relay` がそれらを `<hermes home>/relay-plugins.toml` へ変換し、この変数を設定します。設定の手順は [NeMo Relay のガイド](/hermes/docs/integrations/nemo-relay/) を、以前の設定については [移行の注記](/hermes/docs/user-guide/features/built-in-plugins/#nemo-relay-native-integration-migration-note) を参照してください。 |
+| `HERMES_NEMO_RELAY_PLUGINS_TOML` | Hermes の中核がプロセス全体で読み込む、標準の NeMo Relay の `plugins.toml` のパスを明示したいときに指定します（省略可）。設定が無ければ、Relay はいつもどおり利用者ごとの設定を読み、続いてそれより優先度の高い、マシン全体のシステム設定を読みます。設定すると、このファイルが利用者ごとの設定の代わりになりますが、システム設定はその上から引き続き効きます。廃止された `HERMES_NEMO_RELAY_ATOF_*` と `HERMES_NEMO_RELAY_ATIF_*` は無視されます。`hermes update` / `hermes migrate relay` がそれらを `<hermes home>/relay-plugins.toml` へ変換し、この変数を設定します。設定の手順は [NeMo Relay のガイド](/hermes/docs/integrations/nemo-relay/) を、以前の設定については [移行の注記](/hermes/docs/user-guide/features/built-in-plugins/#nemo-relay-native-integration-migration-note) を参照してください。 |
 
 ## エージェントの振る舞い {#agent-behavior}
 
@@ -858,11 +858,12 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_BACKGROUND_NOTIFICATIONS` | ゲートウェイでの、背後のプロセスの知らせ方: `concise`（既定）、`all`、`result`、`error`、`off` |
 | `HERMES_EPHEMERAL_SYSTEM_PROMPT` | API の呼び出し時に差し込む一時のシステムプロンプト（セッションには残りません） |
 | `HERMES_PREFILL_MESSAGES_FILE` | API の呼び出し時に差し込む、一時的な前置きメッセージの JSON ファイルのパス。 |
+| `HERMES_PROXY_TOKEN` | [`hermes proxy`](/hermes/docs/user-guide/features/subscription-proxy/) のクライアントが API キーとして送る必要のある、呼び出し元トークンを固定します。設定しない場合は、`proxy_token` にすでに書き出されているトークンを使い回すか、新しく発行します。秘密の値なので、プロファイルの `.env` に置いてください。 |
 | `HERMES_ALLOW_PRIVATE_URLS` | `true`/`false` — ツールが localhost や内部ネットワークの URL を取得してよいかどうか。ゲートウェイでは既定で無効です。 |
 | `HERMES_REDACT_SECRETS` | `true`/`false` — ツールの出力、ログ、チャットの返答で秘密を伏せるかどうか（既定: `true`）。 |
 | `HERMES_WRITE_SAFE_ROOT` | 指定したディレクトリの外への `write_file`/`patch` を**問答無用で止める**、任意の接頭辞（承認の確認も出ません）。`os.pathsep`（Unix では `:`、Windows では `;`）で区切って複数指定できます。下の [HERMES_WRITE_SAFE_ROOT](#hermes_write_safe_root) を参照してください。 |
 | `HERMES_DISABLE_LAZY_INSTALLS` | テストやインストールの検査で使う PM 内部のポリシーです。真とみなされる値を入れると、必要に応じたインストールを拒否します。利用者向けの設定 `security.allow_lazy_installs` より優先されます。`.env` には書かないでください。 |
-| `HERMES_INSTALL_STATE_DIR` | 自分で用意したインタープリターで Hermes を起動するランチャーが、そのプロセスと子プロセスのために設定します。値は、Hermes のデータフォルダーにある `installs/<key>` の代わりになるフォルダーの絶対パスです。以後のロックや印はそこに置かれます。起動時に Hermes はここから何も読みません。プロセスは再起動されず、何も修復せず、記録された依存関係の環境も選びません（封じられたインストールは、同梱の環境をそのまま使います）。そのようなプロセスの中では、`hermes pm install --extra`、`hermes pm repair` をはじめ、依存関係の環境を作るコマンドはすべて拒否されます。プロセスが動いているあいだ、ランチャーはインタープリターの環境をそのまま保ちます。インストールの環境のどれかで動く Hermes のプロセスはその貸し出しを持ち、そうでないランチャーは自分が管理するインタープリターを使います。起動時専用です。`.env` や秘密情報の出所から来た値は無視されます。インストール自身の状態が見えるものの、読むこともロックすることもできない場所で、サンドボックスのランチャーがこれを使います。 |
+| `HERMES_INSTALL_STATE_DIR` | 自分で用意したインタープリターで Hermes を起動するランチャーが、そのプロセスと子プロセスのために設定します。値は、Hermes のデータフォルダーにある `installs/<key>` の代わりになるフォルダーの絶対パスです。以後のロックや印はそこに置かれます。起動時に Hermes はここから何も読みません。プロセスは再起動されず、何も修復せず、記録された依存関係の環境も選びません（封じられたインストールは、同梱の環境をそのまま使います）。そのようなプロセスの中では、`hermes pm install --extra`、`hermes pm repair` をはじめ、依存関係の環境を作るコマンドはすべて、PM のランタイムを準備する前に拒否されます。`hermes update` も同じく拒否されます。プロセスが動いているあいだ、ランチャーはインタープリターの環境をそのまま保ちます。インストールの環境のどれかで動く Hermes のプロセスはその貸し出しを持ち、そうでないランチャーは自分が管理するインタープリターを使います。起動時専用です。`.env` や秘密情報の出所から来た値は無視されます。インストール自身の状態が見えるものの、読むこともロックすることもできない場所で、サンドボックスのランチャーがこれを使います。 |
 | `HERMES_DISABLE_FILE_STATE_GUARD` | `1` にすると、`patch`/`write_file` の「読んだあとにファイルが変わっています」という保護を切ります。 |
 | `HERMES_BUNDLED_SKILLS` | 起動時に読み込む同梱スキルの一覧を、カンマ区切りで上書きします。 |
 | `HERMES_OPTIONAL_SKILLS` | 初回の実行で自動的に入れる、任意のスキル名をカンマ区切りで。 |
@@ -983,3 +984,37 @@ fallback_providers:
 :::tip
 環境変数の設定には `hermes config set` を使ってください。このページにある `UPPER_SNAKE` の名前（と、そのほか環境変数の形をした名前）はすべて `.env` に保存されます。設定の案内が書き込む先であり、動作中に読まれるのも同じファイルで、`config.yaml` に書かれることはありません。書き込みを断る一覧にある名前（`HERMES_HOME`、`HERMES_YOLO_MODE`、`PATH` など）は拒まれます。ドットでつないだ `config.yaml` の設定は `config.yaml` に入ります。
 :::
+
+## プラットフォームとサービスごとの上書き {#platform-and-service-overrides}
+
+ここに挙げる項目は、導入しているプラグインやサービスによって変わります。通常の設定では、それぞれの設定手順を使ってください。資格情報はプロンプトに書かず、エージェントの秘密情報の保管先か `.env` に置いてください。資格情報を伴うリクエストを、信頼できない接続先に向けないでください。
+
+| 変数 | 用途 |
+|---|---|
+| `A2A_AGENT_NAME` | Agent Card の表示名。既定では、ホストから作った名前になります。 |
+| `A2A_HOST`, `A2A_PORT` | A2A の受信を待ち受けるアドレス。既定は `127.0.0.1:9900` です。認証とネットワークのアクセス制御を設定していない限り、ローカルのままにしてください。 |
+| `A2A_BEARER_TOKEN`, `A2A_PEER_TOKENS` | 受信用の共有の資格情報、または相手ごとの資格情報。相手を個別に見分ける必要があるときは、トークンを分けることをおすすめします。 |
+| `A2A_ALLOW_ALL_USERS` | 認証済みの相手をすべて許可します。開発専用です。 |
+| `A2A_PUSH_SECRET` | プッシュ通知の署名に使う秘密の値。既定では、共有の bearer トークンを使います。 |
+| `A2A_HOME_CHANNEL` | A2A の通知と定時配信に使う、タスクまたはコンテキストの ID。 |
+| `BLUEBUBBLES_HOME_CHANNEL_NAME` | ホームチャンネルの表示名。 |
+| `BLUEBUBBLES_REQUIRE_MENTION`, `BLUEBUBBLES_MENTION_PATTERNS` | グループで呼びかけの言葉を必須にし（既定ではオフ）、照合するパターンを変えます。 |
+| `BLUEBUBBLES_SEND_READ_RECEIPTS` | 受信したメッセージを既読にします（既定で有効）。Private API のヘルパーが必要です。 |
+| `BLUEBUBBLES_WEBHOOK_PATH` | 待ち受けるパス。通常は `/bluebubbles-webhook` です。 |
+| `BUZZ_REPLY_IN_THREAD` | 既定では、きっかけになったスレッドに返信します。`false` にすると、チャンネルのタイムラインに投稿します。 |
+| `PHOTON_NODE_BIN` | Photon のサイドカーに使う Node の実行ファイルを上書きします。 |
+| `PHOTON_SIDECAR_TOKEN` | ローカルのサイドカー用の資格情報。通常は、起動のたびに新しく作られます。 |
+| `QQBOT_HOME_CHANNEL_THREAD_ID` | QQ の配信先がスレッドのときの、スレッド ID。 |
+| `QQ_MARKDOWN_SUPPORT` | Markdown を送る権限のあるボットで、Markdown を有効にします。 |
+| `SIGNAL_HOME_CHANNEL` | 通知の既定の宛先。電話番号か `group:<id>` です。 |
+| `SIGNAL_REQUIRE_MENTION` | グループでは、メンションされたときだけ返信します（既定ではオフ）。 |
+| `TEAMS_REQUIRE_MENTION` | チャンネルとグループチャットで、ボットへのメンションか返信を必須にします。 |
+| `WEIXIN_SPLIT_MULTILINE_MESSAGES` | 複数行の返信を 1 通にまとめず、1 行ずつ分けて送ります。 |
+| `COMMANDCODE_API_KEY` | CommandCode の提供元の資格情報。 |
+| `COMMANDCODE_BASE_URL`, `COMMANDCODE_ANTHROPIC_BASE_URL` | 提供元の接続先を上書きします。前者は標準の API、後者は Anthropic 互換の API 用です。 |
+| `META_API_KEY`, `META_MODEL_API_KEY`, `MODEL_API_KEY` | Meta Model API の資格情報に使える名前です。3 つすべてではなく、どれか 1 つを使ってください。 |
+| `META_BASE_URL` | Meta Model API の接続先を上書きします。 |
+| `KEENABLE_API_KEY` | Keenable のウェブ検索とページ取得に使う資格情報（任意）。 |
+| `CONNECTOR_GATEWAY_URL`, `TOOL_GATEWAY_URL` | 信頼するオリジンを上書きします。前者はホスト型のコネクター、後者は共有のツールゲートウェイ用です。通常のインストールでは設定しないでください。 |
+| `HERMES_ANON_API_SECRET` | 制限付きの無料枠の登録に使う、配備専用の資格情報。通常のサインインには不要です。 |
+| `HERMES_MOBILE_PUSH_INSTALL_KEY`, `HERMES_MOBILE_PUSH_RELAY_URL` | モバイルのコネクターのペアリング用の資格情報と、プッシュの中継先のアドレス。通常はアプリが渡します。キーは他人に共有しないでください。 |

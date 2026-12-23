@@ -2,12 +2,17 @@
 title: "ブラウザプロバイダプラグイン"
 description: "Hermes Agent 向けのクラウドブラウザバックエンドプラグインを作る方法"
 upstream_path: developer-guide/browser-provider-plugin.md
-upstream_blob: a3b456a06bf3cab8e22c61873ad3e934b21d4eff
+upstream_blob: 09cc206bb8fa3e657fbf34bda8798d50739b64da
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-provider-plugin
 ---
 
 # ブラウザプロバイダプラグインを作る {#building-a-browser-provider-plugin}
+
+:::caution 旧来のネイティブ API
+`ctx.register_browser_provider` は、新しい Python プラグインでは非推奨です。[`BrowserProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#browser-provider) を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。
+:::
 
 ブラウザプロバイダプラグインは、**クラウドブラウザのバックエンド**を登録します。`browser.cloud_provider` でそれが選ばれていると、`browser_exec`（と CDP 系のツール `browser_cdp`、`browser_dialog`、`browser_vault`）は、ローカルの Chromium の代わりに、そのプラグインが作った遠隔のブラウザセッションを操作します。組み込みのプロバイダ（Browserbase、Browser Use、Firecrawl）は、いずれも `plugins/browser/<name>/` にプラグインとして同梱されています。新しいものを足したい場合も、同梱のものを差し替えたい場合も、その隣にディレクトリを 1 つ置くだけです。
 

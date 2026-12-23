@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイの内部"
 description: "メッセージングのゲートウェイが起動し、利用者を認可し、セッションを振り分け、メッセージを届けるまで"
 upstream_path: developer-guide/gateway-internals.md
-upstream_blob: f542d98e371279bb2893d79c1764da95a02cc4cb
+upstream_blob: 45f03ec9ff1077542059bc6f971e870b1a911d32
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals
 ---
@@ -96,12 +96,31 @@ Desktop は、どちらの経路も既存の
 破棄すると、その入力は (失敗したターンと同じように) Hermes の通知で閉じられるため、
 後続のモデルへのリクエストに混ざることはありません。
 
-このように止まったセッションのメッセージング利用者 (Telegram、Discord など) には、
-一時停止の1回につき一度だけ、アダプターの通常の返信経路で、会話が止まっていることと
-`/reset` で新しい会話を始められることが伝えられます。同じ停止中に届いた以降のメッセージは、黙って受け入れられ
-キューに残ります。その配達待ちは、アダプターのループを止めておくのではなく、停止の理由とともに解放されます。`/reset` は
-経路を新しいセッションへ切り替えます (失われたターンとその後続は古いセッションに残ります)。
-運用者は代わりに、Desktop や CLI から unknown の行を解決することもできます。
+メッセージング利用者自身のチャットメッセージ (Telegram、Discord、Slack、WeChat など。ホスト型のルームからの
+振り分けではなく、ネイティブな封筒で届くもの) が、そのチャットを一時停止させることはありません。失われたターンは、
+同じフェンス付きの解決処理を通して `interrupted` で決着します (再実行はされず、会話の記録に通知が残ります)。
+チャットには、依頼が止まったこと、再実行されていないこと、一部は実行された可能性があること、会話は続くことが
+伝えられ、その後ろに並んでいたメッセージが実行されます。起動時の回復処理は、チャットのアダプターがつながり次第これを行うので、
+誰かが先に書き込む必要はありません。稼働中にフェンスされたターンについてはキューの消化処理が同じことを行い、
+回復より前に同じメッセージが再配達された場合も同様です (`gateway/session_unattended_unknown.py`)。
+この決着には `resolve_unknown(owner_settle=True)` を使います。状態の移行を勝ち取る呼び出し元はちょうど1つで
+(同時に来たほかの呼び出しは `stale_generation` を受け取ります)、チャットに伝えるのはその1つだけです。送信は追跡対象のタスクで行い、
+上限は 60 秒なので、遅い送信がほかのチャットの回復を妨げることはありません (引退する所有者は、アダプターが無くなる前に
+この送信へ 5 秒の猶予を与え、取り消したものをログに残します)。
+こうして失われたターンには、必ずこの通知が1回届きます。一部は実行された可能性があることを伝え、再送の前に確認するよう
+求める内容です。クラッシュの前に返信がすでに書かれていた場合も同じです。失われたターンが完了していたと
+推測する処理はありません。クラッシュの前に決着していたターンは、通常どおり配達されます。再配達では、
+一時停止しようとする前に、該当する受け入れと世代を正確に読み直します。
+
+それでもセッションがこのように止まったままのメッセージング利用者 (そのセッションで Desktop、TUI、API のターンが失われた場合) には、
+アダプターの通常の返信経路で、会話が止まっていることと、再び動かす方法が伝えられます
+(失われたターンを捨てる `/discard` か、新しい会話を始める `/reset`)。この停止を解除できるのは利用者だけなので、
+前回の通知から 15 分が過ぎた後に届いたメッセージには、もう一度伝えます。その間のメッセージは黙って受け入れられ、
+キューに残ります。一時的な停止 (再起動に伴う消化待ちや、実行中の作業の後ろで先頭が止まっている状態) は
+自然に解除され、1回の停止につき一度だけ知らせます。通知の計時は、FIFO が再び動くと
+リセットされます。その配達待ちは、アダプターのループを止めておくのではなく、停止の理由とともに解放されます。
+`/reset` は経路を新しいセッションへ切り替えます (失われたターンとその後続は古いセッションに
+残ります)。運用者は代わりに、Desktop や CLI から unknown の行を解決することもできます。
 
 ## 共有権限元のプロンプト添付 {#shared-authority-prompt-attachments}
 
@@ -120,6 +139,23 @@ Desktop は、どちらの経路も既存の
 エージェントは、画像、画像のリソースリンク、埋め込み画像のプロンプトブロックにこの仕組みを使います。
 Ink と Desktop は、いまも旧来の `image.attach`/`file.attach` の RPC で添付します。
 
+## ホスト型 gateway の所有権 {#hosted-gateway-ownership}
+
+ウォームプールの gateway は、**所有者が決まる前に** Webapp のリスナーを起動します。
+認証済みで1回だけ使える `POST /api/pool/claim` が、実行中のプロセスに所有者を
+設定します。gateway の起動処理も HTTP の lifespan も、もう一度実行されることはありません。
+
+所有者のログインや設定を必要とするサービスを追加するときは、その初期化を、コールドスタートと
+`gateway/pool_claim/apply.py` で共有してください。所有権が確立するまでは休止させておきます。
+たとえば `_start_owner_watchers` はアイドル時のスリープと状態の報告を有効にし、`machines.start_discovery` は
+サインイン済みの起動、claim、対話的なサインインのときに動きます。Portal の応答が遅くても、claim を
+待たせてはいけません。中断された claim によって、その枠が再利用できる状態になることも、決してあってはいけません。
+
+コールドブート、稼働中の claim、再起動については、`tests/gateway/test_pool_claim_lifecycle.py` の
+共通の検査を拡張してください。サービスの効果は、それを単独で引き起こしうる UI 操作より前に
+観測します。このファイルは、`scripts/run_tests.sh` を使って
+`tests/gateway/test_pool_claim.py` と一緒に実行してください。
+
 ## ネイティブな受け入れの起動時の回復 {#native-admission-startup-recovery}
 
 通常のゲートウェイの起動では、アダプターの接続、
@@ -130,7 +166,8 @@ Ink と Desktop は、いまも旧来の `image.attach`/`file.attach` の RPC �
 後の起動で回復できます。
 
 始まっていた受け入れが中断されると `unknown` になり、そのセッションの FIFO を止めます。
-後続は自動では動きません。旧来の合成された再起動のターンは、
+後続は自動では動きません。ただし、人のチャットメッセージや自動化の配達の後ろにある場合は別で、これらは
+`interrupted` で決着し、後続を動かします (上記を参照)。旧来の合成された再起動のターンは、
 正式な受け入れの履歴を持つセッションからは外されるため、永続的な
 キューと競合したり、unknown による停止をすり抜けたりできません。完了した入力が再起動で推論し直されることはありません。
 `gateway.multiplex_profiles` のもとでは、起動処理が配信するエージェントのホームごと
@@ -139,7 +176,7 @@ Ink と Desktop は、いまも旧来の `image.attach`/`file.attach` の RPC �
 受け入れの経路 (ボットのメッセージ、`/p/<profile>/` の API と webhook、cron の発火、かんばんの
 振り分け、ネイティブな CLI・Desktop・ACP の接続) は、振り分け先の
 エージェントのホームから権限元を決めます。そのため、回復、FIFO の順番、ちょうど1回の決着はエージェントごとに保たれ、
-二番手のプロファイルの行が既定のプロファイルの台帳に入ることはありません。配信中の二番手のプロファイルの
+二番手のエージェントの行が既定のエージェントの台帳に入ることはありません。配信中の二番手のエージェントの
 クライアントは、既定のホームの記述 (`served_profiles`) から多重化の仕組みを見つけ、
 自分の `profile_id` でその制御ソケットに接続します
 ([ローカルの制御ソケット](#local-control-socket-public-client-contract))。
@@ -819,13 +856,14 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── mattermost/adapter.py   # Mattermost WebSocket API
 ├── email/adapter.py        # Email via IMAP/SMTP
 ├── sms/adapter.py          # SMS via Twilio
-├── feishu/adapter.py       # Feishu/Lark WebSocket or webhook
 ├── line/adapter.py         # LINE Messaging API
 ├── teams/adapter.py        # Microsoft Teams
 ├── signal/adapter.py       # Signal via signal-cli HTTP daemon (SSE + JSON-RPC)
 ├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
-└── …                       # google_chat, ntfy, photon, raft, simplex, …
+└── …                       # google_chat, ntfy, photon, raft, simplex, a2a, …
+                            # (feishu, weixin, qqbot, homeassistant, dingtalk,
+                            #  wecom, yuanbao ship as catalog plugins)
 
 gateway/platforms/                  # core base + HTTP ingress adapters
 ├── base.py              # BasePlatformAdapter — shared logic for all platforms
@@ -838,11 +876,12 @@ gateway/platforms/                  # core base + HTTP ingress adapters
 
 試験的なコネクター経由のサービスは、専用のモジュールではなく `gateway/relay/` の汎用リレーアダプターを使います。`GATEWAY_RELAY_URL` か `gateway.relay_url` が設定されていると、ゲートウェイは `relay` というサービスを登録し、外向きの WebSocket でコネクターにつなぎ、その同じ接続で `descriptor`、`inbound`、`interrupt_inbound` のフレームを受け取ります。コネクター側は `CapabilityDescriptor` を名乗ります。Hermes からは、ふつうの返信、トークンの要らない `follow_up` 操作、割り込みのフレームを、リレー越しに送り返せます。実装に即した通信の取り決めは [Relay ↔ Connector contract](/hermes/docs/developer-guide/relay-connector-contract/) にあります。
 
-アダプターは共通の作法を実装します。
-- `connect()` と `disconnect()` — つなぐ・切るの管理
-- `send()` — メッセージを送り出す
-- 受け取ったイベントは `MessageEvent` に整えられ、`handle_message()` へ渡されます
+アダプターは、`BasePlatformAdapter` の4つの抽象メソッドを実装します。
+- `connect(*, is_reconnect=False)` と `disconnect()` — つなぐ・切るの管理 (再接続の監視役が、切れたアダプターをつなぎ直すときは `is_reconnect=True`)
+- `send(chat_id, content, reply_to=None, metadata=None)` — メッセージを送り出す
+- `get_chat_info(chat_id)` — チャットやチャンネルのメタデータ
 
+受け取ったイベントは別の経路を通ります。`GatewayRunner` が `set_message_handler()` でコールバックを設定し、各アダプターのプラットフォーム用リスナーがイベントを `MessageEvent` に整えて、基底クラスの `handle_message()` を通して渡します。
 
 内部からの起こしは `gateway.wake.admit_internal_event` を通ります。公開されている
 `handle_message()` は今までどおり `None` を返しますが、そのイベントのプロセス内の受領記録
@@ -895,7 +934,7 @@ cron のジョブの配信は、ゲートウェイのセッション履歴には
 
 1. ゲートウェイは、メッセージごとにセッション ID を持たせた `AIAgent` を作ります
 2. `MemoryManager` が、セッションの情報を渡してプロバイダーを初期化します
-3. プロバイダーのツール (`honcho_profile`、`viking_search` など) は次の順で呼ばれます
+3. 有効なメモリプロバイダーが登録したツールは、次の順で呼ばれます
 
 ```text
 AIAgent._invoke_tool()
@@ -1011,7 +1050,7 @@ cron の実行には専用のセッションがあります。続きのやり取
 |---|---|
 | 振り分けられたターン | `run_turn.py::_profile_scope_for_source` 経由の `gateway/run.py::_profile_runtime_scope(home)` |
 | エージェントの解放・追い出し (TTL、LRU、メモリ逼迫) | `gateway/run_agent_cache.py::_run_release_in_profile_scope` |
-| 終了処理 | `gateway/run_shutdown.py::_finalize_session` |
+| 終了処理 | `gateway/run_shutdown_session_end.py::_finalize_session_off_loop` |
 | ターン後のメディア配信 | `gateway/platforms/base.py::_media_delivery_scope` |
 | cron の定期実行 | `cron/scheduler_provider.py::_profile_cron_scope(home)` (実行役は1つで、エージェントを順に回ります) |
 | 子プロセス (`hermes -p X` のワーカー、リレーのターン、ブラウザーのドライバー) | `terminal_backends/local.py::served_profile_child_env` |
@@ -1037,6 +1076,10 @@ cron の実行には専用のセッションがあります。続きのやり取
 - **`reload-plugins` 制御動詞** — ほかのプロセス（`hermes plugins install`、`hermes serve`）は
   稼働中のゲートウェイに、指定した（配信中の）ホームを強制的に再スキャンするよう依頼します。応答には `plugins`、プラグインごとの
   `activations`、`adapters_rewired` が入るので、呼び出し側は「いま有効になった」と正確に伝えられます。
+- **更新されたプラットフォームのプラグイン** — アダプターのビルドの指紋には、それを持つプラグインのコードのリビジョンが
+  含まれます (ソースのダイジェストで、変更の無いプラグインなら再読み込みしても同じ値です)。再読み込みではプロファイルの
+  プラットフォームを突き合わせるので、コードが変わったプラットフォームのプラグインは、アダプターが処理を終えてから、
+  読み込み直したモジュールで作り直されます (応答の `platforms_restarted`)。ほかのアダプターはすべて動き続けます。
 - **適用範囲の限界** — 対象はハンドラーだけです。あとから読み込まれたプラグインのツールやシステムプロンプトの節は、次の
   セッションまで待ちます（プロンプトキャッシュの不変条件のため）。持ち運べる MCP サーバーは `mcp.reload` まで待ちます。無効化しても配線は外れません。
 

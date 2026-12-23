@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent Skill Authoring — リポジトリ内の SKILL.md を書く: フロントマターと構成"
 description: "リポジトリ内の SKILL.md を書く: フロントマターと構成"
 upstream_path: user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring.md
-upstream_blob: 1bd4ecea0ede5460d253801bfcb1a51de3943ef3
+upstream_blob: f67db5ec0bb8d2a85e579163e95ef50448bd5df4
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring
 ---
@@ -151,7 +151,7 @@ metadata:
 
 skill が何かの機能を必要とするときは、対応する Hermes のツールをバッククォートで示します: `terminal`, `read_file`, `write_file`, `patch`, `search_files`, `web_search`, `web_extract`, `browser_exec`, `vision_analyze`, `delegate_task`, `cronjob`。エージェントがすでにラップ済みのシェルコマンドの名前は書かないでください（`grep` → `search_files`、`cat` → `read_file`、`sed`/`awk` → `patch`、`find`/`ls` → `search_files target='files'`）。CLI をラップする skill は、呼び出しを `terminal(command="{tool} ...", timeout=...)` の形で書きます。素のシェルの言い回し（「`foo --version` を実行する」）は、レビューで差し戻される規約違反です。skill が MCP サーバーに依存する場合は、その名前を挙げて Prerequisites に設定方法を書いてください。
 
-### 自分の端末固有のパスは書きません {#never-use-machine-local-paths}
+### 自分のマシン固有のパスは書きません {#never-use-machine-local-paths}
 
 リポジトリからの相対パスを書きます（`skills/...`、`tools/skill_manager_tool.py`）。コミットされた skill に `/home/<you>/...` のようなパスが焼き込まれていると、ほかの利用者全員で動かなくなり、レビューで即座に指摘されます。
 
@@ -169,7 +169,7 @@ skill があるのは、エージェントの進め方をぶれにくくする�
 ## テストとドキュメント（リポジトリ内 skill では必須） {#tests-and-docs-required-for-repo-skills}
 
 1. **テスト**は `tests/skills/test_<skill>_skill.py` に置きます。標準ライブラリ + pytest + `unittest.mock` だけで、ネットワークにはつなぎません。実行は `scripts/run_tests.sh tests/skills/test_<skill>_skill.py -q` です。（共通の `tests/tools/test_skill_manager_tool.py` が通っても、自分の skill については何も証明しません。）
-2. **ドキュメントの再生成:** `python website/scripts/generate-skill-docs.py` を実行したあと、範囲を厳しく絞ります。生成器は自動生成のページをすべて書き換えてしまいます。自分のもの以外は `git checkout --` で戻してください。最終的な差分に出てよいのは、自分の SKILL.md、自分の skill のドキュメントページ1枚、カタログの1行、`website/sidebars.ts` への1行の追加だけです（`search_files(pattern='<your-slug>', path='website/sidebars.ts')` で確認し、ヒットがちょうど1件でなければページは迷子になっています）。
+2. **ドキュメントの再生成:** `python apps/docs/scripts/generate-skill-docs.py` を実行したあと、範囲を厳しく絞ります。生成器は自動生成のページをすべて書き換えてしまいます。自分のもの以外は `git checkout --` で戻してください。最終的な差分に出てよいのは、自分の SKILL.md、自分の skill のドキュメントページ1枚、カタログの1行、`apps/docs/src/lib/navigation-data.ts` への1行の追加だけです（`search_files(pattern='<your-slug>', path='apps/docs/src/lib/navigation-data.ts')` で確認し、ヒットがちょうど1件でなければページは迷子になっています）。
 3. **`.env.example`**（新しい環境変数が必要な場合のみ）: コメントで明確に区切った1ブロックだけを足し、ファイル内のほかの部分には触れません。
 
 ## 進め方 {#workflow}
@@ -227,7 +227,7 @@ skill があるのは、エージェントの進め方をぶれにくくする�
 - [ ] `platforms:` を、兄弟からの写しではなく実際の文章とスクリプトに照らして確かめた
 - [ ] `related_skills` の各項目がリポジトリ内で解決できる
 - [ ] 本文が今の節の並びに沿っていて、コマンドが Hermes のツールの形で書かれている
-- [ ] 端末固有のパスがファイル内のどこにもない
+- [ ] マシン固有のパスがファイル内のどこにもない
 - [ ] 番号付きの各手順に、確認できる完了条件がある
 - [ ] `tests/skills/test_<skill>_skill.py` のテストが `scripts/run_tests.sh` で通る
 - [ ] 範囲を絞ってドキュメントを再生成し、サイドバーにそのスラッグの項目がちょうど1つある

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントのコマンド早見表"
 description: ""
 upstream_path: reference/profile-commands.md
-upstream_blob: fcdd8640504cf168ac9d2af2341a9cebf3b63f87
+upstream_blob: e8ab4d2407651478df9a34667656ca225b076c46
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/profile-commands
 ---
@@ -86,9 +86,13 @@ hermes profile create <name> [options]
 | 引数 / オプション | 説明 |
 |-------------------|-------------|
 | `<name>` | 新しいエージェントの名前。ディレクトリ名として使える文字（英数字、ハイフン、アンダースコア）にしてください。 |
-| `--clone` | いま使っているエージェントから `config.yaml`、`.env`、`SOUL.md`、スキル、手入れされた `memories/MEMORY.md` / `memories/USER.md`、そして有効な `memory.provider` 自身の設定（`<provider>/` または `<provider>.json`。例: `hindsight/config.json`）をコピーします。セッション、`state.db`、cron ジョブはコピーしません。 |
-| `--clone-all` | いま使っているエージェントからすべて（設定、記憶、スキル、プラグイン）をコピーします。エージェントごとの履歴（セッション、`state.db`、バックアップ、状態のスナップショット、復元ポイント）は除きます。cron ジョブも同じく除かれ、元のエージェントに結びついたまま残ります（複製先が引き継ぐと、同じジョブが二重に走ってしまうためです）。コピー元が既定のエージェントの場合は、その端末に固有のローカルモデル関連のディレクトリ（`models/`、`runtimes/`、`node/`）も除きます。`hermes backup` が除外するのと同じディレクトリです。あわせて、`~/.hermes` の直下にあるホスト側の `portal-recovery/` と `lost+found/` も除きます（Hermes Cloud の復旧用スナップショットと、ボリュームの `lost+found/` で、エージェントからは読めないことがよくあります）。 |
+| `--clone` | いま使っているエージェントから `config.yaml`、`.env`、`SOUL.md`、スキル、手入れされた `memories/MEMORY.md` / `memories/USER.md`、そして有効な `memory.provider` 自身の設定（`<provider>/` または `<provider>.json`。例: `hindsight/config.json`）をコピーします。セッション、`state.db`、cron ジョブはコピーしません。メッセージングの bot トークンと許可リストは、`--clone-channels` を付けないかぎりコピーされません。 |
+| `--clone-all` | いま使っているエージェントからすべて（設定、記憶、スキル、プラグイン）をコピーします。エージェントごとの履歴（セッション、`state.db`、バックアップ、状態のスナップショット、復元ポイント）は除きます。cron ジョブも同じく除かれ、元のエージェントに結びついたまま残ります（複製先が引き継ぐと、同じジョブが二重に走ってしまうためです）。コピー元が既定のエージェントの場合は、そのマシンに固有のローカルモデル関連のディレクトリ（`models/`、`runtimes/`、`node/`）も除きます。`hermes backup` が除外するのと同じディレクトリです。あわせて、`~/.hermes` の直下にあるホスト側の `portal-recovery/` と `lost+found/` も除きます（Hermes Cloud の復旧用スナップショットと、ボリュームの `lost+found/` で、エージェントからは読めないことがよくあります）。 |
 | `--clone-from <profile>` | いま使っているエージェントではなく、指定したエージェントから設定・スキル・SOUL をコピーします。`--clone-all` と一緒に使わない限り、`--clone` を指定したのと同じ扱いになります。 |
+| `--clone-channels` | コピー元のエージェントのメッセージングのチャンネル（bot トークン、許可リスト、プラットフォームごとの設定欄）もコピーします。1 つの bot トークンを 2 つのエージェントが持つと衝突するため、稼働中の多重化された gateway がコピー元を受け持っている間は拒否されます。[メッセージのチャンネルは複製されません](/hermes/docs/user-guide/profiles/#messaging-channels-are-never-cloned---clone-channels-to-opt-in)を参照。 |
+| `--sync-imports` | `--clone` / `--clone-from` と一緒に使います。[`hermes import-agent`](/hermes/docs/user-guide/import-from-other-agents/) の同期用の定義ファイルも引き継ぐので、新しいエージェントも同じ Claude Code / Codex のツリーに登録されたままになります（`hermes -p <name> import-agent --sync`）。コピー元のエージェントから設定が同期されることはありません。 |
+| `--isolated-auth` | デフォルトのエージェントのログイン情報（`auth.json`）を共有する代わりに、一度だけコピーします。使い切り型の OAuth ログインはコピーに含まれず、デフォルトのエージェントから読み取ります。ただし、そのプロバイダーの別の資格情報（API キー、Nous の場合はエージェントキー）がコピーに残っているときは別です。名前付きのエージェントから複製する場合、ログイン情報は必ずこの方法でコピーされます。 |
+| `--no-credentials` | 起動元のエージェントから API キー、ログイン情報、モデルを一切コピーしません。あとで `<name> setup` を実行してください。コピー元のキーをコピーする `--clone*` とは併用できません。新しいエージェントがまだサインインしていないプロバイダーについては、デフォルトのエージェントのログイン情報を引き続き読み取れます。 |
 | `--no-alias` | ラッパースクリプトを作りません。 |
 | `--description "<text>"` | このエージェントが得意なことを 1〜2 文で書きます。かんばんの割り振りが、エージェント名だけで推測するのではなく、役割を見てタスクを配るために使います。あとから `hermes profile describe` で足してもかまいません。`<profile_dir>/profile.yaml` に保存されます。 |
 | `--no-skills` | 同梱スキルを一つも有効にしていない**空の**エージェントを作ります。エージェントの中に `.no-bundled-skills` の印を書き込むので、以後 `hermes update` を実行しても同梱スキルが入り直すことはありません。また `--clone`、`--clone-from`、`--clone-all`（結局スキルをコピーしてしまう指定）との併用は拒否します。用途を絞った割り振り役のエージェントや、スキルをすべて引き継がせたくない実験用のエージェントに向いています。すでに作ってあるエージェント（既定の `~/.hermes` も含みます）で切り替えるには、`hermes skills opt-out` / `hermes skills opt-in` を使ってください。 |
@@ -325,20 +329,20 @@ hermes profile purge-identity mybot
 hermes profile export <name> [options]
 ```
 
-エージェントを圧縮した tar.gz の書庫として書き出します。持ち運べる控えなので、バックアップにも、別の端末へ移すのにも、誰かに渡すのにも使えます。`auth.json`、`.env` などの認証情報の保管場所は必ず除かれます。詳しくは[書き出したファイルに含まれるもの](/hermes/docs/user-guide/profile-distributions/#what-an-export-file-contains)を参照してください。
+エージェントを圧縮した tar.gz の書庫として書き出します。持ち運べる控えなので、バックアップにも、別のマシンへ移すのにも、誰かに渡すのにも使えます。`auth.json`、`.env` などの認証情報の保管場所は必ず除かれます。詳しくは[書き出したファイルに含まれるもの](/hermes/docs/user-guide/profile-distributions/#what-an-export-file-contains)を参照してください。
 
-チャットからは [`/export`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Export agent…**、またはエージェントのタイルの右クリックメニューから使えます。デスクトップからの書き出しでは、`desktop.json`（スキン、ライト／ダークの設定、独自テーマ、レールの色、ウィンドウの配置）も書庫に入ります。
+チャットからは [`/backup export`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Export agent…**、またはエージェントのタイルの右クリックメニューから使えます。デスクトップからの書き出しでは、`desktop.json`（スキン、ライト／ダークの設定、独自テーマ、レールの色、ウィンドウの配置）も書庫に入ります。
 
 | 引数 / オプション | 説明 |
 |-------------------|-------------|
 | `<name>` | 書き出すエージェント。 |
-| `-o`、`--output <path>` | 出力先のパス（既定: `<name>.tar.gz`）。 |
+| `-o`、`--output <path>` | 出力先のパス。既定は `~/.hermes/profile-exports/<name>-<timestamp>.tar.gz` です（デフォルトの Hermes ホームの下で、今いるディレクトリになることはありません）。そのディレクトリが Git のチェックアウトの中にある場合は、代わりに `~/.hermes-profile-exports/` かユーザーごとの一時ディレクトリを使います。候補がすべてチェックアウトの中にあるときは、エラーを出して拒否します。その場合は `-o` で指定してください。 |
 
 **例:**
 
 ```bash
 hermes profile export work
-# Creates work.tar.gz in the current directory
+# Creates ~/.hermes/profile-exports/work-<timestamp>.tar.gz and prints the path
 
 hermes profile export work -o ./work-2026-03-29.tar.gz
 ```
@@ -353,7 +357,7 @@ hermes profile import <archive> [options]
 
 tar.gz の書庫から、新しいエージェントとして取り込みます。既存のエージェントを上書きすることはなく、`default`（組み込みの大元のエージェント）としての取り込みもできません。どちらの場合も `--name` を渡してください。名前が既存のコマンドとぶつからなければ、シェルのラッパーも作られます。
 
-チャットからは [`/import`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Import agent…**、またはエージェントのレールの **+** の横にある取り込みボタンから使えます。デスクトップからの取り込みでは、同梱された `desktop.json`（テーマや配置）も適用され、そのまま新しいエージェントに切り替わります。
+チャットからは [`/backup import`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Import agent…**、またはエージェントのレールの **+** の横にある取り込みボタンから使えます。デスクトップからの取り込みでは、同梱された `desktop.json`（テーマや配置）も適用され、そのまま新しいエージェントに切り替わります。
 
 | 引数 / オプション | 説明 |
 |-------------------|-------------|
@@ -377,12 +381,12 @@ hermes profile import ./work-2026-03-29.tar.gz --name work-restored
 
 配布は、エージェントを **git リポジトリ**として公開し、版を管理しながら共有できる形にする仕組みです。受け取った側はコマンド 1 つで導入でき、あとから自分の記憶・セッション・認証情報に触れないまま、その場で更新できます。
 
-`auth.json` と `.env` が配布に含まれることはありません。これらは導入した人の端末に残ります。
+`auth.json` と `.env` が配布に含まれることはありません。これらは導入した人のマシンに残ります。
 
 受け取った側の記憶、セッション、認証情報、自分で編集した `.env` は、最初の導入時にも、その後の更新でも常に保たれます。
 
 :::info
-エージェントの共有には 2 つのやり方があり、互いを補い合います。`hermes profile export` / `import`（チャットの `/export` と `/import` も同じ）は**ファイル 1 つ**を作ります。リポジトリも定義ファイルもなく、デスクトップからの書き出しならテーマや配置も一緒に入ります。配布（`install` / `update` / `info`）はエージェントを **git リポジトリ**として公開するので、受け取った側があとから版を上げていけます。バックアップと復元は、書き出したファイルのもう一つの役目です。[エージェントを共有する2つのやり方](/hermes/docs/user-guide/profile-distributions/#two-ways-to-share-a-profile) を参照。
+エージェントの共有には 2 つのやり方があり、互いを補い合います。`hermes profile export` / `import`（チャットの `/backup export` と `/backup import` も同じ）は**ファイル 1 つ**を作ります。リポジトリも定義ファイルもなく、デスクトップからの書き出しならテーマや配置も一緒に入ります。配布（`install` / `update` / `info`）はエージェントを **git リポジトリ**として公開するので、受け取った側があとから版を上げていけます。バックアップと復元は、書き出したファイルのもう一つの役目です。[エージェントを共有する2つのやり方](/hermes/docs/user-guide/profile-distributions/#two-ways-to-share-a-profile) を参照。
 :::
 
 ### `hermes profile install` {#hermes-profile-install}
@@ -481,7 +485,7 @@ distribution_owned:   # optional; defaults to SOUL.md, config.yaml,
 
 `hermes_requires` では `>=`、`<=`、`==`、`!=`、`>`、`<` と、記号なしの版（`>=` として扱われます）が使えます。いま入っている Hermes の版が条件を満たさない場合は、理由がわかる形で導入が止まります。
 
-`distribution_owned` は任意です。書いた場合は、更新されるのはそこに挙げたパスだけで、エージェント内のそれ以外のものはすべて利用者のものとして残ります。`skills/` や `skills/research/` のようなカテゴリーなど、skill をまとめたディレクトリーは skill ごとに統合されます。配布物に含まれる skill は置き換わり、利用者がそこに足した skill は残ります。作者があとから配布物から外した skill は、トップレベルの `skills/` と同じく、更新しても残ったままです。省いた場合は、上に書いた既定が使われます。
+`distribution_owned` は任意です。書いた場合は、更新されるのはそこに挙げたパスだけで、エージェント内のそれ以外のものはすべて利用者のものとして残ります。`skills/` や `skills/research/` のようなカテゴリーなど、スキルをまとめたディレクトリーはスキルごとに統合されます。配布物に含まれるスキルは置き換わり、利用者がそこに足したスキルは残ります。作者があとから配布物から外したスキルは、トップレベルの `skills/` と同じく、更新しても残ったままです。省いた場合は、上に書いた既定が使われます。
 
 ### 配布を公開する {#publishing-a-distribution}
 

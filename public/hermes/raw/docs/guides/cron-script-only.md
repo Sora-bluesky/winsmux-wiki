@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スクリプトだけの定期実行（LLM なし）"
 description: "LLM をまったく使わない、昔ながらの見張り番の定期実行です。スクリプトが時間どおりに走り、その標準出力がメッセージアプリへ届きます。メモリの警告、ディスクの警告、CI の通知、定期的な状態確認に使えます。"
 upstream_path: guides/cron-script-only.md
-upstream_blob: 8c4de0b267cf1759d5ec1d5b297233af2474486a
+upstream_blob: 564de732d81da710b57e2506b5bc073ba4cb0e03
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/cron-script-only
 ---
@@ -15,6 +15,7 @@ sources:
 Hermes ではこれを **no-agent モード**と呼びます。定期実行のしくみから LLM を抜いたものです。
 
 <!-- ascii-guard-ignore -->
+
 ```
    ┌──────────────────┐          ┌──────────────────┐
    │ scheduler tick   │  every   │ run script       │
@@ -55,7 +56,7 @@ no-agent モードの本当にうれしいところは、見張り番の用意�
 
 > **あなた:** 5 分ごとに見て、RAM が 85% を超えたら telegram に知らせて
 >
-> **Hermes:** *(`~/.hermes/scripts/memory-watchdog.sh` を書き、続けて `no_agent=true` を付けて `cronjob(...)` を呼びます)*
+> **Hermes:** *(`~/.hermes/scripts/memory-watchdog.sh` を書き、続けて `no_agent=true` を付けて `cronjob_manage(...)` を呼びます)*
 >
 > 用意できました。5 分ごとに動いて、RAM が 85% を超えたときだけ Telegram に知らせます。スクリプトは `memory-watchdog.sh`、ジョブ ID は `abc123` です。
 
@@ -75,7 +76,7 @@ fi
 )
 
 # 2. Schedule it — no_agent=True skips the LLM on every tick
-cronjob(
+cronjob_manage(
     action="create",
     schedule="every 5m",
     script="memory-watchdog.sh",
@@ -99,13 +100,13 @@ cronjob(
 
 > **あなた:** 今夜はメモリの見張りを止めて
 >
-> **Hermes:** *(`cronjob(action='pause', job_id='abc123')` を呼びます)*
+> **Hermes:** *(`cronjob_manage(action='pause', job_id='abc123')` を呼びます)*
 >
 > 止めました。「また動かして」と言うか、`hermes cron resume abc123` で再開できます。
 
 > **あなた:** 15 分ごとに変えて
 >
-> **Hermes:** *(`cronjob(action='update', job_id='abc123', schedule='every 15m')` を呼びます)*
+> **Hermes:** *(`cronjob_manage(action='update', job_id='abc123', schedule='every 15m')` を呼びます)*
 
 作成 / 一覧 / 更新 / 一時停止 / 再開 / 今すぐ実行 / 削除という一通りの流れを、CLI のコマンドを覚えなくてもエージェントに任せられます。
 
@@ -184,7 +185,7 @@ hermes cron create "0 8 * * *" \
   --deliver telegram
 ```
 
-`--model` と同じく、これは利用者が持つ設定です。`hermes cron create/edit` で設定します。エージェントの `cronjob` ツールからは設定できません。
+`--model` と同じく、これは利用者が持つ設定です。`hermes cron create/edit` で設定します。エージェントの `cronjob_manage` ツールからは設定できません。
 
 決まりごと:
 

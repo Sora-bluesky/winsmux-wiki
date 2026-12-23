@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Open WebUI"
 description: "OpenAI 互換の API サーバー経由で Open WebUI を Hermes Agent につなぐ"
 upstream_path: user-guide/messaging/open-webui.md
-upstream_blob: 9eea07616fd7648bb8859905f757d238ae5fdada
+upstream_blob: f8f0b385cfc0a38c68da454f8772087a033ff547
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
 ---
@@ -237,33 +237,34 @@ Open WebUI は、初回起動後は OpenAI 互換の接続設定を自分のデ�
 
 ## エージェントを使った複数人での利用 {#multi-user-setup-with-profiles}
 
-利用者ごとに設定・記憶・スキルを分けた Hermes を動かすには、[エージェント](/hermes/docs/user-guide/profiles/)を使います。エージェントごとに別のポートで API サーバーが動き、Open WebUI にはエージェント名がモデル名として自動で表示されます。
+利用者ごとに設定・記憶・スキルを分けた Hermes のエージェントを用意するには、[エージェント](/hermes/docs/user-guide/profiles/)を使います。1 つのゲートウェイが、ホスト上のすべてのエージェントを受け持ちます。待ち受けるのは既定のエージェントの API サーバーだけで、名前付きのエージェントには、そのポートの `/p/<agent>/v1` というそれぞれの接頭辞で到達します。Open WebUI には、各エージェントの名前がモデル名として表示されます。
 
 ### 1. エージェントを作って API サーバーを設定する {#1-create-profiles-and-configure-api-servers}
 
-`API_SERVER_*` は YAML の設定キーではなく環境変数なので、それぞれのエージェントの `.env` に書きます。ポートは、既定のプラットフォームが使う範囲（`8644` は webhook アダプター、`8645` は wecom-callback、`8646` は msgraph-webhook）を避けて、`8650+` のあたりを選んでください。
+`API_SERVER_*` は YAML の設定キーではなく環境変数なので、それぞれのエージェントの `.env` に書きます。API サーバーは**既定**のエージェントで有効にします（待ち受けを受け持つのはこのエージェントで、ポートは既定で `8642` です）。名前付きのエージェントには、それぞれ専用の `API_SERVER_KEY` だけを設定してください。そちらで `API_SERVER_ENABLED` や `API_SERVER_PORT` は設定しません。このキーはそのエージェントの接頭辞への認証に使われるもので、2 つ目の待ち受けは起動しません。
+
+新しく設定する場合は、エージェントごとに別々のランダムなキーを生成してください。変数がすでにある場合は、重複して書き足さずに置き換えます。これらのファイルは人に見せないでください。
 
 ```bash
+(
+set -e
+umask 077
 hermes profile create alice
-cat >> ~/.hermes/profiles/alice/.env <<EOF
-API_SERVER_ENABLED=true
-API_SERVER_PORT=8650
-API_SERVER_KEY=alice-secret
-EOF
-
 hermes profile create bob
-cat >> ~/.hermes/profiles/bob/.env <<EOF
-API_SERVER_ENABLED=true
-API_SERVER_PORT=8651
-API_SERVER_KEY=bob-secret
-EOF
+for file in ~/.hermes/.env ~/.hermes/profiles/{alice,bob}/.env; do
+  key=$(openssl rand -hex 32)
+  printf '\nAPI_SERVER_KEY=%s\n' "$key" >> "$file"
+done
+printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.hermes/.env
+)
 ```
 
-### 2. それぞれのゲートウェイを起動する {#2-start-each-gateway}
+### 2. ゲートウェイを起動する {#2-start-each-gateway}
+
+既定のエージェントから、ホストに 1 つだけのゲートウェイを起動（または再起動）します。`alice` と `bob` もこのゲートウェイが受け持ちます。
 
 ```bash
-hermes -p alice gateway &
-hermes -p bob gateway &
+hermes gateway restart
 ```
 
 ### 3. Open WebUI に接続を追加する {#3-add-connections-in-open-webui}
@@ -272,8 +273,8 @@ hermes -p bob gateway &
 
 | 接続 | URL | API キー |
 |-----------|-----|---------|
-| Alice | `http://host.docker.internal:8650/v1` | `alice-secret` |
-| Bob | `http://host.docker.internal:8651/v1` | `bob-secret` |
+| Alice | `http://host.docker.internal:8642/p/alice/v1` | `~/.hermes/profiles/alice/.env` の `API_SERVER_KEY` |
+| Bob | `http://host.docker.internal:8642/p/bob/v1` | `~/.hermes/profiles/bob/.env` の `API_SERVER_KEY` |
 
 モデルの選択欄には `alice` と `bob` が別々のモデルとして並びます。管理画面から Open WebUI の利用者にモデルを割り当てれば、それぞれに独立した Hermes のエージェントを持たせられます。
 

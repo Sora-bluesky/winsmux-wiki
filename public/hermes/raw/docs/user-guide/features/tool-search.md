@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツール検索"
 description: ""
 upstream_path: user-guide/features/tool-search.md
-upstream_blob: 7712ac9d8ed6124e6ef57731d1dc9e2d7a1f2866
+upstream_blob: 5391d310e190e1450b272875a7950048b7d4acc3
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search
 ---
@@ -15,22 +15,24 @@ MCP サーバーやコア以外のプラグインツールをたくさんセッ�
 使ってしまいます。実際に依頼された内容に関係するツールがほんの数個しか
 なくても、です。
 
-**ツール検索** は、この問題に対して Hermes が用意した、任意で有効にする
-段階的開示のしくみです。有効になると、モデルから見えるツール配列の中で
-MCP ツールとプラグインツールが 3 つの橋渡しツールに置き換わり、モデルは
-必要になったツールのスキーマをその都度読み込むようになります。
+**ツール検索** は、この問題に対して Hermes が用意した段階的開示のしくみです。
+既定で有効になっていて（`tools.tool_search.enabled: auto`）、遅延読み込みの対象に
+なるツールがセッションに 1 つでもあれば働きます。そうしたツールは、モデルから見える
+ツール配列の中で 3 つの橋渡しツールに置き換わり、モデルは必要になったツールの
+スキーマをその都度読み込むようになります。
 
 :::info 組み込みツールと明示的な遅延読み込み
 Hermes は、ふだん使う中核のツール（`terminal`、`read_file`、`write_file`、
-`patch`、`search_files`、`todo`、`memory`、`browser_*`、`web_search`、
-`web_extract`、`clarify`、`execute_code`、`delegate_task` ほか
-`_HERMES_CORE_TOOLS` に含まれるもの）は既定でそのまま読み込みます。
-めったに使わない、イベントで起動する組み込みツールは、
-`tools.tool_search.defer` に名前を書けば遅延読み込みの対象にできます。
-出荷時の既定リストには `computer_use`、`session_search`、一部のデスクトップ
-向け補助ツールなどが入っています。MCP ツールとコア以外のプラグインツールは
-自動で対象になります。`defer` を明示的に書くと既定のリストを置き換え、
-`defer: []` にすればすべてのツールがそのまま読み込まれます。
+`patch`、`search_files`、`memory`、`browser_exec`、`web_search`、
+`web_extract`、`clarify`、`execute_code`、`delegate_task` など）は既定でそのまま
+読み込みます。めったに使わない、イベントで起動する組み込みツールは、
+`tools.tool_search.defer` に名前があると遅延読み込みになります。
+出荷時の既定リストで遅延読み込みになるのは、`computer_use`、`session_search`、
+`image_generate`、`todo_list`、`process_manage`、`cronjob_manage`、`browser_vault`、
+`text_to_speech`、`manage_catalog` と、デスクトップアプリ向けの補助ツールです。
+MCP ツールとコア以外のプラグインツールは、これまでどおり自動で対象になります。
+`defer` を明示的に書くと既定のリストを置き換え、`defer: []` にすれば
+すべてのツールがそのまま読み込まれます。
 :::
 
 ## しくみ {#how-it-works}

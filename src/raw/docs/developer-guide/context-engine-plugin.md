@@ -2,12 +2,17 @@
 title: "コンテキストエンジンのプラグイン"
 description: "組み込みの ContextCompressor を置き換えるコンテキストエンジンのプラグインを作る方法"
 upstream_path: developer-guide/context-engine-plugin.md
-upstream_blob: cc77e98af9ef3a2346cb782187a9bf8a90a98186
+upstream_blob: cc96afd631a9d31c998ccea39db8afbd36f44854
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-engine-plugin
 ---
 
 # コンテキストエンジンのプラグインを作る {#building-a-context-engine-plugin}
+
+:::caution 旧来のネイティブ API
+`ctx.register_context_engine` は、新しい Python プラグインでは非推奨です。[`ContextEngine`](/hermes/docs/developer-guide/plugins/sdk/providers/#context-engine) と[コンテキストの型](/hermes/docs/developer-guide/plugins/sdk/context/)を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。
+:::
 
 コンテキストエンジンのプラグインは、組み込みの `ContextCompressor` を、会話のコンテキストを管理する別の方式に差し替えます。たとえば、情報を削る要約の代わりに知識の DAG を組み立てる Lossless Context Management（LCM）エンジンのようなものです。
 
@@ -103,6 +108,19 @@ compression_count: int = 0       # how many times compress() has run
 | `select_context(request_messages, *, conversation_messages, incoming_message, budget_tokens)` | `None` を返す（何もしない） | **この**リクエストにどのコンテキストを入れるかを選んだり振り分けたりするとき（検索、話題の振り分け）。詳しくは後述します |
 | `on_turn_complete(messages, usage=None, **kwargs)` | 何もしない | 終わったターンを取り込んだり、索引を作ったり、観測したりするとき。詳しくは後述します |
 | `clone_for_agent()` | `copy.deepcopy(self)` | コピーできない状態（ロック、SQLite や DB の接続）をエンジンが持っているとき。[一般のプラグインの仕組みから登録する](#via-general-plugin-system)を参照してください |
+| `bind_host(host)` | 何もしない | どのエージェントを受け持っているかを知りたいとき、または組み込みの圧縮機構を再利用したいとき（後述） |
+| `on_compaction_started(event)` / `on_compaction_ended(event)` | 何もしない | 自分の `compress()` が返した行を Hermes が採用したかどうかを知りたいとき（後述） |
+
+### 持ち主、標準の圧縮機構、圧縮の結果 {#owner-stock-compressor-and-compaction-outcome}
+
+Hermes は、各エージェントのエンジンのインスタンスに対して `bind_host(host)` を 1 回だけ呼びます。呼ぶのは、構築のあと、`on_session_start()` の前です。渡される `EngineHost` には、呼び出せるものが 2 つあります。
+
+- `host.owner()` は、変更できない `ContextOwner` を返します。中身は `session_id`、`parent_session_id`、`role`（`OwnerRole.PRIMARY`、`SUBAGENT`、`BACKGROUND_REVIEW` のいずれか）、`delegate_depth` です。バックグラウンドのレビュー用に分岐したエージェントには構築後に印が付くため、エージェントの状態は呼び出した時点で読み取ります。コールスタックを調べる代わりに、これを使ってください。
+- `host.stock_compressor()` は、利用者の `compression.*` の設定に従い、エージェントの現在のモデルに合わせた組み込みの圧縮機構を新しく作ります。`ContextCompressor` を継承するのではなく、これに処理を任せてください（たとえば、ツールの結果は自分で整えてから、その `compress()` を呼びます）。モデルを切り替えたあとは、圧縮機構を新しく取り直します。隔離されたエンジンでは、結び付け 1 つにつき有効な圧縮機構は 1 つです。新しく作ると、前のハンドルは使えなくなります。使用量、しきい値、圧縮の呼び出しは Hermes 側で実行されます。
+
+`on_turn_snapshot(turn)` は、確定した `TurnSnapshot` を受け取ります。中身は、メッセージの行、使用量、ターンとタスクの ID、呼び出し回数、終了の情報です。このフックは、既存の `on_turn_complete` とは独立しています。ターンのスナップショットでも圧縮のスナップショットでも、入れ子のリストはタプルに、辞書は読み取り専用のマッピングに固定されます。中身の分からない実行時オブジェクトは `None` になります。
+
+エージェントが圧縮を試みるとき、Hermes はプラグインの `compress()` を呼ぶ前に `on_compaction_started(CompactionStarted)` を呼びます。渡されるのは、試行の ID、持ち主、きっかけ（`"auto"`、`"manual"`、`"overflow"` など）、おおよそのトークン数、注目する話題、そして読み取り専用のマッピングにした入力の行です。その試行に対して、`on_compaction_ended(CompactionEnded)` が必ず 1 回だけ続きます。時間切れになった試行は、再試行が始まったあとに終わることもあるので、両者は `attempt_id` で対応付けてください。`committed` は、エージェントが返された行を `session_id` の履歴として採用したときに `True`、捨てたとき（`compress()` が例外を投げた、進展がなかった、試行が取り消された、別の試行に取って代わられた）に `False` になります。ホストが自分で履歴のトランザクションを確定する手動の `/compress` では、そのトランザクションが確定するか巻き戻されるまで、このイベントは待ちます。どちらのフックで例外が起きても、Hermes はログに記録したうえで無視します。
 
 ### セッションの保存先 {#session-storage}
 

@@ -2,7 +2,7 @@
 title: "Hermes を Python ライブラリとして使う"
 description: "AIAgent を自作の Python スクリプト・Web アプリ・自動化パイプラインに組み込む方法。CLI は不要です"
 upstream_path: guides/python-library.md
-upstream_blob: 443155f49b1478f4f470dbd4ba71a7f26235c1ad
+upstream_blob: f2d71e77417df019ae3a95e750bd47e38b71729d
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/python-library
 ---
@@ -315,7 +315,7 @@ print(review)
 | `disabled_toolsets` | `List[str]` | `None` | 特定のツールセットを禁止する |
 | `save_trajectories` | `bool` | `False` | 会話を JSONL に保存する |
 | `ephemeral_system_prompt` | `str` | `None` | 独自のシステムプロンプト（トラジェクトリには保存されません） |
-| `max_iterations` | `int` | `500` | 1 回の会話でツールを呼び出せる最大回数 |
+| `max_iterations` | `int` | `sys.maxsize` | ツールを呼び出す反復の回数。上限を設定しない限り、実質的に無制限です |
 | `skip_context_files` | `bool` | `False` | AGENTS.md ファイルの読み込みをやめる |
 | `skip_memory` | `bool` | `False` | 永続メモリの読み書きを無効にする |
 | `api_key` | `str` | `None` | API キー（未指定なら環境変数を使います） |
@@ -335,5 +335,5 @@ print(review)
 :::warning
 - **スレッドセーフティ**: スレッドやタスクごとに `AIAgent` を 1 つずつ作ってください。同時に走る処理でインスタンスを共有してはいけません。
 - **リソースの後始末**: 会話が終わると、エージェントはターミナルのセッションやブラウザのインスタンスを自動で片付けます。長時間動き続けるプロセスで使う場合は、会話が正常に終わるようにしてください。
-- **反復回数の上限**: 既定の `max_iterations=500` はかなり余裕のある値です。単純な質問応答の用途なら、暴走するツール呼び出しのループを防いでコストを抑えるために、`max_iterations=10` くらいまで下げることも検討してください。
+- **反復回数の上限**: ツール呼び出しの反復回数を抑えるには、`max_iterations` に正の値を渡します（短い質問応答なら `max_iterations=10` など）。これは金額の上限ではありません。1 回の反復にかかるコストは一定ではないためです。
 :::

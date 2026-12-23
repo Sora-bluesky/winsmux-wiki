@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent と Gemini"
 description: "Google AI Ultra プランか Gemini API キーを使って、Hermes Agent で Google の Gemini モデルを動かす方法。設定、モデル、思考レベル、月ごとの利用枠、リモートでの SSH サインイン、データの扱いに関する規約まで"
 upstream_path: guides/google-gemini.md
-upstream_blob: 976159213fbd26238336c0c1098953c4f07ad12b
+upstream_blob: 6cdf1ca9f3937d193c8dea21f5f8e592f89b8f62
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/google-gemini
 ---
@@ -17,6 +17,14 @@ Hermes Agent では、**Google の Gemini モデル**を 2 通りの方法で使
 
 サービスアカウントやアプリケーションのデフォルト認証情報（ADC）を使って、企業として Google Cloud で課金したい場合は、[Google Vertex AI のガイド](/hermes/docs/guides/google-vertex/)を見てください。
 
+:::info 公式の `google` プラグインで提供されます
+Gemini への対応（`gemini` と `google-ai-ultra` のプロバイダ。別名の `google`、`google-gemini`、`google-ai-studio` も含みます）は、公式の `google` プラグインとして提供され、プラグインのリリースごとに更新されます。新しくインストールした環境には最初から入っており、すでに Gemini を使っている環境は自動で移行されます。`hermes model` に Google が出てこない場合は、次のコマンドでインストールしてください。
+
+```bash
+hermes plugins install google
+```
+:::
+
 ## 認証方法を選ぶ {#choose-an-authentication-path}
 
 | 項目 | Google AI Ultra プラン | Gemini API キー |
@@ -24,7 +32,7 @@ Hermes Agent では、**Google の Gemini モデル**を 2 通りの方法で使
 | **サインイン / 認証情報** | システムのブラウザで `Sign in with Google (AI Ultra)` | [Google AI Studio](https://aistudio.google.com/apikey) で発行した `GOOGLE_API_KEY` または `GEMINI_API_KEY` |
 | **課金** | 対象となる [Google AI Ultra](https://ai.dev/ultra) の契約に含まれる（Google Cloud プロジェクトは不要） | 課金を有効にした Google Cloud プロジェクトでの従量課金 |
 | **データの扱い** | [Gemini API の無料サービス向け規約（Unpaid Services Terms）](https://ai.google.dev/gemini-api/terms#unpaid-services) — プロンプト、コードの文脈、ツール呼び出し、出力が、モデルの改善と人によるレビューのために記録される。ゼロデータ保持（Zero Data Retention）では**ない** | 課金を有効にしたプロジェクトでは [Gemini API の有料サービス向け規約（Paid Services Terms）](https://ai.google.dev/gemini-api/terms) |
-| **モデル** | 4 つのリリース版モデルファミリー（`Gemini 4 Hydrogen`、`Gemini 4 Neon`、`Gemini 4 Carbon`、`Gemini 3.5 Flash-Lite`、`Gemini Flash-Lite (Latest)`） | 長いデコードを含め、Gemini と Gemma のすべてのモデル |
+| **モデル** | 対応するリリース版モデル（`Gemini 4 Hydrogen`、`Gemini 4 Neon`、`Gemini 4 Carbon`、`Gemini 3.5 Flash-Lite`、`Gemini Flash-Lite (Latest)`） | 長いデコードを含め、Gemini と Gemma のすべてのモデル |
 | **利用枠** | サードパーティのアプリで、対応するすべての Gemini モデルが共有する月ごとの利用枠が含まれる（AI Studio や Antigravity とは別枠）。キャッシュされた入力トークンは割引される | プロジェクト単位の API のレート制限 |
 | **セッションの有効期間** | 7 日ごとにサインインし直す | キーを入れ替えるか無効にするまで |
 
@@ -34,10 +42,8 @@ Hermes Agent では、**Google の Gemini モデル**を 2 通りの方法で使
 
 個人の Google アカウントを使い、**Google AI Ultra プラン**の範囲で Hermes Agent から Gemini モデルを動かします。サインインのやり取りもモデルへのリクエストも、すべてお使いのマシンと Google のあいだで直接行われます。
 
-:::caution 無料サービスの規約とデータの扱い
-**Google AI Ultra プラン**を使ったリクエストには、[Gemini API の無料サービス向け規約（Unpaid Services Terms）](https://ai.google.dev/gemini-api/terms#unpaid-services)（[Gemini API の規約全文](https://ai.google.dev/gemini-api/terms)）が適用されます。この規約のもとでは、Google はプロンプト、コードの文脈、ツール呼び出し、出力を、モデルの改善と人によるレビューのために記録します。
-
-**Google AI Ultra プランでのサインインには、ゼロデータ保持（ZDR）や Enterprise Private の保証はありません。** 機密性の高いコードベースを扱う場合や、有料サービスとしてのデータの扱いが必要な場合は、代わりに課金を有効にした Google Cloud プロジェクトで [**Gemini API キー**](#option-2-gemini-api-key)を使うか、[Google Vertex AI](/hermes/docs/guides/google-vertex/) を使ってください。
+:::info データに関する規約
+Google AI Ultra プランを使ったリクエストには、Google の [Gemini API の無料サービス向け規約（Unpaid Services Terms）](https://ai.google.dev/gemini-api/terms#unpaid-services)が適用されます。この規約のもとでは、プロンプト、文脈、出力が、モデルの改善と人によるレビューのために記録されることがあります（ゼロデータ保持はありません）。有料サービスとしてのデータの扱いが必要な場合や、機密性の高いコードベースを扱う場合は、課金を有効にした Google Cloud プロジェクトで [Gemini API キー](#option-2-gemini-api-key)を使うか、[Google Vertex AI](/hermes/docs/guides/google-vertex/) を使ってください。
 :::
 
 ### 事前に必要なもの {#prerequisites}
@@ -128,8 +134,8 @@ SSH のトンネルを開けない場合（たとえば Web のターミナル�
 - **月ごとの持ち回りのリセット:** 月ごとの利用枠は、太平洋時間の午前 0 時ではなく、アカウントごとの 1 か月の期間に合わせて自動で戻ります。
 - **月ごとの利用枠に達したとき（`429`）:**
   - Hermes は、その Google アカウントで対応しているすべての Gemini モデルをきれいに止めます。自動でやり直したり、黙ってプロバイダを切り替えたりはしません。
-  - Google がリセットの時期を知らせてくれた場合はリセットまでの残り時間を表示し、**[Antigravity](https://antigravity.google/)** へのリンク（Google AI Ultra の週ごとの上限用）と、従量課金で続けるための **`Use a Gemini API key`**（[Google AI Studio](https://aistudio.google.com/apikey)）を示します。
-  - 対応するすべての Gemini モデルが 1 つの月ごとの枠を共有しているので、別の Gemini モデルに切り替えても `429` が返ります。月ごとの利用枠の通知には、上位プランへのリンクは出ません。リセットを待つか、Antigravity で続けるか、`Gemini API key` に切り替えてください。プランの利用枠について詳しくは、Google の[利用者向けガイド](https://ai.dev/connect)を見てください。
+  - Google がリセットの時期を知らせてくれた場合はリセットまでの残り時間を表示し、中断せずに続けられるように **`Use a Gemini API key`**（[Google AI Studio](https://aistudio.google.com/apikey)。Google AI Ultra の契約者は、[Google AI Studio で毎月の Gemini API クレジットを受け取る](https://aistudio.google.com/learn/use-google-ai-plan-credits-in-ai-studio)こともできます）を示します。
+  - 対応するすべての Gemini モデルが 1 つの月ごとの枠を共有しているので、別の Gemini モデルに切り替えても `429` が返ります。月ごとの利用枠の通知には、上位プランへのリンクは出ません。リセットを待つか、`Gemini API key` に切り替えてください。プランの利用枠について詳しくは、Google の[利用者向けガイド](https://ai.dev/connect)を見てください。
 - **1 分ごとの瞬間的な上限:** 短い 1 分あたり（RPM）の上限はモデルファミリーごとにかかり、月ごとの利用枠とは別です。Hermes は少し待ってから自動でやり直し、月ごとの利用枠による停止の表示は出しません。
 - **プランの対象外（`403` / `402`）:** Google アカウントに有効な Google AI Ultra の契約がない場合（または 7 日分の許可の途中で契約が切れたり下位プランになったりした場合）、Hermes は **`Upgrade to Google AI Ultra`**（[https://ai.dev/ultra](https://ai.dev/ultra)）か **`Gemini API key`** を案内します。
 
@@ -162,7 +168,7 @@ Google アカウントからサインアウトしたり接続を解除したり�
 
 - **Gemini API キー** — [aistudio.google.com/apikey](https://aistudio.google.com/apikey) で作成します。
 - **課金を有効にした Google Cloud プロジェクト** — エージェントとして使うなら強くおすすめします。Hermes はユーザーの 1 往復ごとに何度もモデルを呼ぶため、Gemini API の無料枠の割り当てでは長時間のセッションには足りません。
-- **Hermes のインストール** — ネイティブの Gemini プロバイダに追加の Python パッケージは要りません。
+- 公式の `google` プラグイン（最初から入っています）を含む **Hermes のインストール** — ネイティブの Gemini プロバイダに追加の Python パッケージは要りません。
 
 :::tip 環境変数の名前
 `~/.hermes/.env` に `GOOGLE_API_KEY` か `GEMINI_API_KEY` を設定します。`gemini` プロバイダでは Hermes がどちらの名前も見に行きます。
@@ -275,6 +281,7 @@ Google は、Google AI Studio と Vertex AI のエクスプレスモードの **
 | モデル | ID | 補足 |
 |---|---|---|
 | Gemini 4 Neon | `gemini-4-neon` | 1M のコンテキスト枠を持つ Gemini 4 モデル。1 回のリクエストで 64K まで出力でき（長いデコードなら最大 1M）、思考レベル `xhigh` も使える。有料枠のみ |
+| Gemini Helium | `gemini-helium` | 1M のコンテキストウィンドウ。思考レベルは `minimal` から `xhigh` まで（既定は `high`）。一時的な別名は `gemini-4-helium` |
 | Gemini 4 Hydrogen | `gemini-4-hydrogen` | 日々のコーディングやエージェント作業に向いた、速い Gemini 4 モデル。枠と長いデコードは Argon と同じで、さらに思考レベル `xhigh` も使える。無料枠と有料枠のどちらでも使える |
 | Gemini 4 Carbon | `gemini-4-carbon` | いちばん強力な推論モデル。1 往復あたりの思考は Argon より多く、枠、長いデコード、料金は Argon と同じ。有料枠のみ |
 | Gemini 4 Argon | `gemini-4-argon` | 看板の推論モデル。入力と出力で共有する 1M の枠を持ち、長いデコードで最大 1M トークンまで出力できる |
@@ -309,6 +316,8 @@ Google を直接使うときは、`google/gemini-3.8-flash` のような OpenRou
 | `max`, `ultra` | `high` | 1,048,576 トークンから入力分を引いた量（長いデコード） |
 
 Gemini 4 Hydrogen と Gemini 4 Neon には、4 段階目のレベル `xhigh` があります。Hydrogen と Neon では、推論の強さが `xhigh`、`max`、`ultra` のとき、Hermes は `xhigh` を送ります。出力全体の上限は上の表と同じです。Google が Hydrogen と Neon に設定している既定のレベルは `high` です。
+
+Gemini Helium（`gemini-helium`、一時的な別名は `gemini-4-helium`）は、`minimal`、`low`、`medium`、`high`（Google の既定）、`xhigh` の 5 段階に対応しています。Argon、Carbon、Hydrogen、Neon は `minimal` を受け付けず `low` にとどまりますが、Helium では、Hermes は `none` と `minimal` を `minimal` に対応づけ（`none` のときは思考を表示しません）、`xhigh`、`max`、`ultra` には `xhigh` を送ります。
 
 長いデコードを使わない場合、1 回のリクエストは、ストリーミングなら 65,536 トークン（ストリーミングでなければ 32,768 トークン）を出力したところで止まります。この数には思考の分も含まれます。`xhigh` か `max` のときは、Hermes が `maxOutputTokens` を引き上げます。さらに、リクエストが 1 回分の上限に達してもまだ予算が残っているとき（`finishReason: CONTINUATION`）は、Google の `continuationToken` を付けて同じリクエストを送り直し、モデルが書き終えるまで続けます。こうして何回かに分けた応答は、1 つの返答にまとめられます。
 
@@ -397,9 +406,8 @@ hermes gateway start
 
 サードパーティのアプリで使える Google AI Ultra の月ごとの利用枠に達しています。対応するすべての Gemini モデルがこの共有の月ごとの枠を使うので、Google AI Ultra プランのまま別の Gemini モデルに切り替えても `429` が返ります。次のいずれかで対応してください。
 
-- **[Antigravity](https://antigravity.google/)** で続ける（Google AI Ultra の週ごとの上限を使えます）
 - 月ごとの利用枠が持ち回りでリセットされるのを待つ
-- **`Gemini API key`**（[aistudio.google.com/apikey](https://aistudio.google.com/apikey)）に切り替えて、従量課金で続ける
+- **`Gemini API key`**（[aistudio.google.com/apikey](https://aistudio.google.com/apikey)）に切り替えて、中断せずに続ける（Google AI Ultra の契約者は、[Google AI Studio で毎月の Gemini API クレジットを受け取る](https://aistudio.google.com/learn/use-google-ai-plan-credits-in-ai-studio)こともできます）
 
 ### プランが対象外（`403` / `402`） {#plan-not-eligible-403-402}
 

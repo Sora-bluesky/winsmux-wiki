@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Signal"
 description: "signal-cli のデーモン経由で Hermes Agent を Signal のボットとして動かす"
 upstream_path: user-guide/messaging/signal.md
-upstream_blob: a435ed96b62b08ba5e8b87103612c5261dba18d7
+upstream_blob: cff82ec9696d072e83a832d812aa4fbdfa4b90c6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/signal
 ---
@@ -113,6 +113,9 @@ SIGNAL_ALLOWED_USERS=+1234567890,+0987654321    # Comma-separated E.164 numbers 
 # Optional
 SIGNAL_GROUP_ALLOWED_USERS=groupId1,groupId2     # Enable groups (omit to disable, * for all)
 SIGNAL_HOME_CHANNEL=+1234567890                  # Default delivery target for cron jobs
+SIGNAL_REQUIRE_MENTION=false                     # true = in groups, answer only when the bot is @mentioned
+SIGNAL_REACTIONS=true                            # false = no 👀 / outcome reactions on incoming messages
+SIGNAL_IGNORE_STORIES=true                       # false = also process Signal story messages
 ```
 
 そのうえでゲートウェイを起動します。
@@ -144,6 +147,8 @@ sudo hermes gateway install --system   # Linux only: boot-time system service
 | 未設定（既定） | グループのメッセージはすべて無視されます。ボットは個別のやり取りにだけ応じます。 |
 | グループ ID を設定 | 書いたグループだけを見ます（例: `groupId1,groupId2`）。 |
 | `*` を設定 | ボットは、参加しているどのグループでも応じます。 |
+
+許可されたグループでは、ボットは既定ですべてのメッセージに答えます。@mention されたメッセージだけに答えさせるには、`SIGNAL_REQUIRE_MENTION=true`（または `config.yaml` の `platforms.signal.extra` の下の `require_mention: true`）を設定してください。
 
 ---
 
@@ -231,6 +236,7 @@ Signal には、送信済みのメッセージを編集する機能がありま�
 | 症状 | 対処 |
 |---------|----------|
 | 設定中に **「Cannot reach signal-cli」** と出る | signal-cli のデーモンが動いているか確認します: `signal-cli --account +YOUR_NUMBER daemon --http 127.0.0.1:8080` |
+| **SSH のループバックトンネル経由で HTTP が拒否される** | ローカル側の転送、リモート側のループバックのリスナー、Hermes の Signal の HTTP URL（`SIGNAL_HTTP_URL`）で、明示した同じポートを使ってください。たとえば `ssh -L 18080:127.0.0.1:18080 ...`、`daemon --http 127.0.0.1:18080`、`SIGNAL_HTTP_URL=http://127.0.0.1:18080` です。signal-cli 0.14.4 は、HTTP の接続先に明示されたポートが、デーモンの待ち受けポートと一致するかを検証します。ローカルでそのポートが使用中の場合は、Host ヘッダーを上書きしたり、リスナーの待ち受けアドレスを広げたりせず、両側で別のポートを選んでください。 |
 | **メッセージが届かない** | 送り主の番号が E.164 形式（先頭に `+`）で `SIGNAL_ALLOWED_USERS` に入っているか確認します |
 | **「signal-cli not found on PATH」** と出る | signal-cli を入れて PATH に通すか、Docker を使います |
 | **接続がすぐ切れる** | signal-cli の記録にエラーが出ていないか確認します。Java 17 以上が入っているかも確かめてください。 |
@@ -264,3 +270,6 @@ Signal には、送信済みのメッセージを編集する機能がありま�
 | `SIGNAL_GROUP_ALLOWED_USERS` | いいえ | — | 見にいくグループの ID。すべてなら `*`（省略するとグループを無効にします） |
 | `SIGNAL_ALLOW_ALL_USERS` | いいえ | `false` | 誰でもやり取りできるようにします（許可一覧を使いません） |
 | `SIGNAL_HOME_CHANNEL` | いいえ | — | 定期実行の通知の既定の宛先 |
+| `SIGNAL_REQUIRE_MENTION` | いいえ | `false` | グループでは、ボットに @mention したメッセージだけに答えます |
+| `SIGNAL_REACTIONS` | いいえ | `true` | 処理中は 👀 を、終わったら結果をリアクションで示します。`false` で無効になります |
+| `SIGNAL_IGNORE_STORIES` | いいえ | `true` | Signal のストーリーのメッセージを無視します |

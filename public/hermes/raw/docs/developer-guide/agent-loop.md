@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントループの内部"
 description: "AIAgent の実行、API モード、ツール、コールバック、フォールバックの挙動を詳しくたどる"
 upstream_path: developer-guide/agent-loop.md
-upstream_blob: 296e3da51e4e664c2240d06f0eac9c8fdde0abac
+upstream_blob: df2d340a6d2f2cf823b9728d205941f7ea4edc91
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/agent-loop
 ---
@@ -44,15 +44,17 @@ result = agent.run_conversation(
 
 ## API モード {#api-modes}
 
-Hermes は 3 つの API 実行モードに対応しています。どれになるかは、選んだプロバイダー、明示的に渡した引数、ベース URL の見当から決まります。
+Hermes は 5 つの API 実行モードに対応しています。どれになるかは、選んだプロバイダー、明示的に渡した引数、ベース URL の見当から決まります。
 
 | API モード | 使いどころ | クライアントの種類 |
 |----------|----------|-------------|
 | `chat_completions` | OpenAI 互換のエンドポイント（OpenRouter、独自のもの、たいていのプロバイダー） | `openai.OpenAI` |
 | `codex_responses` | OpenAI Codex / Responses API | Responses 形式の `openai.OpenAI` |
 | `anthropic_messages` | Anthropic 純正の Messages API | アダプター経由の `anthropic.Anthropic` |
+| `bedrock_converse` | AWS Bedrock Converse API | `agent/bedrock_adapter.py` を通した `boto3` の Bedrock runtime クライアント |
+| `codex_app_server` | Codex app-server（stdio 上の JSON-RPC） | `agent/transports/codex_app_server.py` |
 
-このモードによって、メッセージの整え方、ツール呼び出しの組み立て方、応答の読み取り方、キャッシュとストリーミングの動き方が変わります。3 つとも、API 呼び出しの前後では同じ内部のメッセージ形式（OpenAI 風の `role` / `content` / `tool_calls` の dict）に揃えられます。
+このモードによって、メッセージの整え方、ツール呼び出しの組み立て方、応答の読み取り方、キャッシュとストリーミングの動き方が変わります。どのモードも、API 呼び出しの前後では同じ内部のメッセージ形式（OpenAI 風の `role` / `content` / `tool_calls` の dict）に揃えられます。
 
 **モードが決まる順番:**
 1. コンストラクタに明示的に渡した `api_mode` 引数（最優先）
@@ -68,7 +70,7 @@ Hermes は 3 つの API 実行モードに対応しています。どれにな�
 run_conversation()
   1. Generate task_id if not provided
   2. Append user message to conversation history
-  3. Build or reuse cached system prompt (prompt_builder.py)
+  3. Build or reuse cached system prompt (system_prompt.py + prompt_builder.py)
   4. Check if preflight compression is needed (>50% context)
   5. Build API messages from conversation history
      - chat_completions: OpenAI format as-is
@@ -123,7 +125,6 @@ API へのリクエストは `_interruptible_api_call()` に包まれていま�
 ```
 
 中断がかかったとき（ユーザーが新しいメッセージを送った、`/stop` コマンドを打った、シグナルが来た）は次のようになります。
-
 - API のスレッドは打ち切られます（返ってきた応答は捨てられます）
 - エージェントは新しい入力を処理するか、きれいに終了できます
 - 途中まで返ってきた応答が会話の履歴に紛れ込むことはありません
@@ -138,6 +139,16 @@ API へのリクエストは `_interruptible_api_call()` に包まれていま�
 - **ツール呼び出しが複数** → `ThreadPoolExecutor` で同時に実行します
   - 例外: 対話が必要と印を付けたツール（`clarify` など）は、順番の実行に切り替わります
   - 終わった順番にかかわらず、結果は元のツール呼び出しの並び順に戻して差し込まれます
+  - 結果は終わったものからすぐセッションの DB に書き込まれるので、一括実行の途中でクラッシュしても、
+    終わった分の結果はすべて残ります。保存された行は終わった順に並び、再生するときに呼び出し順へ戻します
+    （`session_rules/tool_result_order.py`）。完了のイベントはその呼び出しの `tool_call_id` を持ち、
+    終わった順に届きます
+  - ツールのループの歯止めは、結果を呼び出し順に見ます。先の呼び出しより早く終わった結果は、
+    先の呼び出しの結果を見たあとで見ます。また、一括実行に含まれる呼び出しがすべて歯止めの確認を通るまで、
+    結果は 1 つも見ません。そのため、早く終わった結果が、待っている別の呼び出しを
+    動かすかどうかを左右することはありません。歯止めが注記や参照用のスタブを足すときは、呼び出し順に届いた結果と
+    同じやり方で行を作り直し、保存済みの行をその場で書き換えます。ストアが書き換えを
+    断った場合は、動作中の行も保存されたときのままになり、その追加分は入りません
 
 ### 実行の流れ {#execution-flow}
 
@@ -186,7 +197,7 @@ for each tool_call in response.tool_calls:
 
 エージェントは `IterationBudget` で反復回数を数えています。
 
-- 既定値: 500 回（`agent.max_turns` で変えられます）
+- 既定値: 無制限（`agent.max_turns: null`）。正の整数を指定すると、1 ターンの回数に上限が付きます
 - エージェントごとに別々の上限を持ちます。サブエージェントは `delegation.max_iterations` から決まる独自の上限を持ちます。この値は `agent.max_turns` と同じ `resolve_turn_limit` で読み取られます（既定値は無制限で、正の整数を指定するとその回数が上限になります）。そのため、親とサブエージェントを合わせた合計は親の上限を超えることがあります
 - 100% に達すると、エージェントは止まり、そこまでにやった作業のまとめを返します
 
@@ -201,6 +212,20 @@ for each tool_call in response.tool_calls:
 5. Codex Responses のターンが推論だけの出力で足踏みしたとき（見える本文もツール呼び出しもないまま、続きの取得が3回続いたとき）も、`incomplete_response` を理由として次のフォールバックへ切り替えます。足踏みで繰り返しの上限を使い切っていた場合、切り替え先には猶予として上限付きの呼び出しが1回だけ与えられます
 
 フォールバックの仕組みは、脇で走る処理にも別立てで効きます。画像の解析、圧縮、タイトルの生成は、それぞれ独自の切り替え順を持っていて、設定の `auxiliary.*` の節で決められます。
+
+### リトライの記録 {#retry-receipts}
+
+ターンの中で起きた復旧のひと続きごとに、記録が 1 つ残ります。内部のリトライの回数が途中でリセットされても、記録は 1 つです。対象になる原因は、ツール呼び出しの不正な引数、存在しないツール名、プロバイダーのリトライ待ちの 3 つです。ひと続きの復旧が終わると、CLI と `status_callback` が 1 行を出力します。たとえば `↻ Retry repaired: invalid tool arguments (2 attempts, 40 chars discarded, 0 already shown)` のような行です。ターンの結果では、すべての記録が `retry_receipts` に並びます。
+
+| フィールド | 意味 |
+|-------|---------|
+| `cause` | `invalid_tool_args`、`invalid_tool_name`、`provider_delay` のいずれか |
+| `attempts` | このひと続きでのリトライの回数 |
+| `discarded_chars` / `delivered_chars` | 捨てた応答のうち、利用者に届かなかった表示用テキストの文字数と、すでにストリーミングで届いていたテキストの文字数。記録に残るのは文字数だけで、本文は残りません。 |
+| `waited_s` | プロバイダーのバックオフで待った秒数 |
+| `resolution` | `repaired`（後の試行が通った）、`exhausted`（回数を使い切ってターンが失敗した）、`stopped`（中断によって待ちかターンが終わった）のいずれか |
+
+JSON オブジェクトになっていないツール引数をモデルが送り続ける場合、復旧は 2 巡、応答にして 9 回まで行います。それでも直らなければ、ターンは `failure_reason: malformed_tool_call` で終わり、記録は `exhausted` になります。
 
 ## 圧縮と保存 {#compression-and-persistence}
 
@@ -220,7 +245,6 @@ for each tool_call in response.tool_calls:
 ### セッションの保存 {#session-persistence}
 
 各ターンのあとに、次のことが起きます。
-
 - メッセージがセッションの保管場所に保存されます（`persistence/` にある保存用のインターフェースを通した SQLite）
 - メモリの変更が `MEMORY.md` と `USER.md` に書き出されます
 - そのセッションは、あとから `/resume` や `hermes chat --resume` で再開できます

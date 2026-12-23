@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "キュレーター"
 description: "エージェントが作ったスキルを裏側で手入れする仕組み。利用状況の記録、古さの判定、書庫入れ、LLM によるレビュー"
 upstream_path: user-guide/features/curator.md
-upstream_blob: d9b56d868851016743e4fe70402bd069f2021df2
+upstream_blob: ed3d4d04a75d1892cfda1eeffca2f1df58450c66
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/curator
 ---
@@ -100,6 +100,9 @@ auxiliary:
 
 ```bash
 hermes curator status         # last run, counts, pinned list, LRU top 5
+hermes curator usage          # usage counts for every skill, with where each came from
+hermes curator usage --provenance plugin  # only skills of one origin: agent, bundled, hub, external or plugin
+hermes curator usage --sort recent --json # sort by activity (default), recent or name; --json for the full report
 hermes curator run            # trigger a run now (blocks until done). Prune-only unless curator.consolidate: true
 hermes curator run --consolidate # force the LLM consolidation pass on for this run, overriding the config default
 hermes curator run --background  # fire-and-forget: start the run in a background thread
@@ -404,6 +407,8 @@ hermes curator status          # lists locked skills
 - `patch_count`: そのスキルに対して `skill_manage patch/edit/write_file/remove_file` が走ったとき。
 
 同梱のスキルとハブから入れたスキルは、この記録の書き込みからはっきり除かれています。
+
+カウンターを見るには `hermes curator usage` を実行します。エージェントから見えるすべてのスキルが、同梱、hub から導入したもの、外部、プラグイン提供のものも含めて出所付きで一覧になるので、実際に使われているスキルが分かります。`--provenance agent|bundled|hub|external|plugin` で絞り込み、`--sort activity|recent|name` で並び順を変え、`--json` で全体の報告を出力できます。
 
 ## 実行ごとの報告 {#per-run-reports}
 

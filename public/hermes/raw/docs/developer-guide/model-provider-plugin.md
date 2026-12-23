@@ -3,12 +3,17 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: 01b08716156e8f232e8dd3cb79c6da874a9b6dc4
+upstream_blob: 61e2b05816f4e92f167a17625b5197ad450f6910
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
 
 # モデルプロバイダーのプラグインを作る {#building-a-model-provider-plugin}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`register_provider` は非推奨です。`plugin.provider(...)` か `plugin.model_provider(factory)` を、[`ModelProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#model-provider) か [`ProviderProfile`](/hermes/docs/developer-guide/plugins/sdk/provider-profile/) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+:::
 
 モデルプロバイダーのプラグインは、推論バックエンドを宣言します。OpenAI 互換のエンドポイント、Anthropic Messages のサーバー、Codex 形式の Responses API、Bedrock ネイティブの窓口などで、Hermes は `AIAgent` の呼び出しをここへ振り分けます。組み込みのプロバイダー（OpenRouter、Anthropic、GMI、DeepSeek、Nvidia など）は、すべてこの形のプラグインとして同梱されています。第三者も、`$HERMES_HOME/plugins/model-providers/` の下にディレクトリを置くだけで、リポジトリに手を入れずに独自のものを追加できます。
 
@@ -41,6 +46,40 @@ plugins/model-providers/my-provider/
 ```
 
 必須なのは `__init__.py` だけです。`plugin.yaml` は `hermes plugins` が中身を調べるときと、汎用の PluginManager がプラグインを適切なローダーへ振り分けるときに使われます。無い場合、汎用のローダーはソースの文面から推測して判断します。
+
+## 型付きのモデル宣言 {#typed-model-declarations}
+
+OpenAI 互換のエンドポイントやコマンドラインのプロバイダーには `ModelProvider` を使います。
+この宣言は、`register_provider` と同じ検出と別名の規則で登録されます。
+既存の `ProviderProfile` のプラグインを変更する必要はありません。
+
+```python
+from providers import ApiEndpoint, ExternalProcess, ModelProvider
+
+ModelProvider(
+    name="example-http",
+    transport=ApiEndpoint("https://api.example.com/v1", env_vars=("EXAMPLE_API_KEY",)),
+).register()
+
+cli = ModelProvider(
+    name="example-cli",
+    transport=ExternalProcess(command="example", args=("--stdio",), login_args=("login",)),
+)
+cli.register()
+```
+
+エンドポイントのキーとコマンドの上書きは Hermes が解決します。既定のプロセストランスポートは、
+`ACPClient` と、その既存のサブプロセス環境の方針を使います。別の通信規約を使う場合は、
+`ExternalProcess` に `client=` を渡してください。隔離された検出で使えるのは、組み込みの ACP
+トランスポートです。プラグインが用意したクライアントのファクトリーには、同じプロセス内での読み込みが必要です。
+
+既定の ACP クライアントは、CLI 自身のログインを使います。アカウントをプールする場合は、選ばれたログインの
+参照を適用する `client=` のファクトリーが必要です。Desktop からサインインできるようにするには、さらに
+`login_dir_env_var`、`login_args`、`auth_handler` を宣言します。
+このハンドラーの中で `cli.logins()` を呼ぶと、現在のプロファイルのアカウント一覧が開きます。`add()` は、
+ログインの参照、ラベル、種類と、任意でディレクトリと優先度を受け取ります。`logins()` と `find()` は、
+参照を含まないアカウントのメタデータを返します。`sign_out()` は行をローテーションから外し、
+`reinstate()` は再び対象に戻します。プロファイルが変わったら、ハンドルを開き直してください。
 
 ## 最小の例 — API キーだけの単純なプロバイダー {#minimal-example-a-simple-api-key-provider}
 
@@ -269,12 +308,14 @@ class AcmeProfile(ProviderProfile):
 | `supports_vision_tool_messages` | API がリスト形式（マルチパート）のツールメッセージの中身を受け付けます | `True` |
 | `supports_prompt_cache_key` | Chat Completions のエンドポイントが `prompt_cache_key` を仕様として載せています | `False` |
 | `prompt_cache_max_ttl` | そのルートが実際に保持する、最も長いプロンプトキャッシュの段階です（`"5m"`/`"1h"`）。Hermes はそれより長い段階を要求することも、それより長く保持されると見なすこともありません。キャッシュの時計も、送った段階をこの値までしか申告しません（`None` の場合、Anthropic 形式の通信を使うゲートウェイへの `1h` の要求は裏付けがないものとして扱われ、それを前提にキャッシュを温めたり圧縮したりすることはありません）。設定の `prompt_caching.route_ttl_ceilings` のほうが優先されます | `None` |
+| `prompt_cache_spec` | キャッシュの目印をその経路自身のランタイムが置くため、Hermes のペイロードには目印が入らない経路の、キャッシュの仕様（`"anthropic_spec"`/`"openai_spec"`）です（外部プロセスの背後にある Claude Code など）。キャッシュの時計は、目印の無いこの経路のリクエストにこの仕様を適用し、ベース URL がローカルに見える場合（`process://<name>`）でも、その仕様の有効期限を経路に与えます。目印の無い Anthropic の経路で階層の証拠になるのは、返信の `usage.cache_creation` の内訳だけです。`None` の場合は、目印があれば Anthropic の仕様、無ければ OpenAI の仕様とみなし、ローカルの URL が時計の上で期限切れになることはありません | `None` |
 | `native_reasoning_details_type` | このプロファイルだけが受け取る、名前空間付きの `<provider>.native_assistant` という推論の運び手です | `None` |
 | `process_command` | 外部プロセスの既定のバイナリです | `""` |
 | `process_args` | 外部プロセスの既定の引数の並びです | `()` |
 | `process_command_env_vars` | バイナリを上書きする環境変数です（優先順） | `()` |
 | `process_args_env_var` | 引数を上書きする環境変数です（shlex で分割されます） | `""` |
 | `login_args` | 外部プロセスの CLI 自身のサインイン方法です。解決済みのバイナリのあとに続ける引数の並びとして書きます。サインインの案内に表示されます | `()` |
+| `login_dir_env_var` | CLI が 1 つのログインを保存するディレクトリを指す環境変数の名前（例: `CLAUDE_CONFIG_DIR`）。Desktop からアカウントを追加できるようになります | `""` |
 | `fallback_models` | 一覧の取得に失敗したときに選択画面に出す、選りすぐりの候補です | `()` |
 | `model_aliases` | 短い名前 → モデル ID の対応です。`/model <alias>` はまずここで解決されます | `{}` |
 | `hostname` | URL からプロバイダーを逆引きするための基本のホスト名です（空なら `base_url` から導きます） | `""` |
@@ -330,6 +371,8 @@ class AcmeProfile(ProviderProfile):
 | `request_rejection_hint()` | エンドポイントがどの経路も完全に拒否したときに、利用者へ見せる行です | `()` |
 | `external_auth_evidence()` | サブプロセスを使わずに得る、外部 CLI のログインの証拠 `(verified, source)` です | `None`（バイナリが見つかること） |
 | `missing_credentials_hint()` | 「No usable credentials found」というメッセージ（実行時の解決、CLI とデスクトップの準備確認）のすべてに付け足す 1 文です。たとえばそのプロバイダーのサインイン用のコマンドです | `None` |
+| `missing_command_hint()` | 外部プロセスのプロバイダー向け: `process_command` がどこにも見つからないときの次の手順（チャットの返信、`hermes model`）。例は CLI のインストールコマンド。副作用なし | `None`（「Install it」） |
+| `login_env()` | 外部プロセスのプロバイダー向け: このプロファイルのログインのために、CLI 自身のサインインが必要とする環境変数の割り当て（例: 設定ディレクトリ）。サインインの案内ではバイナリの前に表示され、`hermes model` はこれを付けてログインを実行します。副作用なし | `{}` |
 | `responses_replay_item_ids` | 再生する Responses の `message` の項目が、自分の `id` を保ちます | `True` |
 | `responses_prompt_cache_key` | Responses の本文に `prompt_cache_key` を含めます | `True` |
 | `responses_issuer_kind` | ここで作られた暗号化済みの推論に付けて保存する、発行元の印です | `""`（URL から導く） |
@@ -422,8 +465,13 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
 | `process_command_env_vars` | バイナリを上書きする環境変数です。並べた順に確認されます |
 | `process_args_env_var` | 引数を上書きする環境変数です（shlex で分割されます） |
 | `login_args` | バイナリのあとに続ける、CLI 自身のサインイン用の引数です。たとえば `("auth", "login")`。エラーの返信、cron の通知、Desktop のサインイン用のカードには、バイナリにこの引数を付けたものが表示されます。プラグインが `auth_handler` を用意している場合も同じです（その `hermes auth add` はプールに行を加えるだけで、CLI 自身のログインを更新するわけではないからです）。空のままなら `hermes model` が表示され、`auth_handler` がある場合は `hermes auth add` が表示されます。値は宣言からだけ読み取られ、CLI を実行して調べることはありません |
+| `login_dir_env_var` | CLI が別のログインディレクトリとして読む環境変数。例: `"CLAUDE_CONFIG_DIR"`。宣言すると、Desktop の Accounts にあるプロバイダーの行に **Add another account** が加わります（後述） |
+
+**Desktop からのサインイン。** `login_args` を宣言したプロファイルでは、Desktop のカードに **Sign in** ボタンが付きます。gateway は、自分のマシン（後でプロバイダーが動く場所）で `<binary> <login_args>` を実行します。環境変数には、プロファイルの不要なものを取り除いた環境に加えて、`login_env()` が定義されていればその割り当て（設定済みのログインディレクトリなど、CLI 自身のサインインに必要なもの）を使います。`BROWSER` には記録用のプログラムを設定するので、CLI がそのマシンでブラウザを開くことはありません。そして、CLI が表示した URL と、CLI が `BROWSER` に渡した URL をアプリへ中継します。アプリは、gateway が同じコンピューターなら後者を開き（ループバックのコールバックがサインインを自動で完了します）、そうでなければ前者を開いて、ユーザーが貼り付けたコードを CLI の標準入力に入力します。サインインの完了は CLI の終了ステータスで決まり、Hermes がそのトークンを読むことはありません。`login_dir_env_var` がある場合、**Add another account** は、新しい `<HERMES_HOME>/cli-logins/<provider>/account-N` ディレクトリに対して同じログインを実行し、その後、`args.api_key` にそのディレクトリを、`args.keep_profile_login = True` を設定して、プロファイルの `auth_handler("add", args)` を呼びます（プールの最初の行がプロファイル自身のログインを置き換えてしまうハンドラーでは、先にそのログインを行として追加してください）。そのため、できる行は `hermes auth add` が作るものと同じです。中核部分は、このディレクトリを `login_dir` として行に保存します（ターミナルから追加した行では、ハンドラーが自分で設定してもかまいません）。これを持つ行は Desktop から再びサインインでき、行を削除すると、`cli-logins/` の下にあるディレクトリが消去されます。
 
 `process_command_env_vars` と `process_args_env_var` に書く名前は、何を実行するかを決める権限を持ちます。そのため Hermes の汎用の環境変数の書き込み処理（ダッシュボード、MCP やコネクターのインストール、`save_env_value`）はこれらを拒みます。`.env` かシェルで設定してください。
+
+自分のプロンプトを自分でキャッシュする CLI（Claude Code のように、自前の `cache_control` の目印を置くもの）では、上流のキャッシュの取り決めに基づいて `prompt_cache_spec` を宣言し、返す使用量に返信の階層の内訳を含めてください。そうしないと、プロンプトキャッシュの時計は仕様を把握できず、その経路の有効期限を見積もれないうえ、時計に基づく履歴の退避も行いません。この項目が無い古い Hermes でもプラグインを読み込めるようにするには、構築した後に宣言してください（`profile.prompt_cache_spec = "anthropic_spec"`）。
 
 `create_client` が返すクライアントは、`client_kwargs` で `command` と `args` を受け取ります。そのクライアントがすでに完成していて非同期でも安全なら、クラス属性として `HERMES_SKIP_TRANSPORT_WRAP = True` / `HERMES_SKIP_ASYNC_WRAP = True` を宣言してください。補助クライアントが HTTP の通信アダプターを通して呼び直さなくなります。
 

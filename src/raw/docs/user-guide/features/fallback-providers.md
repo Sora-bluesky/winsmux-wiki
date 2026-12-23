@@ -2,7 +2,7 @@
 title: "フォールバックプロバイダー"
 description: "メインのモデルが使えなくなったとき、控えの LLM プロバイダーへ自動で切り替わるように設定します。"
 upstream_path: user-guide/features/fallback-providers.md
-upstream_blob: 0a865880c6a9c91866be0666e253cbf89f4ec125
+upstream_blob: abf53a69fb377bd3a447a4bdfc86aaa2a1003665
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers
 ---
@@ -52,8 +52,9 @@ fallback:
 |-----|---------|--------|
 | `fallback.min_switch_reset_seconds` | `0`（無効） | レート制限を受けたメインが示した解除までの時間がこの秒数より短い場合、控えには切り替えません。代わりに、再試行の待ち時間でその間をやり過ごします。 |
 
-Gemini の控えのエントリーは `gemini`、`google`、`google-gemini`、`google-ai-studio` のどれでも書けます。
-Google 純正の API エンドポイントでは、いずれも純正の Gemini クライアントを使い、
+Gemini の控えのエントリーは `gemini`、`google`、`google-gemini`、`google-ai-studio` のどれでも書けます
+（公式の `google` プラグインが提供します。新しく導入した環境には既定で入っています。無ければ
+`hermes plugins install google` を実行してください）。Google 純正の API エンドポイントでは、いずれも純正の Gemini クライアントを使い、
 `generationConfig.thinkingConfig` の読み替えも行われます。OpenAI 互換の独自ベース URL を指定した場合は、
 これまでどおり互換クライアントのほうを使います。
 
@@ -94,7 +95,7 @@ hermes fallback check --live --json
 | Upstage Solar | `upstage`（別名 `solar`） | `UPSTAGE_API_KEY`（任意: `UPSTAGE_BASE_URL`） |
 | StepFun | `stepfun` | `STEPFUN_API_KEY`（任意: `STEPFUN_BASE_URL`） |
 | Ollama Cloud | `ollama-cloud` | `OLLAMA_API_KEY` |
-| Google AI Studio | `gemini` | `GOOGLE_API_KEY`（別名: `GEMINI_API_KEY`） |
+| Google AI Studio（公式の `google` プラグイン） | `gemini` | `GOOGLE_API_KEY`（別名: `GEMINI_API_KEY`） |
 | xAI（Grok） | `xai`（別名 `grok`） | `XAI_API_KEY`（任意: `XAI_BASE_URL`） |
 | xAI Grok OAuth（SuperGrok） | `xai-oauth`（別名 `grok-oauth`） | `hermes model` → xAI Grok OAuth（ブラウザーでログイン。SuperGrok のサブスクリプションが必要） |
 | AWS Bedrock | `bedrock` | 標準の boto3 認証（`AWS_REGION` と `AWS_PROFILE` または `AWS_ACCESS_KEY_ID`） |
@@ -187,11 +188,11 @@ fallback_providers:
 ```yaml
 model:
   provider: openrouter
-  default: anthropic/claude-opus-4
+  default: anthropic/claude-opus-5.5
 
 fallback_providers:
   - provider: nous
-    model: nous-hermes-3
+    model: anthropic/claude-sonnet-5.5
 ```
 
 **クラウドの控えにローカルのモデルを置く:**
@@ -375,14 +376,14 @@ auxiliary:
     model: glm-4v-flash
     fallback_chain:
       - provider: openrouter
-        model: google/gemini-3-flash-preview
+        model: google/gemini-3.8-flash
       - provider: nous
-        model: anthropic/claude-sonnet-4
+        model: anthropic/claude-sonnet-5.5
 
   compression:
     provider: openrouter
     fallback_chain:
-      - provider: openai
+      - provider: openai-api
         model: gpt-4o-mini
         timeout: 240            # optional — this candidate's own deadline (seconds)
 ```

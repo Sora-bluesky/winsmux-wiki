@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MiniMax OAuth"
 description: "ブラウザ経由の OAuth で MiniMax にログインし、Hermes Agent で MiniMax-M2.7 系のモデルを使う方法です。API キーは要りません"
 upstream_path: guides/minimax-oauth.md
-upstream_blob: ffc6aa10355e0de8313437cc99ab3e41a250340e
+upstream_blob: 7b45596b334b5a41dc2581854cefb78787a54e33
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/minimax-oauth
 ---
@@ -32,7 +32,7 @@ Hermes Agent は **MiniMax** を、ブラウザを使った OAuth ログイン�
 - Python 3.9 以上
 - Hermes Agent がインストールされていること
 - [minimax.io](https://www.minimax.io)（グローバル）または [minimaxi.com](https://www.minimaxi.com)（中国）の MiniMax アカウント
-- 手元の端末で使えるブラウザ（リモート接続の場合は `--no-browser` を使います）
+- 手元のマシンで使えるブラウザ（リモート接続の場合は `--no-browser` を使います）
 
 ## クイックスタート {#quick-start}
 
@@ -144,10 +144,10 @@ model:
 次はいずれも `minimax-oauth` として扱われます。
 
 ```bash
-hermes --provider minimax-oauth    # canonical
-hermes --provider minimax-portal   # alias
-hermes --provider minimax-global   # alias
-hermes --provider minimax_oauth    # alias (underscore form)
+hermes chat --provider minimax-oauth    # canonical
+hermes chat --provider minimax-portal   # alias
+hermes chat --provider minimax-global   # alias
+hermes chat --provider minimax_oauth    # alias (underscore form)
 ```
 
 ## 環境変数 {#environment-variables}
@@ -162,7 +162,7 @@ hermes --provider minimax_oauth    # alias (underscore form)
 `minimax-oauth` を使うプロバイダーにするには、`config.yaml` で `model.provider: minimax-oauth` を設定するか（対話的に進めるなら `hermes setup` を使います）、その回かぎりで `--provider minimax-oauth` を渡します。
 
 ```bash
-hermes --provider minimax-oauth
+hermes chat --provider minimax-oauth
 ```
 
 ## モデル {#models}

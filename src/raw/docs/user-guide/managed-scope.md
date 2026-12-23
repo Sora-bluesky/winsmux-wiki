@@ -2,7 +2,7 @@
 title: "管理者による適用範囲"
 description: "システム全体の管理用ディレクトリを使い、管理者が固定して利用者側では変更できない設定と秘密情報を配る仕組みです"
 upstream_path: user-guide/managed-scope.md
-upstream_blob: 51921067b48771e1b5692d6f97d4355cf9c58479
+upstream_blob: 31a6df0d95a9f0bf29cced69e07c7790a665207c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
 ---
@@ -12,7 +12,7 @@ sources:
 **管理者による適用範囲**を使うと、管理者が設定と秘密情報の基準となる内容を配り、
 一般の（root ではない）利用者がそれを**上書きできない**ようにできます。想定しているのは、
 組織や複数の端末をまとめて運用する場面で、たとえばモデルのプロバイダ、共有の
-API のベース URL、`security.redact_secrets: true` などを、その端末を使うすべての利用者に対して固定したいときです。
+API のベース URL、`security.redact_secrets: true` などを、そのマシンを使うすべての利用者に対して固定したいときです。
 
 管理下の適用範囲が存在する場合、そこで指定された値は利用者の
 `~/.hermes/config.yaml`、`~/.hermes/.env`、さらにはシェルの環境変数よりも優先されます。ただしそれは
@@ -26,7 +26,8 @@ API のベース URL、`security.redact_secrets: true` などを、その端末�
 
 ## どこに置かれるか {#where-it-lives}
 
-管理下の適用範囲は、システム全体のディレクトリ（既定では `/etc/hermes`）から読み込まれます。
+管理下の適用範囲は、システム全体のディレクトリから読み込まれます。Linux と macOS での既定は
+`/etc/hermes` です（ネイティブの Windows には既定がありません。後述します）。
 
 ```text
 /etc/hermes/
@@ -65,6 +66,20 @@ macOS では `launchd.agents.hermes-agent.config.EnvironmentVariables`（と `he
 export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 ```
 
+ネイティブの Windows では、Hermes は既定のディレクトリを探しません。Windows での `/etc/hermes` は
+ルートから始まっていてもドライブの指定がないため、現在のドライブの `\etc\hermes`
+（たとえば `C:\etc\hermes`）と解釈されます。ルートフォルダーの権限が通常どおりなら、これは標準アカウントでも
+普通に作れてしまうフォルダーです。Hermes を起動する、管理者が制御するランチャーやサービスの環境で、
+`HERMES_MANAGED_DIR` に絶対パスを設定してください。指す先は、フォルダー自体とその中のファイル、
+親フォルダーを作成・変更・置き換えできるのが管理者だけのフォルダーにします。
+継承された既定の権限に頼らず、そのフォルダーの権限を確かめてください。一般的な環境では、
+`C:\ProgramData` の下に作ったフォルダーは、標準ユーザーによるファイルの追加を許す項目を継承します。
+`C:\etc\hermes` が暗黙に読み込まれることに頼っていた環境では、ファイルをそのようなフォルダーへ移すか、
+先に既存のフォルダーの権限を絞り、そのうえで変数を設定してください。
+明示した `HERMES_MANAGED_DIR` は、どのフォルダーを指していても、これまでどおり読み込まれます。
+マシン全体の環境変数だけでは、対話的なセッションでの値は固定できません。Windows が利用者の環境を組み立てるときに、
+同じ名前のユーザー単位の変数が優先されるためです。
+
 :::warning
 `HERMES_MANAGED_DIR` を設定できる利用者は、管理下の適用範囲を自分の管理下にあるディレクトリへ
 向け直せてしまい、仕組みを無効化できます。実際の運用では、この変数は管理者が
@@ -79,7 +94,7 @@ export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 
 | 段 | config.yaml | .env |
 |---|---|---|
-| 1 | `/etc/hermes/config.yaml`（管理下） | `/etc/hermes/.env`（管理下） |
+| 1 | `<managed directory>/config.yaml`（管理下） | `<managed directory>/.env`（管理下） |
 | 2 | `~/.hermes/config.yaml`（利用者） | `~/.hermes/.env`（利用者） |
 | 3 | 組み込みの既定値 | もともとのシェルの環境変数 |
 

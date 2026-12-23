@@ -1,8 +1,8 @@
 ---
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
-upstream_path: user-guide/messaging/webhooks.md
-upstream_blob: 9b1fbcf5014023afd730e050630690392c150fef
+upstream_path: user-guide/messaging/webhooks.mdx
+upstream_blob: 7f4acea52bf2796e6ec34a516e5d304099bb3c8a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -80,7 +80,7 @@ curl http://localhost:8644/health
 | `prompt` | いいえ | ペイロードにドット記法でアクセスできるテンプレート文字列（例: `{pull_request.title}`）。省略すると、JSON ペイロード全体がプロンプトに書き出されます。ペイロードの中身は信頼できません。[認証済みは信頼済みではありません](#authenticated-does-not-mean-trusted)を参照してください。 |
 | `filters` | いいえ | 宣言的なペイロードのふるい分け。認証・本文・イベントによる絞り込みのあと、エージェント実行や直接配信の前に評価されます。条件に合わない場合は HTTP 200 で `{"status":"ignored","reason":"filter"}` を返します。 |
 | `script` | いいえ | `~/.hermes/scripts/` に置いた、ふるい分けや変換のためのスクリプト。webhook のペイロードは JSON として標準入力に渡されます。標準出力が JSON オブジェクトならテンプレート展開前にペイロードを差し替え、テキストなら `script_output` として使えるようになります。標準出力が空、`[SILENT]`、または終了コードが 0 以外のときは、その webhook を無視します。 |
-| `skills` | いいえ | エージェント実行時に読み込む skill 名のリスト。 |
+| `skills` | いいえ | エージェント実行時に読み込むスキル名のリスト。 |
 | `toolsets` | いいえ | ツールセットのキーのリスト（例: `["terminal", "file", "web"]`）。このルートで起きた実行に限り、プラットフォーム側の webhook 用ツールセットを**置き換え**ます。設定ファイルを手で編集したときだけ効き、`hermes webhook subscribe` では指定できません。つまりエージェントが作った購読が自分で強い権限を得ることはできません。名前は `platform_toolsets` の項目と同じ方法で検証されます（知らない名前やプラットフォーム側で制限された名前は捨てられます）。[ルートごとのツールセット](#per-route-toolsets)を参照してください。 |
 | `deliver` | いいえ | 応答の送り先: `github_comment`、`telegram`、`discord`、`slack`、`signal`、`sms`、`whatsapp`、`matrix`、`mattermost`、`homeassistant`（プラグイン）、`email`、`dingtalk`、`feishu`、`wecom`、`weixin`、`bluebubbles`、`qqbot`、または `log`（既定）。 |
 | `deliver_extra` | いいえ | 配信の追加設定。キーは `deliver` の種類によって変わります（例: `repo`、`pr_number`、`chat_id`）。値には `prompt` と同じ `{dot.notation}` のテンプレートが使えます。 |
@@ -111,7 +111,7 @@ platforms:
             URL: {pull_request.html_url}
             Diff URL: {pull_request.diff_url}
             Action: {action}
-          skills: ["github-code-review"]
+          skills: ["requesting-code-review"]
           deliver: "github_comment"
           deliver_extra:
             repo: "{repository.full_name}"
@@ -425,8 +425,8 @@ hermes webhook subscribe antenna-matches \
 
 | ステータス | 意味 |
 |--------|---------|
-| `200 OK` | 配信できました。本文: `{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}` |
-| `200 OK`（status=duplicate） | 重複除去の保持時間（1 時間）のうちに、同じ `X-GitHub-Delivery` の ID が届きました。再配信はしません。 |
+| `200 OK` | 配信できました。本文: `{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}`。`delivery_id` は中身に意味を持たない識別子で、送信元サービスの ID ヘッダーと同じとは限りません（[重複の除去](#idempotency)を参照）。 |
+| `200 OK`（status=duplicate） | 重複除去の保持時間（1 時間）のうちに、同じ配信（[重複の除去](#idempotency)を参照）が届きました。再配信はしません。 |
 | `400 Bad Request` | JSON の本文が壊れています。 |
 | `404 Not Found` | 知らないルート名か、HMAC 署名が不正または付いていません（ルート名を探られないよう、どちらも同じ応答にしています）。 |
 | `413 Payload Too Large` | 本文が `max_body_bytes` を超えました。 |
@@ -436,9 +436,9 @@ hermes webhook subscribe antenna-matches \
 ### 設定でつまずきやすいところ {#configuration-gotchas}
 
 - `deliver_only: true` には、`deliver` に実際の送り先が必要です。`deliver: log`（または `deliver` の省略）は起動時に弾かれます。設定の誤ったルートが見つかると、アダプターは起動しません。
-- 直接配信モードでは `skills` は無視されます（エージェントが動かないので、skill を渡す先がありません）。
+- 直接配信モードでは `skills` は無視されます（エージェントが動かないので、スキルを渡す先がありません）。
 - テンプレートの展開は、`{__raw__}` を含めてエージェント経由のときと同じ `{dot.notation}` の書き方です。
-- 重複除去は同じ `X-GitHub-Delivery` / `X-Request-ID` ヘッダーを見ます。同じ ID での再送は `status=duplicate` を返し、再配信はしません。
+- 重複除去の働きはエージェントモードと同じです（[重複の除去](#idempotency)を参照）。同じ配信の再送には `status=duplicate` を返し、再配信はしません。
 
 ---
 
@@ -489,6 +489,27 @@ hermes webhook subscribe pr-feedback \
 - 一時停止中や無効のジョブは起動しません。イベントはログに記録されて捨てられます。
 - POST はすぐに `202 Accepted` を返し、ジョブは裏で実行されます。
 
+### 複数のイベントをためて 1 回の実行にまとめる {#queueing-several-events-for-one-run}
+
+既定では、イベントごとにジョブが 1 回ずつ起動します。ジョブの実行中に届いたイベントは、ジョブの二重実行を防ぐ仕組みによって捨てられます。`batch` ブロックを加えると、異なるイベントをすべて残し、まとめて **1 回**の実行に渡せます。
+
+```yaml
+          cron_job: "ticket-triage"
+          batch:
+            window_seconds: 30     # start once no new event has arrived for this long (default 30)
+            max_wait_seconds: 300  # never hold the first event longer than this (default 300)
+            max_events: 20         # start at once when this many are waiting (default 20, max 200)
+```
+
+または `hermes webhook subscribe tickets --cron-job ticket-triage --batch-window 30 --batch-max 20` を実行します。
+
+- 待ち行列は、プロファイルとジョブの組ごとに 1 つです。同じジョブを起動するルートは、同じ待ち行列を共有します。各イベントは実行時の文脈に古い順に 1 回ずつ現れます。受け付け済みのイベントを送信元サービスが再送した場合は `duplicate` と答え、もう一度追加することはありません。
+- イベントを受け付けるたびに、`"status": "queued"` と現在の `pending` の件数を付けて `202` を返します。
+- `hermes webhook pending <name>` は待っている配信の ID を一覧し、`hermes webhook flush <name>` はすぐに実行を開始します。手動の flush と待ち時間のタイマーが、同じイベントを二重に開始することはありません。
+- まとめた実行の最中に届いたイベントは、次の実行を待ちます。次の実行は、いまの実行が終わると始まります。実行中のまとまりの後ろですでに `max_events` 件が待っている場合、それ以降のイベントには `429` を返し、送信元サービスがあとで再送できるようにします。
+- ジョブが開始されない場合（一時停止中、存在しない、スケジュールによってすでに実行中）、ためていたイベントはログに記録され、その ID は忘れられます。そのため、送信元サービスからの再送は改めて受け付けられます。
+- 待ち行列はメモリー上にあります。ゲートウェイを停止すると、待っているまとまりを先に開始しますが、クラッシュした場合は失われます。
+
 ---
 
 ## 動的な購読（CLI） {#dynamic-subscriptions}
@@ -532,21 +553,21 @@ hermes webhook test github-issues
 hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "Test"}}'
 ```
 
-`test` は、ルートの `signature` で固定した方式に合わせて署名します。`github` なら `X-Hub-Signature-256`、`gitlab` なら `X-Gitlab-Token`、`linear` なら `Linear-Signature`、`generic` または固定していないルートなら `X-Webhook-Signature-V2` と `X-Webhook-Timestamp` を使います。
+`test` は、ルートの `signature` で固定した方式に合わせて署名します。`github` なら `X-Hub-Signature-256`、`gitlab` なら `X-Gitlab-Token`、`linear` なら `Linear-Signature`、`generic` または固定していないルートなら `X-Webhook-Signature-V2` と `X-Webhook-Timestamp` を使います。`--payload` を付けない場合は、実行のたびに新しいランダムな `id` を入れた本文を送るので、繰り返し実行したときも、ルートを編集して試し直したときも、新しい配信になります。`--payload` の本文は、渡したとおりに送られます（[重複の除去](#idempotency)を参照）。同じ `--payload` を繰り返すと、`github`、`gitlab`、`linear` のルートでは（`generic` のルートでは同じ 1 秒のうちなら）同じ配信とみなされます。そのため `duplicate` が返り、ルートを編集したあとなら `503` が返ります。新しい配信として送るには、`id` など本文の項目を変えてください。
 
 ### 動的な購読のしくみ {#how-dynamic-subscriptions-work}
 
 - 購読は `~/.hermes/webhook_subscriptions.json` に保存されます
 - webhook アダプターはリクエストを受けるたびに、このファイルの整合のとれたスナップショットを読み直します（更新時刻・サイズ・inode を見て変化があったときだけ読み、ロックは使いません）
 - 同じ名前があるときは、`config.yaml` の固定ルートが必ず優先されます
-- 動的な購読は、固定ルートと同じ書式・同じ機能を使えます（イベント、プロンプトのテンプレート、skill、配信先）
+- 動的な購読は、固定ルートと同じ書式・同じ機能を使えます（イベント、プロンプトのテンプレート、スキル、配信先）
 - 作成・更新・有効化と無効化・削除の操作は順番に1つずつ処理され、保存ファイルを丸ごと原子的に置き換えます。同時に走った古い更新は拒否されるので、別の操作が削除や無効化したルートが元に戻ることはありません
 - 既存のルートを `--route-profile` で付け替えると、その HMAC シークレットは自動で新しくなります。古いエージェントのシークレットを持つ呼び出し元は、付け替えたルートで認証できません。別の `--secret` を渡すのは、受け取る側のサービスが運用者の決めた値を求める場合だけにしてください
 - ゲートウェイの再起動は不要です。購読した瞬間から有効になります
 
 ### エージェントに購読を作らせる {#agent-driven-subscriptions}
 
-`webhook-subscriptions` skill の案内があれば、エージェントはターミナルのツールから購読を作れます。「GitHub の issue 用に webhook を設定して」と頼めば、適切な `hermes webhook subscribe` コマンドを実行します。
+`webhook-subscriptions` スキルの案内があれば、エージェントはターミナルのツールから購読を作れます。「GitHub の issue 用に webhook を設定して」と頼めば、適切な `hermes webhook subscribe` コマンドを実行します。
 
 ---
 
@@ -603,13 +624,13 @@ webhook アダプターは、いくつもの層で守りを固めています。
 - **GitLab**: `X-Gitlab-Token` ヘッダー — シークレット文字列そのものの照合
 - **Standard Webhooks**: `webhook-id`、`webhook-timestamp`、`webhook-signature` の各ヘッダー — 署名の対象は `{id}.{timestamp}.{raw_body}` で、署名は `v1,<base64-hmac-sha256>` の形です
 - **汎用（V2・推奨）**: `X-Webhook-Signature-V2` と `X-Webhook-Timestamp` のヘッダー — `<timestamp>.<body>` の HMAC-SHA256 の 16 進ダイジェスト。タイムスタンプ（Unix 秒）はサーバー時計の ±300 秒以内である必要があり、これによって盗まれたリクエストの再送を防ぎます。
-- **汎用（V1・拒否）**: `X-Webhook-Signature` は本文だけに署名するため、盗まれたリクエストは配信 ID のキャッシュが切れたあとも有効なままになります。V1 の署名しかないリクエストには、ループバックからであっても、知らないルートと同じ `404` を返します。送信側を上のタイムスタンプ付きの V2 形式へ切り替えてください。ゲートウェイはルートごとに 1 回、移行の手順をログに出します。
+- **汎用（V1・拒否）**: `X-Webhook-Signature` は本文だけに署名するため、盗まれたリクエストは、その配信の識別情報が記憶から消えたあとも有効なままになります。V1 の署名しかないリクエストには、ループバックからであっても、知らないルートと同じ `404` を返します。送信側を上のタイムスタンプ付きの V2 形式へ切り替えてください。ゲートウェイはルートごとに 1 回、移行の手順をログに出します。
 
 シークレットを設定しているのに、認識できる署名ヘッダーが 1 つもない場合、そのリクエストは拒否されます。
 
 ### 署名方式を固定する {#pin-the-signature-scheme}
 
-GitHub（`X-Hub-Signature-256`）、Linear（`Linear-Signature`）、そして拒否される V1 のヘッダーは、どれも同じ値を運びます。ルートのシークレットで計算した本文の HMAC-SHA256 で、タイムスタンプは含みません。そのため `signature` のないルートでは、盗まれた V1 のリクエストでも、その MAC を `Linear-Signature` に移し替え（または `sha256=` を先頭に付けて `X-Hub-Signature-256` に入れ）、新しい配信 ID を付けて送れば、再送が通ってしまいます。どのルートにも `signature` を設定し、送信元が使う方式だけを受け付けるようにしてください。
+GitHub と Linear は、汎用の V1 と同じ、本文だけの HMAC ダイジェストを使います。方式を固定していないルートは、GitHub と Linear の署名形式を受け付けますが、汎用の V1 ヘッダーだけのものは拒否します。同じ本文がもう一度届いた場合、その配信の識別情報を記憶している間は重複と判定されます（[重複の除去](#idempotency)を参照）。どのルートにも `signature` を設定し、送信元が使う方式だけを受け付けるようにしてください。
 
 ```yaml
 routes:
@@ -623,7 +644,7 @@ routes:
 
 知らない値を書くと、設定の誤りとして扱われます。固定ルートならアダプターは起動せず、動的な購読ならその購読は読み飛ばされます。どちらの場合も、すべての方式を受け付ける動きに戻ることはありません。
 
-送信側が本文だけの V1（`X-Webhook-Signature`）を使っていた場合は、V2 へ移すときに**そのルートのシークレットを新しくしてください**。盗まれた古いリクエストがどのヘッダーの系統でも通らなくなるのは、シークレットを変えたときだけです。GitHub と Linear の署名にはそれ自体のタイムスタンプがないので、`github`/`linear` に固定したルートでも、同じサービスからのリクエストの再送を防ぐのは、引き続き 1 時間保持される配信 ID のキャッシュです。
+送信側が本文だけの V1（`X-Webhook-Signature`）を使っていた場合は、V2 へ移すときに**そのルートのシークレットを新しくしてください**。盗まれた古いリクエストがどのヘッダーの系統でも通らなくなるのは、シークレットを変えたときだけです。GitHub と Linear の署名にはそれ自体のタイムスタンプがないので、`github`/`linear` に固定したルートでも、同じサービスからのリクエストの再送を見分けられるのは、その本文の配信の識別情報を記憶している間だけです（[重複の除去](#idempotency)を参照）。
 
 ### シークレットは必須 {#secret-is-required}
 
@@ -651,7 +672,11 @@ platforms:
 
 ### 重複の除去 {#idempotency}
 
-配信 ID（`X-GitHub-Delivery`、`svix-id`、`webhook-id`、`X-Request-ID`、またはリクエストごとのランダムな ID で代用）は **1 時間**保持されます。重複した配信（webhook の再送など）は黙って読み飛ばして `200` を返すので、エージェントが二重に動くことはありません。
+配信は、署名の対象になっている内容で見分けます。署名に含まれない ID ヘッダーで見分けることはありません。Standard Webhooks / Svix では署名されたメッセージ ID（`webhook-id`、`svix-id`）、汎用の V2 では `<timestamp>.<body>` の SHA-256、GitHub・Linear・GitLab のトークンでは本文の SHA-256 を使います（`X-GitHub-Delivery` のような ID ヘッダーは署名されていません）。この識別情報は **1 時間**保持されます。エージェントを動かすルートでは、セッションが残っているあいだ受付台帳にも残ります。同じ配信がもう一度届いたとき（サービス側の再試行や再配信など）は、`200` の `duplicate` を返して読み飛ばすので、エージェントが二重に動くことはありません。このため GitHub・Linear・GitLab のルートでは、本文が 1 バイトも違わない 2 つのイベントは 1 件の配信として数えられます（ふつうは本文に固有の ID や時刻が入っています）。`INSECURE_NO_AUTH` のルートでは、これまでどおり `X-GitHub-Delivery`、`svix-id`、`webhook-id`、`X-Request-ID` のいずれかを使い、どれも無ければリクエストごとのランダムな ID で代用します。
+
+GitLab のカスタム webhook テンプレートでは、別々のイベントから同じ本文ができることがあります（たとえばイベントの種類とプロジェクト名だけを入れた場合）。そのため `X-Gitlab-Token` のルートでは、それらが 1 件の配信として数えられます。代わりに GitLab の署名トークンを使うか（配信は署名されたメッセージ ID で見分けられます）、コミットの SHA や時刻のようにイベントごとに変わる項目をテンプレートに入れてください。
+
+繰り返しだと分かるのは、識別情報が残っているあいだだけです。期間は 1 時間で、エージェントを動かすルートではこれに受付台帳が加わります。`deliver_only`、`cron_job`、まとめ処理のルートはこの台帳を使わずに動くため、実行の前に、ルートと配信ごとの短い控えを、受け持つプロファイルのホームにある `webhook_replay_receipts.json` にも書き込みます（控えは最大 4,096 件で、それぞれ 1 時間残ります）。そのため、ゲートウェイの再起動後に同じ配信が再送されても、ルートをもう一度動かさずに `duplicate` と答えます。同じ配信でも、別のルートに届いたものは実行されます。控えを書き込めないときや、控えのファイルがあるのに読み取りや解析ができないときは、リクエストに `503`（`Replay receipt unavailable`）を返します。記録のないままルートを動かさず、サービス側に再試行してもらうためです。控えのファイルが壊れている場合は、直すか削除するまで、これらのルートは拒否され続けます。`deliver_only` の配信が `502` で失敗したときは控えを取り消すので、サービス側の再試行は再起動のあとでも処理されます。控えで保証されるのは「多くても 1 回」であって、「ちょうど 1 回」ではありません。控えを書いてからルートが動くまでのあいだにゲートウェイが落ちると、その配信は失われます。まとめたイベントでエージェントの実行を開始できなかったときは、その識別情報を忘れるので、再送すれば処理されます。ルートの `script` は重複の確認より先に動くため、繰り返し届いた配信でも実行されます。応答に入る `delivery_id` は中身に意味を持たない識別子（たとえば `sha256:…`）で、サービス側が送ってきた ID ヘッダーと同じとは限りません。
 
 ### 本文サイズの上限 {#body-size-limits}
 
@@ -674,7 +699,10 @@ platforms:
 - **実行環境を隔離する。** インターネットに公開するなら、Docker か SSH のターミナルバックエンド（あるいは仮想マシン）でゲートウェイを動かし、乗っ取られたやり取りがホストに手を出せないようにします。
 - **ツールの範囲を絞る。** 読んで要約するだけのルートなら、webhook で始まるセッションでは `terminal`、`file`、外部へ働きかけるツールを無効にします。できることが少ないほど、注入された指示が届く範囲も狭くなります。
 - **承認を有効にしたままにする。** 壊すおそれのある操作や外部へ働きかける操作については承認を残しておけば、注入された指示が人の目を通らずに実行されることはありません。
+- **エージェントが何を覚えているかに気を配ります。** エージェントを動かすルートでは、エージェントの組み込みの記憶（`MEMORY.md` と `USER.md`）がシステムプロンプトに入るので、返信にその内容が出てしまうことがあります。公開の場に返信するルート（`github_comment` など）は、個人的な記憶を持たない専用のエージェントで動かしてください（`gateway.multiplex_profiles` を有効にしてルートの `profile` を指定します。受け口は `/p/<agent>/webhooks/<route>` です）。または、そのルートを動かすエージェントで `memory.memory_enabled` と `memory.user_profile_enabled` を `false` にします（[永続的な記憶](/hermes/docs/user-guide/features/memory/#configuration)を見てください）。
 - **テンプレートを狭く書く。** `{__raw__}` や、ペイロード全体を書き出す空のテンプレートより、`{pull_request.title}` のように名前を指定した `prompt` を選びます。そうすれば、意図した値だけがプロンプトに入ります。
+
+展開後のプロンプトは、常に会話の文章として扱われます。`/` で始まるもの（`/marker-text` のような issue コメントなど）も文章としてエージェントに届き、ゲートウェイのスラッシュコマンドとして実行されることはありません。
 :::
 
 ---
@@ -712,7 +740,7 @@ platforms:
 
 ### 応答が二重に届く {#duplicate-responses}
 
-- 重複除去のしくみで防げるはずです。webhook の送信元が配信 ID のヘッダー（`X-GitHub-Delivery`、`svix-id`、`webhook-id`、`X-Request-ID`）を送っているか確かめます
+- 重複除去のしくみで防げるはずです。再試行かどうかは、署名の対象になっている内容で見分けます（[重複の除去](#idempotency)を見てください）。汎用の V2 の送信元が、再試行のたびに新しい `X-Webhook-Timestamp` で署名し直している場合は、新しい配信として扱われます
 - 配信 ID は 1 時間保持されます
 
 ### `gh` CLI のエラー（GitHub コメントの配信） {#gh-cli-errors-github-comment-delivery}

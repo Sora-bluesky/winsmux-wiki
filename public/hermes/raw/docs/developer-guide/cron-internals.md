@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "cron の内部構造"
 description: "Hermes が cron ジョブを保存し、スケジュールし、編集し、一時停止し、スキルを読み込み、届けるまでの仕組み"
 upstream_path: developer-guide/cron-internals.md
-upstream_blob: 4a529ad48e9ec273ba7af98d537fc5dac0a99b3b
+upstream_blob: 466fd35a176698b2c4550828630850c9594ff0a0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/cron-internals
 ---
@@ -404,16 +404,16 @@ cron ジョブの結果は、対応しているどのプラットフォームに
 | Discord | `discord`, `discord:#channel`, `discord:<channel_id>`, `discord:<channel_id>:<thread_id>` | `discord:#engineering` |
 | Slack | `slack`, `slack:#channel`, `slack:<channel_id>`, `slack:<channel_id>:<thread_ts>` | `slack:#engineering` |
 | Matrix | `matrix`, `matrix:<!room_id:server>`, `matrix:<@user:server>` | `matrix:!abc123:example.org` |
-| Feishu | `feishu`, `feishu:<chat_id>`, `feishu:<chat_id>:<thread_id>` | `feishu:oc_abc123def` |
+| Feishu（カタログのプラグイン） | `feishu`, `feishu:<chat_id>`, `feishu:<chat_id>:<thread_id>` | `feishu:oc_abc123def` |
 | WhatsApp | `whatsapp`, `whatsapp:<jid>`, `whatsapp:+<E.164>` | `whatsapp:123456@g.us` |
 | Signal | `signal`, `signal:group:<id>`, `signal:+<E.164>` | `signal:group:aBcD==` |
 | SMS | `sms`, `sms:+<E.164>` | `sms:+<E.164 number>` |
 | メール | `email`, `email:<address>` | `email:alerts@example.com` |
-| Weixin | `weixin`, `weixin:<wxid>` | `weixin:wxid_abc123` |
+| Weixin（カタログのプラグイン） | `weixin`, `weixin:<wxid>` | `weixin:wxid_abc123` |
 | Mattermost | `mattermost` または `mattermost:<channel_id>` | 名前だけなら Mattermost のホームへ届きます |
 | Home Assistant（プラグイン） | `homeassistant` または `homeassistant:<notify target>` | 名前だけなら `HASS_HOME_CHANNEL` へ届きます。`homeassistant` のカタログプラグインが必要です |
-| DingTalk | `dingtalk` または `dingtalk:<chat_id>` | 名前だけなら DingTalk へ届きます |
-| WeCom | `wecom` または `wecom:<chat_id>` | 名前だけなら WeCom へ届きます |
+| DingTalk（カタログのプラグイン） | `dingtalk` または `dingtalk:<chat_id>` | 名前だけなら DingTalk へ届きます |
+| WeCom（カタログのプラグイン） | `wecom` または `wecom:<chat_id>` | 名前だけなら WeCom へ届きます |
 | BlueBubbles | `bluebubbles` または `bluebubbles:<chat_guid>` | 名前だけなら BlueBubbles 経由で iMessage へ届きます |
 | QQ Bot（プラグイン） | `qqbot` または `qqbot:<chat_id>` | 名前だけなら `QQBOT_HOME_CHANNEL` へ届きます。公式の `qqbot` プラグイン（既定でインストール済み）が提供します |
 | Bot Chat | `bot-chat` または `bot-chat:<profile>` | 手元のエージェントの正規の Bot Chat へ流し込みます（エージェントが応答します） |
@@ -424,7 +424,7 @@ cron ジョブの結果は、対応しているどのプラットフォームに
 
 **Telegram のトピック**には `telegram:<chat_id>:<thread_id>` を使います（例: `telegram:-1001234567890:17585`）。**Slack のスレッド**の場合、3つ目の区切りは親メッセージの `thread_ts` です（例: `slack:C0123ABCD45:1700000000.000100`）。つまり既存のメッセージにぶら下げて返すときにだけ使えます。
 
-**Bot Chat**（`bot-chat`、`bot-chat:<profile>`）はゲートウェイのアダプタではなく、その端末の中だけで完結する疑似プラットフォームです。メールボックスを備えた正規の常駐の持ち主がいれば、手が空いていても塞がっていても、その相手がすぐに確実な受け取りとして受理し、届いたターンを実行するのはその持ち主だけです。`scheduler_delivery._deliver_to_bot_chat` は宛先を `get_profile_dir`、またはジョブが今使っている `get_hermes_home` から割り出し、送り元のホーム・ジョブの ID・消えずに残る `execution_id`・宛先のホームから受領票の ID を組み立て、持ち主を探す前にその受領票を確かめます。まだ Bot Chat がないエージェントでは、最初の配信のときに管理役がそれを作ります（廃止された CLI 経路の `--create-if-missing` と同じ意味です）。手元の CLI へ落とす経路はなく、スケジューラがそのエージェントの保存先に書き込む 2 人目になることもありません。その受領票の ID で何も受理されなかった場合（管理役の準備ができていない、要求を送り出す前に接続に失敗した、あるいは `bots/failure_reasons.py::OWNER_STATE_REFUSALS` にある `runtime_draining`、`session_busy`、`queue_full` のような、持ち主の状態を理由にした断りが返ってきた場合）は、`cron.bot_chat_legacy.defer` が送る内容を同じ ID のまま `cron/bot_chat_pending/` に預けておき、ティックのたびに `drain_legacy_pending` が、管理役が応答するまで預けた順に送り直します。受け口は ID ごとに冪等なので、送り直しても受理されるのは多くても 1 回だけです（#141890）。それ以外の断りは最終的な結果として扱われ、`delivery_failed` となり、理由が `last_delivery_error` に入ります。届くのは本物の受信ターンであって、会話の写しではありません。受理されて確保された受領票は、その ID を `last_delivery_queued` に記録します。配信の集約は、受理の知らせを本当のエラーから除いたうえで、実行結果に `delivery_outcome=queued` を記録します。成功したジョブは `last_status=delivery_queued` になります。宛先が混ざっている場合、本当のエラーがあればそちらが優先されて失敗として扱われ、受理済みの受領票の情報は残ります。最後まで終わったかどうかを決める正は、宛先のエージェント側に残る受領票です。受理はその時点で受け付けられたという記録であって、届いたことの証拠ではありません。Bot Chat への送信がゲートウェイの配信待ち行列を通った場合（エージェントの実行）は、送り出し側の送信が返った時点で、前述の書き戻しが cron の実行結果を確定させます。このとき `ok`/`delivered` は、宛先の管理役がそのターンを**受け付けた**ことを意味し、`last_delivery_queued` には、Bot Chat のターンがまだ動いているかもしれない受領票の ID が残ります。その場で行われた Bot Chat への配信（`no_agent` のジョブや、宛先が Bot Chat だけの外部ワーカー）は待ち行列を通らないので、その実行は `last_status=delivery_queued` / `delivery_outcome=queued` のままです。あとで受領票が完了しても、それを cron の履歴へ書き戻すものはありません。bot-chat の宛先は `all` という一括指定の対象から外れ、配信前の資格情報の事前確認からも外れます。宛先が bot-chat だけの外部ワーカーはゲートウェイの配信待ち行列を通らず、ほかの宛先が混ざる場合はこれまでどおりゲートウェイへ引き渡します。
+**Bot Chat**（`bot-chat`、`bot-chat:<profile>`）はゲートウェイのアダプタではなく、そのマシンの中だけで完結する疑似プラットフォームです。メールボックスを備えた正規の常駐の持ち主がいれば、手が空いていても塞がっていても、その相手がすぐに確実な受け取りとして受理し、届いたターンを実行するのはその持ち主だけです。`scheduler_delivery._deliver_to_bot_chat` は宛先を `get_profile_dir`、またはジョブが今使っている `get_hermes_home` から割り出し、送り元のホーム・ジョブの ID・消えずに残る `execution_id`・宛先のホームから受領票の ID を組み立て、持ち主を探す前にその受領票を確かめます。まだ Bot Chat がないエージェントでは、最初の配信のときに管理役がそれを作ります（廃止された CLI 経路の `--create-if-missing` と同じ意味です）。手元の CLI へ落とす経路はなく、スケジューラがそのエージェントの保存先に書き込む 2 人目になることもありません。その受領票の ID で何も受理されなかった場合（管理役の準備ができていない、要求を送り出す前に接続に失敗した、あるいは `bots/failure_reasons.py::OWNER_STATE_REFUSALS` にある `runtime_draining`、`session_busy`、`queue_full` のような、持ち主の状態を理由にした断りが返ってきた場合）は、`cron.bot_chat_legacy.defer` が送る内容を同じ ID のまま `cron/bot_chat_pending/` に預けておき、ティックのたびに `drain_legacy_pending` が、管理役が応答するまで預けた順に送り直します。受け口は ID ごとに冪等なので、送り直しても受理されるのは多くても 1 回だけです（#141890）。それ以外の断りは最終的な結果として扱われ、`delivery_failed` となり、理由が `last_delivery_error` に入ります。届くのは本物の受信ターンであって、会話の写しではありません。受理されて確保された受領票は、その ID を `last_delivery_queued` に記録します。配信の集約は、受理の知らせを本当のエラーから除いたうえで、実行結果に `delivery_outcome=queued` を記録します。成功したジョブは `last_status=delivery_queued` になります。宛先が混ざっている場合、本当のエラーがあればそちらが優先されて失敗として扱われ、受理済みの受領票の情報は残ります。最後まで終わったかどうかを決める正は、宛先のエージェント側に残る受領票です。受理はその時点で受け付けられたという記録であって、届いたことの証拠ではありません。Bot Chat への送信がゲートウェイの配信待ち行列を通った場合（エージェントの実行）は、送り出し側の送信が返った時点で、前述の書き戻しが cron の実行結果を確定させます。このとき `ok`/`delivered` は、宛先の管理役がそのターンを**受け付けた**ことを意味し、`last_delivery_queued` には、Bot Chat のターンがまだ動いているかもしれない受領票の ID が残ります。その場で行われた Bot Chat への配信（`no_agent` のジョブや、宛先が Bot Chat だけの外部ワーカー）は待ち行列を通らないので、その実行は `last_status=delivery_queued` / `delivery_outcome=queued` のままです。あとで受領票が完了しても、それを cron の履歴へ書き戻すものはありません。bot-chat の宛先は `all` という一括指定の対象から外れ、配信前の資格情報の事前確認からも外れます。宛先が bot-chat だけの外部ワーカーはゲートウェイの配信待ち行列を通らず、ほかの宛先が混ざる場合はこれまでどおりゲートウェイへ引き渡します。
 
 ### 結果に添える定型文 {#response-wrapping}
 
@@ -443,7 +443,6 @@ cron の配信は、ゲートウェイのセッションの会話履歴には写
 ## 再帰の防止 {#recursion-guard}
 
 cron から実行されたセッションでは `cronjob` のツール群が無効になります。これにより次のことを防いでいます。
-
 - 予定されたジョブが新しい cron ジョブを作ってしまうこと
 - 再帰的に予定が増えてトークンの消費が跳ね上がること
 - ジョブの中から、そのジョブ自身の予定をうっかり書き換えてしまうこと

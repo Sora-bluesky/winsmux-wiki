@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールセット一覧"
 description: "Hermes の中核・複合・プラットフォーム・動的の各ツールセットをまとめた一覧です。"
 upstream_path: reference/toolsets-reference.md
-upstream_blob: b1116932d52161fdf0431c708bface3c3b06e256
+upstream_blob: 309ac6f3c3ffb06ca2995f01e119b87ec5936a55
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/toolsets-reference
 ---
@@ -59,19 +59,19 @@ hermes tools                            # curses UI to enable/disable per platfo
 | `browser` | `browser_cdp`, `browser_dialog`, `browser_exec`, `browser_vault` | ブラウザ操作の中核です。`browser_exec` は、あらかじめ import されたヘルパーを使う Python を実行してブラウザを操作します（`terminal` も持っているセッションにだけ提供されます）。`browser_cdp`、`browser_dialog`、`browser_vault` は同じブラウザのセッションに対して働きます。`browser_vault` は、認証情報を入れる画面のためにブラウザと一緒に付いてきます。既定では、ツール検索の後ろに回して必要になるまで読み込みません。ブラウザ操作を止めたいときは、このツールセットを無効にします。ちょっと調べたいときは `web`／`search` のまとまりの担当で、`web_search` はここにあえて入れていません。`disabled_toolsets: [browser]` にしても取り上げられないようにするためです（#64503）。 |
 | `clarify` | `clarify` | エージェントがはっきりさせたいことがあるとき、利用者に問いかけます。 |
 | `code_execution` | `execute_code` | Hermes のツールをプログラムから呼ぶ Python スクリプトを実行します。 |
-| `connections` | `manage_connections` | 利用者をアプリにつなぎます。対象は、Nous のゲートウェイを通して管理されるコネクターのアカウントと、`mcp_servers` にすでに設定してある MCP サーバーです。アプリの 2 つ目の名前付きアカウントを加えたり、アカウントの名前を変えたりもできます。デスクトップでは、どの操作も利用者が決着をつけるまで待つカードとして出ます。デスクトップ以外では、管理されたアカウントの操作がアプリごとの接続用リンクを返します。 |
+| `connections` | `manage_connections` | 利用者をアプリにつなぎます。対象は、Nous のゲートウェイを通したホスト型コネクターのアカウントと、`mcp_servers` にある通常の MCP サーバーです。MCP サーバーは、変更のたびに利用者の承認を得たうえで、インストール、有効化、無効化、削除、認可ができます。アプリの 2 つ目の名前付きアカウントを加えたり、アカウントの名前を変えたりもできます。プラグインが提供する MCP サーバーは、プラグインの側で管理します。デスクトップでは、どの操作も利用者が決着をつけるまで待つカードとして出ます。デスクトップ以外では、管理されたアカウントの操作がアプリごとの接続用リンクを返します。 |
 | `coding` | composite (`file` + `terminal` + `search` + `web` + `skills` + `browser` + `todo` + `memory` + `session_search` + `clarify` + `code_execution` + `delegation` + `vision`) | ソフトウェアの作業向けにコードを中心へ据えた束です。ファイルの編集、端末、検索、web の資料、スキル、ブラウザ、任せる先の切り出し、コードの実行までそろいます。 |
 | `cronjob` | `cronjob_manage` | 繰り返す作業を予定に入れて管理します。 |
 | `debugging` | composite (`file` + `terminal` + `web`) | 不具合を追うための束です。ファイル、プロセスと端末、web の抜き出しと検索が入ります。 |
 | `delegation` | `delegate_task` | 別々に動く下請けのエージェントを起こして、並べて作業させます。 |
-| `discord` | `discord` | Discord のテキスト・埋め込み・DM といった基本の操作です（gateway でのみ動きます）。`hermes-discord` のツールセットで有効になります。 |
-| `discord_admin` | `discord_admin` | Discord の管理操作（追放、役割の変更、チャンネルの管理）です。`hermes-discord` のツールセットで有効になり、bot 側に該当する Discord の権限が要ります。 |
+| `discord` | `discord` | Discord のテキスト・埋め込み・DM といった基本の操作です（gateway でのみ動きます）。`hermes-discord` のツールセットで有効になります。利用者が切り替えるものではないため、`hermes tools` や、デスクトップ／ダッシュボードのツールセット一覧には出てきません。 |
+| `discord_admin` | `discord_admin` | Discord の管理操作（追放、役割の変更、チャンネルの管理）です。`hermes-discord` のツールセットで有効になり、bot 側に該当する Discord の権限が要ります。`discord` と同じく、利用者が切り替えるものではありません。 |
 | `file` | `patch`, `read_file`, `search_files`, `write_file` | ファイルを読む、書く、探す、直す操作です。 |
 | `computer_use` | `computer_use` | cua-driver を通して、裏でデスクトップを操作します。カーソルや前面の位置を奪いません。ツールを扱えるモデルならどれでも動きます。macOS、Windows、Linux に対応し、`$PATH` の通った場所に `cua-driver` が要ります。 |
-| `context_engine` | (varies) | いま動いている context-engine のプラグインが出すツールです（プラグインが中身を入れるまでは空です）。 |
+| `context_engine` | (varies) | いま動いている context-engine のプラグインが出すツールです（プラグインが中身を入れるまでは空です）。`context.engine` にプラグインのエンジンを指定していれば、常に有効です。オン・オフを切り替えるものではないので、代わりにエンジンを選んでください（`hermes plugins`、またはデスクトップにあるエージェントの Memory & Context ページ）。 |
 | `image_gen` | `image_generate` | FAL.ai を使った、文章からの画像づくりです（希望すれば OpenAI や xAI も使えます）。 |
 | `video_gen` | `video_generate`, `xai_video_edit`, `xai_video_extend` | プラグインが登録した基盤（xAI Grok-Imagine、FAL.ai の Veo 3.1／Pixverse v6／Kling 3.0／Kling O3）を使い、文章や画像から動画を作ります。画像を動かしたいときは `image_url` を渡し、文章から作るときは省きます。`xai_video_edit` と `xai_video_extend` は提供元に固有の編集・延長のツールで、xAI Imagine の資格情報があるときだけ使えます。 |
-| `kanban` | `kanban_attach`, `kanban_attach_url`, `kanban_attachments`, `kanban_block`, `kanban_comment`, `kanban_complete`, `kanban_create`, `kanban_heartbeat`, `kanban_link`, `kanban_list`, `kanban_request_changes`, `kanban_request_review`, `kanban_show`, `kanban_unblock` | 複数のエージェントで足並みをそろえるためのツールです。差配役が起こした作業係（`HERMES_KANBAN_TASK`）と、保存済みの選択に `kanban` が含まれるプラットフォームに登録されます（`hermes tools enable kanban --platform <p>`。`all`／`*` のまとめ指定では**有効になりません**）。作業係は仕事を終わりにする、正式な見直しを頼む、止まっていると伝える、生きていると知らせる、コメントする、続きの仕事を作ってつなげる、といったことができます。差配側のエージェントには、これに加えて一覧や止め解除といった板を回すためのツールが付きます。`delegate_task` で生まれた子は板の持ち主にはなりません。子の側ではこのツールセットが定義から外されて無効になり、親から `HERMES_KANBAN_*` の環境変数が渡っていても、板を直に書き換える操作は実行時に弾かれます。 |
+| `kanban` | `kanban_attach`, `kanban_attach_url`, `kanban_attachments`, `kanban_block`, `kanban_comment`, `kanban_complete`, `kanban_create`, `kanban_heartbeat`, `kanban_link`, `kanban_list`, `kanban_request_changes`, `kanban_request_review`, `kanban_schedule`, `kanban_show`, `kanban_unblock` | 複数のエージェントで足並みをそろえるためのツールです。差配役が起こした作業係（`HERMES_KANBAN_TASK`）と、保存済みの選択に `kanban` が含まれるプラットフォームに登録されます（`hermes tools enable kanban --platform <p>`。`all`／`*` のまとめ指定では**有効になりません**）。作業係は仕事を終わりにする、正式な見直しを頼む、止まっていると伝える、生きていると知らせる、コメントする、続きの仕事を作ってつなげる、といったことができます。差配側のエージェントには、これに加えて一覧や止め解除といった板を回すためのツールが付きます。`delegate_task` で生まれた子は板の持ち主にはなりません。子の側ではこのツールセットが定義から外されて無効になり、親から `HERMES_KANBAN_*` の環境変数が渡っていても、板を直に書き換える操作は実行時に弾かれます。 |
 | `memory` | `memory` | セッションをまたいで残る記憶の管理です。 |
 | `desktop_ui` | `annotate_preview`, `close_terminal`, `desktop_preview`, `drive_preview`, `focus_pane`, `gui_tour`, `react_to_message`, `read_terminal`, `read_window_below`, `set_theme`, `show_tip` | Hermes のデスクトップアプリそのものに働きかける機能です。組み込みの端末ペインを読む・閉じる、アプリ内のブラウザを開く・読む・閉じる・操作する・書き込みを添える、アプリの背後にある OS の窓を見分ける、ペインを表に出す、メッセージにリアクションを付ける、案内を流す（アプリや下見のペインで画面の要素を光らせながら説明する）、アクセントカラー、ライト / ダークの表示モード、画面の割り付けを設定する（または利用者が選ぶためのカードを出す）、といったことができます。デスクトップアプリから始まったセッションで有効になり、つなぎ先が手元でも SSH でも URL でも Hermes Cloud でも変わりません。CLI、TUI、メッセージ、定時実行のセッションには決して現れません。 |
 | `project` | `desktop_project` | デスクトップの[プロジェクト](/hermes/docs/user-guide/cli/)（名前を付けた、複数のフォルダーをまとめた作業場）を、`create`／`switch`／`list` の動作を選ぶひとつの道具で作って切り替えます。画面のある、デスクトップのセッション専用です。 |
@@ -135,21 +135,22 @@ mcp_servers:
 
 プラグインは、自分の初期化のときに `ctx.register_tool()` を呼んで、自前のツールセットを登録できます。登録されたものは初めから入っているツールセットと並んで現れ、同じやり方で有効にも無効にもできます。
 
+最初からインストールされている Hermes Mobile プラグインは、`mobile_device` ツールセットを追加します。ペアリングしたスマートフォンを操作する 16 個のツールで、利用者がスマートフォン側でアクセスを許可すると使えるようになります。[`mobile_device` ツールセット](/hermes/docs/reference/tools-reference/#mobile_device-toolset-hermes-mobile-plugin)を参照してください。
+
+### 内部用のツールセット {#internal-toolsets}
+
+次の 2 つのツールセットは Hermes 自身が使うもので、手動で有効にすることは想定していません。`onboarding`（`setup_beat`。デスクトップアプリの初回起動時の初期設定チャットにだけ現れます）と、`bot_room`（ツールはありません。グループチャットの、テキストだけのターンに付ける目印です）です。
+
 ### 自前のツールセット {#custom-toolsets}
 
-`config.yaml` に自前のツールセットを書けば、その案件向けの束を作れます。
+名前付きのツールセットの束を定義する `config.yaml` のキーはありません。プロジェクトに専用のツール一式を持たせるには、使いたいツールセットを直接並べます。セッションごとなら `--toolsets`、プラットフォームごとなら `platform_toolsets` の下に書きます。
 
 ```yaml
-toolsets:
-  - hermes-cli
-custom_toolsets:
-  data-science:
-    - file
-    - terminal
-    - code_execution
-    - web
-    - vision
+platform_toolsets:
+  cli: [file, terminal, code_execution, web, vision]
 ```
+
+プラグインは、`ctx.register_tool()` でツールセット名を付けてツールを登録することで、コードから新しいツールセットを作れます（[プラグインのツールセット](#plugin-toolsets)を参照してください）。
 
 ### まとめ指定 {#wildcards}
 

@@ -3,12 +3,16 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザ保管庫プラグイン"
 description: "ctx.register_login_backend でパスワードマネージャーを browser_vault に追加する方法と、その際に適用される分離ルール"
 upstream_path: developer-guide/browser-vault-plugin.md
-upstream_blob: 2a3ef8ec24585862add0f6235d0eecc6a38edbca
+upstream_blob: b97303bd10f1a9037ec53527a8258c67932a399e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-vault-plugin
 ---
 
 # ブラウザ保管庫プラグイン {#browser-vault-plugins}
+
+:::info 現在の Python SDK の対象外
+`hermes_sdk` は `ctx.register_login_backend` に対応していません。これが必要なプラグインは、引き続きこのネイティブ API を使います。この API は非推奨ではありません。それ以外の新しい Python プラグインでは、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。
+:::
 
 プラグインを使うと、パスワードマネージャー（KeePass、チーム向けの保管庫、ハードウェアで保護されたストアなど）を
 `browser_vault` ツールのログイン情報の取得元として追加できます。ただし、そのプラグインが検証済みの提供元から来ている場合に限ります。検証済みの提供元とは、プラグインカタログを通じて公開するパスワードマネージャーのベンダー自身か、
@@ -119,7 +123,8 @@ Hermes が他のバックエンドのデータをあなたのバックエンド�
 
 CDP エンドポイントを持たないプラグインのブラウザ（Camofox は独自の REST サーバーと通信します）には、保管庫のスーパーバイザーから
 アクセスできません。そのため、`browser_vault` はすべての入力を「Could not determine the
-current page origin」として拒否してしまいます。このようなプラグインは、`agent.browser_page_backend.BrowserPageBackend` を登録します。
+current page origin」として拒否してしまいます。保管庫は、プラグインのページと Desktop のプレビューの両方に
+`BrowserBackend` プロトコルを使います。プラグインが登録するのは、これまでどおり `agent.browser_page_backend.BrowserPageBackend` です。
 
 ```python
 from agent.browser_page_backend import BrowserPageBackend
@@ -131,7 +136,7 @@ class MyBrowserPages(BrowserPageBackend):
         ...  # True when this task already has a live tab here; never open one to answer
 
     def evaluate(self, task_id: str, expression: str, *, secret: bool):
-        ...  # run the script on that tab and return its value; raise on failure
+        ...
 
 def register(ctx):
     if hasattr(ctx, "register_browser_page_backend"):  # older cores lack the seam
@@ -139,10 +144,12 @@ def register(ctx):
 ```
 
 `has_page(task_id)` が true のとき、保管庫は CDP の代わりに `evaluate` を通じて、ページのオリジンを読み取り、フォームを調べ、
-パスワードを書き込みます。それ以外の処理はすべて Hermes 本体が担います。具体的には、オリジンの完全一致の事前チェックと
+パスワードを書き込みます。`evaluate` が返すのは素の JSON データ（`None`、真偽値、有限の数値、文字列、
+リスト、キーが文字列の dict）です。保管庫はそれ以外の値を拒否するので、
+何らかのオブジェクトがページのオリジンの代わりに通ることはありません。それ以外の処理はすべて Hermes 本体が担います。具体的には、オリジンの完全一致の事前チェックと
 ページ内での再チェック、支払いの確認、Bot Desktop の操作引き継ぎのチェック、入力した値の秘匿処理です。シークレットを含むスクリプト（`secret=True`）は、
 ページで発生した例外にページ内で対処できるよう包まれた状態で届きます。また、この経路で起きた失敗はすべて固定のテキストで報告されるため、
-あなたの例外がモデルに届くことはありません。シークレットを含むスクリプトは、argv に載らず、ネットワーク上を平文で流れない通信経路
+プラグインの例外がモデルに届くことはありません。シークレットを含むスクリプトは、argv に載らず、ネットワーク上を平文で流れない通信経路
 （ループバックまたは HTTPS）でのみ送信してください。リダイレクト先に送ったり、ログに記録したりしてはいけません。
 
 前述の提供元のルールはここでも適用されます（同梱プラグイン、またはピン留めされたカタログの `verified`/`official`）。

@@ -2,12 +2,17 @@
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: ceee3584f26c716cf4abb32c430988d62300ee18
+upstream_blob: 00f14fd1639f0bfbce61b9e468e9249bb68ff4eb
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
 
 # メモリープロバイダープラグインを作る {#building-a-memory-provider-plugin}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.register_memory_provider` は非推奨です。`plugin.memory(factory)` を [`MemoryProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#memory-provider) と[メモリの型](/hermes/docs/developer-guide/plugins/sdk/memory/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+:::
 
 メモリープロバイダープラグインを使うと、Hermes Agent は組み込みの MEMORY.md や USER.md の枠を超えて、セッションをまたいで残る知識を持てるようになります。このガイドでは、その作り方を説明します。
 
@@ -178,6 +183,18 @@ app-server のセッションは、構築時の cwd ではなく現在のワー�
 システムプロンプトを無効にしたりはしません。プロバイダーの初期化には引き続き構築時の
 ワークスペースが渡されます。cwd がないか空の場合は、固定されないままです。
 
+## セッションの履歴 {#session-history}
+
+`bind_store(self, store: MemoryStore)` を実装すると、主となるエージェントで `initialize` の前に、
+読み取り専用のセッションリーダーを受け取れます。`MemoryStore` は `agent.memory_provider` から import します。
+`store.recent(20)` は、現在のセッションで有効な行のうち直近の 20 行を調べ、ユーザーとアシスタントの
+テキストを時系列順に返します。各 `MemoryMessage` は `role` と `text` を持ちます。
+ツールの出力、構造化されたコンテンツ、表示専用の行は除かれます。ホストは、ほかのメモリの
+コールバックと同じ秘匿処理を適用します。件数の上限は 1 から 100 の間で指定してください。
+
+リーダーは、セッションの切り替えに追従します。ストアが無い場合、プロファイルが異なる場合、マネージャーが
+閉じている場合は、1 行も返しません。初期化をまたいでリーダーを持ち続けないでください。
+
 ## 実装が必要なメソッド {#required-methods}
 
 ### 基本のライフサイクル {#core-lifecycle}
@@ -226,6 +243,22 @@ app-server のセッションは、構築時の cwd ではなく現在のワー�
 `old_text` は呼び出し側の検索文字列であって、変更されたエントリーを特定するものではありません。
 古い Hermes のバージョンでは `previous_content` が省かれることがあります。エントリーを正確に
 特定する必要があるプロバイダーは、これが無いときは、消去を伴う書き写しを見送ってください。
+
+すでにストアにある項目を追加しても、何も変わらず、送信もされません。そのため、同じ書き込みを
+繰り返しても、プロバイダーに届くのは 1 回です。保留中（承認待ち）の書き込みと拒否された書き込みは、
+決して送信されません。`metadata["scope_version"]` は、書き込み後に確定している対象の項目の
+内容ハッシュです。内容が同じなら、どのプロセスでも同じバージョンになります。バックグラウンドで
+統合を行うプロバイダーは、`agent.memory_provider.CommittedScopeVersions` でバージョンを記録できます。
+
+```python
+self.versions.note(target, metadata["scope_version"])   # in on_memory_write
+examined = self.versions.pending()                       # before a review
+...                                                      # review those scopes
+self.versions.mark_examined(examined)                    # after it succeeds
+```
+
+`mark_examined` が消すのは、その見直しが確認したバージョンだけです。見直しの実行中に再び書き込まれた
+スコープは、次の見直しに向けて保留のまま残ります。
 
 ### 大きすぎる prefetch の結果 {#oversized-prefetch-results}
 

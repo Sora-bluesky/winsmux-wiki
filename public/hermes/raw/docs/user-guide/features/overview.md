@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "機能の概要"
 description: ""
 upstream_path: user-guide/features/overview.md
-upstream_blob: e1a4b3564d0f6370268562a8e35e9da12ac1ba17
+upstream_blob: fb6f2b31c67c6a8867cc6b66ced6d8f0a635925c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/overview
 ---
@@ -39,7 +39,7 @@ Hermes Agent には、ただのチャットにとどまらない多彩な機能�
 - **[ウェイクワード](/hermes/docs/user-guide/features/wake-word/)** — CLI・TUI・デスクトップアプリで使える「Hey Hermes」の呼びかけです。端末上で動く待ち受けが合図の言葉を聞き取り、音声セッションを始めます。
 - **[ブラウザの自動操作](/hermes/docs/user-guide/features/browser/)** — 複数の実行方式に対応したブラウザ自動操作です。Browserbase のクラウド、Browser Use のクラウド、CDP 経由でローカルの Chrome / Brave / Chromium / Edge、あるいはローカルの Chromium を使えます。サイトを開き、フォームを埋め、情報を取り出します。
 - **[画像認識と貼り付け](/hermes/docs/user-guide/features/vision/)** — 画像も扱えるマルチモーダル対応です。クリップボードの画像を CLI に貼り付け、画像を読めるモデルで解析・説明・加工を頼めます。
-- **[画像生成](/hermes/docs/user-guide/features/image-generation/)** — FAL.ai を使って文章から画像を作ります。11 のモデル（FLUX 2 Klein/Pro、GPT-Image 1.5/2、Nano Banana Pro、Ideogram V3、Recraft V4 Pro、Qwen、Z-Image Turbo、Krea V2 Medium/Large）に対応し、`hermes tools` で選べます。
+- **[画像生成](/hermes/docs/user-guide/features/image-generation/)** — FAL.ai を使って文章から画像を作ります。FLUX 2 Klein/Pro、GPT Image 2、Nano Banana Pro、Ideogram V3、Recraft V4 Pro、Qwen、Z-Image Turbo、Krea V2 Medium/Large などのモデルに対応し、`hermes tools` で選べます。
 - **[音声と TTS](/hermes/docs/user-guide/features/tts/)** — すべてのメッセージングのプラットフォームで、読み上げ音声の出力と音声メッセージの文字起こしができます。標準で使える提供元は Edge TTS（無料）、ElevenLabs、OpenAI TTS、MiniMax、Mistral Voxtral、Google Gemini、xAI、NeuTTS、KittenTTS、Piper の10種類で、手元の TTS コマンドを自作の提供元として登録することもできます。
 
 ## 外部サービスとの連携 {#integrations}

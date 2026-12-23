@@ -2,7 +2,7 @@
 title: "Weekly Review Planning — 週ごとの仕切り直し: 約束、止まっている仕事、来週の計画"
 description: "週ごとの仕切り直し: 約束、止まっている仕事、来週の計画"
 upstream_path: user-guide/skills/bundled/productivity/productivity-weekly-review-planning.md
-upstream_blob: e930ed4e3bddc5acf0d60760fcec36a3fed3fada
+upstream_blob: 444b25c99860904587714b4942d6e1ee7f062101
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning
 ---
@@ -22,7 +22,7 @@ sources:
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `Weekly-Review`, `Planning`, `Tasks`, `Calendar`, `Productivity` |
-| 関連 skill | [`obsidian`](/hermes/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian/), [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/), [`email-inbox-triage`](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/) |
+| 関連 skill | [`obsidian`](/hermes/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian/), [`email-inbox-triage`](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 
@@ -42,7 +42,7 @@ sources:
 - 「止まっている案件と、返事待ちのものを探して」
 - 予定してある週の振り返りに対して cron の実行が始まったとき。
 
-こういうときには使いません: 毎日のまとめ（`google-workspace` の daily-brief の資料を参照）、受信箱ひとつ分の仕分け（`email-inbox-triage`）。
+こういうときには使いません: 毎日のまとめ、受信箱ひとつ分の仕分け（`email-inbox-triage`）。
 
 ## 手順 {#procedure}
 
@@ -52,7 +52,7 @@ sources:
 
 ### 2. 予定表から事実を拾う {#2-review-calendar-evidence}
 
-`google-workspace` か、該当する予定表のつなぎ役を読み込みます。終わった 1 週間の会議と約束を見てから、これからの 1〜2 週間の締め切り・移動・準備・空き具合を見ます。過去の予定から生まれた後追いの用件と、この先の重なりを拾います。振り返りと先の見通しの両方をたどれたら、この手順は完了です。
+ホスト型の Google Calendar/Outlook コネクタか、任意で追加する `google-workspace` skill を使います。終わった 1 週間の会議と約束を見てから、これからの 1〜2 週間の締め切り・移動・準備・空き具合を見ます。過去の予定から生まれた後追いの用件と、この先の重なりを拾います。振り返りと先の見通しの両方をたどれたら、この手順は完了です。
 
 ### 3. 受け皿を空にする {#3-clear-capture-inboxes}
 

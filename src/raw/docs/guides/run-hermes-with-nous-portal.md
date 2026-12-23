@@ -2,7 +2,7 @@
 title: "Nous Portal で Hermes Agent を動かす"
 description: "契約から設定、モデルの切り替え、ゲートウェイのツール有効化、経路の確認まで一通りの手順"
 upstream_path: guides/run-hermes-with-nous-portal.md
-upstream_blob: faa888dc9adb04d020fb93a7ad23da2ac17b944a
+upstream_blob: e5207527a029cdcd39b79d11ca5731fab9a3b60f
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/run-hermes-with-nous-portal
 ---
@@ -14,7 +14,7 @@ sources:
 ## 前提 {#prerequisites}
 
 - Hermes Agent がインストール済みであること（[クイックスタート](/hermes/docs/getting-started/quickstart/)）
-- 設定する端末で使えるウェブブラウザー（または SSH のポート転送。[SSH 越しの OAuth](/hermes/docs/guides/oauth-over-ssh/) を参照）
+- 設定するマシンで使えるウェブブラウザー（または SSH のポート転送。[SSH 越しの OAuth](/hermes/docs/guides/oauth-over-ssh/) を参照）
 - 5 分ほどの時間
 
 必要 **ない** ものもあります。OpenAI のキー、Anthropic のキー、ウェブ検索のアカウント、FAL のアカウント、Browser Use のアカウント、その他ベンダーごとの認証情報はどれもいりません。それこそがこの仕組みの狙いです。
@@ -36,14 +36,14 @@ hermes setup --portal
 1. ブラウザーで portal.nousresearch.com を開き、OAuth でログインする
 2. 更新用トークンを `~/.hermes/auth.json` に保存する
 3. `~/.hermes/config.yaml` に `model.provider: nous` を設定する
-4. 既定のエージェント向けモデルを選ぶ（`anthropic/claude-sonnet-4.6` など）
+4. 既定のエージェント向けモデルを選ぶ（`anthropic/claude-sonnet-5.5` など）
 5. ウェブ検索、画像生成、音声合成、ブラウザー操作のために Tool Gateway を有効にする
 
 終わるとターミナルに戻り、そのまま会話を始められます。
 
 ### サーバーに SSH でつないでいる場合は？ {#what-if-im-sshd-into-a-server}
 
-OAuth にはブラウザーが必要ですが、折り返しを受け取るループバックの口は Hermes が動いている側の端末で開きます。方法は 2 つあります。
+OAuth にはブラウザーが必要ですが、折り返しを受け取るループバックの口は Hermes が動いている側のマシンで開きます。方法は 2 つあります。
 
 ```bash
 # Option A: SSH port forwarding (preferred)
@@ -101,11 +101,11 @@ Hermes が（ゲートウェイ経由の）`web_search` を呼び出し、要約
 `hermes setup --portal` の途中でもモデルを選べますが、この契約の値打ちはカタログ全体を使えることにあります。セッションの途中でも `/model` でいつでも切り替えられます。
 
 ```bash
-/model anthropic/claude-sonnet-4.6     # best general-purpose agentic
-/model openai/gpt-5.4                  # strong reasoning + tool calling
+/model anthropic/claude-sonnet-5.5     # best general-purpose agentic
+/model openai/gpt-6.2-sol              # strong reasoning + tool calling
 /model google/gemini-3.8-flash         # huge context window
 /model deepseek/deepseek-v3.2          # cost-effective coder
-/model anthropic/claude-opus-4.6       # heavyweight for hard problems
+/model anthropic/claude-opus-5.5       # heavyweight for hard problems
 ```
 
 選択画面を開いて眺めたい場合はこうします。
@@ -118,7 +118,7 @@ Hermes が（ゲートウェイ経由の）`web_search` を呼び出し、要約
 
 ```bash
 # in your terminal, outside any session
-hermes config set model.default anthropic/claude-sonnet-4.6
+hermes config set model.default anthropic/claude-sonnet-5.5
 ```
 
 ### エージェントの仕事に Hermes-4 は選ばないこと {#dont-pick-hermes-4-for-agent-work}
@@ -175,9 +175,9 @@ hermes cron create "0 9 * * *" \
 
 ## エージェントと複数人での利用 {#profiles-and-multi-user-setups}
 
-[Hermes のエージェント](/hermes/docs/user-guide/profiles/) を使っている場合（プロジェクトごとに設定を分けているときなど）、エージェントはそれぞれ独立した資格情報の島になります。Portal に一度もサインインしていないエージェントは、ほかのエージェントのセッションを勝手に使うのではなく、つながらないまま止まります。エージェントごとに `hermes -p <name> portal` で一度サインインしてください。その端末に共有の Portal セッションがすでにあれば、ブラウザーを開かずに取り込むかどうかを尋ねてきます。そのあとは共有のトークン置き場が、そのエージェントのトークンを最新に保ちます。[エージェントの設定](/hermes/docs/integrations/nous-portal/#profile-setup) も参照してください。
+[Hermes のエージェント](/hermes/docs/user-guide/profiles/) を使っている場合（プロジェクトごとに設定を分けているときなど）、エージェントはそれぞれ独立した資格情報の島になります。Portal に一度もサインインしていないエージェントは、ほかのエージェントのセッションを勝手に使うのではなく、つながらないまま止まります。エージェントごとに `hermes -p <name> portal` で一度サインインしてください。そのマシンに共有の Portal セッションがすでにあれば、ブラウザーを開かずに取り込むかどうかを尋ねてきます。そのあとは共有のトークン置き場が、そのエージェントのトークンを最新に保ちます。[エージェントの設定](/hermes/docs/integrations/nous-portal/#profile-setup) も参照してください。
 
-複数の人が 1 台の端末を共有するチームでは、各自が自分の Portal アカウントを持ち、各自のホームディレクトリにそれぞれの `~/.hermes/auth.json` があるので、利用者をまたいでトークンが共有されることはありません。これが正しい線の引き方です。
+複数の人が 1 台のマシンを共有するチームでは、各自が自分の Portal アカウントを持ち、各自のホームディレクトリにそれぞれの `~/.hermes/auth.json` があるので、利用者をまたいでトークンが共有されることはありません。これが正しい線の引き方です。
 
 ## 困ったときは {#troubleshooting}
 
@@ -234,7 +234,7 @@ hermes auth add nous
 Portal のカタログは OpenRouter のモデル一覧（300 以上）に、独自のプロバイダーや二次的なプロバイダーが提供するモデルを加えたものです。目当てのモデルが見当たらない場合は、OpenRouter 形式の識別子を直接打ち込んでみてください。
 
 ```bash
-/model anthropic/claude-opus-4.6
+/model anthropic/claude-opus-5.5
 /model openai/o1-2025-12-17
 ```
 
@@ -265,7 +265,7 @@ hermes auth logout nous       # wipes the local refresh token
 | ブラウザー用に Browser Use / Browserbase のキーを 1 本 | ブラウザーはゲートウェイ経由 |
 | 音声合成・音声モード用に OpenAI のキーを 1 本 | 音声合成はゲートウェイ経由 |
 | 5 つの管理画面、5 回の入金、5 通の請求書 | 契約 1 つ、請求書 1 通 |
-| 端末を増やすたびに 5 本のキーを複製 | 端末を増やしたら OAuth をもう一度するだけ |
+| マシンを増やすたびに 5 本のキーを複製 | マシンを増やしたら OAuth をもう一度するだけ |
 
 これが取り引きの中身です。ここに挙げた基盤を 2 つ以上使っているなら、契約したほうが元は取れます。
 

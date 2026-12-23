@@ -1,17 +1,17 @@
 ---
 title: "Kanban を複数ゲートウェイで運用する"
-description: "エージェントごとの複数ゲートウェイで 1 つの kanban ボードを動かす方法。ディスパッチャーは 1 つ、配信はエージェントごと"
+description: "1 つのディスパッチャーが共有の Kanban ボードを受け持つ仕組みと、通知を送るゲートウェイの決まり方"
 upstream_path: user-guide/features/kanban-multi-gateway.md
-upstream_blob: b2b6e1689ab3bd46018a4f6750912c3e23ff6192
+upstream_blob: 4577de8180f74546ad661a81912e07f457ee5bb2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban-multi-gateway
 ---
 
 # 複数ゲートウェイでの運用 {#multi-gateway-deployment}
 
-Hermes では、複数のゲートウェイプロセスを同時に動かせます。エージェント
-（default、writer、admin、coder、researcher）ごとに 1 つずつです。各ゲートウェイは
-プラットフォーム API への接続をそれぞれ開き、自分のエージェントの購読者にメッセージを届けます。
+既定では、**1 つのゲートウェイがマシン上のすべてのエージェントを受け持ちます**。writer と reviewer がいる場合でも、サービスを 2 つ用意したり、ディスパッチャーの設定を分けたりする必要はありません。共有のゲートウェイが、受け持つエージェントの仕事を割り振り、通知を届けます。[複数エージェントの構成](/hermes/docs/user-guide/multi-profile-gateways/) を参照してください。
+
+以下のプロセスを分ける手順が当てはまるのは、同じボードに対して独立したゲートウェイをすでに運用している場合だけです。たとえば、以前からの単独のエージェントを使っている場合です。エージェントが複数いるというだけの理由で、共有のゲートウェイにいるエージェントのディスパッチを無効にしないでください。
 
 タスクの購読には、レビューのフィードバックも含まれます。`changes_requested` のレビュー
 イベントは、対応が必要な review-BLOCK 通知として届きます。`notify+wake` を使う購読では、
@@ -35,7 +35,7 @@ kanban のディスパッチャーを持つのは、1 つのゲートウェイ�
 ## 設定 {#configuration}
 
 ディスパッチを担当するゲートウェイ（通常は `default` エージェント）では、変更は
-不要です。ほかのエージェントのゲートウェイでは、`~/.hermes/config.yaml` に次を追加します。
+不要です。ほかの独立したゲートウェイでは、それぞれの `config.yaml` に次を追加します。
 
 ```yaml
 kanban:

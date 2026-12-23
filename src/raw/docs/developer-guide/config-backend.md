@@ -2,7 +2,7 @@
 title: "設定バックエンドの境界層"
 description: "エージェントのユーザー config.yaml がどこで読み書きされるかを解説します。ConfigBackend という境界層、file と remote の各バックエンド、そしてすべての呼び出し元にこの境界層を使わせる CI の lint について説明します"
 upstream_path: developer-guide/config-backend.md
-upstream_blob: f5ffe52a3d92ab8a2a51db9cd84dd08a8fb15834
+upstream_blob: a9901173ca174c00194ea3ad5fe460b9d43112f8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/config-backend
 ---
@@ -13,6 +13,8 @@ sources:
 `hermes_cli/config_backend.py` を経由します。バックエンドはプロセスごとに一度だけ
 `HERMES_CONFIG_BACKEND` から選ばれ、設定値から選ばれることはありません。既定は `file` で、`remote` は
 [リモート設定](/hermes/docs/user-guide/remote-config/)（`plugins/config_backends/remote/`）を指します。
+`hermes_cli/config_backend_selection.py::selected_backend_name()` は、デプロイの初期化が済んだあとに（ホームの `.env` で選ぶこともできます）、
+バックエンドを組み立てることなく、選ばれている種類の名前を返します。
 
 ## ヘルパー {#helpers}
 

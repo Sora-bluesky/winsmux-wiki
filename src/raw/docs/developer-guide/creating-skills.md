@@ -2,7 +2,7 @@
 title: "スキルを作る"
 description: "Hermes Agent 向けのスキルの作り方 — SKILL.md の書式、指針、公開まで"
 upstream_path: developer-guide/creating-skills.md
-upstream_blob: 9f06aa3280bdb80305b66e3992027ccb8b51ff22
+upstream_blob: 1d7912dd1d3462be88cc704a5d713328cd03a5e5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/creating-skills
 ---
@@ -14,14 +14,12 @@ Hermes Agent に新しいことをさせたいときは、スキルにするの�
 ## スキルにするか、ツールにするか {#should-it-be-a-skill-or-a-tool}
 
 次のような場合は **スキル** にします。
-
 - やりたいことを、手順の説明とシェルのコマンド、それに既存のツールの組み合わせで書き表せる
 - 外部の CLI や API を包むだけで、エージェントは `terminal` や `web_extract` から呼べる
 - Python での作り込みや、エージェント本体に API キーの管理を組み込む必要がない
 - 例: arXiv の検索、git の作業手順、Docker の管理、PDF の処理、CLI ツールを使ったメール送信
 
 次のような場合は **ツール** にします。
-
 - API キー、認証の流れ、複数の部品にまたがる設定まで含めて、ひととおり組み込む必要がある
 - 毎回きっちり同じ順に動かないと困る、独自の処理がある
 - バイナリのデータ、ストリーミング、リアルタイムのイベントを扱う
@@ -39,7 +37,7 @@ skills/
 │       └── scripts/              # Optional: helper scripts
 │           └── search_arxiv.py
 ├── productivity/
-│   └── ocr-and-documents/
+│   └── pdf/
 │       ├── SKILL.md
 │       ├── scripts/
 │       └── references/
@@ -152,7 +150,6 @@ required_environment_variables:
 ```
 
 それぞれの項目で書けるのは次のとおりです。
-
 - `name`（必須） — 環境変数の名前
 - `prompt`（任意） — 値を尋ねるときに出す文言
 - `help`（任意） — 値の入手先を示す説明や URL
@@ -208,7 +205,6 @@ metadata:
 ```
 
 それぞれの項目で書けるのは次のとおりです。
-
 - `key`（必須） — 設定のドット区切りのパス（例: `myplugin.path`）
 - `description`（必須） — その設定が何を左右するのかの説明
 - `default`（任意） — 利用者が設定しなかったときの既定値
@@ -256,12 +252,10 @@ required_credential_files:
 ```
 
 それぞれの項目で書けるのは次のとおりです。
-
 - `path`（必須） — `~/.hermes/` からの相対パス
 - `description`（任意） — そのファイルが何で、どう作られるのかの説明
 
 読み込み時に、Hermes はこれらのファイルがあるかどうかを確かめます。無ければ `setup_needed` になります。あるファイルは自動的に次のように扱われます。
-
 - **Docker** のコンテナには読み取り専用でマウントされます
 - **Modal** の隔離環境には同期されます（作成時と、コマンドを実行するたび。そのため途中で OAuth をやり直しても効きます）
 - **ローカル**のバックエンドでは、特別なことをしなくてもそのまま使えます
@@ -270,7 +264,7 @@ required_credential_files:
 単純な API キーやトークンには `required_environment_variables` を使います（`~/.hermes/.env` に文字列として保存されます）。OAuth のトークンファイル、クライアントシークレット、サービスアカウントの JSON、証明書など、ディスク上のファイルになっている認証情報には `required_credential_files` を使います。
 :::
 
-両方を使った例の全体は `skills/productivity/google-workspace/SKILL.md` にあります。
+両方を使った例の全体は `optional-skills/productivity/google-workspace/SKILL.md` にあります。
 
 ## スキルを書くときの指針 {#skill-guidelines}
 
@@ -434,14 +428,12 @@ Hub から入れたスキルは、すべて次の点を調べる検査を通り�
 - シェルへの割り込みを狙った書き方
 
 信用の段階は次のとおりです。
-
 - `builtin` — Hermes に同梱されているもの（いつでも信用されます）
 - `official` — リポジトリの `optional-skills/` にあるもの（信用済みとして扱われ、第三者向けの警告は出ません）
 - `trusted` — openai/skills、anthropics/skills、huggingface/skills から来たもの
 - `community` — 危険とまでは言えない指摘なら `--force` で押し切れます。`dangerous` と判定されたものは止められたままです
 
 Hermes は今では、外部から見つける仕組みをいくつも使って、第三者のスキルを取り込めます。
-
 - GitHub の識別子を直接指定する（たとえば `openai/skills/k8s`）
 - `skills.sh` の識別子を指定する（たとえば `skills-sh/vercel-labs/json-render/json-render-react`）
 - `/.well-known/skills/index.json` で配られる well-known のエンドポイント

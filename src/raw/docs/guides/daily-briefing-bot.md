@@ -2,7 +2,7 @@
 title: "チュートリアル: 毎朝のブリーフィングボット"
 description: "気になるテーマを自動で調べ、要点をまとめ、毎朝 Telegram や Discord に届けてくれるブリーフィングボットを作ります"
 upstream_path: guides/daily-briefing-bot.md
-upstream_blob: 88193ec8f8e94b4895091d6cc3d34beae869c6af
+upstream_blob: 825b774a57a1fd90e77272449fd5c2f4544ce974
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/daily-briefing-bot
 ---
@@ -242,7 +242,7 @@ e5f6g7h8    | Evening Recap     | 0 18 * * *  | 2026-03-08 18:00   | telegram
 Remove my morning briefing cron job.
 ```
 
-Hermes は `cronjob(action="list")` で対象を探し、`cronjob(action="remove")` で削除します。
+Hermes は `cronjob_manage(action="list")` で対象を探し、`cronjob_manage(action="remove")` で削除します。
 
 ### ゲートウェイの状態を確かめる {#check-gateway-status}
 

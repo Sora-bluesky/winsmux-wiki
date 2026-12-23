@@ -2,7 +2,7 @@
 title: "アーキテクチャ"
 description: "Hermes Agent の内部構造 — 主要なサブシステム、実行経路、データの流れ、次に読むべき場所"
 upstream_path: developer-guide/architecture.md
-upstream_blob: d53027044cb93908d7c47bee6daa013ddabdbffe
+upstream_blob: 5ae6732ef01273d91a97e01f6921e768712830dd
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
 ---
@@ -94,21 +94,23 @@ hermes-agent/
 │   ├── callbacks.py          # Terminal callbacks (clarify, sudo, approval)
 │   └── gateway.py            # hermes gateway start/stop
 │
-├── tools/                    # Tool implementations (one file per tool)
+├── tools/                    # Tool implementations
 │   ├── registry.py           # Central tool registry
-│   ├── approval.py           # Dangerous command detection
 │   ├── terminal_tool.py      # Terminal orchestration
-│   ├── process_registry.py   # Background process management
-│   ├── file_tools.py         # read_file, write_file, patch, search_files
+│   ├── builtin/files/        # read_file, write_file, patch, search_files (tool.py + siblings)
 │   ├── web_tools.py          # web_search, web_extract
 │   ├── browser_use_cli.py    # browser_exec — Python over CDP (browser-harness)
 │   ├── code_execution_tool.py # execute_code sandbox
 │   ├── delegate_task_tool.py # The delegate_task tool (runtime: agent/subagents/)
-│   ├── mcp/                  # MCP client package (client.py + sibling modules)
-│   ├── credential_files.py   # File-based credential passthrough
-│   ├── env_passthrough.py    # Env var passthrough for sandboxes
-│   ├── ansi_strip.py         # ANSI escape stripping
-│   └── environments/         # Terminal backends (local, docker, ssh, modal, daytona, vercel_sandbox)
+│   └── mcp/                  # MCP client package (connection.py, manager.py,
+│                             #   runtime.py, transport.py, handlers.py, ...)
+│
+├── approval/                 # Dangerous command detection and approval gate (gate.py)
+│
+├── terminal_backends/        # Terminal backends: local, docker, ssh, modal,
+│                             #   managed_modal, daytona, vercel_sandbox; plus
+│                             #   process_registry.py (background processes),
+│                             #   credential_files.py, env_passthrough.py
 │
 ├── browser/                  # Browser sessions, Chromium launch and the CDP supervisor
 │   ├── session.py            # Per-task browser sessions (+ session_*.py siblings)
@@ -128,21 +130,23 @@ hermes-agent/
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
 │                             #   whatsapp, matrix, mattermost, email, sms,
-│                             #   feishu, irc, line, teams, google_chat,
+│                             #   irc, line, teams, google_chat, a2a,
 │                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
-│                             #   signal, weixin, bluebubbles
-│                             #   (Home Assistant: `homeassistant` catalog plugin;
-│                             #    QQ Bot: official `qqbot` plugin, installed by default;
-│                             #    Yuanbao, DingTalk, WeCom: Hermes Labs plugins)
+│                             #   signal, bluebubbles
+│                             #   (Catalog plugins, installed separately:
+│                             #    official: feishu, weixin, homeassistant, and
+│                             #    qqbot (installed by default);
+│                             #    Hermes Labs: yuanbao, dingtalk, wecom)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
-├── plugins/memory/           # Memory provider plugins
-├── plugins/context_engine/   # Context engine plugins
+├── plugins/memory/           # Memory provider discovery (providers such as
+│                             #   honcho, mem0, openviking are catalog plugins)
+├── plugins/context_engine/   # Context engine plugin discovery
 ├── skills/                   # Bundled skills (always available)
 ├── optional-skills/          # Official optional skills (install explicitly)
-├── website/                  # Docusaurus documentation site
-└── tests/                    # Pytest suite (~25,000 tests across ~1,250 files)
+├── apps/docs/                # Fumadocs documentation app
+└── tests/                    # Pytest suite (~70,000 tests across ~9,400 files)
 ```
 
 ## データの流れ {#data-flow}
@@ -150,11 +154,12 @@ hermes-agent/
 ### CLI のセッション {#cli-session}
 
 ```text
-User input → HermesCLI.process_input()
+User input → HermesCLI.chat()
   → AIAgent.run_conversation()
-    → prompt_builder.build_system_prompt()
+    → system_prompt.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
-    → API call (chat_completions / codex_responses / anthropic_messages)
+    → API call (chat_completions / codex_responses / anthropic_messages /
+                bedrock_converse / codex_app_server)
     → tool_calls? → tools.calls.handle_function_call() → loop
     → final response → display → save to the session store
 ```
@@ -162,7 +167,7 @@ User input → HermesCLI.process_input()
 ### ゲートウェイのメッセージ {#gateway-message}
 
 ```text
-Platform event → Adapter.on_message() → MessageEvent
+Platform event → adapter listener → MessageEvent → BasePlatformAdapter.handle_message()
   → GatewayRunner._handle_message()
     → authorize user
     → resolve session key
@@ -201,7 +206,7 @@ Scheduler tick → load due jobs from jobs.json
 
 ### エージェントループ {#agent-loop}
 
-同期的に全体を進行させるエンジンです（`AIAgent`。窓口は `run_agent.py` で、ループの本体は `agent/conversation_loop.py` と `agent/turn_*.py` にあります）。プロバイダの選択、プロンプトの組み立て、ツールの実行、リトライ、フォールバック、コールバック、圧縮、保存までを受け持ちます。プロバイダ側の違いに合わせて三つの API モードに対応します。
+同期的に全体を進行させるエンジンです（`AIAgent`。窓口は `run_agent.py` で、ループの本体は `agent/conversation_loop.py` と `agent/turn_*.py` にあります）。プロバイダの選択、プロンプトの組み立て、ツールの実行、リトライ、フォールバック、コールバック、圧縮、保存までを受け持ちます。プロバイダ側の違いに合わせて五つの API モードに対応します。
 
 → [エージェントループの内部構造](/hermes/docs/developer-guide/agent-loop/)
 
@@ -283,7 +288,7 @@ tools/*.py  (each calls registry.register() at import time)
        ↑
 tools/schemas.py  (imports tools/registry + triggers tool discovery)
        ↑
-run_agent.py, cli.py, batch_runner.py, environments/
+run_agent.py, cli.py, batch_runner.py
 ```
 
 この連なりが意味するのは、ツールの登録がエージェントの実体より前、読み込みの時点で済んでいるということです。`discover_builtin_tools()` は、`tools/registry.py` の `_TOOL_MODULES` に名前が挙がっているツールのモジュールを読み込みます。ツールを登録するファイルがこの一覧から漏れていると、`just check` が失敗します。

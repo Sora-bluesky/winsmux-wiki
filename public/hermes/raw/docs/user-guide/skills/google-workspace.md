@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Workspace — Gmail、カレンダー、ドライブ、スプレッドシート、ドキュメント"
 description: "メールの送信、カレンダーの予定の管理、ドライブの検索、スプレッドシートの読み書き、ドキュメントの参照を、OAuth2 で認証した Google の API からまとめて行います"
 upstream_path: user-guide/skills/google-workspace.md
-upstream_blob: 7248612c6bf3d6fa403b4302fba2b4ef66341b93
+upstream_blob: 3d6a6a99c23586e985e0c3745a9aa364c6173148
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/google-workspace
 ---
@@ -12,7 +12,9 @@ sources:
 
 Gmail、カレンダー、ドライブ、連絡先、スプレッドシート、ドキュメントを Hermes からつなげます。認証は OAuth2 で、トークンは自動で更新されます。[Google Workspace CLI（`gws`）](https://github.com/googleworkspace/cli) が使える環境ではそちらを優先し（対応できる範囲が広いためです）、無い場合は Google の Python 用ライブラリに切り替わります。
 
-**skill のパス:** `skills/productivity/google-workspace/`
+**skill のパス:** `optional-skills/productivity/google-workspace/`（任意で追加します。`hermes skills install official/productivity/google-workspace` で入ります）
+
+Nous Portal にサインインしていますか。ホスト型の Gmail、Google Calendar、Drive、Docs、Sheets、Slides、Tasks のコネクタなら、Google Cloud のプロジェクトも OAuth クライアントも要りません。Connectors のページからつなぐか、Hermes に接続を頼んでください。この skill は、自分の OAuth クライアントで Google に接続したいとき、連絡先（Contacts）を使いたいとき、`gws` CLI を使いたいときのためのものです。
 
 ## 導入 {#setup}
 

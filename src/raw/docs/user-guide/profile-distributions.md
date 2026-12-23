@@ -2,7 +2,7 @@
 title: "エージェント配布: エージェントまるごと共有する"
 description: ""
 upstream_path: user-guide/profile-distributions.md
-upstream_blob: 10622fb2e6465240621eb86d3a088317237c968d
+upstream_blob: be2186138892d4c071af005725951cf326ef5148
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions
 ---
@@ -25,13 +25,13 @@ Hermes には共有の道が2つあり、それぞれ答える問いが違いま
 | 版の管理 | タグ、ブランチ、コミット SHA | なし — その時点のスナップショット |
 | 作る側の手間 | `distribution.yaml` と `.gitignore`、それにリポジトリ | なし — コマンド1つ |
 | 運ばれるもの | SOUL、設定、スキル、cron、MCP、プラグイン | 同じもの、**さらに** デスクトップのテーマと画面配置 |
-| 作り方 | `hermes profile install` / `update` | `/export` と `/import`、または `hermes profile export` / `import` |
+| 作り方 | `hermes profile install` / `update` | `/backup export` と `/backup import`、または `hermes profile export` / `import` |
 
-**配布** を選ぶのは、そのエージェントがこれからも改良し続ける製品で、ほかの人にも新しい版を追いかけてほしいときです。チームで審査した社内エージェント、コミュニティ向けの公開版、同じエージェントを5つの端末に配置する場合などが当てはまります。
+**配布** を選ぶのは、そのエージェントがこれからも改良し続ける製品で、ほかの人にも新しい版を追いかけてほしいときです。チームで審査した社内エージェント、コミュニティ向けの公開版、同じエージェントを5つのマシンに配置する場合などが当てはまります。
 
-**エクスポートファイル** を選ぶのは、今この場で自分の環境を誰かに渡したいときや、新しいノート PC へ移るときです。リポジトリもマニフェストも要りません。チャットで `/export` を実行し、できたファイルを渡し、相手が `/import` を実行するだけです。[エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。
+**エクスポートファイル** を選ぶのは、今この場で自分の環境を誰かに渡したいときや、新しいノート PC へ移るときです。リポジトリもマニフェストも要りません。チャットで `/backup export` を実行し、できたファイルを渡し、相手が `/backup import` を実行するだけです。[エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。
 
-この2つは排他ではありません。まず自分でエージェントを使い込み、`/export` で同僚に渡して意見をもらい、版を管理する価値が出てきた段階で配布として公開する。そういう作者はたくさんいます。
+この2つは排他ではありません。まず自分でエージェントを使い込み、`/backup export` で同僚に渡して意見をもらい、版を管理する価値が出てきた段階で配布として公開する。そういう作者はたくさんいます。
 
 ## これで何が変わるか {#what-this-means}
 
@@ -77,20 +77,20 @@ tarball、HTTP アーカイブ、独自形式も検討しましたが、どれ�
 - **プライベートリポジトリも追加費用なしで使える。** SSH 鍵、`git credential` ヘルパー、GitHub CLI に保存された資格情報など、ターミナルで既に設定済みの認証がそのまま効きます。
 - **再現性はコミット SHA で担保される。** pip や npm が記録しているのと同じものです。
 
-引き換えになるのは、受け取る側に git が必要なことです。2026 年に Hermes を動かしている端末なら、まず入っています。
+引き換えになるのは、受け取る側に git が必要なことです。2026 年に Hermes を動かしているマシンなら、まず入っています。
 
 ## 配布はどんなときに使うか {#when-should-you-use-a-distribution}
 
 向いている場面:
 
 - **専門特化したエージェントを共有したいとき** — コンプライアンス監視、コードレビュー、リサーチ補助、カスタマーサポートのボットなどを、チームやコミュニティに渡す場合。
-- **同じエージェントをいくつもの端末に配置したいとき**。毎回手作業でファイルをコピーせずに済みます。
+- **同じエージェントを複数の端末に配置したいとき**。毎回手作業でファイルをコピーせずに済みます。
 - **エージェントを改良し続けていて**、受け取る側にコマンド1つで新しい版を取り込んでほしいとき。
 - **エージェントを製品として作っているとき** — 方針を固めた既定値、選び抜いたスキル、調整済みのプロンプトを、ほかの人の出発点として使ってもらう場合。
 
 向いていない場面:
 
-- **今すぐ一度だけ、自分の環境を誰かに渡したいとき。** 配布にはリポジトリとマニフェストと `.gitignore` が要ります。`/export` はどれも要りません — [エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。バックアップを取るときや、エージェントを新しいマシンへ移すときも同じです。
+- **今すぐ一度だけ、自分の環境を誰かに渡したいとき。** 配布にはリポジトリとマニフェストと `.gitignore` が要ります。`/backup export` はどれも要りません — [エージェントをファイルで書き出す・読み込む](#export-and-import-a-profile-file) を参照してください。バックアップを取るときや、エージェントを新しいマシンへ移すときも同じです。
 - **デスクトップのテーマや画面配置を共有したいとき。** 配布が運ぶのはエージェント本体、つまり SOUL、設定、スキル、cron、MCP、プラグインです。デスクトップアプリから作ったエクスポートは見た目も一緒に運びます。スキン、ライト/ダークの切り替え、スキンが必要とする独自テーマ、そのプロファイルのレール色、ウィンドウの配置です。
 - **API キーもエージェントと一緒に渡したいとき。** `auth.json`、`.env`、そして Hermes がエージェントから読むほかの資格情報の保存場所（`.op.env`、`npmrc`、OAuth やボットのトークンのファイル、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、ブラウザーのプロファイル、プラットフォームのセッション、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc`）は、配布から意図的に除いてあります。導入する人がそれぞれ自分の資格情報を用意します。（エクスポートファイルでも同じように取り除かれます。）
 - **メモリーやセッション、会話履歴を共有したいとき。** これらは利用者のデータであって、配布の中身ではありません。同梱されることはありません。（エクスポートファイルはここが違います。送る前に [エクスポートファイルに入るもの](#what-an-export-file-contains) を読んでください。）
@@ -418,7 +418,7 @@ hermes profile update research-bot
 
 1. 記録してある取得元 URL から、リポジトリを再びクローンします。
 2. 配布側のファイル（SOUL、mcp.json）と配布に入っているスキルを置き換え、そのあと `cron/jobs.json` をジョブの id ごとにまとめます。自分のジョブは残り、配布に入っているジョブの定義は、一時停止・有効の選択を変えずに更新されます。新しく配布に入ったジョブは一時停止の状態で届きます。
-3. `config.yaml` は **保持します**。モデルや temperature などを自分で調整しているかもしれないためです。上書きしたいときは `--force-config` を付けます。
+3. `config.yaml` は、`--force-config` を付けないかぎり **保持します**。通常の更新でも、ファイルをコピーする前に、今ある config とリリースに入っている config の両方を確かめます。どちらかが読めない、または正しくない場合は、手元のファイルを直すか、修正されたリリースを入手してから、もう一度実行してください。`update --force-config` と `install --force` も、既存の config を置き換えるときに、与えてある承認を残します。
 4. 利用者のデータ、つまりメモリー、セッション、認証情報、`.env`、ログ、状態には **一切触れません**。
 
 アーカイブ全体を落とし直すこともなく、設定へのローカルな変更が踏み潰されることもなく、会話履歴が消えることもありません。
@@ -469,7 +469,7 @@ hermes profile install github.com/you/research-bot --alias
 # Fill in .env. Done.
 ```
 
-ノート PC 側で手を入れたら（`git commit && push`）、デスクトップ機では `hermes profile update research-bot` で取り込めます。メモリーは端末ごとに分かれたままです。ノート PC は自分の会話を、デスクトップ機は自分の会話を覚えていて、混ざりません。
+ノート PC 側で手を入れたら（`git commit && push`）、デスクトップ機では `hermes profile update research-bot` で取り込めます。メモリーはマシンごとに分かれたままです。ノート PC は自分の会話を、デスクトップ機は自分の会話を覚えていて、混ざりません。
 
 ### チーム: 審査を通した社内エージェントを配る {#team-ship-a-reviewed-internal-agent}
 
@@ -539,7 +539,7 @@ env_requires:
     default: "http://127.0.0.1:8000/sse"
 ```
 
-顧客はコマンド1つで導入できます。導入前の確認画面が、どのキーを用意すべきかを正確に伝えます。新しい版にタグを打った瞬間から更新が行き渡ります。顧客のコンプライアンスデータ（`memories/`、`sessions/`）が顧客の端末から出ることはありません。
+顧客はコマンド1つで導入できます。導入前の確認画面が、どのキーを用意すべきかを正確に伝えます。新しい版にタグを打った瞬間から更新が行き渡ります。顧客のコンプライアンスデータ（`memories/`、`sessions/`）が顧客のマシンから出ることはありません。
 
 ### 使い捨て: 共用環境での単発の作業 {#ephemeral-one-off-scripts-on-shared-infra}
 
@@ -616,7 +616,7 @@ hermes profile install github.com/yourname/forked-research-bot --alias
 
 ### push する前に配布を試す {#test-a-distribution-before-pushing}
 
-作者の端末では、こうします。
+作者のマシンでは、こうします。
 
 ```bash
 # Install from a local directory (no git push needed)
@@ -631,7 +631,7 @@ hermes profile install ~/.hermes/profiles/research-bot --name research-bot-test
 
 ## エージェントをファイルで書き出す・読み込む {#export-and-import-a-profile-file}
 
-版の管理が要らないなら、リポジトリは省けます。`/export` はエージェントを1つの `.tar.gz` にまとめ、`/import` は受け取った側でそれを新しいエージェントとして展開します。資格情報は書き出しの時点で取り除かれます。
+版の管理が要らないなら、リポジトリは省けます。`/backup export` はエージェントを1つの `.tar.gz` にまとめ、`/backup import` は受け取った側でそれを新しいエージェントとして展開します。資格情報は書き出しの時点で取り除かれます。
 
 ### 書き出す {#export}
 
@@ -682,7 +682,7 @@ hermes profile import ./research-bot.tar.gz --name research-bot-2
 
 ### エクスポートファイルに入るもの {#what-an-export-file-contains}
 
-どちらの種類のエージェントでも常に除外されるのは、`auth.json`、`.env`、そして Hermes がエージェントから読むほかの資格情報の保存場所（WeChat の `weixin/accounts/` のような OAuth やボットのトークンのファイル、`honcho.json`、`mcp-tokens/`、`vault/`、`proxy/` にある iron-proxy の鍵、`chrome-debug/` にある `/browser connect` 用のものを含むブラウザーのプロファイル、プラットフォームのセッションとペアリングの保存場所、Graph の webhook の `clientState` を持つ Teams パイプラインの `teams_pipeline_store.json`）、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc` です。API キーが端末の外へ出ることはありません。`honcho.json` と `mem0.json` には、設定と並んでプロバイダーの API キーが入っていることがあります。そのため、読み込んだあとに `hermes honcho setup` か `hermes memory setup` をもう一度実行してください。
+どちらの種類のエージェントでも常に除外されるのは、`auth.json`、`.env`、そして Hermes がエージェントから読むほかの資格情報の保存場所（WeChat の `weixin/accounts/` のような OAuth やボットのトークンのファイル、`honcho.json`、`mcp-tokens/`、`vault/`、`proxy/` にある iron-proxy の鍵、`chrome-debug/` にある `/browser connect` 用のものを含むブラウザーのプロファイル、プラットフォームのセッションとペアリングの保存場所、Graph の webhook の `clientState` を持つ Teams パイプラインの `teams_pipeline_store.json`）、さらにルート直下またはスキルの下に置かれた `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/`、`.envrc` です。API キーがマシンの外へ出ることはありません。`honcho.json` と `mem0.json` には、設定と並んでプロバイダーの API キーが入っていることがあります。そのため、読み込んだあとに `hermes honcho setup` か `hermes memory setup` をもう一度実行してください。
 
 **default エージェント**（`~/.hermes`）は許可リスト方式で書き出されます。Hermes が把握している成果物だけが対象なので、ホームディレクトリに置いてある無関係なファイルが巻き込まれることはありません。
 
@@ -718,10 +718,10 @@ tar -tzf research-bot.tar.gz | less
 - `*_cache/` — 画像・音声・文書のキャッシュ
 - `local/` — 利用者が自由に使える設定の置き場所
 
-導入する側として配布をクローンしても、これらは自分のエージェントのディレクトリにコピーされません。更新しても、自分の分はそのまま残ります。同じ配布を5つの端末に入れたなら、このデータは端末ごとに独立した5組になります。
+導入する側として配布をクローンしても、これらは自分のエージェントのディレクトリにコピーされません。更新しても、自分の分はそのまま残ります。同じ配布を5つのマシンに入れたなら、このデータはマシンごとに独立した5組になります。
 
 :::caution
-この除外が働くのは **導入する人の端末で install / update を実行したとき** です。作者が機微なファイルや不要なファイルをコミットしてしまうこと自体を防ぐわけでは **ありません**。作者の側は [`.gitignore`](#step-3--create-a-gitignore-before-the-first-commit) で秘密情報をリポジトリの外に保つ必要があります。
+この除外が働くのは **導入する人のマシンで install / update を実行したとき** です。作者が機微なファイルや不要なファイルをコミットしてしまうこと自体を防ぐわけでは **ありません**。作者の側は [`.gitignore`](#step-3--create-a-gitignore-before-the-first-commit) で秘密情報をリポジトリの外に保つ必要があります。
 :::
 
 ## 安全性と信頼 {#security-and-trust}
@@ -731,7 +731,7 @@ tar -tzf research-bot.tar.gz | less
 - **git のホスト**（GitHub / GitLab など）が、作者の push したバイト列をそのまま配ること。
 - **作者** が、悪意のある SOUL やスキル、cron ジョブを同梱しないこと。
 
-配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。一方 SOUL.md とスキルは、そのエージェントとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
+配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。新しくインストールするときは、作者が与えていたシェルフックの承認、プラグインの権限の許可、保存済みの `command_allowlist` の項目は外されます。ユーザープラグインが宣言している権限を確かめて許可するには、`hermes -p <name> plugins enable <plugin>` を対話的に実行します。更新では、`--force-config` を付けても自分の承認は残ります。一方 SOUL.md とスキルは、そのエージェントとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
 
 大まかにたとえるなら、配布を入れるのはブラウザ拡張や VS Code の拡張を入れるのに似ています。手間は小さく、力は大きく、出どころを信頼して使うものです。社内向けの配布ならプライベートリポジトリと普段の git 認証をそのまま使えます。新しく設定するものはありません。
 
@@ -754,7 +754,7 @@ tar -tzf research-bot.tar.gz | less
 - [エージェント](/hermes/docs/user-guide/profiles/) — 土台になる考え方
 - [エージェントコマンド一覧](/hermes/docs/reference/profile-commands/) — すべてのオプション
 - [`hermes profile export` / `import`](/hermes/docs/reference/profile-commands/#hermes-profile-export) — [エクスポートファイル](#export-and-import-a-profile-file) を扱う CLI コマンド
-- [スラッシュコマンド一覧](/hermes/docs/reference/slash-commands/) — `/export`、`/import` ほか、チャットの中で使えるコマンド
+- [スラッシュコマンド一覧](/hermes/docs/reference/slash-commands/) — `/backup export`、`/backup import` ほか、チャットの中で使えるコマンド
 - [Hermes で SOUL を使う](/hermes/docs/guides/use-soul-with-hermes/) — 人格の書き方
 - [人格と SOUL](/hermes/docs/user-guide/features/personality/) — SOUL がエージェントの中でどう働くか
 - [スキルカタログ](/hermes/docs/reference/skills-catalog/) — 同梱できるスキル

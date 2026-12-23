@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "よくある質問とトラブル対処"
 description: "Hermes Agent でよくある質問と、つまずきやすい箇所の対処法"
 upstream_path: reference/faq.md
-upstream_blob: 23f83a79f976a5d786f8ade6d8977039067c5b12
+upstream_blob: 860cae8d4f0992546a992fe0285b3b9217696d68
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/faq
 ---
@@ -670,7 +670,7 @@ MCP サーバーがリクエストの途中で落ちると、Hermes からはタ
 
 ### `hermes update` を実行すると何が起きますか {#what-happens-when-i-run-hermes-update}
 
-`hermes update` は最新のコードを取得し、依存パッケージを **1 回だけ** 入れ直します（エージェントごとではありません）。そのあと、更新されたスキルを全エージェントへ自動で反映します。`hermes update` の実行は 1 回で済み、その端末にあるすべてのエージェントが対象になります。
+`hermes update` は最新のコードを取得し、依存パッケージを **1 回だけ** 入れ直します（エージェントごとではありません）。そのあと、更新されたスキルを全エージェントへ自動で反映します。`hermes update` の実行は 1 回で済み、そのマシンにあるすべてのエージェントが対象になります。
 
 ### エージェントはいくつまで作れますか {#how-many-profiles-can-i-run}
 
@@ -786,18 +786,18 @@ skills:
 
 3. **Discord のチャンネルを使う。** Discord ではセッションがチャンネル単位で分かれるので、同じチャンネルにいる人は文脈を共有します。共有したい会話には専用のチャンネルを用意してください。
 
-### Hermes を別の端末へ移す {#exporting-hermes-to-another-machine}
+### Hermes を別のマシンへ移す {#exporting-hermes-to-another-machine}
 
-**こんなとき:** ひとつの端末でスキルや cron ジョブ、記憶を育ててきて、それを新しい Linux 機にまるごと移したい、という場面です。
+**こんなとき:** ひとつのマシンでスキルや cron ジョブ、記憶を育ててきて、それを新しい Linux 機にまるごと移したい、という場面です。
 
 **対処:**
 
-1. 新しい端末に Hermes Agent を入れます。
+1. 新しいマシンに Hermes Agent を入れます。
    ```bash
    curl -fsSL https://hermesagent.com/install.sh | bash
    ```
 
-2. **移す元の端末** で、まるごとのバックアップを作ります。
+2. **移す元のマシン** で、まるごとのバックアップを作ります。
    ```bash
    hermes backup
    ```
@@ -805,7 +805,7 @@ skills:
    まるごとのバックアップには、Hermes のデータの置き場所にある設定、認証情報、記憶、スキル、セッション、
    エージェントが入ります。アプリや実行環境そのもののイメージではありません。
 
-3. その zip を新しい端末へコピーして読み込ませます。
+3. その zip を新しいマシンへコピーして読み込ませます。
    ```bash
    # On the source machine
    scp ~/hermes-backup-<timestamp>.zip newmachine:~/
@@ -814,15 +814,15 @@ skills:
    hermes import ~/hermes-backup-<timestamp>.zip
    ```
 
-4. 新しい端末で `hermes setup` を実行し、API キーとプロバイダーの設定が効いているか確かめます。
+4. 新しいマシンで `hermes setup` を実行し、API キーとプロバイダーの設定が効いているか確かめます。
 
-### エージェントを 1 つだけ別の端末へ移す {#moving-a-single-profile-to-another-machine}
+### エージェントを 1 つだけ別のマシンへ移す {#moving-a-single-profile-to-another-machine}
 
 **こんなとき:** インストール全体ではなく、特定のエージェントだけを移したい、あるいは誰かに渡したい、という場面です。
 
 ```bash
 # On the source machine
-hermes profile export work ./work-backup.tar.gz
+hermes profile export work -o ./work-backup.tar.gz
 
 # Copy the file to the target machine, then:
 hermes profile import ./work-backup.tar.gz work
@@ -834,7 +834,7 @@ hermes profile import ./work-backup.tar.gz work
 
 | 項目 | `hermes backup` | `hermes profile export` |
 | :--- | :--- | :--- |
-| **使う場面** | **端末まるごとの引っ越し** | **特定のエージェントの持ち出し・受け渡し** |
+| **使う場面** | **マシンまるごとの引っ越し** | **特定のエージェントの持ち出し・受け渡し** |
 | **範囲** | Hermes のデータの置き場所（下に挙げるものは除きます） | エージェント 1 つ分のディレクトリ |
 | **入るもの** | 全エージェント、全体の設定、API キー、セッション | エージェント 1 つ分: SOUL.md、記憶、セッション、スキル |
 | **認証情報** | **入ります**（`.env` と `auth.json`） | **入りません**（安全に渡せるよう取り除かれます） |
@@ -848,7 +848,7 @@ hermes profile import ./work-backup.tar.gz work
 - バイトコード、SQLite の付随ファイル、`gateway.pid`、`cron.pid`、`.backup.lock`。
 
 `hermes backup --quick` は、まるごとの書庫ではなく、選んだ状態ファイルだけを保存します。
-端末を引っ越す前のまるごとのバックアップの代わりにはなりません。
+マシンを引っ越す前のまるごとのバックアップの代わりにはなりません。
 
 まるごとのバックアップでは、コピーに失敗したファイルが報告されます。つまり、データが欠けたまま
 書庫ができていることもありえます。移す元のインストールを消す前に、飛ばされたファイルの報告を確かめてください。
@@ -862,7 +862,7 @@ rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
 ```
 
 :::tip
-`hermes backup` は、Hermes が動いている最中でも中身の食い違わないバックアップを作ります。書き戻すアーカイブからは、`gateway.pid` や `cron.pid` のような、その端末でしか意味のない実行時のファイルは除かれます。
+`hermes backup` は、Hermes が動いている最中でも中身の食い違わないバックアップを作ります。書き戻すアーカイブからは、`gateway.pid` や `cron.pid` のような、そのマシンでしか意味のない実行時のファイルは除かれます。
 :::
 
 ### インストール後にシェルを読み直すと permission denied になる {#permission-denied-when-reloading-shell-after-install}

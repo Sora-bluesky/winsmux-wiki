@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Excel Author — openpyxl でヘッドレスに監査できる財務ワークブックを作る"
 description: "openpyxl でヘッドレスに監査できる財務ワークブックを作る"
 upstream_path: user-guide/skills/optional/finance/finance-excel-author.md
-upstream_blob: 7f843c14e440815b1373619af1244934fa47e434
+upstream_blob: a077bf44d8094db1758cb6e37052784c4522b00c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-excel-author
 ---
@@ -63,7 +63,7 @@ else
     mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d hermes-docs-venv.XXXXXX)" || exit 1
     old="$(readlink hermes-docs-venv)"  # the published build, if any (another agent may have just published it)
     python3 -m venv "$stage" &&
-      "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.0 pypdf==6.21.4 pdfplumber==0.11.10 pypdfium2==5.14.0 &&
+      "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.3 pypdf==6.21.4 pdfplumber==0.11.11 pypdfium2==5.15.2 &&
       "$stage/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" &&
       if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" hermes-docs-venv
       elif [ "$(readlink hermes-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
@@ -99,7 +99,6 @@ ws["D20"] = "=D19*(1+$B$8)"
 ```
 
 決め打ちの数値が許されるのは、次の 3 つだけです。
-
 1. 実績としての入力値（実際の売上高、報告された EBITDA など）
 2. 使う人が動かすことを想定した前提のドライバー（成長率、WACC の入力、永久成長率）
 3. 足元の市場データ（株価、有利子負債残高）— 出典と日付をセルのコメントに残します
@@ -118,7 +117,6 @@ calc["D30"] = "=D29/WACC"
 
 ### 整合チェック用のタブ {#balance-checks-tab}
 全体のつじつまを確かめて TRUE/FALSE で見せる `Checks` タブを用意します。
-
 - 貸借対照表が均衡しているか（資産 = 負債 + 純資産）
 - キャッシュフローが、貸借対照表上の現金の期中増減と一致するか
 - 事業別の合計が、連結の合計と一致するか
@@ -265,7 +263,6 @@ Python の再計算用ヘルパー（この skill の `scripts/recalc.py`）を�
 ## レイアウトを先に決める {#model-layout-planning}
 
 数式を書き始める前に、次の順で進めます。
-
 1. すべてのセクションの行位置を決めます
 2. 見出しとラベルをすべて書きます
 3. セクションの区切りと空行をすべて置きます
@@ -278,7 +275,6 @@ Python の再計算用ヘルパー（この skill の `scripts/recalc.py`）を�
 大きなモデル（DCF、3 表連動、LBO）では、途中の成果物をその都度見せて確認を取ってから先へ進みます。感応度分析の表まで作り込む前に、利益率の前提の誤りに気づければ 1 時間は浮きます。
 
 確認のはさみ方は次のとおりです。
-
 - 入力ブロックを作ったら → 生の入力値を見せ、予測に入る前に確認します
 - 売上の予測を作ったら → トップラインと成長率を確認します
 - FCF を組んだら → スケジュール全体を確認します

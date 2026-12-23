@@ -2,7 +2,7 @@
 title: "cron であらゆる作業を自動化する"
 description: "Hermes の cron を使った実践的な自動化パターン — 監視、レポート、パイプライン、複数スキルの組み合わせ"
 upstream_path: guides/automate-with-cron.md
-upstream_blob: d7a9abec7c5a82bea36d3729719f0df99f4484cb
+upstream_blob: 28e798ce122204782dcb11c6bd74b538c4680bd5
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/automate-with-cron
 ---
@@ -202,7 +202,7 @@ If there's a significant move, explain what happened." \
 ツールから直接呼ぶ場合は次のようになります。
 
 ```python
-cronjob(
+cronjob_manage(
     action="create",
     skills=["arxiv", "obsidian"],
     prompt="Search arXiv for papers on 'language model reasoning' from the past day. Save the top 3 as Obsidian notes.",

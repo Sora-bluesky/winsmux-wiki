@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webapp の認証"
 description: "Hermes gateway の Webapp とリモート Desktop 接続のリモートサインインを設定します — Nous Portal OAuth、ユーザー名とパスワード、デプロイ用セッショントークン、セルフホスト OIDC"
 upstream_path: user-guide/features/webapp-auth.md
-upstream_blob: 91cd80e70925af0156379645acfd6bcfb79a95ff
+upstream_blob: fe508ddccf21b12870246ccbd60e868deedc1d57
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth
 ---
@@ -16,37 +16,34 @@ Hermes gateway が `webapp.public_url` を設定しないままループバッ�
 
 同梱のサインインプロバイダーは 4 つあり、追加のインストールなしで使えます。
 
-- **[Nous Research (OAuth)](#nous-research)**：インターネットに公開するホスト、トンネル、Hermes Desktop からのリモート接続におすすめです。サインインのたびに Nous アカウントで検証されます。
-- **[ユーザー名とパスワード](#username-password)**：信頼できる LAN や VPN でいちばん手軽な方法です（外部の ID プロバイダーは不要）。**公開インターネットに直接さらす用途には向きません。**
-- **[セルフホスト OIDC](#self-hosted-oidc)**：手持ちの OpenID Connect ID プロバイダー（Keycloak、Authentik、Zitadel、Authelia、Auth0、Okta、Google など）を使います。仕様に準拠した OIDC サーバーを前段に置けば、公開インターネットにさらしても問題ありません。
-- **[デプロイ用セッショントークン](#deployment-session-token)**：`HERMES_DASHBOARD_SESSION_TOKEN` を使う、シークレット管理されたトークンのみのデプロイ（Nix/agenix、ヘッドレスなリモート Desktop 接続）向けです。
+- **[Nous Research (OAuth)](#nous-research)（推奨）**：リモートからのアクセス全般で標準となる選択肢です。**Tailscale Serve**、**Cloudflare Tunnel**、TLS リバースプロキシ、**[Hermes Mobile](/hermes/docs/user-guide/mobile/)** アプリ、**Hermes Desktop** アプリのどれでも使えます。サインインのたびに Nous アカウントで検証されます。
+- **[セルフホスト OIDC](#self-hosted-oidc)**：手持ちの OpenID Connect ID プロバイダー（Keycloak、Authentik、Zitadel、Authelia、Auth0、Okta、Google など）を HTTPS の背後で使います。
+- **[デプロイ用セッショントークン](#deployment-session-token)**：HTTPS の背後で `HERMES_DASHBOARD_SESSION_TOKEN` を使う、シークレット管理されたトークンのみのデプロイ（Nix/agenix、ヘッドレスなリモート Desktop 接続）向けです。
+- **[ユーザー名とパスワード](#username-password)（非推奨）**：1つの認証情報を共有する方式で、外部の ID プロバイダーも MFA もありません。OAuth/OIDC が使えない隔離された LAN やオフラインの LAN での最後の手段としてだけ使い、**インターネットに公開するホストでは決して使わないでください**。
+
+:::tip セルフホストせずにすぐ使える環境がほしい場合
+トンネル、TLS リバースプロキシ、OAuth の登録を設定したり、ホストになるマシンを裏で動かし続けたりしたくない場合は、Nous Portal の **[Hermes Cloud](https://portal.nousresearch.com/cloud)** を使うと、管理された Hermes のインスタンスが最初からすぐ使える状態で手に入ります。ネットワークの設定なしで、**Hermes Desktop** アプリ、**Hermes Mobile** アプリ、ブラウザーから接続できます。
+:::
 
 ## クイックスタート {#quickstarts}
 
-### Nous Portal を使った LAN / Tailscale（`0.0.0.0`） {#lan-tailscale-0000-with-nous-portal}
-
-```bash
-hermes auth add nous            # if not already logged into Nous Portal
-hermes webapp register --lan
-hermes webapp --host 0.0.0.0
-```
-
-対象を指定するフラグなしで `hermes webapp register` を実行すると、コールバック URL も自動で判定されます。`webapp.public_url` があればそれを、なければ特定の `webapp.host` を、それもなければこのマシンの LAN IPv4 アドレスと `webapp.port`（既定は `9120`）を使います。
-
-:::caution 別ホストへの素の HTTP 接続で使えなくなるもの
-ブラウザーは、`localhost` / `127.0.0.1` 以外の素の `http://` オリジンでは、セキュアコンテキスト専用の API を無効にします。そのため `http://<lan-ip>:9120` 経由では、Agent Screen ビューアー、マイク（音声入力、ライブ音声、リモートのウェイクワード）、クリップボードの読み取り（ターミナルへの貼り付け、画像の貼り付け）、システム通知が動作しません。すべての機能を使えるようにするには、リバースプロキシやトンネル（`webapp.public_url`）で Webapp を HTTPS 配信するか、SSH トンネル経由で `127.0.0.1` に接続してください。
+:::danger SSL/TLS なしで Hermes を直接ポート転送して Web に公開しない
+**SSL/TLS を終端するリバースプロキシやトンネルを前段に置かずに、ルーターやファイアウォールでポート `9120` を公開インターネットへ直接ポート転送しては絶対にいけません**。gateway の Webapp は素の HTTP（`127.0.0.1:9120`）で待ち受けています。素の HTTP をインターネットにさらすと、セッショントークン、サインインの通信、エージェントを完全に操作できる権限が通信経路上に漏れます。必ず **[Tailscale Serve](#example-tailscale-serve)** か **[Cloudflare Tunnel](#example-cloudflare-tunnel)**（推奨）を使うか、リバースプロキシ（Caddy、nginx、Traefik）で HTTPS を終端し、**Nous Portal OAuth** と組み合わせてください。
 :::
 
-### Nous Portal を使い、HTTPS リバースプロキシやトンネルの背後で動かす {#behind-an-https-reverse-proxy-or-tunnel-with-nous-portal}
+### Tailscale Serve または Cloudflare Tunnel と Nous Portal OAuth の組み合わせ（推奨） {#tailscale-serve-or-cloudflare-tunnel-with-nous-portal-oauth-recommended}
 
-Cloudflare Tunnel、Caddy、nginx、Traefik、Tailscale Serve で使えます。
+**Tailscale Serve**（tailnet 内だけの非公開 HTTPS）と **Cloudflare Tunnel**（自分のドメインへの外向きのトンネルで、ルーターのポートを開ける必要がありません）は、gateway の Webapp にリモートから接続するいちばん安全な方法です。どちらも `webapp.host` をループバックの `127.0.0.1:9120` に置いたまま、HTTPS で使えるブラウザーの機能（Agent Screen、マイク、クリップボード、通知）をすべて保ち、ブラウザー、**Hermes Desktop** アプリ、**[Hermes Mobile](/hermes/docs/user-guide/mobile/)** アプリで使えます（TLS を設定した Caddy、nginx、Traefik でも同じように動きます）。
 
 ```bash
+hermes auth add nous            # sign in to Nous Portal (recommended auth)
 hermes webapp register --public-url https://hermes.example.com
-hermes webapp --host 0.0.0.0    # or omit --host (keeps 127.0.0.1) if the proxy runs on the same machine
+hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keep loopback when the tunnel/proxy runs on this machine
+hermes gateway restart --detach # reload public_url & OAuth registration if 9120 was already running
+hermes webapp --status          # confirm: Serving at ...
 ```
 
-リバースプロキシやトンネルが（ループバックではなく）**別のコンテナーやホスト**から接続してくる場合は、その IP または専用のプロキシ用サブネットも `~/.hermes/config.yaml` に記載してください。こうすると `X-Forwarded-Proto: https` と `X-Forwarded-For` が信頼されるようになります。
+トンネルやリバースプロキシが（ループバックではなく）**別のコンテナーやホスト**から接続してくる場合は、`--host 0.0.0.0`（または LAN の IP）で待ち受け、プロキシの IP または専用のプロキシ用サブネットを `~/.hermes/config.yaml` に記載してください。こうすると `X-Forwarded-Proto: https` と `X-Forwarded-For` が信頼されるようになります。
 
 ```yaml
 dashboard:
@@ -54,26 +51,17 @@ dashboard:
     - "172.20.0.5"        # exact proxy IP, or a bounded CIDR such as "172.20.0.0/24"
 ```
 
-詳しくは [公開 URL と信頼するプロキシ](#public-url-and-trusted-proxies) と [Docker → トンネルやリバースプロキシの背後で使う](/hermes/docs/user-guide/docker/#webapp-behind-a-proxy) を参照してください。
-
-### ユーザー名とパスワードを使った信頼できる LAN / VPN {#trusted-lan-vpn-with-username-and-password}
-
-```bash
-hermes webapp password --username admin
-hermes webapp --host 0.0.0.0
-```
-
-ユーザー名/パスワードは、信頼できる LAN 内か、Tailscale などの VPN の背後でだけ使ってください。パスワードだけで守られた Webapp を公開インターネットに直接さらしてはいけません。
+手順を追った設定方法は、[例: Tailscale Serve](#example-tailscale-serve)、[例: Cloudflare Tunnel](#example-cloudflare-tunnel)、[公開 URL と信頼するプロキシ](#public-url-and-trusted-proxies)、[Docker → トンネルやリバースプロキシの背後で使う](/hermes/docs/user-guide/docker/#webapp-behind-a-proxy) を参照してください。
 
 ### セルフホスト OIDC（Keycloak、Authentik、Okta など） {#self-hosted-oidc-keycloak-authentik-okta-etc}
 
 1. ID プロバイダーで、リダイレクト URI を `https://hermes.example.com/auth/callback`（ローカルでのテストなら `http://localhost:9120/auth/callback`）にした**パブリックな PKCE（S256）**の OIDC クライアントを登録します。
-2. `~/.hermes/config.yaml` で issuer、クライアント ID、Webapp の公開 URL を設定します。
+2. `~/.hermes/config.yaml` で issuer、クライアント ID、Webapp の公開 URL を設定します（TLS プロキシやトンネルが同じマシンで動いている場合は、`host: 127.0.0.1` のままにします）。
 
 ```yaml
 webapp:
   enabled: true
-  host: 0.0.0.0
+  host: 127.0.0.1
   port: 9120
   public_url: "https://hermes.example.com"
 
@@ -85,13 +73,29 @@ dashboard:
       client_id: "hermes-webapp"
 ```
 
-3. gateway を再起動して Webapp を開きます。
+3. gateway を再起動して Webapp を起動します。
 
 ```bash
-hermes webapp --host 0.0.0.0
+hermes webapp --host 127.0.0.1 --port 9120 --no-open
 ```
 
 一連の手順は、下の [Keycloak を使った実例](#worked-example-keycloak) で紹介しています。
+
+### Nous Portal を使った LAN への直接公開（`0.0.0.0`、ローカルネットワーク限定） {#direct-lan-0000-with-nous-portal-local-network-only}
+
+自宅やオフィスのプライベートな LAN で、[Tailscale Serve](#example-tailscale-serve)、[Cloudflare Tunnel](#example-cloudflare-tunnel)、TLS リバースプロキシのどれも動かせない場合にだけ使ってください。**`9120` を公開インターネットへポート転送しては絶対にいけません**。
+
+```bash
+hermes auth add nous            # if not already logged into Nous Portal
+hermes webapp register --lan
+hermes webapp --host 0.0.0.0
+```
+
+対象を指定するフラグなしで `hermes webapp register` を実行すると、コールバック URL も自動で判定されます。`webapp.public_url` があればそれを、なければ特定の `webapp.host` を、それもなければこのマシンの LAN IPv4 アドレスと `webapp.port`（既定は `9120`）を使います。
+
+:::caution 別ホストへの素の HTTP 接続で使えなくなるもの
+ブラウザーは、`localhost` / `127.0.0.1` 以外の素の `http://` オリジンでは、セキュアコンテキスト専用の API を無効にします。そのため `http://<lan-ip>:9120` 経由では、Agent Screen ビューアー、マイク（音声入力、ライブ音声、リモートのウェイクワード）、クリップボードの読み取り（ターミナルへの貼り付け、画像の貼り付け）、システム通知が動作しません。すべての機能を使えるようにし、通信中のデータも守るには、[Tailscale Serve](#example-tailscale-serve)、[Cloudflare Tunnel](#example-cloudflare-tunnel)、TLS リバースプロキシ（`webapp.public_url`）のいずれかで Webapp を HTTPS 配信するか、SSH トンネル経由で `127.0.0.1` に接続してください。
+:::
 
 ## Hermes 1 つにつき持ち主は 1 人 {#one-owner-per-hermes}
 
@@ -154,19 +158,21 @@ gateway が動いているホストで `hermes webapp register` を実行しま�
 例：
 
 ```bash
-# Register for LAN / Tailscale access
-hermes webapp register --lan
-hermes webapp --host 0.0.0.0
-
-# Register behind an HTTPS reverse proxy or Cloudflare Tunnel
+# Register behind an HTTPS tunnel or reverse proxy (Tailscale Serve, Cloudflare Tunnel, Caddy, nginx)
+hermes auth add nous
 hermes webapp register --public-url https://hermes.example.com
+hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keeps loopback when proxy/tunnel runs on this host
+hermes gateway restart --detach                        # reload public_url & OAuth registration if 9120 was already running
+
+# Register for direct LAN access (plain HTTP)
+hermes webapp register --lan
 hermes webapp --host 0.0.0.0
 
 # Auto-detect from existing webapp.public_url / webapp.host / LAN IP
 hermes webapp register
 ```
 
-ネイティブ版 Hermes Desktop の **Settings → Web Access** も同じ `<gateway_home>/webapp/sign-in-registration.json` ファイルに書き込むため、CLI で作った登録と Desktop で作った登録は同期されたままになります。
+ネイティブ版 Hermes Desktop の **Settings → Machines → Web access** も同じ `<gateway_home>/webapp/sign-in-registration.json` ファイルに書き込むため、CLI で作った登録と Desktop で作った登録は同期されたままになります。
 
 ### Nous Portal で登録を管理する {#managing-registrations-in-nous-portal}
 
@@ -193,13 +199,13 @@ dashboard:
 
 ## ユーザー名とパスワード {#username-password}
 
-外部の ID プロバイダーを使わない自宅ラボや VPN 構成向けに、同梱の `plugins/dashboard_auth/basic` プラグインが、**ユーザー名とパスワード**で認証する `basic` という名前の `DashboardAuthProvider` を登録します。
+:::warning 非推奨：Nous Portal OAuth か OIDC を優先してください
+**ユーザー名とパスワードによる basic 認証は推奨しません**。1つの認証情報を共有して守るだけで、外部の ID プロバイダーも MFA もないためです。Tailscale Serve や Cloudflare Tunnel で使う場合も含めて、**[Nous Research (OAuth)](#nous-research)**（推奨）か **[セルフホスト OIDC](#self-hosted-oidc)** を優先してください。`basic` は、OAuth/OIDC が使えない隔離された LAN やオフラインの LAN での最後の手段としてだけ使い、**パスワードだけで守られた Webapp を公開インターネットに直接さらしては絶対にいけません**。
+:::
+
+隔離された自宅ラボやオフラインのネットワークから外部の ID プロバイダーに接続できない場合のために、同梱の `plugins/dashboard_auth/basic` プラグインが、**ユーザー名とパスワード**で認証する `basic` という名前の `DashboardAuthProvider` を登録します。
 
 セッションは、サーバー自身が発行する HMAC 署名付きのトークンです（データベースも外部 IdP も使いません）。パスワードのハッシュ化には標準ライブラリの `scrypt` を使います。署名鍵は設定したユーザー名とパスワードに結びついているため、どちらかを変えると既存のセッションはすべて即座に終了します。ログアウトすると、Hermes ホームの `dashboard_auth/basic-revoked-sessions.json` を通じて、そのセッション（と更新されたセッション）が無効になります。
-
-:::warning 信頼できるネットワーク専用です。公開インターネットでは使わないでください
-ユーザー名/パスワードは、共有の認証情報 1 つで守るだけの方式で、外部の ID プロバイダーも、MFA も、ユーザーごとのアカウントもありません。使うのは**信頼できる LAN** 内か、Tailscale などの **VPN** の背後に限ってください。インターネットに公開する Webapp では、代わりに [Nous Research](#nous-research) か [セルフホスト OIDC](#self-hosted-oidc) を使ってください。
-:::
 
 ### パスワードを設定する（`hermes webapp password`） {#setting-the-password-hermes-webapp-password}
 
@@ -410,6 +416,10 @@ hermes webapp --host 0.0.0.0 --port 9120 --no-open
 gateway の Webapp が読み込むのは、`config.yaml` の **`webapp.public_url`** です。`dashboard.public_url` や `HERMES_DASHBOARD_PUBLIC_URL` は**一切**読み込みません。これらの古い設定は、非推奨になったスタンドアロンの `hermes dashboard` / `hermes serve` プロセスにしか適用されません。リバースプロキシやトンネルの背後に移す場合は、`webapp.public_url` を設定してください（`hermes webapp register --public-url https://...` を実行すれば自動で設定されます）。
 :::
 
+単独の `hermes dashboard` で、プロキシが `Host` を書き換える場合は、プロキシで
+`X-Forwarded-Host`（TLS を終端するなら `X-Forwarded-Proto` も）を設定するか、
+[ブラウザーからの書き込みとサインアウト](/hermes/docs/user-guide/features/web-dashboard/#cookie-writes-behind-a-reverse-proxy)のために `dashboard.public_url` を設定する必要があります。
+
 `webapp.public_url` を設定すると、次のように動作します。
 
 - **コールバック URL：** OAuth のリダイレクトには `<webapp.public_url>/auth/callback` がそのまま使われます（`X-Forwarded-Prefix` は無視されるため、`webapp.public_url` に含めたパスのプレフィックスが二重になることはありません）。
@@ -442,15 +452,55 @@ dashboard:
 
 ### 例：Tailscale Serve {#example-tailscale-serve}
 
-Tailscale Serve は、tailnet 内限定の HTTPS を `https://<machine>.<tailnet>.ts.net` で終端し、ループバックの `127.0.0.1:9120` に転送します。
+Tailscale Serve は、tailnet 内限定の HTTPS を `https://<machine>.<tailnet>.ts.net` で終端し、ループバックの `127.0.0.1:9120` に転送します。**MagicDNS** は新しい tailnet では既定で有効です。tailnet で **Serve** や **HTTPS Certificates** がまだ有効になっていない場合は、`tailscale serve` が、ブラウザーでワンクリックで承認できるリンクを表示します。
+
+まず既存の Serve の経路を確認し、すでにあるポート 443 の割り当てを上書きしないようにします。次に Tailscale Serve を起動して `https://<machine>.<tailnet>.ts.net` の URL を取得し、それを Nous Portal OAuth に登録します（Hermes Desktop の **Settings → Machines → Web access → My own URL → Start** から、または下の CLI で行います）。
 
 ```bash
+tailscale serve status                  # check existing port-443 routes first
+tailscale serve --bg 9120               # prints https://<machine>.<tailnet>.ts.net/ -> http://127.0.0.1:9120
+hermes auth add nous                    # if not already logged into Nous Portal
 hermes webapp register --public-url https://<machine>.<tailnet>.ts.net
 hermes webapp --host 127.0.0.1 --port 9120 --no-open
-tailscale serve --bg http://127.0.0.1:9120
+hermes gateway restart --detach         # reload public_url & OAuth registration if 9120 was already running
+hermes webapp --status                  # confirm: Serving at ...
 ```
 
 `webapp.public_url` がループバック以外の HTTPS オリジンなので、`webapp.host` を `127.0.0.1` にして非公開のままにしていても、サインインゲートは自動で有効になります。
+
+:::danger 非公開のアクセスに `tailscale funnel` は決して使わない
+使うのは **`tailscale serve`** です。`tailscale funnel` は決して使わないでください。Funnel はエンドポイントを公開のインターネットにさらしますが、`tailscale serve` なら通信は tailnet の中にとどまります。
+:::
+
+:::note Certificate Transparency のログ
+Tailscale の HTTPS 証明書を有効にすると、`*.ts.net` のホスト名が公開の Certificate Transparency（CT）ログに記録されます。それでも、`tailscale serve` は tailnet の中の通信にしか応答しないので、外部の人がそのエンドポイントに到達することはできません。
+:::
+
+### 例: Cloudflare Tunnel {#example-cloudflare-tunnel}
+
+Cloudflare Tunnel は、外向きの `cloudflared` 接続を通して、Webapp を `https://<your-hostname>` で公開します。スマートフォンやリモートの機器に VPN アプリを入れる必要も、ルーターで受信ポートを開ける必要もなく、`webapp.host` はループバックの `127.0.0.1:9120` のままにできます。**Hermes Mobile** アプリ、**Hermes Desktop** アプリ、ブラウザーのどれからでも、追加の設定なしに同じ URL でリモートアクセスできます。
+
+**前提条件:** 無料の Cloudflare アカウントと、Cloudflare DNS を使っているドメイン。*（ドメインを持っていない場合は、上の [Tailscale Serve](#example-tailscale-serve) を使えば、無料の `.ts.net` の HTTPS ホスト名が手に入ります。）*
+
+1. [Cloudflare のダッシュボード](https://dash.cloudflare.com/)で **Networking → Tunnels** → **Create a tunnel** と進み、名前（例: `hermes`）を付けて **Create Tunnel** を選びます。
+2. **Setup Environment** でホストの OS とアーキテクチャを選び、**Install and Run** に表示されるコマンドを Hermes のホストにコピーして実行します。これで `cloudflared` がインストールされ、バックグラウンドのサービスとして動きます（macOS、Linux、Windows、Docker に対応。パッケージの選択肢の全体は [Cloudflare Tunnel のドキュメント](https://developers.cloudflare.com/tunnel/get-started/)をご覧ください）。トンネルがつながるのを待って **Continue** を選びます。
+3. トンネルの **Routes** タブで **Add route** → **Published application** を選び、サブドメイン（`https://<your-hostname>`）を決め、**Service URL** を `http://127.0.0.1:9120` にして **Add route** を選びます。
+4. その URL を **Nous Portal OAuth** に登録し、ループバックの `9120` で Webapp を起動します。Hermes Desktop の **Settings → Providers** と **Settings → Machines → Web access → My own URL → Start** から行うか、CLI で次のように実行します。
+
+```bash
+hermes auth add nous                    # if not already logged into Nous Portal
+hermes webapp register --public-url https://<your-hostname>
+hermes webapp --host 127.0.0.1 --port 9120 --no-open
+hermes gateway restart --detach         # reload public_url & OAuth registration if 9120 was already running
+hermes webapp --status                  # confirm: Serving at ...
+```
+
+- **クイックトンネルではなく、名前付きトンネルを使う:** Webapp へのリモートアクセスに `cloudflared tunnel --url …`（`trycloudflare.com`）を使わないでください。クイックトンネルの URL は再起動のたびに変わるので、Nous Portal OAuth に登録したコールバック URL が使えなくなります。
+- **Webapp のルートの前段に Cloudflare Access を置かない:** **Hermes Mobile** アプリや **Hermes Desktop** アプリから接続する場合の注意です。Hermes 自身の Nous Portal OAuth のゲートに届く前に、ネイティブアプリの確認リクエストや WebSocket へのアップグレードが横取りされてしまいます。
+- **信頼するプロキシ:** `cloudflared` が同じホストで動き、`127.0.0.1:9120` へ転送している場合、ループバックは自動で信頼されます。プロキシの IP や専用の CIDR を `dashboard.trusted_proxies` に書く必要があるのは、`cloudflared` が LAN 上の**別のマシンやコンテナー**で動いているときだけです。
+- **SSL/TLS を終端するリバースプロキシやトンネルなしに、ポート `9120` を公開のインターネットへ直接ポート転送しないでください。** `9120` を直接さらすのではなく、必ず Cloudflare Tunnel、Tailscale Serve、または TLS 対応のリバースプロキシで HTTPS を終端します。
+
+Tailscale Serve と Cloudflare Tunnel のどちらを使う場合も、**Hermes Mobile** アプリとのペアリングと、エンドツーエンドで暗号化されたプッシュ通知については [Hermes Mobile](/hermes/docs/user-guide/mobile/) をご覧ください。
 
 ## OAuth のフロー {#oauth-flow}
 
@@ -508,11 +558,19 @@ def register(ctx):
 
 複数のプロバイダーを並べて登録できます。`/login` にはそのすべてが一覧表示され、ユーザーが選べます。
 
+Hermes がプロバイダーの `name` を読むのは、プロバイダーを登録するときの 1 回だけです。空でない文字列でなければなりません。あとから `name` が別の値を返すようになっても、登録されている間はその文字列がプロバイダーの名前であり続けます。
+
+- `/login`、`/api/auth/providers`、`/api/status` にはこの名前が表示され、サインインの振り分けもこの名前で行われます。
+- サインインの往復は、開始したプロバイダーに戻ってきます。プロバイダー名、ログイン後の行き先、ネイティブアプリのハンドルは、Hermes が自分で PKCE の Cookie に書き込みます。`start_login` のペイロードに同じ項目があっても無視されます。
+- Hermes がプロバイダーから受け取るすべての `Session`（と `TokenPrincipal`）の `provider` には、この名前が設定されます。そのため、セッション Cookie、ネイティブアプリへのトークンの応答、監査ログ、その後の検証と更新のすべてで同じ名前が使われます。Hermes は `dataclasses.replace` でオブジェクトをコピーしてこれを行うので、`Session` か `TokenPrincipal` そのものを返してください。サブクラスが動くのは、コンストラクターが dataclass のすべてのフィールドをキーワード引数で受け取れる場合だけです。
+- 名前が文字列でない場合、そのプロバイダーは警告を出したうえで無視されます。プラグインの残りの部分は読み込まれます。
+
 主なプロバイダーのフックとフラグは次のとおりです。
 
 - **ログアウトとリフレッシュの再送：** アクセストークンがリフレッシュトークンより長く有効なままになりうる場合は、`revoke_access_session(access_token=...)` をオーバーライドしてください（ログアウト時にはアクセストークンの cookie も渡されます）。使用済みのリフレッシュトークンが有効なまま残る場合は `refresh_reuse_detection = False` を設定してください。こうすると、ゲートが持つ 30 秒間のリフレッシュ再送キャッシュが、ログアウトで無効になったローテーション結果を返すことがなくなります。
 - **ネイティブアプリの bearer の分離：** Webapp のサインインゲートの背後では、単独の bearer トークン（`Authorization: Bearer` または WebSocket の `?token=`）は、そのリスナー上のどのブラウザーログインもそのトークンを持ちえない場合にだけ受け付けられます。これにより、cookie のトークンを使って `hermes webapp --sign-out` をすり抜けることを防ぎます。対象になるのは 3 種類です。そのリスナーの `/auth/native/*` フローで発行されたトークン、デプロイ用セッショントークン（`session-token` が有効な間の `HERMES_DASHBOARD_SESSION_TOKEN`）、そして IdP がネイティブアプリに直接発行したトークンです。最後のケースでは `issued_to_native_app(token=...) -> bool` をオーバーライドします（その場合、トークンを受け付けられるのは同じプロバイダーの `verify_session` だけになり、`/auth/native/refresh` はそのトークンを拒否します。例外が起きた場合はフェイルクローズで `False` になります）。同梱の Nous プロバイダーは、ポータル URL と `client_id` が一致する Portal のマシンパス（Desktop の `hdk_`、モバイルの `hmb_`、または Hermes のインストール時のログインに由来する `act` クレーム）には `True` を、ブラウザー用（`acg_`）のトークンには `False` を返します。
 - **単一アカウントの宣言：** `single_account = True` は、プロバイダー自体が 2 つ以上のアカウントを決して受け入れない場合にだけ設定してください。設定しないと、Hermes は起動時、`hermes doctor`、Desktop の **Web Access** ペインで、複数アカウントに関する持ち主の警告を表示します（[Hermes 1 つにつき持ち主は 1 人](#one-owner-per-hermes)）。
+- **発行者での ID:** 読み取り専用の `issuer_id` プロパティを上書きすると、ID の発行者に登録した内容の公開識別子（OAuth のクライアント ID）を返せます。既定は `None` です。ローカルから直接 `GET /api/status` を呼ぶと、この値が `auth_provider_issuers` に載ります（プロパティが例外を出した場合は `null` になります）。そのため、秘密の値を返してはいけません。
 
 ## 非対話型（bearer トークン）の認証 {#non-interactive-bearer-token-auth}
 
@@ -556,5 +614,20 @@ curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'
 - `auth_required: true` で、`auth_providers` に使っているプロバイダーがある → ゲートは有効で、準備ができています。
 - `auth_required: false` → Webapp は `webapp.public_url` なしでループバックにバインドされています。
 - `hermes webapp --status` で Webapp がオフと報告される → 表示された理由（認証プロバイダーの不足、不正な `webapp.public_url`、ポートの競合）を確認して直し、`hermes gateway restart` を実行します。
+
+マシン自身の上で、転送ヘッダーを付けずにループバックアドレス（`127.0.0.1`、`localhost`、`[::1]`）へ直接リクエストすると、読み取り専用のフィールドがさらに 2 つ返ります。ローカルの監視プログラム（たとえば Webapp の前段でトンネルを動かすもの）は、これを使ってサインインせずに稼働中のリスナーを確認できます。
+
+```bash
+curl -s http://127.0.0.1:9120/api/status | jq '.bound_host, .auth_provider_issuers'
+# "127.0.0.1"
+# {"nous": "agent:<id>"}
+```
+
+- `bound_host`: このリスナーが待ち受けているアドレスです（`webapp.host`、またはダッシュボードの `--host`）。
+- `auth_provider_issuers`: 各プロバイダーの登録名（サインインの振り分けに使うキーで、`name` があとから返す値ではありません）と、その公開クライアント ID の対応です。`nous` では実際に有効な ID（Webapp 自身の登録、`HERMES_DASHBOARD_OAUTH_CLIENT_ID`、`dashboard.oauth.client_id` の順に探します）、`self-hosted` では設定した ID、ID を持たないプロバイダーでは `null` になります。キーは `auth_providers` の一覧とまったく同じで、順序も同じです。どちらも登録簿を 1 回読んだ結果から作られるためです。
+
+どちらのフィールドも秘密の値ではありません。リクエストがローカルからの直接の接続でない限り、両方とも省かれます。直接の接続とみなす条件は、ソケットの相手がループバックであること、ループバックアドレスを指す `Host` ヘッダーがちょうど 1 つあること、プロキシがリクエストを中継するときに付けるヘッダー（`Forwarded`、`X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`X-Forwarded-Port`、`X-Forwarded-Server`、`X-Forwarded-Prefix`、`X-Real-IP`、`CF-Connecting-IP`、`CF-Ray`、`True-Client-IP`、`Via`）が 1 つもないことです。したがって、別のマシンからのリクエスト、公開ホスト名を Host として転送する同じマシン上のトンネル、Host を `localhost` に書き換えても転送ヘッダーを付ける同じマシン上のプロキシには、これらのフィールドは見えません。
+
+この確認で分かるのは、ローカルからの直接の接続だということだけで、呼び出し元がこのマシンにいることまでは証明できません。同じマシン上の中継が Host を `localhost` として示し、転送ヘッダーを付けない場合、ローカルのクライアントとまったく見分けがつかないので、その先にいるリモートの呼び出し元にも両方のフィールドが見えます。単純な TCP 転送（`ssh -L`、`socat`）は初めからこの状態で、HTTP プロキシも Host を書き換えて転送ヘッダーを取り除くと同じ状態になります。これが許容できるのは、どちらの値も秘密ではないからにすぎません。リスナーをそのような形で公開しないでください。また、プロバイダーの `issuer_id` から秘密の値を返すことは絶対に避けてください。
 
 ブラウザーで（またはトークンで）サインインした後は、`GET /api/auth/me` が検証済みのセッションの ID とプロバイダー名を返します。

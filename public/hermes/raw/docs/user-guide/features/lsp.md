@@ -3,21 +3,28 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LSP — 意味を読み取る診断"
 description: "本物の言語サーバー（ty、tsrs、gopls、rust-analyzer など）を、write_file と patch の書き込み後チェックにつなぎます。"
 upstream_path: user-guide/features/lsp.md
-upstream_blob: f693023cf8ee745da5d0db0a8f34cfaf43372eee
+upstream_blob: a38dbf9746609557f9f2c944248b19c0b5d69bf2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/lsp
 ---
 
 # Language Server Protocol (LSP) {#language-server-protocol-lsp}
 
-Hermes は、ty、tsrs、gopls、rust-analyzer、clangd
+**既定ではオフです。** 設定のバージョン 60 へ上げると、以前に有効にしていた場合でも言語サーバーが一度オフになり、
+自動ダウンロードは手動に変わります。インストール済みの実行ファイルとサーバーの設定は
+残ります。もう一度使うには、`hermes config set lsp.enabled true` を実行して
+Hermes を再起動してください。ダウンロードもさせたい場合は、別に `hermes config set lsp.install_strategy auto` を実行します。
+
+有効にしていても、Hermes はホームディレクトリとその上位、Hermes のホーム、
+そのキャッシュ、共有の作業用ディレクトリを対象にしません。作業用ディレクトリの中にある個々のリポジトリでは動きます。
+
+有効にすると、Hermes は、ty、tsrs、gopls、rust-analyzer、clangd
 など 20 種類以上の言語サーバーをそのままバックグラウンドの
 子プロセスとして動かし、そこから返る意味レベルの診断を、`write_file` と
 `patch` のあとに走るチェックへ流し込みます。エージェントがファイルを
 書き換えると、その書き換えが持ち込んだエラーだけがそのまま見えます。
 文法の誤りだけでなく、**型の食い違い、未定義の名前、足りない import、
-プロジェクト全体にまたがる意味的な問題**まで、言語サーバーが見つけたものが
-そろって出てきます。
+プロジェクト全体にまたがる意味的な問題**まで、言語サーバーが見つけたものがそろって出てきます。
 
 これは、一流のコーディングエージェントが使っているのと同じ作りです。
 Hermes はそれを丸ごと自前で持っています。エディタを立ち上げておく必要も、
@@ -35,7 +42,30 @@ LSP が動くかどうかは、**git のワークスペースかどうか**で�
 チェックは二段構えです。まずプロセス内での文法チェック（マイクロ秒で
 終わります）、文法がきれいなら次に LSP の診断です。言語サーバーが不安定でも
 入っていなくても、書き込みが壊れることはありません。LSP 側の失敗は
-すべて、静かに文法チェックだけの結果へ戻ります。
+すべて、静かに文法チェックだけの結果へ戻ります。`.ts`、`.go`、
+`.rs` のファイルで動かせる言語サーバーが無いときは、代わりに
+ファイル単位のシェル linter（`npx --no-install tsc`、`go vet`、`rustfmt --check`）が
+動きます。例外は 2 つあります。`tsconfig.json` の下にある `.ts` ファイルには
+シェル linter をかけません（単一ファイルの `tsc` はプロジェクトの設定を読めないので、
+言語サーバーか `tsc -p tsconfig.json` を使ってください）。また、ターミナルの
+今いるディレクトリが信頼されていないときは、`tsc` と `rustfmt` を
+飛ばします（ローカルのバックエンドの場合）。
+
+## サーバーのインストール {#installing-servers}
+
+Hermes は既定では何もダウンロードしません（`lsp.install_strategy: manual`）。
+すでにある言語サーバーを使います。対象は次のとおりです。
+
+- 以前に `hermes lsp install` で置いたもの（`<HERMES_HOME>/lsp/bin/` の中。
+  Python のサーバーは Hermes が管理するツール環境の中）
+- `PATH` にあるもの
+- `lsp.servers.<id>.command` で指定したもの
+
+足りないサーバーを入れるには、`hermes lsp install <server_id>`（または
+`hermes lsp install-all`）を実行します。`lsp.install_strategy: auto` に設定すると、
+その言語のファイルが初めて編集されたときに、足りないサーバーを Hermes が
+インストールします。どのサーバーが入っているかは `hermes lsp status` で
+確認できます。
 
 具体的には、`write_file` や `patch` が成功するたびに次のことが起きます。
 
@@ -135,10 +165,10 @@ lsp.trusted_workspaces` と記録され、`hermes lsp status` はそれらのサ
 
 ローカルのバックエンドでは、ターミナルの今いるディレクトリが信頼されていないとき、
 チェックアウト自身のツール群を使ってしまう書き込み後のシェル linter も同じように
-飛ばします。対象は `npx tsc`（リポジトリの `node_modules/.bin/tsc` を実行するか、
-リポジトリの `.npmrc` が指定するレジストリからインストールするため）と
+飛ばします。対象は `npx --no-install tsc`（リポジトリの `node_modules/.bin/tsc` を実行するため）と
 `rustfmt --check`（rustup がリポジトリの `rust-toolchain.toml` に従うため）です。
-サンドボックス型のバックエンド（Docker、SSH、Modal など）は変わりません。
+サンドボックス型のバックエンド（Docker、SSH、
+Modal など）は変わりません。
 
 プロジェクトの依存関係が必要な診断（たとえば import を解決できないという警告）は、
 ワークスペースを信頼するまで精度が落ちることがあります。
@@ -261,8 +291,8 @@ Hermes はこれを `laravel-lsp lsp`（標準入出力）として起動しま�
 入れる必要があります。`typescript-language-server`（TypeScript の予備のサーバー）と
 `@vue/language-server` は、同じ `node_modules` の木から `typescript` の
 SDK を読み込める必要があります。`hermes lsp install typescript` や
-`hermes lsp install vue-language-server` を実行したとき、あるいは初回利用で
-自動インストールが走ったときには、Hermes が `typescript@6`（JavaScript で
+`hermes lsp install vue-language-server` を実行したとき（または `install_strategy: auto` で
+初回利用時にインストールされるとき）には、Hermes が `typescript@6`（JavaScript で
 書かれた最後の系列です。TypeScript 7 は Go への移植版で `tsserver.js` を
 同梱していません）をサーバーと一緒に入れます。
 
@@ -294,21 +324,20 @@ hermes lsp which <id>      # print resolved binary path
 
 ## 設定 {#configuration}
 
-たいていの環境では、初期値のままで動きます。実行ファイルが PATH にあるなら、
-設定することは何もありません。
+有効にするには `hermes config set lsp.enabled true` を実行します。変更を読み込ませるため、動いている Hermes のプロセスを再起動してください。
 
 ```yaml
 # config.yaml
 lsp:
   # Master toggle. Disabling skips the entire subsystem — no servers
   # spawn, no background event loop runs.
-  enabled: true
+  enabled: false
 
   # How long to wait for diagnostics after each write.
   wait_mode: document      # "document" or "full"
-  # Max seconds to wait for the server on each of the two waits an
-  # edit makes: the pre-edit baseline snapshot and the post-edit
-  # re-check. Only *fresh* diagnostics (produced for the post-edit
+  # Max seconds for each verdict an edit waits for: the post-edit
+  # check and, when it is needed for comparison, the pre-edit one.
+  # Only *fresh* diagnostics (produced for the post-edit
   # content) are ever reported; if the server doesn't finish within
   # this budget, the edit reports "no LSP data" rather than stale
   # errors from before the edit. Raise this for slow servers on big
@@ -347,9 +376,13 @@ lsp:
   # trusted_workspaces: ["~/code/my-app"]
 
   # How to handle missing server binaries.
-  #   auto    — install via npm/pip/go install into <HERMES_HOME>/lsp/bin
-  #   manual  — only use binaries already on PATH
-  install_strategy: auto
+  #   manual  — use servers already in <HERMES_HOME>/lsp/bin (or
+  #             Hermes' managed tool environments), on PATH or pinned
+  #             with servers.<id>.command; download nothing (default)
+  #   auto    — also install a missing server via npm/pip/go install
+  #             into <HERMES_HOME>/lsp on first use
+  #   off     — same as manual
+  install_strategy: manual
 
   # Node package manager for the npm-based servers: npm (default), pnpm
   # or yarn. Installs still land in <HERMES_HOME>/lsp/node_modules; a
@@ -428,7 +461,7 @@ lsp:
 
 ## インストール先 {#installation-locations}
 
-`install_strategy: auto` のとき、Hermes は実行ファイルを
+`hermes lsp install`（と `install_strategy: auto`）は、実行ファイルを
 `<HERMES_HOME>/lsp/bin/` に入れます。NPM のパッケージは
 `<HERMES_HOME>/lsp/node_modules/` に置かれ、その一つ上に実行ファイルへの
 シンボリックリンクが張られます。Go の実行ファイルは、`GOBIN` を置き場所へ
@@ -450,9 +483,10 @@ lsp:
 診断が何も出ないきれいな書き込みでは、LSP の層が足す時間は数ミリ秒です。
 診断が出るときの待ち時間は `wait_timeout` 秒までで、実際には
 ty や tsrs なら数十ミリ秒、索引を作っている最中の rust-analyzer
-なら数秒というところです。1 回の編集で待つのは二度（差分を取るための
-編集前の控えと、編集後の見直し）なので、まったく答えを返さないサーバーでも
-1 回の編集にかかるのは最大で `2 × wait_timeout` です。
+なら数秒というところです。1 回の編集で求めるのは編集後の判定と、
+比較に必要な場合は編集前の判定なので、まったく答えを返さないサーバーでも
+1 回の編集にかかるのは最大で `2 × wait_timeout` です。書き込みが判定を
+待つのは長くても約 80 ミリ秒で、それより遅い判定は、あとのツールの結果と一緒に届きます。
 ただし、ワークスペースに対する最初の問い合わせだけは、サーバーの起動と、
 サーバーが最初にプログラム全体を組み立てる時間も負担します。大きなプロジェクトでは
 `wait_timeout` を上げるのではなく、`lsp.warmup_timeout` で余裕を持たせてください
@@ -520,8 +554,9 @@ lsp:
 **`hermes lsp status` にサーバーが "missing" と出る**
 
 実行ファイルが PATH になく、`<HERMES_HOME>/lsp/bin/` にもありません。
-`hermes lsp install <server_id>` で自動インストールを試すか、その言語の
-ふつうの手順で自分で入れてください。
+`hermes lsp install <server_id>` でインストールするか、その言語の
+ふつうの手順で自分で入れてください。既定の
+`install_strategy: manual` では、Hermes が自分からダウンロードすることはありません。
 
 **`hermes lsp status` に `Backend warnings` の欄が出る**
 

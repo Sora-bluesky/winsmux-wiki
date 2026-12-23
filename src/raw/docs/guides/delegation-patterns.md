@@ -2,7 +2,7 @@
 title: "委任と並行作業"
 description: "サブエージェントへの委任をいつどう使うか。並行しての調査、コードレビュー、複数ファイルの作業の型"
 upstream_path: guides/delegation-patterns.md
-upstream_blob: 8e5edc34abc6796de5e074d87d6978fc9480a16e
+upstream_blob: c5b922c4fa8499d8e73b48d452737d48ffacc4b4
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns
 ---
@@ -204,7 +204,7 @@ delegate_task(
 ## 制約 {#constraints}
 
 - **既定では 10 個まで同時に**: 1 回のまとまりで同時に動くサブエージェントは既定で 10 個です（config.yaml の `delegation.max_concurrent_children` で変えられます。上限は無く、下限が 1 です）
-- **入れ子の委任は自分で有効にする**: 末端のサブエージェント（既定）は `delegate_task`、`clarify`、`memory`、`send_message`、`cronjob_manage` を呼べません。`delegation.max_spawn_depth` を既定の 1 より大きくすると（下限 1、上限なし）、末端より上の段にいる子は、さらに委任するための `delegate_task` を使えるままになります。残りの 4 つは塞がれたままです。全体で止めたいときは `delegation.orchestrator_enabled: false` にします。
+- **入れ子の委任は自分で有効にする**: 末端のサブエージェント（既定）は `delegate_task`、`clarify`、`memory`、`send_message`、`desktop_project`、`cronjob_manage` を呼べません。`delegation.max_spawn_depth` を既定の 1 より大きくすると（下限 1、上限なし）、末端より上の段にいる子は、さらに委任するための `delegate_task` を使えるままになります。それ以外の制限は引き続き適用されます。全体で止めたいときは `delegation.orchestrator_enabled: false` にします。
 
 ### 同時実行数と深さの調整 {#tuning-concurrency-and-depth}
 

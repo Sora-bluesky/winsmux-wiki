@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Windows（ネイティブ）ガイド"
 description: "Windows 10 / 11 で Hermes Agent をそのまま動かすためのガイド。インストール、機能の対応表、UTF-8 コンソール、Git Bash、タスクスケジューラでのゲートウェイ常駐、エディタの扱い、PATH、アンインストール、よくあるつまずきをまとめます"
 upstream_path: user-guide/windows-native.md
-upstream_blob: 2f9afff4369809dcdaf1940d5a30187b167754a2
+upstream_blob: 463cbef0cbae7432d2c57ac1a42bfa3cff89b124
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-native
 ---
@@ -184,6 +184,14 @@ Windows における Python の既定の標準入出力は、コンソールで�
 
 **やめたい場合:** 環境変数に `HERMES_DISABLE_WINDOWS_UTF8=1` を設定すると、従来の cp1252 の標準入出力に戻ります。文字コードの不具合を切り分けるときには役立ちますが、ふだんの運用で正しい設定になることはまずありません。
 
+## プログラム名だけの指定では、現在のフォルダーを暗黙に探しません {#no-implicit-current-folder-search-for-bare-program-names}
+
+Windows は、名前だけで指定されたプログラム（`git`、`rg`、`node`、`powershell`）を、**`PATH` より先に、親プロセスの現在のディレクトリ**で探します。`CreateProcess` も `cmd.exe` も同じです。Hermes の作業ディレクトリは作業中のリポジトリなので、そのリポジトリの直下に `git.exe` がコミットされていると、次の `git status` のときに、あなたの権限で実行されてしまいます。
+
+Hermes の入口（CLI、ゲートウェイ、TUI、デスクトップアプリのバックエンド）は、最初に `hermes_bootstrap` を読み込みます。これがプロセスの環境に `NoDefaultCurrentDirectoryInExePath` を定義します。単独で動く更新の確認も、同じ変数を設定します（OS が見るのは変数があるかどうかだけで、値は見ません）。これでなくなるのは、現在のディレクトリを**暗黙に**探す動きだけです。明示したパス（`.\tools\foo.exe`）と、自分で `PATH` に入れた相対指定（`.`）は、これまでどおり使えます。Python 3.11 では、これらの入口から起動したプロセスで、プログラム名だけを実行ファイルとして探すとき、`shutil.which()` が暗黙の項目を飛ばします。変数が設定されているときの Python 3.12 以降と同じ動きです。単独で動く更新の確認が行うのは、変数の設定だけです。
+
+この変数は、MCP の stdio サーバーも含めて、子プロセスに引き継がれます。bash（Hermes の端末ツール）は、もともと自分の検索で現在のフォルダーを探さないので、何も変わりません。npm/npx のライフサイクルスクリプトを含む `cmd.exe` の子プロセスの中では、現在のフォルダーにあるプログラムは、そのフォルダーが `PATH` に入っていなければ、`foo` ではなく `.\foo` と呼ぶ必要があります。npm が `node_modules\.bin` に置くツールは `PATH` に入っているので、そのまま動きます。
+
 ## エディタ（`Ctrl-X Ctrl-E`、`/edit`） {#the-editor-ctrl-x-ctrl-e-edit}
 
 #21561 より前は、Windows で `Ctrl-X Ctrl-E` を押しても `/edit` と打っても、何も起きませんでした。prompt_toolkit には POSIX の絶対パスを並べた予備の一覧（`/usr/bin/nano`、`/usr/bin/pico`、`/usr/bin/vi` など）が書き込まれていて、Windows ではどれも見つかりません。Git for Windows を丸ごと入れていても同じです。
@@ -236,6 +244,8 @@ hermes gateway install
 
 起動時に使うフラグは `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB` です。
 
+端末で `hermes gateway install` を実行すると、2 つのことを聞かれます。ゲートウェイをいま起動するかと、ログイン時に自動で起動するかで、既定はどちらも「はい」です。前もって答えておくには、`--start-now` / `--no-start-now` と `--start-on-login` / `--no-start-on-login` を付けるか、`HERMES_GATEWAY_INSTALL_START_NOW` / `HERMES_GATEWAY_INSTALL_START_ON_LOGIN` を `1` か `0` に設定します。端末がない場合は既定の答えが使われます。`--start-on-login --no-start-now` は、ゲートウェイをいま起動せずに、ログイン時の起動だけを登録します。`--no-start-on-login` は何も登録せず、ゲートウェイを裏で起動するだけです（`--no-start-now` も付けると何もせず、`hermes gateway run` を案内します）。
+
 ### 管理 {#manage}
 
 ```powershell
@@ -252,14 +262,14 @@ hermes gateway uninstall   # Removes schtasks entry, Startup shortcut, pid file
 
 ### なぜ Windows サービスにしないのか {#why-not-a-windows-service}
 
-サービスはインストールに管理者権限が要り、ゲートウェイの生存期間がユーザーのログインではなく端末の起動に結び付いてしまいます。Hermes を使う人がふつうに望むのは「ログインすればゲートウェイが使える、ログアウトすれば消える」という形です。タスクスケジューラは、昇格なしでちょうどそれを実現します。どうしてもサービスにしたい場合は `nssm` や `sc create` を手作業で使えますが、おそらくその必要はありません。それでも作るなら、名前を `Hermes*` にするか、実行ファイルのパスを Hermes を入れた場所の中（`venv\Scripts\hermes.exe`、チェックアウトしたディレクトリ、`gateway-service\` のいずれか）に向けてください。`hermes update` は、サービス制御マネージャーを通して Hermes のものだと確かに言い切れるサービスだけを止めて動かし直し、タスクスケジューラから起動したゲートウェイは PID を見て一時停止します（タスクスケジューラそのものには手を触れません）。
+サービスはインストールに管理者権限が要り、ゲートウェイの生存期間がユーザーのログインではなくマシンの起動に結び付いてしまいます。Hermes を使う人がふつうに望むのは「ログインすればゲートウェイが使える、ログアウトすれば消える」という形です。タスクスケジューラは、昇格なしでちょうどそれを実現します。どうしてもサービスにしたい場合は `nssm` や `sc create` を手作業で使えますが、おそらくその必要はありません。それでも作るなら、名前を `Hermes*` にするか、実行ファイルのパスを Hermes を入れた場所の中（`venv\Scripts\hermes.exe`、チェックアウトしたディレクトリ、`gateway-service\` のいずれか）に向けてください。`hermes update` は、サービス制御マネージャーを通して Hermes のものだと確かに言い切れるサービスだけを止めて動かし直し、タスクスケジューラから起動したゲートウェイは PID を見て一時停止します（タスクスケジューラそのものには手を触れません）。
 
 ## ダッシュボードのバックエンドをゲートウェイへ移す {#moving-a-dashboard-backend-to-the-gateway}
 
-Hermes が `hermes dashboard` や `hermes serve` を自動で起動するよう設定することはありません。そのため、Windows でサインイン時に動いているダッシュボードは、利用者自身が作ったタスクスケジューラのタスクか、スタートアップフォルダーの項目です。これはゲートウェイとは別に動く、もう 1 つの Hermes です。そこで始めたチャットは、そのダッシュボード自身のプロセスで動きます。代わりに、ゲートウェイの Webapp がそのアドレスで応答できます。Windows では自動の移行は使えません。次のコマンドは終了コード 6 で終わり、何も変更せずに、見つけたバックエンド向けの手順を表示します。手順は 1 行に 1 つのコマンドで、どれも PowerShell でもコマンド プロンプトでも打ったとおりに使えます（`--detach` を付けても同じで、ここでは何も起動しません）。代わりに終了コード 3 で終わった場合は、移行を妨げているものがあり、手順は表示されません。示された問題を直してから、もう一度実行してください。
+Hermes が `hermes dashboard` や `hermes serve` を自動で起動するよう設定することはありません。そのため、Windows でサインイン時に動いているダッシュボードは、利用者自身が作ったタスクスケジューラのタスクか、スタートアップフォルダーの項目です。これはゲートウェイとは別に動く、もう 1 つの Hermes です。そこで始めたチャットは、そのダッシュボード自身のプロセスで動きます。代わりに、ゲートウェイの Webapp がそのアドレスで応答できます。Windows では自動の移行は使えません。事前確認は終了コード 6 で終わり、何も変更せずに、見つけたバックエンド向けの手順を表示します。手順は 1 行に 1 つのコマンドで、どれも PowerShell でもコマンド プロンプトでも打ったとおりに使えます。代わりに終了コード 3 で終わった場合は、移行を妨げているものがあり、手順は表示されません。示された問題を直してから、もう一度実行してください。
 
 ```powershell
-hermes gateway migrate --backends --apply
+hermes gateway migrate --backends
 ```
 
 表示された順に、1 つずつ実行してください。`#` で始まる行は実行するものではなく、代わりに何をすればよいかを示しています。`hermes` のコマンドにはどれもエージェントが指定されている（既定のエージェントなら `hermes -p default ...`）ので、`hermes profile use` で選んだエージェントに切り替わってしまうことはありません。標準以外の Hermes のルートを使っている場合は、`hermes` の各行でそのルートも設定され（`$env:HERMES_HOME='C:\Teams\hermes'; hermes -p work ...`）、手順は `# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt` から始まります。この場合の手順は PowerShell 専用です。既定のエージェントで `hermes dashboard --no-open --host 0.0.0.0 --port 9119` を実行する `Hermes Dashboard` という名前のタスクスケジューラのタスクなら、手順は次のようになります。
@@ -315,12 +325,13 @@ move "<shortcut>.lnk" "<home>\backend_migration\<shortcut>.lnk"
 ## ブラウザツール {#browser-tool}
 
 ブラウザツール（`browser_exec`）は、Hermes の Python 実行環境の一部です。また、
-自己完結型の MSIX には、その操作役となるドライバ（`browser-harness`）が中身に含まれています。
-ローカルでブラウズするときは、版を固定した Chromium を Hermes が起動します。この Chromium は、初めてブラウザを使うときに PM が
-`%LOCALAPPDATA%\hermes\tools` へインストールします（`security.allow_lazy_installs` で許可されている場合に限ります。
-`hermes pm install chromium` で前もって入れておくこともできます）。
-別の Chromium 系のバイナリを使うには `browser.executable_path` を設定します。クラウドの
-ブラウザは `hermes tools` で選びます。
+自己完結型の MSIX には、その操作役となるドライバ（`browser-harness`）と、版を固定した
+Chromium が中身に含まれています。MSIX はこの Chromium にアプリの証明書で
+署名しているので、スマート アプリ コントロールで許可されます。MSIX を使わない場合、Hermes は
+PM がインストールする、版を固定した Chromium（`hermes pm install chromium`）を起動します。こちらは
+署名されていないため、スマート アプリ コントロールにブロックされることがあります。別の Chromium 系の
+バイナリを使うには `browser.executable_path` を設定します。クラウドのブラウザは
+`hermes tools` で選びます。
 
 Windows の ARM64 では、版を固定した Chromium は x64 ビルドで、Windows の
 x64 エミュレーションで動きます。これは ARM64 ネイティブの Python の実行環境とは異なります。
@@ -421,7 +432,7 @@ UTF-8 の標準入出力の調整が働いていません。`HERMES_DISABLE_WIND
 **ゲートウェイが Telegram に写真を送れず「`BadRequest: payload contains invalid characters`」と出る。**
 これは Windows とは関係ありませんが、Windows で先に表面化することがあります。たいていは、JSON の本文に含まれるファイルパスの円記号がエスケープされていないことが原因です。Telegram が受け取るべきなのは Hermes が整えたパスであって、Windows の生のパスではありません。独自のプラグインの中でこれが起きているなら、利用者の入力から作った `str(Path(...))` ではなく、Hermes が渡してくるパスを使っているか確かめてください。
 
-**`git pull` のあと「別の端末では動くのに」という文字コードの不可解な動き。**
+**`git pull` のあと「別のマシンでは動くのに」という文字コードの不可解な動き。**
 Windows で UTF-8 以外のエディタ（古い Windows のメモ帳や一部の中国語 IME）を使って Hermes の設定やスキルを編集した場合、ファイルが BOM 付きで保存されているかもしれません。Hermes は多くの設定の読み込みで `utf-8-sig` を許容しますが、折りたたんだ YAML の値（`description: >`）の中に BOM があると、YAML の解析が静かに壊れます。BOM なしの素の UTF-8 として保存し直してください。
 
 ## 次に読むもの {#where-to-go-next}

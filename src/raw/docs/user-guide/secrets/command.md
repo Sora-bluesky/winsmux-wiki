@@ -2,7 +2,7 @@
 title: "コマンドヘルパーによる secret の取得"
 description: ""
 upstream_path: user-guide/secrets/command.md
-upstream_blob: 002e95c604e66c8e273d8ca5eb3b885e80708f16
+upstream_blob: 57321ed9f6e6b063ce0e9421230a790718cd9c99
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/secrets/command
 ---
@@ -14,7 +14,7 @@ sources:
 ## しくみ {#how-it-works}
 
 1. `config.yaml` にヘルパーコマンドを設定します（`.env` には書きません。コマンドは設定であり、`.env` は値を置く場所です）。
-2. 起動時、`.env` を読み込んだあとに、Hermes は `/bin/sh -c` 経由でヘルパーを一度だけ実行し、その標準出力を dotenv 形式として解釈します。
+2. 起動時、`.env` を読み込んだあとに、Hermes は `/bin/sh -c` 経由でヘルパーを一度だけ実行し、その標準出力を `.env` と同じ字句解析で読みます。`export` の接頭辞、`KEY = value`、引用符付きの値や複数行の値、`#` のコメントも、同じように解釈されます。`${VAR}` の参照は展開されません。引用符の無い値は ` #`（行内コメント）のところで切られるので、これを含む値は引用符で囲んでください。引用符付きの値では、バックスラッシュのエスケープが解釈されます（`\\`、二重引用符の中ではさらに `\n` や `\"` など）。
 3. 読み取られたキーは通常の優先順位に従います。`override_existing: true` でない限り `.env` やシェルの値が勝ち、同じ変数を取り合ったときは個別に対応づけられた取得元がこの一括取得より優先され、最初に名乗り出たものが採用されます。
 
 ```yaml

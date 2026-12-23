@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "定期実行タスク（cron）"
 description: "自然な言葉で自動タスクを予約し、ひとつの cron ツールで管理して、1 つ以上のスキルをひも付けます"
 upstream_path: user-guide/features/cron.md
-upstream_blob: 7f3c42f306268d73b9bbc8d3feb8d0d7361079d2
+upstream_blob: 49a24ce04481b719612054f00683aed939ed90dd
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 ---
@@ -59,6 +59,23 @@ cron から実行されたセッションは、さらに cron ジョブを作る
 復旧の処理がそれに対して新しい受付を作ることはありません。一時停止したジョブは、完了した結果が復旧できた場合でも
 自動では再開されません。`hermes cron run` は、同期実行が失敗したとわかっている場合に 0 以外の終了コードを返します。
 バックグラウンドでの発送は、成功か失敗かの最終判定ではありません。
+
+## 実行をまたいで位置を覚えておく {#remember-a-cursor-between-runs}
+
+最後に処理した issue の ID のような小さな状態は、ジョブのメモ帳に残せます。指定するのは表示名ではなく、`hermes cron list` に出る**ジョブ ID** です。
+
+```bash
+hermes cron notepad JOB_ID set cursor 42
+hermes cron notepad JOB_ID get cursor
+hermes cron notepad JOB_ID list
+hermes cron notepad JOB_ID delete cursor
+```
+
+予定で動くエージェントのプロンプトには、空でないメモが載ります。秘密の情報は保存しないでください。位置を進めるのは、処理が成功してからにします。1 つの値には UTF-8 の文字列を 16 KiB まで、ジョブごとの合計ではキーも含めて 64 KiB まで入ります。ジョブを削除すると、そのメモも消えます。
+
+`cron/output/JOB_ID/` の下にある Markdown のファイルは、メモや実行の履歴とは別のものです。Hermes は既定で、ジョブごとに新しいほうから 50 個を残します。`cron.output_retention` を 0 以下の数にするのは、片づけを自分で管理する場合だけにしてください。
+
+一度きりのジョブをもう一度予約するには、`hermes cron resume JOB_ID --at 2030-01-01T09:00:00Z` の日時を希望する未来の日時に変えて実行するか、**または** `hermes cron resume JOB_ID --run-now` を使います。手で試しに発火させる場合と違い、これは予定された実行そのものを変えます。
 
 ## 予約タスクを作る {#creating-scheduled-tasks}
 
@@ -155,9 +172,9 @@ cron ジョブは、プロンプトを実行する前に 1 つ以上のスキル
 ### スキルがひとつのとき {#single-skill}
 
 ```python
-cronjob(
+cronjob_manage(
     action="create",
-    skill="blogwatcher",
+    skills=["blogwatcher"],
     prompt="Check the configured feeds and summarize anything new.",
     schedule="0 9 * * *",
     name="Morning feeds",
@@ -169,7 +186,7 @@ cronjob(
 スキルは並べた順に読み込まれます。プロンプトは、それらのスキルの上に重ねる作業指示になります。
 
 ```python
-cronjob(
+cronjob_manage(
     action="create",
     skills=["blogwatcher", "maps"],
     prompt="Look for new local events and interesting nearby places, then combine them into one short brief.",
@@ -186,16 +203,16 @@ cron ジョブは、既定ではどのリポジトリからも切り離して動
 
 ```bash
 # Standalone CLI (schedule and prompt are positional)
-hermes cron create "every 1d at 09:00" \
+hermes cron create "0 9 * * *" \
   "Audit open PRs, summarize CI health, and post to #eng" \
   --workdir /home/me/projects/acme
 ```
 
 ```python
 # From a chat, via the cronjob tool
-cronjob(
+cronjob_manage(
     action="create",
-    schedule="every 1d at 09:00",
+    schedule="0 9 * * *",
     workdir="/home/me/projects/acme",
     prompt="Audit open PRs, summarize CI health, and post to #eng",
 )
@@ -226,7 +243,7 @@ hermes cron create "0 9 * * 1-5" --timezone America/New_York "US market open bri
 - オフセットの付いていない一度きりの時刻（`2026-06-01T09:00:00`）も、ジョブのタイムゾーンで読まれます。自分でオフセットを持っている時刻は、それだけですでに特定の時点を指しています。
 - タイムゾーンを変えると `next_run_at` がすぐに計算し直されるので、次の発火は新しいタイムゾーンの現地時刻で行われます。
 - `interval` のジョブは決まった長さの間隔で動き、現地の時計の時刻を持たないので、固定しても何も変わりません。
-- ジョブのプロンプトに添えられる実行時刻の行（`[CURRENT RUN TIME: ...]`）も固定したタイムゾーンで書かれます。そのため、ニューヨークの 09:00 のジョブには、エージェントの現地時刻ではなく 09:00 EST と伝わります。`hermes cron list`、`/cron list`、`cronjob(action="list")` は、予定の横に固定したタイムゾーンを表示します。
+- ジョブのプロンプトに添えられる実行時刻の行（`[CURRENT RUN TIME: ...]`）も固定したタイムゾーンで書かれます。そのため、ニューヨークの 09:00 のジョブには、エージェントの現地時刻ではなく 09:00 EST と伝わります。`hermes cron list`、`/cron list`、`cronjob_manage(action="list")` は、予定の横に固定したタイムゾーンを表示します。
 
 ### 配布するエージェントでの、タイムゾーンを固定したジョブと現地時刻のジョブ {#pinned-and-local-time-jobs-in-a-shipped-profile}
 
@@ -255,6 +272,19 @@ hermes cron edit market-open --grace-minutes 180  # run up to 3h late
 ```
 
 `0` は埋め合わせをまったくしないという意味で、`--grace-minutes ""` を渡すと計算で決まる猶予に戻ります。これが効くのは cron 式だけです。`once` と `interval` の予定には取りこぼす現地の時計の時刻がないので、埋め合わせるものもありません。
+
+## 開始時刻をずらす（ジッター） {#jitter}
+
+同じ cron の予定を持つジョブは、すべて同じ秒に始まるため、プロバイダーのレート制限に掛かることがあります。`--jitter-seconds N`（0〜3600）を使うと、そのジョブの予定された実行は毎回、本来の時刻から 0〜N 秒の決まった時間だけ遅れて始まります。
+
+```bash
+hermes cron edit nightly-digest --jitter-seconds 300   # start somewhere in the first 5 minutes
+hermes cron edit nightly-digest --jitter-seconds 0     # back to starting on time
+```
+
+早まることはなく、予定そのものが動くこともありません。09:00 の回は 09:00 の回のままで、次の回もいつもの時刻です。同じ回に対する各ジョブの遅れは、ゲートウェイを再起動しても変わりません（ジョブ、その回の時刻、プロファイルごとに一度だけ保存される乱数の値から決まります）。遅れはジョブの埋め合わせの猶予より短く抑えられるので、遅らせた回が取りこぼしと数えられることはありません。遅れの時間が過ぎるまで、ジョブはまだ実行の時刻になっていないだけです。そのため `hermes cron cancel` で止めるものはなく、`hermes cron pause` は通常どおり効きます。
+
+エージェントは、`cronjob` ツールの `jitter_seconds` の項目で同じ設定をします。ずらすのは cron 式の予定だけです。一度きりのリマインダーと `every` の間隔指定は時刻どおりに動き、手動の実行（`hermes cron run`、Run now）はすぐに始まります。外部のスケジューラーのプロバイダーが発火させたジョブを、さらに遅らせることもありません。
 
 ## ジョブを編集する {#editing-jobs}
 
@@ -324,8 +354,8 @@ hermes cron tick
 
 - `pause` — ジョブは残したまま、予約するのをやめます
 - `resume` — ジョブをふたたび有効にします。一時停止している間に実行時刻が来ていた繰り返しジョブは、その枠を実行待ちのまま保つので、次の tick で埋め合わせの実行が 1 回だけ走ります（`cron.catch_up_missed: false` のときは飛ばした記録を残します）。黙って次の実行時刻へ進んでしまうことはありません。それ以外の場合は、次の実行時刻を計算します
-- `run` — 次のスケジューラーの tick でジョブを発火させます。手で実行した分は追加の発火として扱われます。予定どおりの実行はそのまま行われ、`repeat` の回数も減りません。そのため、`in 30m` のリマインダーを試しに発火させても、本来のリマインダーはなくなりません（すでに実行時刻を迎えている枠で手動実行した場合は、それが予定どおりの実行そのものになります）
-- `cancel` — ジョブの**いま走っている**実行を止めます（[走っている実行を止める](#stopping-a-run-in-flight)を参照）
+- `run` — 手動の実行を**いますぐ**要求します。お試しの空実行ではありません。ローカルのスクリプトなら、ゲートウェイが動いていなくても、CLI が戻る前に終わることがあります。要求は転送されたり、順番待ちになったり、飛ばされたりすることもあるので、やり直す前に報告された結果を確かめてください。手で実行した分は追加の発火として扱われます。予定どおりの実行はそのまま行われ、`repeat` の回数も減りません。そのため、`in 30m` のリマインダーを試しに発火させても、本来のリマインダーはなくなりません（すでに実行時刻を迎えている枠で手動実行した場合は、それが予定どおりの実行そのものになります）
+- `cancel` — ジョブの**いま走っている**実行を止めます（[走っている実行を止める](#stopping-a-run-in-flight-hermes-cron-cancel)を参照）
 - `remove` — まるごと削除します
 - `edit` — 予定・プロンプト・配信などを変えます
 - `tick` — スケジューラーの処理を 1 回だけ回して終了します（システムの crontab やほかの外部スケジューラー向けです）。
@@ -395,8 +425,24 @@ hermes cron resume <job_id>
 
 同じ `paused` の真偽値と、任意の `paused_reason` の文字列は、`cron.jobs.create_job`、
 cron 管理ツールの `create` アクション、ゲートウェイの `POST /api/jobs`、ダッシュボードの
-`POST /api/cron/jobs` でも受け付けます。resume すると次の実行が予約されます。一時停止が
-止めるのは自動の発火であって、運用者の上書きではありません。これまでの明示的な
+`POST /api/cron/jobs` でも受け付けます。resume すると次の実行が予約されます。
+
+デスクトップアプリでは、**Save paused** を選ぶと、**Resume** を押す前にルーティンの内容を
+見直せます。Desktop は `GET /api/cron/jobs/paused/{draft_id}` を読み、選んだエージェントの
+実体であるマシンとプロファイルを特定します。リモートの別名を選んでいる場合も同じです。そのうえで、
+`expected_install` と `expected_profile` で宛先を確かめながら、同じルートへ `paused: true` を
+1 回の POST で送ります。宛先が変わっていた場合や、古いサーバーにこのルートが無い場合、Desktop は
+そこで止まります。有効な状態のルーティンを作ったり、下書きを別のエージェントへ送ったりはしません。
+
+応答が失われたときは、同じマシンの同じシートで **Save paused** をもう一度押してください。
+Enter キーを押した場合も、一時停止のまま再試行します。内容を変えずに再試行すると、元のルーティンが開きます。
+サーバーが保存したあとに下書きを変えていた場合は、**Routines** で保存済みのルーティンを開いて
+編集してください。シートを閉じて新しいルーティンを作ると別の下書きになるので、先に一覧を
+確かめてください。削除されたルーティンや期限切れのルーティンは、再試行しても元に戻りません。
+プロファイルには、下書きのキーのハッシュを名前にした空の目印が残ります。ルーティンの名前、指示、
+スケジュールは使われません。
+
+一時停止が止めるのは自動の発火であって、運用者の上書きではありません。これまでの明示的な
 **Run now** や強制実行はそのまま使え、ジョブを再開して実行できます。ジョブを実行できる
 運用者に対するセキュリティの境界ではありません。
 
@@ -410,6 +456,10 @@ cron 管理ツールの `create` アクション、ゲートウェイの `POST /
 cron:
   allow_agent_scheduling: true   # default: false
 ```
+
+cron は、プロファイルに `config.yaml` が無くても、管理された設定を適用します。
+例外は `cron.allow_agent_scheduling` です。このファイルができるまで、エージェントによる後続の予約は
+無効のままです。空のマッピング（`{}`）を書いておくだけで、管理された値が使われます。
 
 有効にすると、予約エージェントはチャットのセッションと同じように cron の表を扱えます。
 予約作業の中から後続の一度きりジョブを組んだり、自分の間隔を調整したり、表ぜんたいを整理する
@@ -425,7 +475,7 @@ cron:
   もう存在しないセッションへ出力を向けることはありません。明示的な宛先
   （`local`、`all`、`telegram:<chat_id>`）は、書かれたとおりに尊重されます。
 - **ジョブは自分を消してから報告できる。** 「X を見張って、1 回だけ知らせたら止まる」という形
-  — 実行中に `cronjob(action="remove", job_id=<its own id>)` を呼んでから答える繰り返しジョブ —
+  — 実行中に `cronjob_manage(action="remove", job_id=<its own id>)` を呼んでから答える繰り返しジョブ —
   は、その最後の応答を配信し、実行を `completed` として記録します。そのあとジョブの記録と
   `cron/output/<job_id>/` ディレクトリは無くなり、最後の実行結果はそこへ書かれません。実行の*外*から
   記録を消した場合（別のプロセス、あるいは同じ ID を使い回す差し替えのジョブ）は、これまでどおり
@@ -734,11 +784,15 @@ doctor がジョブや状態を書き換えることはありません。報告�
 - **`last_delivery_error` は静かな実行のあとも残ります。** `[SILENT]` や `no_change` の tick は
   何も送らないので、前の送信のエラーをそのまま保ちます。消えるのは、あとで送信が行われたときだけです。
 - **`hermes cron runs` は、実行ごとの配信の結果を表示します。** `delivered`、`NOT delivered`、
+  `unknown (may have arrived)`（送信が途中で切れたもの。再送されることはありません）、
   `delivery pending`、`not delivered: no target`、`nothing sent`（静かな実行）、`notice withheld`
-  のいずれかです。
+  のいずれかです。配信待ちのファイルがあるのに読めないときは、失敗した送信が
+  `failed or cut off (queue unreadable)` と表示され、ログの警告にそのファイルの名前が出ます。
 - **継続は、利用者が前回の出力を見ていないときにそう伝えます。** `continuity=true` のとき、前の実行の
   メッセージが断られた、宛先が無かった、あるいは届いたと確認できなかった場合は、差し込まれる
   「前の出力」のブロックにその旨が書かれます。そのため次の実行は、それをすでに報告済みとは扱いません。
+  送信が途中で切れた場合は、メッセージがすでに届いているかもしれないこと、確認が取れないというだけでは
+  再送の理由にならないことが、ブロックに書かれます。
 
 ### Inbox への配信（`inbox`） {#inbox-delivery-inbox}
 
@@ -822,7 +876,7 @@ hermes cron edit <job_id> --wrap-response                               # force 
 hermes cron edit <job_id> --inherit-wrap-response                       # follow the global setting again
 ```
 
-`cronjob` ツールからは、`wrap_response` を `on`、`off`、`inherit` のいずれかに設定します。指定を省くとジョブのいまの設定がそのまま残り、新しいジョブはグローバルの設定を引き継ぎます。ダッシュボードの API は `true`、`false`、`null`（引き継ぎ）を受け付けます。それ以外の値は、文字列の `"false"` も含めて、保存されずに拒否されます。
+`cronjob_manage` ツールからは、`wrap_response` を `on`、`off`、`inherit` のいずれかに設定します。指定を省くとジョブのいまの設定がそのまま残り、新しいジョブはグローバルの設定を引き継ぎます。ダッシュボードの API は `true`、`false`、`null`（引き継ぎ）を受け付けます。それ以外の値は、文字列の `"false"` も含めて、保存されずに拒否されます。
 
 ### プッシュ通知（`cron.delivery.notify`） {#push-notifications-crondeliverynotify}
 
@@ -866,7 +920,7 @@ Matrix、Mattermost のアダプターが返す形 — も受け入れられま�
 設定にすると、届いたブリーフがそのまま返信できる会話になります。エージェントはブリーフを文脈として
 持っているので、「タスク #2 とは何ですか」と聞き返すことがありません。
 
-自分で有効にする方式で、**既定は無効**です。設定ファイルでぜんたいを有効にするか、`cronjob` ツールの
+自分で有効にする方式で、**既定は無効**です。設定ファイルで全体を有効にするか、`cronjob_manage` ツールの
 `attach_to_session`（そのジョブについてはグローバルの設定を上書きします）でジョブごとに有効にします。
 
 ```yaml
@@ -969,7 +1023,7 @@ DM の cron 配信が続きを話せるかどうかを決めるのは、以前�
 
 ### 静かに抑える {#silent-suppression}
 
-エージェントの最終の応答に `[SILENT]` が含まれていると、配信はすべて抑えられます。出力は監査のためにローカル（`~/.hermes/cron/output/`）へ保存されますが、配信先へメッセージは送られません。
+実行が成功したときに配信を抑えるには、`[SILENT]` だけを返します。この角かっこ付きの目印は、応答の先頭や、最後の行に単独で書いた場合にも働きます。`Expected [SILENT] but found an error` のように文の中に紛れているだけなら、知らせは**止まりません**。出力は監査のためにローカル（`~/.hermes/cron/output/`）へ保存されますが、配信先へメッセージは送られません。
 
 これは、異常があったときだけ報告してほしい監視のジョブに便利です。
 
@@ -1103,7 +1157,7 @@ Ping me on Telegram if RAM is over 85%, every 5 minutes.
 Hermes は `write_file` で確認用のスクリプトを `~/.hermes/scripts/` へ書き、それから次を呼びます。
 
 ```python
-cronjob(action="create", schedule="every 5m",
+cronjob_manage(action="create", schedule="every 5m",
         script="memory-watchdog.sh", no_agent=True,
         deliver="telegram", name="memory-watchdog")
 ```
@@ -1118,7 +1172,7 @@ cron のジョブは、前の実行を覚えていない独立したセッショ
 
 ```python
 # Job 1: Collect raw data
-cronjob(
+cronjob_manage(
     action="create",
     prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
@@ -1126,8 +1180,8 @@ cronjob(
 )
 
 # Job 2: Triage — receives Job 1's output as context
-# Get Job 1's ID from: cronjob(action="list")
-cronjob(
+# Get Job 1's ID from: cronjob_manage(action="list")
+cronjob_manage(
     action="create",
     prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
     schedule="30 7 * * *",
@@ -1136,7 +1190,7 @@ cronjob(
 )
 
 # Job 3: Ship — receives Job 2's output as context
-cronjob(
+cronjob_manage(
     action="create",
     prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
@@ -1166,7 +1220,7 @@ cronjob(
 `continuity=true` にすると、そのジョブは*自分自身*の直近の出力を毎回の実行へ差し込みます。繰り返しのジョブは普通、毎回まっさらな記憶で始まります。ニュースの収集は同じ話題を何度も報告し、監視は同じ状態で何度も警告します。継続を有効にすると、ジョブは前回なにを報告したかを見た状態で目を覚ますので、重複を取り除いて、続きから進められます。
 
 ```python
-cronjob(
+cronjob_manage(
     action="create",
     prompt="Scan HN and arXiv for new agent-tooling papers. Report only items NOT already covered in your previous run's output.",
     schedule="every 6h",
@@ -1343,7 +1397,7 @@ monday, wednesday at 9am → Mondays and Wednesdays at 9:00 AM
 上書きもできます。
 
 ```python
-cronjob(
+cronjob_manage(
     action="create",
     prompt="...",
     schedule="every 2h",
@@ -1353,23 +1407,24 @@ cronjob(
 
 ## プログラムからジョブを管理する {#managing-jobs-programmatically}
 
-エージェント向けの API は、ツールひとつです。
+エージェントは `cronjob_manage` を使います。次の例が示しているのはツールの引数で、Python の import ではありません。古いセッションでは、別名の `cronjob` を使うことがあります。
 
 ```python
-cronjob(action="create", ...)
-cronjob(action="list")
-cronjob(action="update", job_id="...")
-cronjob(action="pause", job_id="...")
-cronjob(action="resume", job_id="...")
-cronjob(action="run", job_id="...")
-cronjob(action="remove", job_id="...")
+cronjob_manage(action="create", ...)
+cronjob_manage(action="list")
+cronjob_manage(action="update", job_id="...")
+cronjob_manage(action="pause", job_id="...")
+cronjob_manage(action="resume", job_id="...")
+cronjob_manage(action="run", job_id="...")
+cronjob_manage(action="cancel", job_id="...")
+cronjob_manage(action="remove", job_id="...")
 ```
 
 `update` では、`skills=[]` を渡すと、ひも付いたスキルをすべて外せます。
 
 ### 手で発火させると非同期になります {#manual-runs-are-asynchronous}
 
-`cronjob(action="run")` は、ジョブを**バックグラウンドで**すぐに発火させます（`delegate_task` と
+非同期の返信に対応したチャットでは、`cronjob_manage(action="run")` は、ジョブを**バックグラウンドで**すぐに発火させます（`delegate_task` と
 同じです）。ツールの呼び出しはハンドルを返してすぐ戻り、実行が終わると、その結果 — 成功か失敗か、
 配信先、次の予定 — が新しいメッセージとして会話に入ってきます。出力の抜粋が付くのは、
 `deliver: local` のジョブと、すべての宛先で配信に失敗した実行だけです。チャットへ配信したジョブは
@@ -1380,7 +1435,7 @@ cronjob(action="remove", job_id="...")
 `action="run"` に `prompt` を添えて、その回だけの文脈を注ぐこともできます。
 
 ```python
-cronjob(action="run", job_id="...", prompt="CONTEXT: focus on the EU region today")
+cronjob_manage(action="run", job_id="...", prompt="CONTEXT: focus on the EU region today")
 ```
 
 その文脈は、その 1 回の発火に限り、`## Run Context` という見出しの下でジョブの保存済みプロンプトへ
@@ -1403,7 +1458,7 @@ hermes tools
 ジョブごとのもっと細かい制御は、`cronjob.create` の `enabled_toolsets` のフィールド（既存のジョブなら `cronjob.update`）で行えます。
 
 ```text
-cronjob(action="create", name="weekly-news-summary",
+cronjob_manage(action="create", name="weekly-news-summary",
         schedule="every sunday 9am",
         enabled_toolsets=["web", "file"],      # just web + file, no terminal/browser/etc.
         prompt="Summarize this week's AI news: ...")
@@ -1460,7 +1515,7 @@ fi
 ```
 
 ```text
-cronjob(action="create", name="process-feed",
+cronjob_manage(action="create", name="process-feed",
         schedule="every 30m",
         script="feed-changed.sh",
         prompt="A new ~/data/feed.json has landed. Summarize what changed.")
@@ -1480,7 +1535,7 @@ fi
 ```
 
 ```text
-cronjob(action="create", name="nightly-analysis",
+cronjob_manage(action="create", name="nightly-analysis",
         schedule="0 9 * * *",
         script="flag-ready.sh",
         prompt="Run the nightly analysis over today's batch.")
@@ -1503,7 +1558,7 @@ else:
 ```
 
 ```text
-cronjob(action="create", name="summarize-new-msgs",
+cronjob_manage(action="create", name="summarize-new-msgs",
         schedule="every 2h",
         script="new-rows.py",
         prompt="Summarize the new messages from the last 2 hours.")
@@ -1522,7 +1577,7 @@ Hermes 自身の `~/.hermes/state.db` は内部のスキーマで、リリース
 cron のジョブは、ほかの 1 つ以上のジョブの直近の成功した出力を、`context_from` に名前（または ID）を並べることで取り込めます。
 
 ```text
-cronjob(action="create", name="daily-digest",
+cronjob_manage(action="create", name="daily-digest",
         schedule="every day 7am",
         context_from=["ai-news-fetch", "github-prs-fetch"],
         prompt="Write the daily digest using the outputs above.")
@@ -1537,7 +1592,7 @@ cronjob(action="create", name="daily-digest",
 ジョブの定義は、ディスク上のただの JSON です。`hermes update`、ゲートウェイの再起動、マシンの再起動を越えて残ります。再起動のときに実行中だったジョブは、実行の台帳で `unknown` と記録されます。自動で再試行はされませんが、そのジョブの次の予定の tick は普通に発火します。詳しくは[実行の履歴](#execution-history)を参照してください。
 
 :::tip
-ジョブの管理は、`jobs.json` を直接いじるのではなく、`cronjob_manage` ツール、`hermes cron edit`、`/cron` を通じてエージェントに頼んでください。直接の編集は、[ファイル書き込みの安全装置](/hermes/docs/user-guide/security/#file-write-safety)がそのパスを止めたとき（`HERMES_WRITE_SAFE_ROOT` を設定している場合など）に黙って失敗することがあり、[ファイル変更の検証](/hermes/docs/user-guide/configuration/#file-mutation-verifier)のフッターが、何も保存されなかったことを示す正式な信号になります。
+ジョブの管理は、`jobs.json` を直接いじるのではなく、`cronjob_manage` ツール、`hermes cron edit`、`/cron` を通じてエージェントに頼んでください。直接の編集は、[ファイル書き込みの安全装置](/hermes/docs/user-guide/security/#file-write-safety)がそのパスを止めたとき（`HERMES_WRITE_SAFE_ROOT` を設定している場合など）に黙って失敗することがあります。
 :::
 
 手で編集した結果 `jobs.json` の形が崩れても、スケジューラーは止まらず、次に読み込むときに修復します。`jobs` のリストのうち JSON オブジェクトでない項目は取り除かれ、`repeat.completed` が 0 以上の整数でなければ正しい回数に戻されます（読み取れないときは 0）。修復のたびに警告がログに残ります（記録されるのは値の型だけで、中身は残りません）。

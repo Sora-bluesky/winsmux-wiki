@@ -2,7 +2,7 @@
 title: "Grounded Citations — 回答や文書を、出典を示せる形に裏付ける"
 description: "回答や文書を、出典を示せる形に裏付ける"
 upstream_path: user-guide/skills/bundled/research/research-grounded-citations.md
-upstream_blob: 6bcfb153d7deef67cad6797410ecf252a22bc9df
+upstream_blob: 605d8efb1b5c1017085c3680e3b2dd3d31ebba8b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-grounded-citations
 ---
@@ -17,7 +17,7 @@ sources:
 |---|---|
 | 提供元 | 最初から入っています |
 | パス | `skills/research/grounded-citations` |
-| バージョン | `1.2.0` |
+| バージョン | `1.3.0` |
 | 作者 | Hermes Agent + Teknium |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
@@ -65,11 +65,16 @@ Perplexity のように `Sources:` の一覧を末尾に置きます。`url → 
 ## 事前に必要なもの {#prerequisites}
 
 ふつうの道具立て以外には何も要りません。`scripts/sources.py` は標準ライブラリだけで動く Python 3 です。
+補助のスクリプトは同じ場所にあります。`scripts/citation_ledger.py`（台帳の保存と
+検証）、`scripts/citation_reports.py`（レポートの範囲と公開）、
+`scripts/citation_provenance.py`（読み取り状態、出どころ、主張、伏せ字）です。
 情報の取得は、その環境で使えるものを使います。`web_search`、`web_extract`、
 `browser_exec`、`terminal`（curl や各種 CLI）などです。
 
 台帳の置き場所: `$HERMES_HOME/cache/citations/ledger.json`（プロファイルごとに分かれます）。
-作業ごとに変えたいときは `--ledger <path>` か `HERMES_CITATION_LEDGER` で上書きします。
+作業ごとに変えたいときは `--ledger <path>` か `HERMES_CITATION_LEDGER` で上書きします。ディスクに書き出す
+レポートは、`--report <dir>` で専用の台帳を持てます（`<dir>/.citations/` に非公開で
+保存されます）。そのため、同時に作るレポートが互いの番号を共有したり、リセットしたりすることはありません。
 
 ## 実行のしかた {#how-to-run}
 
@@ -101,6 +106,14 @@ python "$S" verify draft.md                        # catch bad citations
 | 原稿が挙げている分だけ組み立てる | `sources.py render --cited-in draft.md` |
 | 原稿の Sources のまとまりをその場で書き換える | `sources.py render --replace-in draft.md` |
 | 原稿の出典を点検する | `sources.py verify draft.md [--strict] [--min-coverage 0.6] [--evidence]` |
+| レポート専用の台帳 / 並行する書き手の断片 | `sources.py --report DIR [--worker NAME] <cmd>` |
+| 書き手ごとの断片を合わせ、それぞれの下書きを書き換える | `sources.py --report DIR merge --rewrite NAME=draft.md` |
+| 実際に読んだ範囲を記録する | `sources.py read <id> --state discovered\|partial\|retrieved\|unavailable` |
+| 手元のファイルを、読み手向けの名前で登録する | `sources.py input <path> --alias "Q3 deck" --state retrieved` |
+| 根拠の種類 / 共通の出どころ（理由が必須） | `sources.py classify <ids> --class vendor --reason R` · `origin <copies> --same-as <id> --reason R` |
+| 争いのある主張を、すべての言い分と結び付ける | `sources.py claim "text" --accounts 2,5 --reason R` · `resolve C1 --by 5 --reason R` |
+| 限界をまとめた付録 / 使った入力の一覧ページ | `sources.py limitations [--cited-in d.md]` · `receipt [--cited-in d.md]` |
+| 共有できる 1 つの文書を書き出す | `sources.py --report DIR publish draft.md --out report.md [--limitations] [--receipt]` |
 
 ## 手順 {#procedure}
 
@@ -220,6 +233,26 @@ python "$S" render --style evidence --replace-in report.md
 標準出力に出します。どちらも見出しは `## Sources` になります（`--style plain` なら
 `Sources:` です）。
 
+## レポート: 読み取り状態、出典の限界、入力の記録 {#reports-read-state-source-limitations-input-receipt}
+
+ディスクに書き出すレポートでは、`--report <dir>` の下で作業し、出どころを
+その都度記録します。手順の全体は `references/report-provenance.md` にあります。
+
+- **読み取り状態は、ツールの出力から決まります。** `web_search` と `web_extract` の生の JSON を
+  `ingest` で取り込みます。検索結果の抜粋は `discovered`、途中で切れたページは `partial`、
+  ページ全体は `retrieved`、取得の失敗や拒否は `unavailable` になります。`browser_exec` などの
+  ほかの経路では、`read` か `add --state` を使います。引用しただけで状態が上がることは
+  なく、全文を読んでいない出典を引用していると `verify` が警告します。
+- **独立していると言うには理由が要ります。** 引用した出典を 1 つずつ `classify` で分類し、
+  転載は `origin` でまとめます。同じプレスリリースの写しが 3 つあっても、出どころは 1 つです。
+- **争いは見えるまま残します。** `claim` は、争いのある数字についてのすべての言い分を結び付けます。
+  `resolve` でどの言い分を採るかと理由を示すまで、未解決のままです。
+- **共有する文書は 1 つです。** `publish` は出典番号を検証し、任意の付録 `limitations` と
+  `receipt` のページを付けて、1 つのファイルに書き出します。手元の
+  入力は `--alias` の名前でだけ載ります。絶対パスと、秘密の値らしきクエリの
+  値は、本文も含めて写しのどこでも伏せられます。一覧に挙がっただけの
+  ファイルは数だけ示し、名前は出しません。検査に失敗した場合、`--out` のファイルは変わりません。
+
 **`--min-coverage` が数えているもの。** 割合は
 `sentences with declared provenance / prose sentences` です。ここでいう文とは、
 Sources のまとまり以降を除いたうえで、見出し（`#`）、表の行（`|`）、コードのまとまりを
@@ -244,9 +277,12 @@ Sources のまとまり以降を除いたうえで、見出し（`#`）、表の
   どの情報源が主に支えているのかも見えなくなります。
 - **コードや設定の成果物に台帳を持ち込む。** 出典のコメントが入るのは文章の成果物と
   ドキュメントの冒頭であって、生成したコードの中ではありません。
-- **サブエージェントを並列で走らせる。** サブエージェントはそれぞれ別の作業ディレクトリを
-  持ちます。出力をあとで合わせるなら、`--ledger`（または `HERMES_CITATION_LEDGER`）で
-  全員を同じ台帳に向けてください。そうしないと番号がぶつかります。
+- **サブエージェントを並列で走らせる。** 書き手それぞれに `--report DIR --worker <name>` を渡し、
+  自分の断片の中で番号を振らせます。そのあと、親で `merge --rewrite <name>=<draft>` を
+  1 回実行します。共通の URL はレポートの 1 つの番号にまとまり、それぞれの下書きは
+  その番号へ 1 度だけ書き換えられます（あとの merge は、編集したあとでも下書きに触れません。
+  以後はレポートの番号で引用し続けてください）。複数の書き手を 1 つの `--ledger` に向け、
+  区別のない番号を手作業で合わせることは、決してしないでください。
 - **ページではなく要約から引用する。** 根拠の引用文は抽出したページ本文から取ります。
   検索結果の説明文からではありません。まず `web_extract` し、本文を保存し、
   そのファイルを `quote --from` に渡してください。

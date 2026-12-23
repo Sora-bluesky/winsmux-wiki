@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "1Password — op CLI を用意してサインインし、秘密の値を読み書きする"
 description: "op CLI を用意してサインインし、秘密の値を読み書きする"
 upstream_path: user-guide/skills/optional/security/security-1password.md
-upstream_blob: 981271bf133b8465cf3116aac5381becc73fbf74
+upstream_blob: 77489bed2b9e9c51e3a53dc13dc09ee4865b3a61
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/security/security-1password
 ---
@@ -18,7 +18,7 @@ op CLI を用意してサインインし、秘密の値を読み書きします�
 |---|---|
 | 提供元 | 追加の skill です。`hermes skills install official/security/1password` で入れられます |
 | パス | `optional-skills/security/1password` |
-| バージョン | `1.1.0` |
+| バージョン | `1.2.0` |
 | 作者 | arceus77-7, enhanced by Hermes Agent |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
@@ -38,12 +38,15 @@ op CLI を用意してサインインし、秘密の値を読み書きします�
 
 - 1Password のアカウント
 - 1Password の CLI（`op`）が入っていること
-- 次のいずれか: デスクトップアプリとの連携、または Hermes の端末で `op` を使うための Connect サーバー
-- Hermes が端末を呼び出すあいだ、認証済みの状態を保つための `tmux`（デスクトップアプリと連携する場合のみ）
+- Hermes の端末で `op` を使う場合: デスクトップアプリとの連携（アプリでアクセスを承認します）
+- Hermes が端末を呼び出すあいだ、認証済みの状態を保つための `tmux`
 
-Hermes は `OP_SERVICE_ACCOUNT_TOKEN` を、端末にも `execute_code` にも決して渡しません。
-`.env` や `terminal.env_passthrough` に入っている場合も同じです。このトークンがあれば、サービスアカウントが読めるすべての秘密の値を開けてしまうためです。
-ただし、Hermes 自身にプロバイダーのキーを渡す方法としては、今もサービスアカウントが適しています（`hermes secrets onepassword setup`）。
+モデルが実行するコマンド（端末、`execute_code`、MCP サーバー）は、1Password の認証情報を引き継ぎません。
+`OP_SERVICE_ACCOUNT_TOKEN` も、Connect の設定（`OP_CONNECT_HOST`、`OP_CONNECT_TOKEN`）も、
+`op signin` のセッション変数（`OP_SESSION`、`OP_SESSION_<account>`）も同じです。`.env`、
+Hermes を起動した環境、`terminal.env_passthrough` に入っていても渡りません。トークンやセッションがあれば、
+そのアカウントに許可されたものをすべて読めてしまうためです。Hermes 自身が 1Password を参照するとき（プロバイダーのキーに使う
+`op://` 形式の参照、`hermes secrets onepassword setup`）は、引き続きこれらを使います。これらを使って自分で `op` を実行するには、自分のシェルを使ってください。
 
 ## こんなときに使います {#when-to-use}
 
@@ -54,6 +57,12 @@ Hermes は `OP_SERVICE_ACCOUNT_TOKEN` を、端末にも `execute_code` にも�
 - `op run` で、秘密の値を環境変数に入れたままコマンドを実行する
 
 ## 認証のやり方 {#authentication-methods}
+
+### デスクトップアプリとの連携（Hermes の端末） {#desktop-app-integration-the-hermes-terminal}
+
+1. 1Password のデスクトップアプリで有効にします: 設定 → 開発者 → 1Password CLI と連携する
+2. アプリのロックが解除されていることを確かめます
+3. `op signin` を実行し、アプリに出る確認を承認します。承認の期限が切れると、もう一度確認されます
 
 ### サービスアカウント（Hermes 自身による秘密の値の解決、または自分のシェルで使う） {#service-account-hermess-own-secret-resolution-or-your-own-shell}
 
@@ -66,13 +75,10 @@ export OP_SERVICE_ACCOUNT_TOKEN="your-token-here"
 op whoami  # verify — should show Type: SERVICE_ACCOUNT
 ```
 
-### デスクトップアプリとの連携（対話が要ります） {#desktop-app-integration-interactive}
+### Connect サーバー（自分で立てる場合。自分のシェルで使います） {#connect-server-self-hosted-your-own-shell}
 
-1. 1Password のデスクトップアプリで有効にします: 設定 → 開発者 → 1Password CLI と連携する
-2. アプリのロックが解除されていることを確かめます
-3. `op signin` を実行し、生体認証の確認に応じます
-
-### Connect サーバー（自分で立てる場合） {#connect-server-self-hosted}
+サービスアカウントのトークンと同じく、Connect の設定も Hermes の端末には渡りません。Hermes の外にある
+自分のシェルで設定してください。
 
 ```bash
 export OP_CONNECT_HOST="http://localhost:8080"
@@ -107,8 +113,8 @@ op --version
 Hermes の端末コマンドは既定で対話を挟まないため、呼び出しをまたぐと認証の状態が失われることがあります。
 デスクトップアプリ連携で `op` を安定して使うには、サインインと秘密の値の操作を専用の tmux セッションの中で実行してください。
 
-補足: サービスアカウントのトークンはここでは決して使えません（「必要なもの」を参照）。そのため、
-Hermes の端末から `op` を対話なしで使うには、代わりに Connect サーバーが必要です。
+補足: Hermes の起動前に実行した `op signin` のセッション変数、サービスアカウントのトークン、
+Connect の設定は、ここでは決して使えません（「必要なもの」を参照）。tmux のセッションの中でサインインしてください。
 
 ```bash
 SOCKET_DIR="${TMPDIR:-${HERMES_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
@@ -166,12 +172,12 @@ op run -- sh -c '[ -n "$DB_PASSWORD" ] && echo "DB_PASSWORD is set" || echo "DB_
 - 値そのものをはっきり求められない限り、秘密の値をそのまま利用者に表示しないでください。
 - 秘密の値をファイルに書くのではなく、`op run` / `op inject` を使ってください。
 - 「account is not signed in」と出て失敗したら、同じ tmux セッションでもう一度 `op signin` を実行してください。
-- デスクトップアプリとの連携が使えない環境（画面のない環境や CI）では、Hermes の端末からは Connect サーバーを使ってください。サービスアカウントのトークンが使えるのは、利用者自身のシェルの中か、Hermes 自身が `op://` 形式の参照を解決するときだけです。
+- デスクトップアプリとの連携が使えない環境（画面のない環境や CI）では、Hermes の端末から `op` を実行できません。利用者自身のシェルで実行する（サービスアカウントか Connect）か、`op://` 形式の参照の解決を Hermes 自身に任せてください。
 
 ## CI・画面のない環境について {#ci-headless-note}
 
-Hermes の外で対話を挟めない使い方をするときは、`OP_SERVICE_ACCOUNT_TOKEN` で認証し、対話式の
-`op signin` は避けてください。サービスアカウントには CLI の v2.18.0 以降が必要です。Hermes の端末の中では、Connect サーバーを使ってください。
+Hermes の外で対話を挟めない使い方をするときは、`OP_SERVICE_ACCOUNT_TOKEN` か Connect サーバーで認証し、
+対話式の `op signin` は避けてください。サービスアカウントには CLI の v2.18.0 以降が必要です。どちらも Hermes の端末には届きません。
 
 ## 参考 {#references}
 

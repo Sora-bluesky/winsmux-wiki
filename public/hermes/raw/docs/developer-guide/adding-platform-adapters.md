@@ -3,12 +3,17 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: 5cefda3813575eac397ca7767e078fe5235afbe8
+upstream_blob: c878f18dc65d50e362f13bce12834e5e270df5d0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
 
 # プラットフォームアダプターを追加する {#adding-a-platform-adapter}
+
+:::caution 旧来のネイティブ API
+`ctx.register_platform` は、新しい Python プラグインでは非推奨です。[`Platform` と `PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/) を使って `plugin.platform(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。コアの開発に参加する人向けの、本体に組み込む手順は変わりません。
+:::
 
 このページでは、Hermes のゲートウェイに新しいメッセージングのプラットフォームを足す方法を説明します。プラットフォームアダプターは、Hermes を外部のメッセージングサービス（Telegram、Discord、WeCom など）につなぐもので、これがあると利用者はそのサービスからエージェントとやり取りできるようになります。
 
@@ -30,9 +35,11 @@ User ↔ Messaging Platform ↔ Platform Adapter ↔ Gateway Runner ↔ AIAgent
 - **`disconnect()`** — きれいに終了する *（実装必須）*
 - **`send()`** — チャットにテキストのメッセージを送る *（実装必須）*
 - **`send_typing()`** — 入力中の表示を出す（任意で上書き）
-- **`get_chat_info()`** — チャットの付帯情報を返す（任意で上書き）
+- **`get_chat_info()`** — チャットの付帯情報を返す *（抽象メソッド）*
 
 受け取ったメッセージはアダプターが受け止め、`self.handle_message(event)` に渡します。基底クラスがそれをゲートウェイの実行役へ流します。
+
+gateway は必ずキーワード引数を付けて `connect(is_reconnect=...)` を呼ぶので、どのアダプターもこれを受け取れなければなりません。初回の起動では `False`、再接続の監視役が切れたアダプターをつなぎ直すときは `True` になります。サーバー側に更新の待ち行列がたまる方式のアダプターは、再接続のときにその待ち行列を残してください。そうすれば、切れているあいだに送られたメッセージも届きます。それ以外のアダプターは、このフラグを無視してかまいません。
 
 ## プラグインの経路（おすすめ） {#plugin-path-recommended}
 
@@ -43,6 +50,44 @@ User ↔ Messaging Platform ↔ Platform Adapter ↔ Gateway Runner ↔ AIAgent
   plugin.yaml      # Plugin metadata
   adapter.py       # Adapter class + register() entry point
 ```
+
+### トランスポートのプロトコル {#transport-protocol}
+
+アダプターは、`BasePlatformAdapter` を継承しなくても `PlatformAdapter` を実装できます。
+型は `gateway.platform_registry` からインポートします。登録の書き方は今までのままにして、
+トランスポートのコンストラクターを `AdapterFactory` で包みます。
+
+```python
+from gateway.platform_registry import AdapterFactory
+
+def register(ctx):
+    ctx.register_platform(
+        name="my-platform", label="My Platform",
+        adapter_factory=AdapterFactory("my-platform", MyTransport, cards=True),
+        check_fn=check_requirements,
+    )
+```
+
+`MyTransport(config)` は、アカウント 1 つ分の接続を受け持ちます。次の 4 つの非同期メソッドを実装してください。
+
+- `connect(dispatch, *, report_failure, is_reconnect)` は受信を開始し、接続できたかどうかを返します。
+  受信が予期せず止まったときは、`report_failure(reason, retryable=True)` を await して
+  再接続を求めます。運用者の対応が必要なときは `retryable=False` を使います。どちらのコールバックも、
+  接続が終わると無効になります。理由は短く書き、資格情報を含めないでください。
+  メッセージごとに `dispatch(Inbound(...))` を await します。送信者、チャット、
+  メッセージ、スレッドの ID は、プラットフォームのものを使います。ローカルのメディアのパスは、それぞれの MIME タイプと組にして `Attachment` に入れます。
+  送信元の情報は gateway が組み立て、既存の振り分けとアクセスの規則を適用します。
+- `disconnect()` は受信を止めます。接続が閉じたら、dispatch のコールバックは破棄してください。
+- `get_chat_info(chat_id)` は `ChatInfo(name, kind)` を返します。
+- `send(message)` は `Outbound` を受け取り、`Receipt` を返します。返信先とスレッドの
+  指定に従ってください。`payload` は、テキストのときは無く、それ以外では `Media`、`ApprovalCard`、`ClarifyCard` のいずれかが入ります。
+  成功と報告するのは、全部を届けられたときだけです。途中で切れたコマンドを、届いたものとして報告してはいけません。
+
+組み込みのテキストの問いかけを使うなら、`cards` は無効のままにします。カードを有効にした場合は、渡された
+承認の操作をそのまま過不足なく表示してください。残っているのが拒否だけのときも同じです。リクエスト ID とセッション
+キーは必ず組にして扱います。確認のカードには、問いかけの ID と、複数選択を許すかどうかが
+入っています。カードを表示しただけでは、応答を許可したことになりません。ネイティブのアダプターと同じ送信者の確認と
+回答の処理を適用してください。自由回答の質問では、これまでどおりテキストの経路を使います。
 
 ### plugin.yaml {#pluginyaml}
 
@@ -85,8 +130,8 @@ provides_tools:
 `provides_tools` を宣言しておくと、Hermes はプラグインを見つける段階で `tools.py` だけを読み込み、
 クライアント用のツールをすべてのプロセス（CLI と TUI を含みます）に登録します。アダプターのほうは
 あとまわしのままです。パッケージの `__init__.py` は軽いままにして、アダプターは `register()` の
-中から引き込むようにしてください。そうすれば、先に読み込まれるほうが
-
+中から引き込むようにしてください。そうすれば、先に読み込まれるほうの負担は
+小さいままです。このフィールドを書かなければ動きはこれまでと変わらず、プラグイン全体の読み込みが
 あとまわしになります。
 
 利用者は、ほかのツールセットと同じようにプラットフォームごとに有効化します。たとえば
@@ -228,7 +273,7 @@ gateway:
 | `hermes status` | プラグインのプラットフォームを組み込みのものと並べて1行ずつ表示し、判定にはゲートウェイ自身の設定済みチェックを使う |
 | `hermes gateway setup` | セットアップのメニューにプラグインのプラットフォームが出る |
 | `hermes tools` と `hermes skills` | プラットフォームごとの設定にプラグインのものも並ぶ |
-| トークンの取り合いの防止（複数エージェント） | `connect()` の中で `acquire_scoped_lock()` を使う |
+| トークンの取り合いの防止（複数エージェント） | `connect()` で `self._acquire_platform_lock()` を、`disconnect()` で `self._release_platform_lock()` を呼ぶ（[トークンの錠](#token-locks)を参照） |
 | 設定だけが残っているときの注意 | プラグインが見つからないとき、内容のわかるログを出す |
 | サービスからのイベントの認可 | `trusted_inbound=True` にすると、利用者の許可リストやペアリングを通さない（下で説明） |
 | 表示の既定値 | `display_tier` で、ツールの進み具合やストリーミングの見せ方を組み込みの段階から選ぶ |
@@ -314,7 +359,7 @@ validate` はこれらについて非公開 import の警告を出さず、名�
 ```python
 from gateway.platforms.helpers import platform_http_client
 
-async def connect(self) -> bool:
+async def connect(self, *, is_reconnect: bool = False) -> bool:
     # timeout=30.0 and follow_redirects=True by default; any other httpx.AsyncClient kwarg passes through.
     self._http = platform_http_client(headers={"User-Agent": "my-chat-bot/1.0"})
     ...
@@ -908,14 +953,14 @@ PLATFORM_HINT = (
 
 | ファイル | 足すもの |
 |------|-------------|
-| `website/docs/user-guide/messaging/newplat.md` | そのプラットフォームの設定手順のページ一式 |
-| `website/docs/user-guide/messaging/index.md` | プラットフォームの比較表、構成図、ツールセットの表、安全に関する節、次に読むページへのリンク |
-| `website/docs/reference/environment-variables.md` | NEWPLAT_* の環境変数すべて |
-| `website/docs/reference/toolsets-reference.md` | hermes-newplat のツールセット |
-| `website/docs/integrations/index.md` | プラットフォームへのリンク |
-| `website/sidebars.ts` | そのページへの目次の項目 |
-| `website/docs/developer-guide/architecture.md` | アダプターの数と並び |
-| `website/docs/developer-guide/gateway-internals.md` | アダプターのファイルの並び |
+| `apps/docs/content/en/user-guide/messaging/newplat.md` | そのプラットフォームの設定手順のページ一式 |
+| `apps/docs/content/en/user-guide/messaging/index.md` | プラットフォームの比較表、構成図、ツールセットの表、安全に関する節、次に読むページへのリンク |
+| `apps/docs/content/en/reference/environment-variables.md` | NEWPLAT_* の環境変数すべて |
+| `apps/docs/content/en/reference/toolsets-reference.md` | hermes-newplat のツールセット |
+| `apps/docs/content/en/integrations/index.md` | プラットフォームへのリンク |
+| `apps/docs/src/lib/navigation-data.ts` | そのページへの目次の項目 |
+| `apps/docs/content/en/developer-guide/architecture.md` | アダプターの数と並び |
+| `apps/docs/content/en/developer-guide/gateway-internals.md` | アダプターのファイルの並び |
 
 ## 抜け漏れの点検 {#parity-audit}
 
@@ -940,9 +985,10 @@ search_files "newplat" output_mode="files_only" file_glob="*.py"
 Telegram や Weixin のように長めのポーリングを使うなら、ポーリングの繰り返しをタスクにします。
 
 ```python
-async def connect(self):
+async def connect(self, *, is_reconnect: bool = False) -> bool:
     self._poll_task = asyncio.create_task(self._poll_loop())
     self._mark_connected()
+    return True
 
 async def _poll_loop(self):
     while self._running:
@@ -956,11 +1002,12 @@ async def _poll_loop(self):
 WeCom のコールバックのように、プラットフォーム側からこちらのエンドポイントへメッセージが送られてくるなら、HTTP サーバーを動かします。
 
 ```python
-async def connect(self):
+async def connect(self, *, is_reconnect: bool = False) -> bool:
     self._app = web.Application()
     self._app.router.add_post("/callback", self._handle_callback)
     # ... start aiohttp server
     self._mark_connected()
+    return True
 
 async def _handle_callback(self, request):
     event = self._build_event(await request.text())
@@ -987,20 +1034,18 @@ if self._dedup.is_duplicate(msg_id):  # in the inbound handler
 
 ### トークンの取り合いを防ぐ錠 {#token-locks}
 
-そのアダプターが、ひとつしかない資格情報で接続を張り続けるなら、2 つのエージェントが同じ資格情報を使ってしまわないよう、範囲を区切った錠を足します。
+そのアダプターが、ひとつしかない資格情報で接続を張り続けるなら、2 つのプロファイルが同じ資格情報を同時に使えないよう、範囲を区切った錠を取ります。補助のメソッドは `BasePlatformAdapter` にあります。`_acquire_platform_lock(scope, identity, resource_desc)` は、別の gateway がすでにその資格情報を押さえていると `False` を返し、何とぶつかったかを示す、再試行できる致命的エラーを記録します。そのため `connect()` は、そのまま戻るだけで済みます。`_release_platform_lock()` は、アダプターが取った錠を、どれであっても解放します。
 
 ```python
-from gateway.status import acquire_scoped_lock, release_scoped_lock
-
-async def connect(self, *, is_reconnect: bool = False):
-    acquired, _existing = acquire_scoped_lock("newplat", self._token)
-    if not acquired:
-        logger.error("Token already in use by another profile")
+async def connect(self, *, is_reconnect: bool = False) -> bool:
+    if not self._acquire_platform_lock("newplat", self._token, "NewPlat bot token"):
         return False
     # ... connect
+    return True
 
-async def disconnect(self):
-    release_scoped_lock("newplat", self._token)
+async def disconnect(self) -> None:
+    self._release_platform_lock()
+    # ... close the connection
 ```
 
 ## 参考になる実装 {#reference-implementations}

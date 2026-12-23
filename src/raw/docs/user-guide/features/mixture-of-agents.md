@@ -2,7 +2,7 @@
 title: "Mixture of Agents"
 description: "名前を付けた MoA プリセットを作り、Mixture of Agents プロバイダーの選べるモデルとして表示します"
 upstream_path: user-guide/features/mixture-of-agents.md
-upstream_blob: 8b26b3b82a9da9fbb29cd23a2839ed60fe1aabd7
+upstream_blob: bb406a5d0d80c1cb75489b239cd84283ee1453d5
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mixture-of-agents
 ---
@@ -32,7 +32,7 @@ MoA はモデルの仕組みの中では普通のプロバイダーなので、M
 
 - **CLI / ゲートウェイ / TUI の `/model`** — `/model <preset> --provider moa`、または既定のプリセットなら `/model --provider moa`。設定済みのプリセット名と完全に一致していれば、`/model <preset>` だけでも動きます。
 - **`hermes model`** と**ダッシュボードのモデル選択** — `Mixture of Agents` というプロバイダーの行が現れ、プリセット名がそのモデルとして並びます。
-- **Desktop アプリ** — モデルの一覧に `MoA presets` の区分が出ます。そこから選ぶ（`MoA: <preset>`）と、使用中のモデルがそのプリセットに切り替わります。Desktop の設定画面ではプリセットの作成と編集もできます。
+- **Desktop アプリ** — モデルの一覧で、ほかのプロバイダーと同じように、`Mixture of Agents` というプロバイダーの下にプリセットが並びます。そこから選ぶと、使用中のモデルがそのプリセットに切り替わります。Desktop の設定画面ではプリセットの作成と編集もできます。
 
 つまり設定したプリセットは、他のモデルを選ぶのと同じ場所すべてに現れます。
 
@@ -174,8 +174,8 @@ moa:
 - `display` — **利用者から見える場所だけ**を伏せ字にします。UI に表示される
   ラベル付きの参照ブロックと、`save_traces` が書き出す記録が対象です。集約役には
   助言の文章がそのまま渡るので、回答の質には影響しません。
-- `full` — 加えて、集約役へのプロンプトに差し込まれる助言の文章（および
-  1回かぎりの `/moa` でまとめる際の入力）も伏せ字にします。
+- `full` — 加えて、集約役へのプロンプトに差し込まれる助言の文章も
+  伏せ字にします。
 
 認証情報らしい形（API キーの接頭辞、JWT、秘密鍵、DB の接続文字列）は、Hermes 共通の
 伏せ字処理でマスクされます。MoA のフィルターは、そこにメールアドレスと明確な形式の

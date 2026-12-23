@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "カンバン（マルチエージェント盤）"
 description: "複数の Hermes エージェントを連携させる、SQLite に永続化されたタスク盤"
 upstream_path: user-guide/features/kanban.md
-upstream_blob: 17866381b9fda642ae36f885fd6e55ace14ec763
+upstream_blob: 18f987d796e745d94c1a0e1c844ac0cae961d592
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban
 ---
@@ -244,6 +244,12 @@ slug は検証されます。小文字の英数字 + ハイフン + アンダー
   でプロジェクトのディレクトリに触れずに結びつけを外せます（`project_id: ""`
   を送ります）。Settings の `No binding` も、保存時に同じことをします。
   この選択肢は、プロジェクトが 1 つ以上あるときだけ現れます。
+  デスクトップアプリでは、**すべてのエージェントの**プロジェクトが
+  エージェントごとにまとめて並びます（プロジェクトは 1 つのエージェントに属し、
+  盤は全エージェントで共有されます）。盤は持ち主のエージェントを記録するので
+  （`project_profile`）、どのエージェントが使用中のときに追加したタスクでも、
+  プロジェクトとそのリポジトリは持ち主のエージェントの側で解決されます。
+  持ち主が記録されるようになる前に結びつけた盤は、これまでどおりタスクを追加したエージェントの側で解決されます。
 - **Archive** — `default` 以外の盤にだけ表示されます。確認のうえ、盤の
   ディレクトリを `boards/_archived/` へ移します。
 
@@ -262,6 +268,20 @@ slug は検証されます。小文字の英数字 + ハイフン + アンダー
 ダッシュボードと同じく、
 デスクトップアプリも自分の選択を（ローカルに）保持し、CLI の `current` の
 指す先を動かすことはありません。
+
+### 盤を移す、点検する {#move-or-check-a-board}
+
+```bash
+hermes kanban boards export default --output board.tar.gz
+hermes kanban boards import board.tar.gz --as restored
+hermes kanban --board restored list
+```
+
+インポートは**新しい**盤を作ります。スラッグがすでに使われている場合は、コマンドが表示する、末尾に文字の付いたスラッグを使ってください。元の盤に統合されることはありません。書き出したファイルは人に見せないでください。既定で、タスク、コメント、履歴、添付ファイルが入っています。添付ファイルを省くには `--no-attachments` を使います。
+
+データベースの不具合が疑われるときは、`hermes kanban --board restored repair` で整合性を確認します。これは**盤を変更することがあります**。対応している索引だけの破損であれば、壊れたデータベースのバックアップを取ってから、該当する索引を作り直します。それ以外の破損は、修復せずに報告します。
+
+複数行のタスクには、`--body` の代わりに `hermes kanban create "Review the report" --body-file brief.md` を使うか、`--body-file -` で標準入力から読み込みます。`hermes kanban notify-subscribe` で購読するとき、`--notifier-profile` が選ぶのは通知を届けるエージェントで、カードを担当するワーカーではありません。既定は使用中のエージェントです。
 
 ## ファイルの添付 {#file-attachments}
 
@@ -641,7 +661,7 @@ summary は人が読む締めくくりで、`metadata` は下流のエージェ�
 
 ### 特定のタスクに追加のスキルを付ける {#pinning-extra-skills-to-a-specific-task}
 
-あるタスクにだけ、担当のエージェントがふだん持っていない専門の知識が要ることがあります。`translation` のスキルが要る翻訳の仕事、`github-code-review` が要るレビューの作業、`security-pr-audit` が要るセキュリティの監査などです。そのたびに担当のエージェントを編集するのではなく、スキルをタスクに直接付けてください。
+あるタスクにだけ、担当のエージェントがふだん持っていない専門の知識が要ることがあります。`translation` のスキルが要る翻訳の仕事、`requesting-code-review` が要るレビューの作業、`security-pr-audit` が要るセキュリティの監査などです。そのたびに担当のエージェントを編集するのではなく、スキルをタスクに直接付けてください。
 
 **取りまとめ役のエージェントから**（1 つのエージェントが別のエージェントへ作業を振り分ける、いつもの場面）は、`kanban_create` ツールの `skills` の配列を使います。
 
@@ -655,7 +675,7 @@ kanban_create(
 kanban_create(
     title="audit auth flow",
     assignee="reviewer",
-    skills=["security-pr-audit", "github-code-review"],
+    skills=["security-pr-audit", "requesting-code-review"],
 )
 ```
 
@@ -669,7 +689,7 @@ hermes kanban create "translate README to Japanese" \
 hermes kanban create "audit auth flow" \
     --assignee reviewer \
     --skill security-pr-audit \
-    --skill github-code-review
+    --skill requesting-code-review
 ```
 
 **ダッシュボードから**は、タスク作成の画面の **skills** の欄にスキルをカンマ区切りで入力します。
@@ -732,7 +752,7 @@ hermes kanban create "Translate the docs site to French" \
     --body "Acceptance: every page translated, no English left, links intact." \
     --assignee linguist \
     --goal \
-    --goal-max-turns 15      # optional; default 20
+    --goal-max-turns 15      # optional; default 250
 ```
 
 終わりの決まっていない作業、多段階の作業、「X になるまで続ける」型のカードに使ってください。安く一度で済む作業には使わないでください。やり取りごとの判定の負担に見合いませんし、ディスパッチャーの既存の再試行とサーキットブレーカーが、一時的なワーカーの失敗をすでに扱っています。判定役の質は目標の文章の質までなので、本文は**はっきりした受け入れの条件**として書いてください。
@@ -859,6 +879,7 @@ Triage へ戻しても、別のグラフが作られることはありません�
 GUI は厳密に **DB から読み、kanban_db を通して書く**層で、それ自体に業務の処理は持ちません。
 
 <!-- ascii-guard-ignore -->
+
 ```
 ┌────────────────────────┐      WebSocket (tails task_events)
 │   React SPA (plugin)   │ ◀──────────────────────────────────┐
@@ -901,7 +922,7 @@ GUI は厳密に **DB から読み、kanban_db を通して書く**層で、そ�
 | `PUT` | `/orchestration` | `config.yaml` にある取りまとめの 3 つのキーのうち 1 つ以上を更新します。空でないエージェント名が実在するかを検証します。 |
 | `POST` | `/links` | 依存を追加します（`parent_id` → `child_id`） |
 | `DELETE` | `/links?parent_id=…&child_id=…` | 依存を取り除きます |
-| `POST` | `/dispatch?max=…&dry_run=…` | ディスパッチャーを促します — 60 秒の待ちを飛ばします |
+| `POST` | `/dispatch?max=…&dry_run=…` | ディスパッチャーを促します — 60 秒の待ちを飛ばします。`kanban.max_in_progress` と `kanban.max_in_progress_per_profile` には従います。`max` が置き換えるのは `kanban.max_spawn` だけです |
 | `GET` | `/config` | `config.yaml` から `dashboard.kanban` の設定を読みます — `default_tenant`、`lane_by_profile`、`include_archived_by_default`、`render_markdown` |
 | `WS` | `/events?since=<event_id>` | `task_events` の行の実況。`since` を付けないと、盤のいまの末尾から流れ始めます（過去の分は `/board` のスナップショットがすでに持っています）。そこから追いつくには `since=<latest_event_id>` を、履歴を最初から流し直すには `since=0` を渡します |
 

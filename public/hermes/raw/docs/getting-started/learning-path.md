@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "学習パス"
 description: "'経験の度合いと目的に合わせて、Hermes Agent のドキュメントを読み進める順番を選びます。'"
 upstream_path: getting-started/learning-path.md
-upstream_blob: b0057b63f7e8f73a697fa129c6f9f9552eb3d442
+upstream_blob: f7a63db3eb6c23c597734c88dbf8eb2d85b31ac9
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/learning-path
 ---
@@ -162,6 +162,7 @@ Hermes Agent を、自作の Python アプリケーションにプログラム�
 今いる段階に応じて、次のように進めてください。
 
 - **インストールが終わったところ** → [クイックスタート](/hermes/docs/getting-started/quickstart/)に進み、最初の会話を実行してください。
+- **インストールが済んで、チャットもできましたか？** → [最初の1週間](/hermes/docs/getting-started/first-week/)で、1日の予定を立てたり、メッセージを下書きしたりしてみてください。保存された好みを確かめるには、[やさしいメモリの説明](/hermes/docs/getting-started/memory-explained/)をご覧ください。
 - **クイックスタートを終えた** → [CLI の使い方](/hermes/docs/user-guide/cli/)と[設定](/hermes/docs/user-guide/configuration/)を読み、自分好みに調整してください。
 - **基本には慣れた** → [ツール](/hermes/docs/user-guide/features/tools/)、[スキル](/hermes/docs/user-guide/features/skills/)、[メモリ](/hermes/docs/user-guide/features/memory/)を見て、エージェントの力を引き出してください。
 - **チームで使う準備をしている** → [セキュリティ](/hermes/docs/user-guide/security/)と[セッション](/hermes/docs/user-guide/sessions/)を読み、アクセス制御と会話の管理を理解してください。

@@ -2,7 +2,7 @@
 title: "プラグインカタログへの登録申請"
 description: "Hermes プラグインカタログの登録ガイドライン全文です。申請前に確かめること、すべての掲載項目が従うルール、レビュアーが見る点をまとめています"
 upstream_path: developer-guide/plugins/catalog-submission.md
-upstream_blob: 5aade085c0e755f5383f4251ea6d16024412f6d5
+upstream_blob: 3350fb8403fceae220fadc382da8b34e433af82e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission
 ---
@@ -29,9 +29,19 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
   `dashboard/manifest.json`（Web ダッシュボード）のいずれかです。プラグインがモノレポの中にある場合は、
   `subdir` でそのディレクトリを指定します。構成については
   [プラグイン開発者ガイド](/hermes/docs/developer-guide/plugins/)で説明しています。
-- **公開されている接続面だけを使うこと。** Hermes の拡張は、フック、ミドルウェア、
-  `ctx.register_*` API、プロバイダープラグイン、
-  [Desktop プラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) を通して行います。Hermes の
+- **公開 API を使うこと。** 新しい Python プラグインでは、旧来の `register(ctx)` は非推奨です。
+  [Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。Hermes のコードは `hermes_sdk` と
+  その公開サブモジュールからだけ import し、手元で `hermes plugins manifest PATH` を実行して結果を
+  コミットし、`hermes plugins validate PATH --require-sdk` で確認します。
+  - **猶予期間:** `hermes_sdk` を同梱した Hermes がリリースされるまでの 1 週間、カタログの CI は、
+    SDK を使わない新しい Python の登録を拒否せず、目立つ警告を出します（`--warn-sdk-for-added`）。
+    その後は CI が拒否します（`--require-sdk-for-added`）。
+  - **そのリリースより前に SDK を採用する場合:** `requires_hermes` を設定し、古い環境では
+    プラグインが読み込まれないようにしてください。
+  - **既存のネイティブな登録**は、互換用の経路を引き続き使えます。
+
+  デスクトップの部品には
+  [Desktop プラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) を使います。Hermes の
   コードや Desktop のマークアップを実行時に書き換えてはいけません。必要なフックが無い場合は、
   [フックを依頼する](#asking-for-a-hook)を参照してください。
 - **手元で検証が通ること。** カタログの CI が走らせるのと同じチェックを、
@@ -72,6 +82,7 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
 ## 登録ルール {#admission-rules}
 
 <!-- admission-rules:start (mirrored in website/docs/developer-guide/plugins/catalog-submission.md; tests/website/test_catalog_rules_mirror.py keeps them identical) -->
+
 1. **人がマージする関門。** 掲載項目の追加は、`hermes-agent` リポジトリへの PR を
    メンテナーがレビューしてマージする方法*だけ*で行われます。
    自分で登録できるレジストリも、自動の取り込みもありません。
@@ -169,9 +180,9 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    `config_schema` の秘密情報は `agent.secret_scope.get_secret(NAME)` で読みます。
    この関数は有効なエージェントに従います（`os.environ` を直接読むと、複数のエージェントを
    同時に動かしているときに、別のエージェントのキーを拾うことがあります）。サブスクリプションの
-   サインイン（現時点では Codex / ChatGPT）は、`requires_auth` を付けた
-   `credentialed_provider_request` を通してだけ使います。こうすると Hermes がトークンを付けて送るので、
-   プラグインがトークンを手元に持つことはありません。サードパーティの API 用の
+   サインイン（Codex / ChatGPT か Nous Portal）は、`requires_auth` を付けた
+   `credentialed_provider_request` を通してだけ使います。Hermes が自分でトークンを付けて送り、
+   認証のオブジェクトをプラグインに渡すことはなく、応答にそのトークンがそのまま含まれていれば伏せます。サードパーティの API 用の
    OAuth クライアント（たとえばユーザー自身の Google Cloud クライアント）は、`plugin.yaml` の `oauth:` の下に宣言し、
    `hermes auth add <plugin>:<id>` でサインインして、同じヘルパーを通して使います。このトークンも
    Hermes が保存して更新します。その `authorize_url`、`token_url`、
@@ -227,7 +238,7 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    プラグインのリポジトリ自身の公開 GitHub Actions が同じリポジトリのソースからビルドし、そのワークフローとコミットに
    結びつける GitHub のビルド証明（`actions/attest-build-provenance`）を付けたものに限ります。ゲートは、その証明を
    固定したコミットと照合します（`gh attestation verify --repo <owner/repo> --source-digest
-   <pinned sha>`）。ユーザーの端末がセットアップ時に取得するバイナリは、上流ツールの公式な配布元から取得し、
+   <pinned sha>`）。ユーザーのマシンがセットアップ時に取得するバイナリは、上流ツールの公式な配布元から取得し、
    チェックサムで固定し、開示している（ルール13）場合にだけ認めます。同梱することも、非公式のミラーから取得することも認めません。
 18. **パスワードマネージャーは、その開発元から出したものに限ります。** `browser_vault` のログイン用バックエンド
    （`ctx.register_login_backend`）を登録するプラグインは、パスワードマネージャーの開発元が自分のリポジトリから
@@ -250,6 +261,12 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    決済（x402 など）、複数のコインを扱うウォレット、取引所やマーケット、価格表示、安全性や詐欺のチェック、
    そして Bitcoin、Ethereum、Solana のような広く普及した資産は問題ありません。
 <!-- admission-rules:end -->
+21. **ファイル名は登録の名前に合わせます。** 登録は
+   `plugin-catalog/<name>.yaml` に置きます。`<name>` は `name:` の値と完全に同じもので、リポジトリの名前と
+   異なる場合でも、リポジトリ名は使いません。構造の検査
+   （`scripts/validate_plugin_catalog.py`）は、それ以外のファイル名をすべて不合格にし、
+   正しい名前を表示します。`removed.yaml` は登録ではなく、この名前のまま使われます。そのため
+   `removed` は予約済みで、登録の名前には使えません。
 
 ## 掲載項目を更新する {#updating-your-entry}
 

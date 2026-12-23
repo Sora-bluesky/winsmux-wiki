@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nous Portal"
 description: "1 つの定額契約で 300 以上のフロンティアモデルと Tool Gateway が使える、Hermes Agent の推奨構成"
 upstream_path: integrations/nous-portal.md
-upstream_blob: 2ae42cf3b7d340b6d379282ad64d40c716c09e61
+upstream_blob: 3f4f7ec70c5bb9b29cf666f2401adf9565500218
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/nous-portal
 ---
@@ -59,7 +59,7 @@ Portal はエコシステム全体から選ばれたエージェント向けモ�
 | ツール | 提携先 | できること |
 |------|---------|--------------|
 | **Web 検索と本文抽出** | Nous が運用 | エージェント向けの検索とページ全文の抽出。検索用の API キーも、レート制限の見張りも要りません。 |
-| **画像生成** | FAL | 1 つのエンドポイントで 9 モデル。FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Gemini 3 Pro Image）、GPT Image 1.5、GPT Image 2、Ideogram V3、Recraft V4 Pro、Qwen Image。 |
+| **画像生成** | FAL | 使えるモデルは FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Gemini 3 Pro Image）、GPT Image 2、Ideogram V3、Recraft V4 Pro、Qwen Image など。 |
 | **音声合成** | OpenAI TTS | OpenAI のキーを別に用意しなくても高品質な音声合成が使えます。各メッセージングサービスで[音声モード](/hermes/docs/user-guide/features/voice-mode/)が有効になります。 |
 | **クラウドのブラウザ操作** | Browser Use | `browser_exec` が CDP 越しに操作する、クラウドのヘッドレス Chromium セッション。Browserbase のアカウントは不要です。 |
 | **クラウドの端末サンドボックス** | Modal | コード実行用のサーバーレス端末サンドボックス（任意の追加オプション）。 |
@@ -83,9 +83,9 @@ Nous Research 自身の **Hermes 4** ファミリー（Hermes-4-70B、Hermes-4-4
 ただし **Hermes Agent の中で使うことは推奨されていません**。Hermes 4 はチャットと推論に合わせて調整されたモデルで、エージェントが頼りにする高速なツール呼び出しのループ向けではないからです。調査の作業や、他のツールから[定額契約プロキシ](/hermes/docs/user-guide/features/subscription-proxy/)経由で使うぶんには向いています。エージェントの作業には、カタログからエージェント向けのフロンティアモデルを選んでください。
 
 ```bash
-/model anthropic/claude-sonnet-4.6     # best general-purpose agentic model
-/model openai/gpt-5.5-pro              # strong reasoning + tool calling
-/model google/gemini-3-pro-preview     # huge context window
+/model anthropic/claude-sonnet-5.5     # best general-purpose agentic model
+/model openai/gpt-6.2-sol              # strong reasoning + tool calling
+/model google/gemini-3.8-flash         # huge context window
 /model deepseek/deepseek-v4-pro        # cost-effective coder
 ```
 
@@ -124,7 +124,7 @@ hermes model
 
 ### 画面のない環境・SSH・リモートでの設定 {#headless-ssh-remote-setup}
 
-OAuth にはブラウザが要りますが、コールバックを受けるループバックの待ち受けは Hermes が動いている側の端末で開きます。リモートのホストについては [SSH 越しの OAuth / リモートホスト](/hermes/docs/guides/oauth-over-ssh/)を参照してください。他の OAuth 対応プロバイダと同じ手立て（`ssh -L` によるポート転送）がそのまま使えます。
+OAuth にはブラウザが要りますが、コールバックを受けるループバックの待ち受けは Hermes が動いている側のマシンで開きます。リモートのホストについては [SSH 越しの OAuth / リモートホスト](/hermes/docs/guides/oauth-over-ssh/)を参照してください。他の OAuth 対応プロバイダと同じ手立て（`ssh -L` によるポート転送）がそのまま使えます。
 
 ### エージェントでの設定 {#profile-setup}
 
@@ -167,9 +167,9 @@ hermes portal open       # open the subscription management page in your browser
 セッションの中では次のように指定します。
 
 ```bash
-/model anthropic/claude-sonnet-4.6
-/model openai/gpt-5.5-pro
-/model google/gemini-3-pro-preview
+/model anthropic/claude-sonnet-5.5
+/model openai/gpt-6.2-sol
+/model google/gemini-3.8-flash
 ```
 
 一覧から選ぶこともできます。
@@ -213,7 +213,7 @@ Tool Gateway はツール単位で選ぶもので、全部か無かではあり�
 ```yaml
 model:
   provider: nous
-  default: anthropic/claude-sonnet-4.6     # or whatever model you picked
+  default: anthropic/claude-sonnet-5.5     # or whatever model you picked
   base_url: https://inference-api.nousresearch.com/v1
 ```
 
@@ -250,7 +250,7 @@ nous:
 
 パスワードの変更、手動の失効、セッションの期限切れなどで Portal がリフレッシュトークンを無効にした場合、そのトークンは**ローカルで隔離**されます。Hermes が同じものを送り続けて同じ 401 が並ぶことはありません。次の呼び出しで「再認証が必要です」というはっきりしたメッセージが出ます。`hermes auth add nous` を実行して入り直してください。隔離は次にログインが成功した時点で解除されます。
 
-デバイスコードによるサインイン（`hermes auth add nous --type oauth`、チャットからの `/login`、デスクトップ版でのサインイン）は、トークンが一度も更新されないまま 30 日たつと期限切れになります。Portal がトークンを発行するたびにこの期限（`refresh_token_expires_in`）を知らせてくる場合は、更新のたびに期限が先へ延びます。そのため、動き続けているゲートウェイはサインインしたままでいられます。期限を知らせてこない Portal が相手の場合、Hermes は以前のルールに従います。トークンが何回更新されても、サインインを承認した時点から 30 日で切れる、というものです。どちらの場合も、残り 3 日を切ると `hermes auth status nous` が期限を表示します。また、動いているゲートウェイは、サインインが切れそうなエージェントのホームチャンネルそれぞれに 1 日 1 回警告を投稿します。新しく 30 日を始めるには、ボットにダイレクトメッセージで `/login` を送るか、ホスト上で `hermes auth add nous --type oauth` を実行してください。知らされた期限も承認時刻の記録もないサインインでは、次に更新されるかサインインし直すまで期限は表示されません。
+デバイスコードによるサインイン（`hermes auth add nous --type oauth`、チャットからの `/login`、デスクトップ版でのサインイン）は、トークンが一度も更新されないまま 30 日たつと期限切れになります。Portal がトークンを発行するたびにこの期限（`refresh_token_expires_in`）を知らせてくる場合は、更新のたびに期限が先へ延びます。そのため、動き続けているゲートウェイは、サインインを承認した時点から最長 1 年間、サインインしたままでいられます。サインインの最後の数日間に知らされる期限は、この 1 年の上限です。期限を知らせてこない Portal が相手の場合、Hermes は以前のルールに従います。トークンが何回更新されても、サインインを承認した時点から 30 日で切れる、というものです。どちらの場合も、残り 7 日を切ると `hermes auth status nous` が期限を表示します。また、動いているゲートウェイは、サインインが切れそうなエージェントのホームチャンネルそれぞれに 1 日 1 回警告を投稿します。新しいサインインを承認するには、ボットにダイレクトメッセージで `/login` を送るか、ホスト上で `hermes auth add nous --type oauth` を実行してください。知らされた期限も承認時刻の記録もないサインインでは、次に更新されるかサインインし直すまで期限は表示されません。
 
 ## 困ったときは {#troubleshooting}
 
@@ -273,7 +273,7 @@ Portal のリフレッシュトークンが無効になっています（パス�
 Portal はモデルごとに適したバックエンドへ振り分けます（OpenRouter を通るものもあれば、独自や二次の提供元を通るものもあります）。そのため OpenRouter が対応しているモデルはたいてい使えます。特定のモデルが `/model` に出てこないときは、OpenRouter 形式の識別子を直接指定してみてください。
 
 ```bash
-/model anthropic/claude-opus-4.6
+/model anthropic/claude-opus-5.5
 ```
 
 本当に見当たらない場合は[イシューを立ててください](https://github.com/NousResearch/hermes-agent/issues)。Portal のカタログを Hermes 側に出しているだけなので、抜けているとしたら振り分けの設定の問題で、こちらで直せることがほとんどです。

@@ -2,7 +2,7 @@
 title: "リモート設定"
 description: "各エージェントの設定を config.yaml ではなくコンフィグプレーンから配信します"
 upstream_path: user-guide/remote-config.md
-upstream_blob: 64c7cbba0143f7c97fde49c26b1bcc13277977c1
+upstream_blob: a95a192b72c464c978a35a392bb513bbcb89cf4e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/remote-config
 ---
@@ -16,7 +16,7 @@ sources:
 キーをロックでき、ロックされたキーはエージェント側から変更できません。
 
 リモート設定は、Hermes Cloud のように多数のエージェントをまとめて運用する環境（フリート展開）向けです。
-ユーザーが1人だけの単一の端末では、引き続き `config.yaml` を使ってください。
+ユーザーが1人だけの単一のマシンでは、引き続き `config.yaml` を使ってください。
 
 ## 有効にする {#turning-it-on}
 
@@ -118,7 +118,9 @@ sources:
 - エージェントの複製、エージェント名の変更（プレーンはエージェントの設定を
   その名前で管理しているため）、エージェント配布パッケージのインストール
 - `hermes backup`、`hermes import`、スナップショットの復元
-- `hermes gateway --config <file>`
+- 設定ファイルを指定してゲートウェイのモジュールを直接起動する
+  （`python -m gateway.run --config <file>`）
+- `hermes migrate xai --apply`
 
 `hermes doctor` は、ファイルの代わりにバックエンドの情報を表示します。表示されるのは、プレーンの URL、
 エージェント、エージェントレベルのバージョン、ロックの数、設定を

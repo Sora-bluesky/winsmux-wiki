@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp Business（Cloud API）"
 description: "Meta 公式の Business Cloud API を使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp-cloud.md
-upstream_blob: 2507ea46250b93a3ea71c79168a0469aa3124cfd
+upstream_blob: f16cdbf3ea9d584cafb4b2f050a1e294998b3119
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp-cloud
 ---
@@ -373,7 +373,7 @@ Meta の初期値では、business の電話番号 1 件あたり **毎秒 80 �
 
 ### 音声の文字起こしが空になる、"could not transcribe" と出る {#stt-voice-note-transcription-returns-empty-could-not-transcribe}
 
-初期値の `stt.provider: local` を使うには `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"` が要ります。 Nous の購読者なら、代わりに管理されたゲートウェイ経由で音声認識を動かせます。`hermes tools` の音声認識で **Nous Subscription** を選ぶか、次のように直接設定します。
+Nous Portal にサインインしていない場合の初期値は Local Whisper で、最初の文字起こしのときに faster-whisper がインストールされます。このインストールが止められている場合（`security.allow_lazy_installs: false`）は、`python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"` で入れてください。 Nous の購読者なら、サインインすると管理されたゲートウェイが初期値になります。自分で明示して選ぶこともできます。`hermes tools` の音声認識で **Nous Subscription** を選ぶか、次のように直接設定します。
 
 ```bash
 hermes config set stt.provider nous

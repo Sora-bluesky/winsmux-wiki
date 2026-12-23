@@ -2,7 +2,7 @@
 title: "同梱 skill カタログ"
 description: "Hermes Agent に最初から入っている skill の一覧"
 upstream_path: reference/skills-catalog.md
-upstream_blob: c4246b6cb1f002663d8a384d2e3549d0720762d9
+upstream_blob: 45736513c7073b0665f359d4b96f8e340eb1de9d
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
 ---
@@ -13,7 +13,7 @@ Hermes には大きな skill ライブラリが組み込まれていて、イン
 
 Hermes は `hermes update` のたびに同梱 skill を同期しますが、同期の manifest は手元で削除したものや編集したものをそのまま尊重します。ここに載っている skill が自分のエージェントの `~/.hermes/skills/` に見当たらなくても、Hermes に同梱されていること自体は変わりません。`hermes skills reset <name> --restore` で元に戻せます。
 
-この一覧には無いのにリポジトリには入っている skill があれば、`website/scripts/generate-skill-docs.py` でカタログを作り直してください。
+この一覧には無いのにリポジトリには入っている skill があれば、`apps/docs/scripts/generate-skill-docs.py` でカタログを作り直してください。
 
 ## apple {#apple}
 
@@ -30,7 +30,7 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 |-------|-------------|------|
 | [`claude-code`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/) | コーディングを Claude Code CLI に任せます（機能追加や PR）。 | `autonomous-ai-agents/claude-code` |
 | [`codex`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/) | コーディングを OpenAI Codex CLI に任せます（機能追加や PR）。 | `autonomous-ai-agents/codex` |
-| [`computer-use`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | まず裏側でデスクトップを操作し、必要な合図が出たら前面に切り替えます。 | `autonomous-ai-agents/computer-use` |
+| [`computer-use`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | スクリーンショットと画面上の部品を使って、デスクトップアプリを操作します。 | `autonomous-ai-agents/computer-use` |
 | [`hermes-agent`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Hermes Agent を使い、設定し、見た目を変え、拡張し、まとめて動かします。 | `autonomous-ai-agents/hermes-agent` |
 
 ## creative {#creative}
@@ -41,7 +41,6 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 | [`ascii-video`](/hermes/docs/user-guide/skills/bundled/creative/creative-ascii-video/) | 動画や音声を色付きアスキーアートの MP4／GIF に変換します。 | `creative/ascii-video` |
 | [`baoyu-infographic`](/hermes/docs/user-guide/skills/bundled/creative/creative-baoyu-infographic/) | インフォグラフィック。21 種のレイアウト × 21 種のスタイル（信息图, 可视化）。 | `creative/baoyu-infographic` |
 | [`claude-design`](/hermes/docs/user-guide/skills/bundled/creative/creative-claude-design/) | 単発の HTML 作品をデザインします（LP・スライド・試作）。 | `creative/claude-design` |
-
 | [`humanizer`](/hermes/docs/user-guide/skills/bundled/creative/creative-humanizer/) | 文章から AI らしい言い回しを取り除き、自分の声を足します。 | `creative/humanizer` |
 | [`manim-video`](/hermes/docs/user-guide/skills/bundled/creative/creative-manim-video/) | Manim CE のアニメーション。3Blue1Brown 風の数学・アルゴリズム動画を作ります。 | `creative/manim-video` |
 | [`p5js`](/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/) | p5.js のスケッチ。ジェネラティブアート、シェーダー、対話的な作品、3D。 | `creative/p5js` |
@@ -65,7 +64,6 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 
 | Skill | 説明 | パス |
 |-------|-------------|------|
-
 | [`youtube-content`](/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/) | YouTube の文字起こしを、要約・スレッド・ブログ記事に変えます。 | `media/youtube-content` |
 
 ## note-taking {#note-taking}
@@ -78,19 +76,14 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 
 | Skill | 説明 | パス |
 |-------|-------------|------|
-
 | [`document-to-action-items`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items/) | 文書から、出典付きで義務・期限・作業を取り出します。 | `productivity/document-to-action-items` |
-
-| [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | gws CLI か Python で Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートを扱います。 | `productivity/google-workspace` |
 | [`maps`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/) | OpenStreetMap／OSRM で住所変換、地点検索、経路、タイムゾーンを調べます。 | `productivity/maps` |
 | [`meeting-action-items`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/) | 議事メモを、出典付きの決定事項・担当者・チケットに変えます。 | `productivity/meeting-action-items` |
 | [`microsoft-office`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Word、PowerPoint、Excel のファイルを作成・閲覧・編集します。 | `productivity/microsoft-office` |
 | [`pdf`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF ファイルの作成、閲覧、結合、入力、OCR、文字の編集。 | `productivity/pdf` |
-
 | [`product-price-monitor`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/) | 商品・航空券・出品の価格を見張り、目標額になったら知らせます。 | `productivity/product-price-monitor` |
 | [`teams-meeting-pipeline`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) | Teams 会議の要約、ジョブの再実行、Graph のサブスクリプション。 | `productivity/teams-meeting-pipeline` |
 | [`weekly-review-planning`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/) | 週次の棚卸し。約束したこと、止まっている作業、来週の計画。 | `productivity/weekly-review-planning` |
-
 
 ## research {#research}
 
@@ -99,7 +92,6 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 | [`arxiv`](/hermes/docs/user-guide/skills/bundled/research/research-arxiv/) | arXiv の論文を、キーワード・著者・分野・ID で検索します。 | `research/arxiv` |
 | [`competitor-news-monitor`](/hermes/docs/user-guide/skills/bundled/research/research-competitor-news-monitor/) | 指定した企業の重要なニュースを見張り、出典付きのまとめを作ります。 | `research/competitor-news-monitor` |
 | [`grounded-citations`](/hermes/docs/user-guide/skills/bundled/research/research-grounded-citations/) | 回答や文書を、引用できて確かめられる出典に結び付けます。 | `research/grounded-citations` |
-
 
 ## social-media {#social-media}
 
@@ -114,7 +106,6 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 | [`codebase-inspection`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-codebase-inspection/) | pygount でコードベースを調べます。行数、使用言語、その比率。 | `software-development/codebase-inspection` |
 | [`dogfood`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-dogfood/) | Web アプリを手探りで検証します。不具合を見つけ、証拠を残し、報告します。 | `software-development/dogfood` |
 | [`github`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-github/) | gh CLI で GitHub を扱います。PR、issue、レビュー、リポジトリ、認証。 | `software-development/github` |
-
 | [`requesting-code-review`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review/) | コミット前のレビュー。安全性の走査、品質の関門、自動修正。 | `software-development/requesting-code-review` |
 | [`simplify-code`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-simplify-code/) | 直近のコード変更を、4 つのエージェントが並行して整理します。 | `software-development/simplify-code` |
 | [`spike`](/hermes/docs/user-guide/skills/bundled/software-development/software-development-spike/) | 作り込む前に思い付きを確かめる、使い捨ての実験。 | `software-development/spike` |

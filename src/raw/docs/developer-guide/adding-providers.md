@@ -2,7 +2,7 @@
 title: "プロバイダーを追加する"
 description: "Hermes Agent に新しい推論プロバイダーを追加する方法 — 認証、実行時の解決、CLI の導線、アダプター、テスト、ドキュメント"
 upstream_path: developer-guide/adding-providers.md
-upstream_blob: 2d39beee21f74baee0d363245151693d6aad49f4
+upstream_blob: 06572ada819b4439b36edcdbd1d6bd0ef65f77a7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-providers
 ---
@@ -89,7 +89,7 @@ Hermes は会話の履歴を、内部では OpenAI の chat-completions の形�
 5. `agent/auxiliary_client.py`
 6. `agent/model_metadata.py`
 7. テスト
-8. `website/docs/` 以下の利用者向けドキュメント
+8. `apps/docs/content/en/` 以下の利用者向けドキュメント
 
 :::tip
 `hermes_cli/setup.py` に手を入れる必要は**ありません**。セットアップウィザードは、プロバイダーとモデルの選択を `main.py` の `select_provider_and_model()` に任せています。そこに追加したプロバイダーは、`hermes setup` でも自動的に使えるようになります。
@@ -383,9 +383,9 @@ python hermes setup
 
 そのプロバイダーを正式な選択肢として配るつもりなら、利用者向けのドキュメントも更新します。
 
-- `website/docs/getting-started/quickstart.md`
-- `website/docs/user-guide/configuration.md`
-- `website/docs/reference/environment-variables.md`
+- `apps/docs/content/en/getting-started/quickstart.mdx`
+- `apps/docs/content/en/user-guide/configuration.mdx`
+- `apps/docs/content/en/reference/environment-variables.md`
 
 開発者側で完璧につないでも、必要な環境変数やセットアップの流れを利用者が見つけられないままになることがあります。
 

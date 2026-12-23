@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nix と NixOS のセットアップ"
 description: "Nix で Hermes Agent をインストールして動かす方法。手軽な `nix run` から、コンテナモードまで備えた完全に宣言的な NixOS モジュールまで"
 upstream_path: getting-started/nix-setup.md
-upstream_blob: 08052f83a16cd50a49cb6fad97cf4a2512602597
+upstream_blob: 7bc5da3e5fbb1679af6762758ab1a33aadfc9328
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup
 ---
@@ -167,6 +167,10 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 `addToSystemPackages = true` を指定すると 2 つのことが起きます。`hermes` CLI がシステムの PATH に入り、**さらに** `HERMES_HOME` がシステム全体に設定されるため、対話的に使う CLI がゲートウェイサービスと状態（セッション、スキル、cron）を共有します。これを付けないと、シェルで `hermes` を動かしたときに別の `~/.hermes/` ディレクトリが作られます。
 :::
 
+:::warning 共有の NixOS 設定をアップグレードする場合
+`config.yaml` を読めるのが、サービスグループのメンバーのうちサービスユーザー以外の誰かだけになっていると、次の再ビルドが失敗することがあります。有効化のときにサービスアカウントが `settings` を統合するようになり、読み取り権限が必要になったためです。切り替える前に、書き込みをしているものを止め、`$HERMES_HOME/config.yaml` がリンクではなく通常のファイルで、意図したサービスグループに属していることを確かめてください。所有者だけが読める状態で `addToSystemPackages = true` を使っている場合は、ファイルの所有者が、そのファイルに対してだけ `chmod g+rw "$HERMES_HOME/config.yaml"` を実行してください。
+:::
+
 ### コンテナを意識した CLI {#container-aware-cli}
 
 :::info
@@ -175,7 +179,10 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 - 流し込みは意識せずに済みます。`hermes chat`、`hermes sessions list`、`hermes --version` などはすべて、裏側でコンテナに入って実行されます
 - CLI のフラグはそのまま渡されます
 - コンテナが動いていない場合、CLI は短い時間だけ再試行し（対話利用では 5 秒スピナーを出し、スクリプトでは 10 秒静かに待ちます）、その後わかりやすいエラーで止まります。黙って別の経路に落ちることはありません
-- hermes 本体のコードを触っている開発者は、`HERMES_DEV=1` を設定するとコンテナへの流し込みを回避し、手元のチェックアウトを直接実行できます
+- hermes 本体のコードを触っている開発者は、`hermes` を実行するシェルで `HERMES_DEV=1` を設定すると、コンテナへの流し込みを回避し、手元のチェックアウトを直接実行できます（`$HERMES_HOME/.env` に書いた `HERMES_DEV` の行は、流し込みの判断では無視されます）
+- ホストの CLI が流し込みに使うのは、起動時の `PATH` で見つかった `docker` か `podman` だけです。`.container-mode` ファイルにそれ以外の名前が書かれていると、コマンドはエラーで止まります
+
+このモジュールは、流し込み用ファイルの root 所有のコピーを `/etc/hermes/container-mode` にも書き込みます。これは `root:root`、`0644` の通常のファイルで、コンテナがマウントするどの場所からも外れています。その `hermes_home=` の行は、サービスの Hermes ホーム（`<stateDir>/.hermes`）を示します。`$HERMES_HOME/.container-mode` のコピーは状態ディレクトリにあり、コンテナから書き込めます。Hermes ホームが、そのホームか、その `profiles/` の下のプロファイルか、そこへのリンク（`container.hostUsers` の `~/.hermes` など）であるコマンドでは、ホストの CLI は `/etc` のコピーだけを読みます。ホーム側のコピーが無かったり書き換えられていたりしても、コマンドの行き先は変わりません。そのホームの `.env` にある `HOME` や `HERMES_DATA_DIR_SUFFIX` の行でも変わらず、起動時の `HERMES_HOME` が `~` や `$HOME` を使って書かれている場合も同じです。`<stateDir>/.hermes` そのものがリンクとして残っていても、リンク先のホームやそのプロファイルが、`/etc` のコピーの対象に入ることはありません。`/etc` の経路では、CLI は明示された選択を `--profile <id>` として引き渡します。`HERMES_HOME` か有効なプロファイルの設定で名前付きプロファイルが選ばれている場合は、`-e HERMES_HOME=/data/.hermes/profiles/<id>` をコンテナランタイムに渡します。プロファイル ID は `PROFILE_ID_RE` で検証され、ホストのパスは引き渡されません。それ以外の Hermes ホームは、これまでどおり、それ自身の `.container-mode` に従って流し込まれます。起動時の `HERMES_DEV=1` は、引き続き流し込みを回避します。`/etc` のコピーがリンクである場合、root の所有でない場合、root 以外が書き込める場合、絶対パスの `hermes_home=` が無い場合、CLI はエラーで止まります。ホーム側のコピーに切り替えたり、ホスト上で直接実行したりはしません。`container.extraVolumes` を使って `/etc/hermes` をコンテナにバインドマウントしないでください。
 
 `container.hostUsers` を設定すると、サービスの状態ディレクトリへの `~/.hermes` シンボリックリンクが作られ、ホストの CLI とコンテナがセッション、設定、記憶を共有します。
 
@@ -306,8 +313,8 @@ services.hermes-agent.settings = {
       compression = {
         enabled = true;
         threshold = 0.85;
-        summary_model = "google/gemini-3-flash-preview";
       };
+      auxiliary.compression.model = "google/gemini-3-flash-preview";
       memory = { memory_enabled = true; user_profile_enabled = true; };
       display = { compact = false; personality = "kawaii"; };
       agent = { max_turns = 60; verbose = false; };
@@ -452,6 +459,8 @@ OAuth が必要なプラットフォーム（Discord など）では、`authFile
 
 Hermes は 2 つのディレクトリからファイルを読みます。そのためオプションも 2 つあります。置きたいディレクトリに合わせて使い分けてください。
 
+NixOS では、`stateDir` と `workingDirectory` に、`.` や `..` の区切りを含まない絶対パスを設定してください。スラッシュの重複や末尾のスラッシュは使えます。たとえば、`/var/lib/./hermes/workspace` ではなく `/var/lib/hermes/workspace` と書きます。
+
 `documents` は、エージェントの **作業ディレクトリ**、つまり `workingDirectory` に置きます。エージェントはその作業場所からプロジェクトの前提を読み取ります。
 
 ```nix
@@ -485,6 +494,16 @@ Hermes は 2 つのディレクトリからファイルを読みます。その�
 値は文字列かパスです。どちらのオプションでも、キーにサブディレクトリを含められ、その親ディレクトリはモジュールが作ります。有効化のたびにファイルは置き直されます。
 
 `hermesHomeFiles` に `workingDirectory` は要りません。`HERMES_HOME` ディレクトリはモジュールが持っているからです。たいていの場合は `hermesHomeFiles` のほうが目的に合います。
+
+:::warning 入れ子のパスがある NixOS のアップグレード
+以前のバージョンでは、`documents."notes/oncall.md"` のための `notes/` のようなディレクトリが、root の所有で作られていることがあります。
+切り替える前に、`workingDirectory` と `HERMES_HOME` の両方の下にある入れ子のパスを確かめてください。
+サービスユーザーが親ディレクトリに書き込めないと、有効化が失敗し、古いファイルがそのまま残ることがあります。
+
+書き込みをしているものを止め、影響するディレクトリをバックアップしてください。設定してあるサービスユーザーで、影響する
+実ディレクトリをそれぞれ別の場所に移し、作り直してから、root の所有権を引き継がずに中身をコピーし直します。
+再ビルドし、更新された文書を確かめてから、バックアップを削除してください。
+:::
 
 ---
 
@@ -539,7 +558,7 @@ OAuth 2.1 を使うサーバーには `auth = "oauth"` を指定します。Herm
 }
 ```
 
-トークンは `$HERMES_HOME/mcp-tokens/<server-name>.json` に保存され、再起動しても再ビルドしても残ります。
+Hermes のホームディレクトリが保たれている限り、OAuth の状態は、再起動しても Nix で再ビルドしても残ります。OAuth の状態は JSON で、有効なプロファイルの `$HERMES_HOME/mcp-tokens/` ディレクトリ（既定のプロファイルでは `~/.hermes/mcp-tokens/`）に保存されます。`<server>.json` にはトークン、`<server>.client.json` にはクライアントの登録情報、`<server>.meta.json` には、トークンエンドポイントを含む、検出した認可サーバーのメタデータが入ります。ここでの `<server>` は、ファイル名に使えるように整えたサーバー名です。ファイルは必要になったときに作られます。内部用のロック、目印、バックアップのファイルが一緒にあることもあります。
 
 <details>
 <summary><strong>画面のないサーバーで最初の OAuth 認可を通す</strong></summary>
@@ -552,20 +571,29 @@ OAuth 2.1 を使うサーバーには `auth = "oauth"` を指定します。Herm
 # Container mode
 docker exec -it hermes-agent \
   hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+docker exec -it hermes-agent hermes mcp login my-oauth-server
 
 # Native mode
 sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
   hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
+  hermes mcp login my-oauth-server
 ```
 
 コンテナは `--network=host` で動くので、`127.0.0.1` で待ち受ける OAuth のコールバックにホストのブラウザから届きます。
 
-**方法 B: トークンを先に入れておく** — 手元の端末で認可を済ませてから、トークンをコピーします。
+**方法 B: OAuth の状態を先に入れておく。** 手元の端末で認可を済ませ、そのサーバーを使っている Hermes のプロセスを止めてから、できている JSON の状態ファイルをコピーします。次の Bash の例では、手元の端末の `HERMES_HOME` を使い、設定されていなければ既定のプロファイルを使います。コピー先のディレクトリはあらかじめ存在し、SSH のアカウントで書き込める必要があります。
 
 ```bash
 hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-scp ~/.hermes/mcp-tokens/my-oauth-server{,.client}.json \
-    server:/var/lib/hermes/.hermes/mcp-tokens/
+hermes mcp login my-oauth-server
+state_files=()
+for file in "${HERMES_HOME:-$HOME/.hermes}/mcp-tokens"/my-oauth-server{,.client,.meta,.client-binding}.json; do
+  if [ -f "$file" ]; then
+    state_files+=("$file")
+  fi
+done
+scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 # Ensure: chown hermes:hermes, chmod 0600
 ```
 
@@ -616,7 +644,7 @@ NixOS モジュール経由で hermes を動かしている場合、次の CLI �
 
 ## Home Manager モジュール {#home-manager-module}
 
-この flake は `homeManagerModules.default` も公開しています。Hermes はひとりのためのエージェントです。認証情報も、記憶も、セッションも、cron ジョブも、すべてその人のものです。ですから個人の端末では、ユーザーサービスという形がふさわしいのです。NixOS だけでなく、Home Manager が対応しているどのディストリビューションでも動きます。
+この flake は `homeManagerModules.default` も公開しています。Hermes はひとりのためのエージェントです。認証情報も、記憶も、セッションも、cron ジョブも、すべてその人のものです。ですから個人のマシンでは、ユーザーサービスという形がふさわしいのです。NixOS だけでなく、Home Manager が対応しているどのディストリビューションでも動きます。
 
 オプションの一式は NixOS モジュールと同じです。`services.hermes-agent` の下に、同じ `settings`、`environmentFiles`、`documents`、`mcpServers`、`extraPlugins`、`backend` があります。ここまでの例はどれもそのまま使えます。違うのは、違わざるをえない部分だけです。
 
@@ -668,16 +696,20 @@ users.users.your-username.linger = true;
 ```
 
 ```bash
-# anywhere else
-sudo loginctl enable-linger your-username
+# anywhere else (non-Nix installs using `hermes gateway install` try non-root `loginctl enable-linger` automatically first; Home Manager requires enabling it yourself — use `sudo` if non-root is denied)
+loginctl enable-linger your-username   # or: sudo loginctl enable-linger your-username
 ```
 
 macOS に相当する設定はありません。`RunAtLoad` を付けた `launchd` のエージェントはログイン時に起動し、そのまま動き続けます。
 :::
 
-### デスクトップ / ダッシュボードのバックエンドを動かす {#running-the-desktop-dashboard-backend}
+### デスクトップ / ダッシュボードのバックエンドを動かす *（旧方式）* {#running-the-desktop--dashboard-backend}
 
-`gateway.enable` は、Telegram、Discord、Slack などのメッセージ用ゲートウェイを動かします。Hermes Desktop の**リモート**接続とブラウザのダッシュボードがつなぐ先は、*別の* プロセス、つまり `hermes serve` か `hermes dashboard` です（同じホストで動く Desktop は、`hermes gateway ensure` でゲートウェイそのものにつなぎます）。`backend.mode` はそのプロセスをゲートウェイと一緒に動かします。
+:::note ゲートウェイの Webapp をおすすめします
+新しく構築する場合は、`backend.mode` ではなく、ゲートウェイに組み込まれた **Webapp** をポート `9120` で有効にしてください（下の [Webapp を動かす](#running-the-webapp)）。単独で動く `backend.mode`（ポート `9119` の `serve` / `dashboard`）は旧方式です。[バックエンドをゲートウェイへ移す](#moving-the-backend-to-the-gateway)の手順で移行する既存の Nix 設定のために、ここに残しています。
+:::
+
+`gateway.enable` は、Telegram、Discord、Slack などのメッセージ用ゲートウェイを動かします。旧方式の `backend.mode` オプションは、ゲートウェイと並べて、独立した別のプロセスを動かします。
 
 ```nix
 {
@@ -718,7 +750,7 @@ macOS に相当する設定はありません。`RunAtLoad` を付けた `launch
 
 ### バックエンドをゲートウェイへ移す {#moving-the-backend-to-the-gateway}
 
-`backend.mode` が動かす `hermes-backend` ユニット（または launchd のエージェント）は、ゲートウェイとは別にもうひとつ動く Hermes です。そこで始めたチャットは、そのユニット自身のプロセスで動きます。代わりにゲートウェイの Webapp がバックエンドのアドレスを引き受ければ、すべてのチャットがゲートウェイの中で動くようになります。ただし Nix では、`hermes gateway migrate --backends --apply` はこの移行を行いません。ユニットは Nix が生成したもので、設定も宣言的だからです（`hermes config set` は[使えなくなっています](#managed-mode)）。そのためこのコマンドは終了コード 6 で終わり（何も起動しない `--detach` を付けても同じです）、何も変更しません。終了コード 3 は移行を妨げるものがあるという意味で、指摘された問題を直すまで手順は表示されません。代わりに Nix の設定で変更してください。バックエンドを止め、そのアドレスを Webapp に渡します。
+`backend.mode` が動かす `hermes-backend` ユニット（または launchd のエージェント）は、ゲートウェイとは別にもうひとつ動く Hermes です。そこで始めたチャットは、そのユニット自身のプロセスで動きます。代わりにゲートウェイの Webapp がバックエンドのアドレスを引き受ければ、すべてのチャットがゲートウェイの中で動くようになります。ただし Nix では、`hermes gateway migrate --backends --apply` はこの移行を行いません。ユニットは Nix が生成したもので、設定も宣言的だからです（`hermes config set` は[使えなくなっています](#managed-mode)）。そのためこのコマンドは終了コード 6 で終わり、何も変更しません。終了コード 3 は移行を妨げるものがあるという意味で、指摘された問題を直すまで手順は表示されません。代わりに Nix の設定で変更してください。バックエンドを止め、そのアドレスを Webapp に渡します。
 
 ```nix
 {
@@ -751,7 +783,7 @@ home-manager switch
 launchctl kickstart -k gui/$(id -u)/org.nix-community.home.hermes-agent
 ```
 
-確認には `hermes webapp --status` を使います（再起動したばかりのゲートウェイは、アドレスを配信し始めるまで数秒かかります。"The gateway is not running" と表示されたら、5 秒待ってからもう一度実行してください）。あわせて `hermes gateway migrate --backends --dry-run` を実行し、バックエンドが残っていないことを確かめます。そのあとブラウザで以前のアドレス（公開用の `https://` のアドレスがあればそちら）を開き、サインインしてください。
+確認には `hermes webapp --status` を使います（再起動したばかりのゲートウェイは、アドレスを配信し始めるまで数秒かかります。"The gateway is not running" と表示されたら、5 秒待ってからもう一度実行してください）。あわせて `hermes gateway migrate --backends` を実行し、バックエンドが残っていないことを確かめます。そのあとブラウザで以前のアドレス（公開用の `https://` のアドレスがあればそちら）を開き、サインインしてください。
 
 - **公開アドレス。** プロキシやトンネルを通して独自の `https://` ホスト名でアクセスしていたバックエンドは、そのアドレスを `HERMES_DASHBOARD_PUBLIC_URL` か `settings.dashboard.public_url` に持っています。Webapp はどちらも読みません。サインインのコールバックは `webapp.public_url` をもとに組み立てます。`settings.webapp.public_url` が未設定なら、バックエンドが実際に使っていたアドレスを設定してください。次の順に見ていき、最初に見つかった `http://` か `https://` の URL がそれです（空の値や形式の正しくない値は飛ばします）。まず `HERMES_DASHBOARD_PUBLIC_URL`（`environment` か `environmentFiles` で指定したもので、モジュールが Hermes のホームの `.env` に書き込みます）、次に `settings.dashboard.public_url` です。`settings.dashboard.trusted_proxies` は、もともと Webapp にも適用されます。
 

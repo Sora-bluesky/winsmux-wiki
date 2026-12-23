@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Microsoft Office — Word・PowerPoint・Excel ファイルを作成・読み取り・編集する"
 description: "Word・PowerPoint・Excel ファイルを作成・読み取り・編集します"
 upstream_path: user-guide/skills/bundled/productivity/productivity-microsoft-office.md
-upstream_blob: 74dfb0b7bcf22ca821359f0b595aab62852f4bfa
+upstream_blob: bf94ff5ac6d361765e0410054855a8f857546175
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office
 ---
@@ -18,12 +18,12 @@ Word・PowerPoint・Excel ファイルを作成・読み取り・編集します
 |---|---|
 | 提供元 | 最初から入っています |
 | パス | `skills/productivity/microsoft-office` |
-| バージョン | `2.0.0` |
+| バージョン | `2.1.0` |
 | 作者 | Nous Research |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `office`, `word`, `docx`, `powerpoint`, `pptx`, `excel`, `xlsx`, `csv`, `documents`, `slides`, `spreadsheets` |
-| 関連 skill | [`pdf`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) |
+| 関連 skill | [`pdf`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/), [`grounded-citations`](/hermes/docs/user-guide/skills/bundled/research/research-grounded-citations/) |
 
 ## 一覧: SKILL.md の全文 {#reference-full-skillmd}
 
@@ -49,8 +49,9 @@ Excel（`.xlsx`、`.csv`）のファイルをオフラインで作成・読み�
 | `.pptx` | `references/powerpoint.md` | 提案用スライド、ブランドテンプレートのスライド、グラフの更新、発表者ノート、スライドの PNG |
 | `.xlsx`, `.csv` | `references/excel.md` | 書式付きの複数シートのブック、数式、グラフ、CSV 変換、行・列の組み替え |
 
-さらに詳しい補足は `references/revisions-and-comments.md`（Word の校閲記号）と
-`references/restructuring.md`（Excel のセル参照のずれ）にあります。
+さらに詳しい補足は `references/revisions-and-comments.md`（Word の校閲記号）、
+`references/restructuring.md`（Excel のセル参照のずれ）、
+`references/research-handoff.md`（出典付きレポート → Word/PDF）にあります。
 
 - `.doc`/`.ppt`/`.xls` には使えません。LibreOffice が入っていれば、先に
   `soffice --headless --convert-to docx|pptx|xlsx old-file` で変換してください。
@@ -81,7 +82,7 @@ Excel（`.xlsx`、`.csv`）のファイルをオフラインで作成・読み�
       mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d hermes-docs-venv.XXXXXX)" || exit 1
       old="$(readlink hermes-docs-venv)"  # the published build, if any (another agent may have just published it)
       python3 -m venv "$stage" &&
-        "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.0 pypdf==6.21.4 pdfplumber==0.11.10 pypdfium2==5.14.0 &&
+        "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.3 pypdf==6.21.4 pdfplumber==0.11.11 pypdfium2==5.15.2 &&
         "$stage/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" &&
         if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" hermes-docs-venv
         elif [ "$(readlink hermes-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
@@ -126,6 +127,7 @@ Excel（`.xlsx`、`.csv`）のファイルをオフラインで作成・読み�
 | 編集 | `docx_edit.py` | `pptx_edit.py` | `xlsx_edit.py`, `xlsx_restructure.py` |
 | テンプレートへの差し込み | `docx_template.py` | `pptx_from_template.py` | — |
 | 確認・チェック | `docx_revisions.py`, `docx_comments.py`, `docx_validate.py` | `pptx_render.py`（スライドの PNG） | `xlsx_recalc.py`, `xlsx_to_csv.py` |
+| 出典付きレポート → md/docx/pdf | `report_export.py` | — | — |
 
 フラグの一覧表は、形式ごとの参照ファイルにすべて載っています。
 
@@ -153,6 +155,19 @@ soffice --headless --convert-to csv --outdir out/ report.xlsx # first sheet only
 どれも、Python だけで PDF にする方法はありません。`soffice` がない場合は、
 それらしいもので済ませず、ないと伝えてください。最初のシート以外を CSV にするには
 `xlsx_to_csv.py --sheet NAME` を使います。
+
+`[n]` 形式の出典番号と Sources のまとまりを持つ Markdown のレポート（`grounded-citations` skill の
+出力）には、代わりに `report_export.py` を使います。
+`.md` に `soffice` を使ってはいけません。表、リンク、出典番号が
+ただの文字になってしまいます。このスクリプトは、Markdown の写し、Word と PDF のリンク、根拠の引用文、
+グラフの数を確かめたうえで、選んだ形式のうち使えるものを同じ時点の内容から書き出します。
+リンクは本文中に HTTP(S) で書き、画像は相対パスで指定してください。
+結果の JSON では `out_dir` と `unavailable` を確かめます。変換ツールが足りないときに
+一部の形式だけで書き出すのを断るには、`--require-all` を付けます。
+
+```bash
+"$PY" scripts/report_export.py report.md --out-dir out/ --formats md,docx,pdf
+```
 
 ## 落とし穴 {#pitfalls}
 

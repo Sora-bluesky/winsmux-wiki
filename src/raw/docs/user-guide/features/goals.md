@@ -2,14 +2,14 @@
 title: "続く目標（Goal）"
 description: "目標をひとつ立てておくと、Hermes が終わるまで応答をまたいで作業を続けます。Ralph ループの Hermes 版です。"
 upstream_path: user-guide/features/goals.md
-upstream_blob: 7b83fbef392b85267e7404caf347304ec05cf245
+upstream_blob: a0cfff369b117c37cff2ac6a4d5423e0371df66d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/goals
 ---
 
 # 続く目標（`/goal`） {#persistent-goals-goal}
 
-`/goal` は、応答をまたいで残り続ける目標を Hermes に持たせます。応答が終わるたびに、軽い判定用のモデルが「いまの返答で目標は満たされたか」を見ます。満たされていなければ、Hermes が同じセッションへ続きを促す指示を自分で送り、作業を続けます。目標が達成されるか、あなたが一時停止・取り消しをするか、応答の回数の上限に達するまで続きます。
+`/goal` は、応答をまたいで残り続ける目標を Hermes に持たせます。応答が終わると、軽い判定用のモデルが、最新の返答とそれまでの応答で記録された進み具合を合わせて、目標が満たされたかを見ます。満たされていなければ、Hermes が同じセッションへ続きを促す指示を自分で送り、作業を続けます。目標が達成されるか、あなたが一時停止・取り消しをするか、応答の回数の上限に達するまで続きます。
 
 これは **Ralph ループ**の Hermes 版で、Eric Traut 氏（OpenAI）による [Codex CLI 0.128.0 の `/goal`](https://github.com/openai/codex) をそのまま着想元にしています。「目標を応答をまたいで生かし、達成するまで止まらない」という中心の考えは向こうのものです。ここでの実装は独立に書いたもので、Hermes の作りに合わせてあります。
 
@@ -50,11 +50,11 @@ sources:
 
 こう表示されます。
 
-1. **目標を受け付けた** — `⊙ Goal set (20-turn budget): <your goal>`
+1. **目標を受け付けた** — `⊙ Goal set (250-turn budget): <your goal>`
 2. **1 回目の応答が走る** — 目標をふつうのメッセージとして送ったときと同じように、Hermes が作業を始めます。
-3. **判定が走る** — 応答のあと、判定用のモデルが `done`、`continue`、`blocked` のどれかを決めます。
-4. **必要なら繰り返す** — `continue` なら `↻ Continuing toward goal (1/20): <judge's reason>` と表示され、Hermes が自分で次の手を打ちます。
-5. **終わる** — 最後は `✓ Goal achieved: <reason>` か `⏸ Goal paused — N/20 turns used` のどちらかが出ます。
+3. **判定が走る** — 応答のあと、判定用のモデルが `done`、`continue`、`wait`、`needs_user`、`needs_external`、`blocked` のどれかを決めます。
+4. **必要なら繰り返す** — `continue` なら `↻ Continuing toward goal (1/250): <judge's reason>` と表示され、Hermes が自分で次の手を打ちます。
+5. **終わる** — 最後は `✓ Goal achieved: <reason>` か `⏸ Goal paused — N/250 turns used` のどちらかが出ます。
 
 ## コマンド {#commands}
 
@@ -66,7 +66,7 @@ sources:
 | `/goal show` | いま有効な目標の完了の取り決めを表示します。 |
 | `/goal` または `/goal status` | いまの目標、その状態、使った応答の回数を表示します。 |
 | `/goal pause` | 目標は残したまま、自動で続ける動きを止めます。 |
-| `/goal resume` | 続ける動きを再開します（回数の数え直しが入り、ゼロに戻ります）。 |
+| `/goal resume [N]` または `/goal continue [N]` | いまの回数と残りの回数を保ったまま再開します。使い切った上限は自動で更新されます。正の数 `N` を付けると、新しく `N` 回分の区切りで始まります。 |
 | `/goal clear` | 目標をすべて取り消します。 |
 | `/goal wait <pid> [reason]` | 裏で動いているプロセスの前で待たせます。そのプロセスが動いているあいだは毎回の催促をやめ、終わったら自動で再開します。 |
 | `/goal unwait` | 待ちを外して、すぐに再開します。 |
@@ -77,6 +77,12 @@ sources:
 | `/goal gate clear` | すべての関門を外します。 |
 
 従来の CLI、TUI、デスクトップアプリ、ダッシュボードのチャット、メッセージ連携は、どれも同じ `/goal` の処理を共有しています。下書きと表示、その場で書く取り決め、待ちと待ちの解除、品質の関門、clear / stop / done の言い換えも同じです。デスクトップアプリの目標の操作も、同じ処理を使います。ACP は今のところ `/goal` を出しても実装してもいません。
+
+Desktop では、目標のカードを広げると目標の全文をコピーできます。鉛筆のボタンで、目標をその場で編集できます。保存した変更が効くのは次の続きからで、すでに動いている応答には影響しません。応答の回数、完了の条件、品質の関門はそのまま残ります。一時停止中の目標は、編集しても一時停止のままです。一時停止、再開、停止は、カードの見出しから直接操作できます。
+
+**Edit goal** か **Add criterion** を開いている間に接続が切れても、ダイアログは文章、カーソルの位置、選択範囲を保ったまま開いていて、入力を続けられます。**Save** / **Add** は、チャットのマシンが戻って目標を読み込み直すまで、「Updates and sending paused」と表示して待ちます。勝手に送られるものはありません。押せるようになったら、自分で Save を押します。その間に目標が変更されたり差し替えられたりしていた場合は、ダイアログがそう知らせ、変更は別の目標に適用されずに断られます。Cancel を押すと文章は破棄されます。開いているダイアログは、1 つのマシンとプロファイルの 1 つのチャットに属します。そのため、同じ文面の目標を持つチャットであっても、別のチャットに表示されることはありません。
+
+Desktop では、終わった目標のカードにすぐ **✕ Dismiss goal** ボタンが出ます。何も動いておらず、タイマー、プロセス、セッションのどれも待っていない状態で、6 時間応答の無かった目標にも同じボタンが出ます。そのカードには、止まっている時間も表示されます（`Goal paused · Turn 3/250 · idle 2d`）。このボタンの働きは `/goal clear` と同じですが、進行中の目標で出る「元に戻せません」という確認は出ません。
 
 `/goal draft <text>` は、目標を作るのと 1 回目の応答を始めるのを両方やります。下書きが使えず、Hermes がふつうの自由な形の目標に切り替えたときも同じです。`draft` は語として丸ごと一致したときだけ効きます。`/goal drafting docs` と書けば、`drafting docs` がそのまま目的の文になり、下書き用のモデルは呼ばれません。
 
@@ -149,7 +155,7 @@ stop when: a DB schema migration is required
 毎回の応答での動きはこうです。
 
 1. **関門は判定より先に走ります。** どれかの関門が落ちたら、判定は*呼ばれません*。落ちた関門は、目標が終わっていないことの動かぬ証拠だからです。関門の終了コードと出力の末尾（およそ 3 KB）が続きを促す指示になるので、エージェントは雰囲気ではなく実際の失敗に向き合って繰り返します。
-2. **すべての関門が通れば、いつもどおりの判定へ。** そのあと LLM の判定が、これまでと同じように done / blocked / continue / wait を決めます。
+2. **すべての関門が通れば、いつもどおりの判定へ。** そのあと LLM の判定が、作業は終わったか、まだ続きが要るか、待つ必要があるか、行き詰まっているかを決めます。
 3. **区切りのたびに、落ちた関門を走らせ直します。** コマンドは毎回そのときの入力に対して実行され、古い結果をそのまま出すことはありません。なので、入力を直したばかりの関門は、次の区切りで通ります。本当に行き詰まって赤いままのテストは、やり直しの上限が歯止めになります。
 4. **やり直しには上限があります。** 関門ごとに、既定でやり直し 3 回、制限時間 5 分です。やり直しを使い切ると、目標は（応答の回数の上限と同じように）自動で一時停止し、手で直すか、関門を外すか、`/goal resume` するかを促すメッセージが出ます。
 
@@ -178,28 +184,13 @@ stop when: a DB schema migration is required
 - 固定したファイルを意図して変えたいときは、`/goal gate remove` でその関門を外してから足し直します。これで新しいスナップショットが取られます。
 - `/goal gate list` を実行すると、関門ごとに固定したパスが表示されます。固定は関門と一緒に残り、`/resume` や文脈の圧縮をまたいでも消えません。
 
-## 裏のプロセスの前で待つ。自動で、必要なら手動でも {#parking-on-a-background-process-automatic-with-a-manual-override}
+## 目標の続きが動くとき {#when-the-goal-continues}
 
-目標によっては、何分もかかって自分で進むものを待つことになります。押した PR の CI、長いビルド、テストの組み合わせ、デプロイ、利用制限が明けるまでの待ちなどです。何もしなければ、待っているあいだも繰り返しの仕組みが毎回エージェントを突き、「もう終わった？」という無駄な作業を生んでしまいます。
+Hermes が続けるかどうかを確かめるのは応答が終わったあとで、一定間隔のタイマーではありません。いまの目標について待機できる自動の続きは、多くても 1 つです。応答が長くかかっても、催促が溜まっていくことはありません。
 
-**これは自動で扱われます。** 毎回、判定には目標とエージェントの返答に加えて、エージェント自身が動かしている裏のプロセスが見せられます（このセッションが起こした `terminal(background=true)` の登録内容、つまり pid、セッション ID、コマンド、経過時間、直近の出力、それに `watch_patterns` / `notify_on_complete` の合図です。委任先のエージェントが起こしたプロセスは見せないので、作業を配った親が働き手の監視プロセスの前で待たされることはありません）。エージェントの進みが本当にそのどれかで止まっているとき、判定は `continue` ではなく **`wait`** を返し、繰り返しは**待ちに入ります**。待ちが解けるまで次の応答は飛ばされ（判定も呼ばれず、続きも送られず、回数も減りません）、解けたところで結果を手に、いつもどおり再開します。pid とセッションによる待ちは 30 分が上限です。終わらないプロセス（監視役や、消し忘れたポーリング）が、目標をいつまでも止めることはできません。判定は**時間**を根拠に待つこと（`wait_for_seconds`）もできます。間隔を空けたいときや、制限が明けるのを待つときのためです。待ちのあいだ `/goal status` には `⏳ Goal (parked …)` と表示されます。
+このセッションのサブエージェントが作業している間、Hermes は自動の催促を重ねて送らず、終わるのを待ちます。その間もメッセージは送れますし、終わった結果は親に届きます。ほかのセッションのサブエージェントが、この目標を待たせることはありません。
 
-判定は、そのプロセス自身の合図から、どの待ち方をするかを選びます。
-
-- **`wait_on_session <id>`** — そのプロセス*自身の合図*で解けます。プロセスが終わるか、（`watch_patterns` を付けて起こしていれば）その文字列が出たときです。長く生き続ける監視役・サーバー・ポーリングのように、**実行の途中**で合図を出し（たとえば `BUILD SUCCESSFUL` と表示してから動き続けるビルド、あるいは `notify_on_complete` の監視役）、自分では終わらないかもしれないものに使います。
-- **`wait_on_pid <pid>`** — プロセスが終わったときにだけ解けます。
-- **`wait_for_seconds <n>`** — 決めた時間が過ぎたら解けます。
-
-これらを自分で打ち込む必要はありません。繰り返しの仕組みが渡すプロセスの情報をもとに、判定が決めます。手で打つコマンドは、その判断を上書きするためのものです。
-
-| コマンド | 何をするか |
-|---|---|
-| `/goal wait <pid> [reason]` | その PID のプロセスが終わるまで、手動で待たせます。PID は Hermes の動いているホストで生きているプロセスでなければなりません。リモートの PID や、すでに終わった PID は受け付けません（判定が `wait_on_pid` でそうした PID を指定した場合も、待たずにそのまま続けます）。 |
-| `/goal unwait` | 待ち（判定が付けたものも、手で付けたものも）を外して、すぐ再開します。 |
-
-待ちは（pid によるものも時間によるものも）目標と並んでセッションの保存領域の `state_meta` に残るので、`/resume` をまたいでも消えません。`/goal pause`、`/goal resume`、`/goal clear` はいずれも待ちを外します。待ちを付けた時点でその PID がすでに終わっていた場合、待っているあいだに終わった場合、時間が過ぎた場合は、次の確認のときに待ちが外れます。古い待ちが残って繰り返しを止めてしまうことはありません。
-
-よくある流れはこうです。エージェントが PR を押し、`terminal(background=true, notify_on_complete=true)` で CI の監視を始め、「CI を見ています」と報告します。判定は監視のプロセスがまだ動いているのを見て、その pid で `wait` を返し、繰り返しは静かになります。そして CI が終わった瞬間に動き出し、実際の結果に照らして目標を判定します。
+**バックグラウンドのターミナルのプロセスは、作業中のエージェントには数えません。** たとえば CI の監視を起動しても、それがいつまでも開いたままであっても、目標は一時停止しません。監視からの通知はいつもどおり届きます。特定のローカルのプロセスをはっきり待たせたいときは、`/goal wait <pid> [reason]` を使います。その待ちを早めに外すには `/goal unwait` を使います。
 
 ## 動きの詳細 {#behavior-details}
 
@@ -208,10 +199,19 @@ stop when: a DB schema migration is required
 応答が終わるたびに、Hermes は補助のモデルを次の材料で呼びます。
 
 - 立てている目標の文
-- エージェントの直近の最終返答（末尾およそ 4 KB 分）
-- 1 行の厳密な JSON で答えるよう指示するシステムプロンプト。`{"verdict": "done" | "blocked" | "continue" | "wait", "reason": "<one-sentence rationale>"}` の形です（wait のときは `wait_on_session` / `wait_on_pid` / `wait_for_seconds` が加わります。古い `{"done": <bool>, "reason": "..."}` の形もまだ受け付けます）
+- 最新の最終返答（4,000 文字を超える報告では先頭と末尾）
+- チェックリストの項目についてのこれまでの結果。根拠になった報告からの短い引用も含みます
+- 1 行の厳密な JSON で答えるよう指示するシステムプロンプト。`{"verdict": "done" | "blocked" | "needs_user" | "needs_external" | "continue" | "wait", "reason": "<one-sentence rationale>"}` の形です（wait のときは `wait_on_session` / `wait_on_pid` / `wait_for_seconds` が加わります。古い `{"done": <bool>, "reason": "..."}` の形もまだ受け付けます）
 
-判定は意図して控えめです。`done` を出すのは、返答が目標の完了を**はっきり**言っていて、最終的な成果物がきちんとできているときだけです。エージェントが**達成できない**（不可能、対象外、こちらの入力が要る）と説明した目標には、`done` ではなく `blocked` が返ります。目標は判定の理由とともに**一時停止**し（`🚫 Goal judged unachievable — paused`）、`/goal <text>` で範囲を切り直すか、`/goal resume` で押し切るかを選べます。回数を無駄に使ったり、できない作業が完了として通ってしまったりしません。
+いくつかの部分からなる目標では、最初に成功した判定が、目標の文から直接チェックリストを取り出すことがあります。中身は、目標のカードを開くか `/goal subgoals` を実行すると見られます。✓ は、判定がエージェントの報告の中に裏付けを見つけたという意味で、Hermes が結果を独自に確かめたという意味ではありません。あとで失敗が見つかると、項目が未完了に戻ることがあります。条件は足したり外したりできます。チェックリストを消すと、この目標では自動で作り直されなくなります。目標を差し替えると、まっさらな状態になります。
+
+たとえば、最初の報告で PR を開いたことが確かめられ、次の報告で最後の録画を添付したことが確かめられれば、判定は PR の数を聞き直さずに完了にできます。元の目標、手で足した条件、完了の取り決め、品質の関門は引き続き適用されます。エージェントが先へ進めないときは、判定がその理由を述べ、目標は**一時停止**します。回数を無駄に使ったり、完了として通ってしまったりすることはありません。
+
+- **`needs_user`** — 判断、許可、入力のどれかが足りません。答えとして判定の対象になるのは、求められたあとに送った返信だけです。以前のバージョンが一時停止した時刻を記録していなかった場合は、`/goal resume` を使ってください。返信が長すぎて全文のままでは判定できないときは、Hermes は一時停止のまま、短い答えを求めます。バックグラウンドの通知、それより前のメッセージ、あなたが承認したというアシスタントの発言は、答えに数えません。あなたの答えで行き詰まりが解けたと判定されると、目標は残りの回数で再開します。`/goal resume` を直接使うこともできます。
+- **`needs_external`** — 行き詰まりの原因が、ファイルが用意されたかどうかのように、独立して観測できるものだけの場合です。従来の CLI では、およそ 2 分、5 分、10 分後に読み取り専用の確認を実行できます。この確認は応答の回数を使います。確かめられるのは外部の状態だけで、許可を与えるものではありません。Desktop、TUI、メッセージングでは、代わりにあなたの返信を確かめます。回数に数える確認が 3 回うまくいかなければ、目標は `/goal resume` まで止まったままになります。
+- **`blocked`** — 目標が、書かれたとおりでは**達成できません**（不可能、対象外）。`🚫 Goal judged unachievable — paused` と表示して一時停止し、`/goal resume` で再開するか `/goal <text>` で差し替えるまで止まったままです。返信しただけで動き出すことはありません。
+
+`/goal pause`（または Ctrl+C）で一時停止したときも、`/goal resume` まで止まったままです。Desktop では、動いている目標に口を挟んだり向きを変えたりすると、自動の続きが一時停止します。いまの応答は、そのままあなたのメッセージに答えられます。Desktop とゲートウェイが更新済みなら、動いている応答を Stop、Escape、`/stop` で中断したときも、目標が一時停止します。あとで送るために順番待ちに入れたメッセージは、口を挟んだことにはなりません。Send now で順番待ちを進めても、目標は一時停止しません。
 
 ### 判定が落ちたときは通す側に倒す {#fail-open-semantics}
 
@@ -219,13 +219,13 @@ stop when: a DB schema migration is required
 
 ### 応答の回数の上限 {#turn-budget}
 
-既定では続きの応答 20 回です（`config.yaml` の `goals.max_turns`）。上限に達すると、Hermes は自動で一時停止し、次にどうすればよいかをそのまま伝えます。
+既定では続きの応答 250 回です（`config.yaml` の `goals.max_turns`）。上限に達すると、Hermes は自動で一時停止し、次にどうすればよいかをそのまま伝えます。
 
 ```
-⏸ Goal paused — 20/20 turns used. Use /goal resume to keep going, or /goal clear to stop.
+⏸ Goal paused — 250/250 turns used. Use /goal resume to keep going, or /goal clear to stop.
 ```
 
-`/goal resume` で数え直しがゼロに戻るので、区切りながら進められます。
+8/12 で一時停止した場合、`/goal resume` で再開しても 8/12 のままで、残りは 4 回です。12/12 で再開すると、さらに 12 回分が加わります。`/goal resume 5` は、新しい 5 回分の区切りを明示して始めます。
 
 ### ユーザーの発言がいつでも優先 {#user-messages-always-preempt}
 
@@ -254,9 +254,9 @@ stop when: a DB schema migration is required
 ```yaml
 goals:
   # Max continuation turns before Hermes auto-pauses and asks you to
-  # /goal resume. Default 20. Lower this if you want tighter loops;
+  # /goal resume. Default 250. Lower this if you want tighter loops;
   # raise it for long-running refactors.
-  max_turns: 20
+  max_turns: 250
 ```
 
 ### 判定に使うモデルを選ぶ {#choosing-the-judge-model}
@@ -277,25 +277,25 @@ auxiliary:
 ```
 You: /goal Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
-  ⊙ Goal set (20-turn budget): Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
+  ⊙ Goal set (250-turn budget): Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
 Hermes: Creating ~/.hermes/cache/scratch/note_1.txt now.
   💻 echo "1" > ~/.hermes/cache/scratch/note_1.txt   (0.1s)
   I've created ~/.hermes/cache/scratch/note_1.txt with the content "1". I'll continue with the remaining files on the next turn as you specified.
 
-  ↻ Continuing toward goal (1/20): Only 1 of 4 files has been created; 3 files remain.
+  ↻ Continuing toward goal (1/250): Only 1 of 4 files has been created; 3 files remain.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "2" > ~/.hermes/cache/scratch/note_2.txt   (0.1s)
   Created ~/.hermes/cache/scratch/note_2.txt. Two more to go.
 
-  ↻ Continuing toward goal (2/20): 2 of 4 files created; 2 remain.
+  ↻ Continuing toward goal (2/250): 2 of 4 files created; 2 remain.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "3" > ~/.hermes/cache/scratch/note_3.txt   (0.1s)
   Created ~/.hermes/cache/scratch/note_3.txt.
 
-  ↻ Continuing toward goal (3/20): 3 of 4 files created; 1 remains.
+  ↻ Continuing toward goal (3/250): 3 of 4 files created; 1 remains.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "4" > ~/.hermes/cache/scratch/note_4.txt   (0.1s)

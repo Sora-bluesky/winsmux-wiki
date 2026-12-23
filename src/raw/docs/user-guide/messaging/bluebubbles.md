@@ -2,7 +2,7 @@
 title: "BlueBubbles (iMessage)"
 description: ""
 upstream_path: user-guide/messaging/bluebubbles.md
-upstream_blob: f195ed9bf771ed13202cd440bf8574aabb5f07a4
+upstream_blob: 62aaaeba7cbd1bbaf84ea247654ee3552a643ea2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/bluebubbles
 ---
@@ -152,8 +152,12 @@ BlueBubbles の画面で webhook を作る必要は **ありません**。ゲー
 
 知っておくとよい点が 2 つあります。
 
-- 登録される URL には、サーバーのパスワードがクエリパラメータ（`?password=…`）として付きます。BlueBubbles の webhook API は独自のヘッダーに対応していないためで、受信イベントの認証はこの形で行われます。
+- 登録される URL には、サーバーのパスワードから導き出したコールバック用のトークンがクエリパラメータ（`?password=…`）として付きます。BlueBubbles の webhook API は独自のヘッダーに対応していないためで、受信イベントの認証はこの形で行われます。サーバーのパスワードそのものがコールバック URL に入ることはありません。以前の登録で URL にパスワードが残っているものがあれば、Hermes が接続時に削除します。
 - webhook の待ち受けは既定で `127.0.0.1` に紐づきます。Hermes と BlueBubbles が同じ機械で動いているなら問題ありませんが、別々の機械なら、BlueBubbles を動かしている Mac から届くアドレスを `BLUEBUBBLES_WEBHOOK_HOST` に設定してください。
+
+HTTPS のアドレスを指定しない限り、BlueBubbles は暗号化されない HTTP で webhook を呼び出します。2 つのマシンが非公開の経路（同じホスト、VPN、Tailscale）でつながっていない場合は、TLS 対応のリバースプロキシかトンネルの背後にリスナーを置き、`BLUEBUBBLES_WEBHOOK_URL`（または `platforms.bluebubbles.extra.webhook_url`）に公開の HTTPS コールバックを設定してください。例は `https://hermes.example.com/bluebubbles-webhook` です。Hermes は、ホスト、ポート、パスから組み立てた URL の代わりにこの URL を登録します。登録するコールバックがループバック以外のホストへの暗号化されない `http` になっている場合は、接続時に警告をログに出します。
+
+共有のリスナーで 2 つ目以降のプロファイルを使う場合は、プロキシの転送先が `/p/<profile>/<webhook_path>` になっていることを確かめてください。たとえばパスをそのまま渡すプロキシなら、`work` プロファイルには `https://hermes.example.com/p/work/bluebubbles-webhook` を使います。
 
 ## 環境変数 {#environment-variables}
 
@@ -164,13 +168,15 @@ BlueBubbles の画面で webhook を作る必要は **ありません**。ゲー
 | `BLUEBUBBLES_WEBHOOK_HOST` | いいえ | `127.0.0.1` | webhook の待ち受けアドレス |
 | `BLUEBUBBLES_WEBHOOK_PORT` | いいえ | `8645` | webhook の待ち受けポート |
 | `BLUEBUBBLES_WEBHOOK_PATH` | いいえ | `/bluebubbles-webhook` | webhook の URL のパス |
+| `BLUEBUBBLES_WEBHOOK_URL` | いいえ | ホスト、ポート、パスから組み立て | BlueBubbles に登録するコールバック URL（TLS プロキシやトンネル経由の HTTPS など） |
 | `BLUEBUBBLES_HOME_CHANNEL` | いいえ | — | 定時実行の通知先になる電話番号／メールアドレス |
 | `BLUEBUBBLES_ALLOWED_USERS` | いいえ | — | 許可する利用者をカンマ区切りで指定 |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | いいえ | `false` | 誰でも使えるようにする |
 | `BLUEBUBBLES_REQUIRE_MENTION` | いいえ | `false` | グループチャットでは呼びかけられたときだけ返信する |
 | `BLUEBUBBLES_MENTION_PATTERNS` | いいえ | Hermes の呼び出し語 | グループでの呼びかけ判定に使う正規表現。JSON 配列、改行区切り、カンマ区切りのいずれかで指定 |
+| `BLUEBUBBLES_SEND_READ_RECEIPTS` | いいえ | `true` | Hermes が受け取った時点で、届いたメッセージを既読にします |
 
-メッセージを自動で既読にするかどうかは、`~/.hermes/config.yaml` の `platforms.bluebubbles.extra` にある `send_read_receipts` で決まります（既定は `true`）。これに対応する環境変数はありません。
+メッセージを自動で既読にするかどうかは、`~/.hermes/config.yaml` の `platforms.bluebubbles.extra` にある `send_read_receipts` でも設定できます（既定は `true`）。
 
 ## できること {#features}
 

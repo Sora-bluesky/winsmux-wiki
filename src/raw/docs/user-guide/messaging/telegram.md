@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Hermes Agent を Telegram のボットとして設定する"
 upstream_path: user-guide/messaging/telegram.md
-upstream_blob: dcbfe23f2448d8dc4fa488ed55703a09b65c474f
+upstream_blob: 3d5cf6247d32e9b65275e139d0dfbe8d6c466115
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
 ---
@@ -773,21 +773,20 @@ gateway:
 
 `exclusive_bot_mentions: false` にするのは、明示的なメンションが返信や合図の言葉による起動を上書きしてほしくない、以前からのグループの場合だけにしてください。
 
-複数のエージェントを動かすには、エージェントごとにゲートウェイのコマンドを実行します。たとえば次のとおりです。
+複数のエージェントを動かすには、エージェントごとに専用のボットトークンを用意し、既定のエージェントからゲートウェイを 1 つ起動します。このゲートウェイが、ホスト上のすべてのエージェントを受け持ちます。エージェントごとの起動や停止のコマンドは、そのエージェントだけに作用します。
 
 ```bash
-# default profile
+# the host gateway (all agents)
 hermes gateway start
 hermes gateway status
-hermes gateway stop
 
-# named profiles
-hermes -p research gateway start
+# one named agent on the host
+hermes -p research gateway stop      # take research offline; the others keep running
+hermes -p research gateway start     # bring it back
 hermes -p research gateway status
-hermes -p research gateway stop
 ```
 
-小規模で顔ぶれの決まった群なら、既定のエージェントには `hermes gateway <action>` を、名前付きのエージェントにはそれぞれ `hermes -p <profile> gateway <action>` を呼ぶシェルのループやスクリプトを使ってください。1 つのプロセスの単位のコマンドが、どのサービス管理でもすべての名前付きエージェントを制御してくれると期待するより確実です。
+詳しくは[多数のゲートウェイを同時に動かす](/hermes/docs/user-guide/multi-profile-gateways/#stopping-one-profile-without-stopping-the-host)をご覧ください。
 
 ### 困ったときは: DM では動くのにグループでは動かない {#troubleshooting-works-in-dms-but-not-groups}
 
@@ -1395,7 +1394,7 @@ gateway:
 
 - ある範囲（DM またはグループ）の `allow_admin_from` に入っている利用者は、登録されている**すべて**のスラッシュコマンドを、組み込みのものもプラグインが登録したものも含めて、実行時の登録簿を通じて実行できます。
 - `allow_from` にいるが `allow_admin_from` に**いない**利用者が実行できるのは、`user_allowed_commands` に挙げたコマンドと、常に許可されている最低限の `/help` と `/whoami` だけです。
-- 別のコマンドにまとめられた形は、それぞれ自分のキーを持ち続けます。そのため、親のコマンドだけを許可しても、これらは許可されません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、それに対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。
+- 別のコマンドにまとめられた形は、それぞれ自分のキーを持ち続けます。そのため、親のコマンドだけを許可しても、これらは許可されません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、それに対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。
 - ふつうの会話（スラッシュでないメッセージ）は影響を受けません。管理者でない利用者もこれまでどおりエージェントと話せます。任意のコマンドを起動できないだけです。
 - **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。既存の環境は何も変えずに動き続けます。
 - DM の管理者であることは、グループでの管理者であることを意味しません。範囲ごとに別の管理者一覧を持ちます。
@@ -1582,7 +1581,7 @@ YAML の数値のキーは、自動で文字列に直されます。
 | ボットがグループのメッセージを無視する | プライバシーモードが有効なはずです。無効にする（手順 3）か、ボットをグループの管理者にしてください。**プライバシーを変えたら、ボットを外して入れ直すのを忘れずに。** |
 | ボイスメッセージが文字起こしされない | 音声認識が使える状態か確かめてください。手元で文字起こしするなら `faster-whisper` を導入し、あるいは `~/.hermes/.env` に `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` を設定します。 |
 | 音声の返信が吹き出しでなくファイルになる | `ffmpeg` を導入してください（Edge TTS の Opus への変換に必要です）。 |
-| ログに `Telegram polling conflict`（409）が出る | ボットの `getUpdates` のセッションを、別のポーリング役が握っています。たいていはゲートウェイ自身の前回のロングポーリングで、これは Telegram が自分で期限切れにします。アダプターは約 200 秒再試行し、そのあとゲートウェイが約 2 分後、5 分後、10 分後にもう一度つなぎ直します（多重化したゲートウェイでは、すべてのエージェントがこうします）。それでもトークンが使われたままなら、`hermes status` はそのプラットフォームを `token_in_use_elsewhere` 付きの `fatal`、要対応として表示し、ゲートウェイは再試行をやめます。もう一方のポーリング役（別の端末、残っているプロセス、このトークンを使う別のボットのフレームワーク）を止めてから、`hermes gateway restart` を実行してください。同じトークンで設定した自分のエージェント 2 つがここまで進むことはありません。2 つ目は起動時に `duplicate_credential`（もう一方が別のローカルのゲートウェイなら `telegram-bot-token_lock`）で拒まれます。 |
+| ログに `Telegram polling conflict`（409）が出る | ボットの `getUpdates` のセッションを、別のポーリング役が握っています。たいていはゲートウェイ自身の前回のロングポーリングで、これは Telegram が自分で期限切れにします。アダプターは約 200 秒再試行し、そのあとゲートウェイが約 2 分後、5 分後、10 分後にもう一度つなぎ直します（多重化したゲートウェイでは、すべてのエージェントがこうします）。それでもトークンが使われたままなら、`hermes status` はそのプラットフォームを `token_in_use_elsewhere` 付きの `fatal`、要対応として表示し、ゲートウェイは再試行をやめます。もう一方のポーリング役（別のマシン、残っているプロセス、このトークンを使う別のボットのフレームワーク）を止めてから、`hermes gateway restart` を実行してください。同じトークンで設定した自分のエージェント 2 つがここまで進むことはありません。2 つ目は起動時に `duplicate_credential`（もう一方が別のローカルのゲートウェイなら `telegram-bot-token_lock`）で拒まれます。 |
 | ボットのトークンが失効 / 無効 | BotFather で `/revoke` のあと `/newbot`、または `/token` で新しいトークンを作ってください。`.env` を更新します。 |
 | webhook が更新を受け取らない | `TELEGRAM_WEBHOOK_URL` が外から届くか確かめてください（`curl` で試せます）。プラットフォームや逆プロキシが、その URL のポートに来た内向きの HTTPS の通信を、`TELEGRAM_WEBHOOK_PORT` で設定したローカルの待ち受けのポートへ流すようにしてください（同じ番号である必要はありません）。SSL/TLS が有効であることも確かめてください。Telegram は HTTPS の URL にしか送りません。ファイアウォールの設定も見てください。 |
 
@@ -1656,3 +1655,7 @@ Telegram のアダプターは、繰り返し来るエージェントの状態�
 ボットのトークンを人目に触れる場所に出さないでください。漏れた場合は、BotFather の `/revoke` のコマンドですぐ失効させてください。
 
 詳しくは [セキュリティの文書](/hermes/docs/user-guide/security/) を参照してください。利用者の認可をもっと柔らかく扱う方法として、[DM のペアリング](/hermes/docs/user-guide/messaging/#dm-pairing-alternative-to-allowlists) も使えます。
+
+## グループでのメンションとトピックの変数 {#group-mention-and-topic-variables}
+
+環境変数を使う構成では、`TELEGRAM_REQUIRE_MENTION` と `TELEGRAM_MENTION_PATTERNS` で、メンションを必須にするかどうかと、呼び出しの合図になるパターンを決めます。`TELEGRAM_BOTS_REQUIRE_MENTION` は、ボットからのメッセージに適用されます。`TELEGRAM_EXCLUSIVE_BOT_MENTIONS` は、別のボットに宛てたメッセージへ返信するのを防ぎます。`TELEGRAM_OBSERVE_UNMENTIONED_GROUP_MESSAGES` は、自分宛てではないメッセージを文脈として残すかどうかを決めます。`TELEGRAM_ALLOWED_TOPICS` は、対象にするトピックを絞ります。`TELEGRAM_FREE_RESPONSE_TOPICS` は、該当するトピックでメンションを不要にしますが、アクセスの確認は省きません。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "自動化の型紙"
 description: "そのまま使える自動化の型紙です。予定した実行、GitHub のできごとをきっかけにした実行、API の Webhook、複数のスキルを組み合わせた流れをそろえています。"
 upstream_path: guides/automation-blueprints.md
-upstream_blob: f3ebe12318ea65ee54a69a07271a2a4b2fe1965e
+upstream_blob: 6290f8f4752ff8f4e0e6c7059976bb786a3f5df6
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/automation-blueprints
 ---
@@ -81,7 +81,7 @@ Review for:
 - Missing tests for new behavior
 
 Post a concise review. If the PR is a trivial docs/typo change, say so briefly." \
-  --skills github-code-review \
+  --skills requesting-code-review \
   --deliver github_comment
 ```
 
@@ -104,7 +104,7 @@ platforms:
             Author: {pull_request.user.login}
             Diff URL: {pull_request.diff_url}
             Review for security, performance, and code quality.
-          skills: ["github-code-review"]
+          skills: ["requesting-code-review"]
           deliver: "github_comment"
           deliver_extra:
             repo: "{repository.full_name}"
@@ -149,7 +149,7 @@ hermes cron create "0 6 * * *" \
 
 1. Locate the hermes-agent checkout and its pyproject.toml and uv.lock. Do not activate or mutate Hermes's dependency environment.
 2. Scan uv.lock with an independently installed scanner that supports that lock format (check its --help). Preserve the complete findings and errors. If no scanner is available, report the blocker; do not install one into Hermes.
-3. Run: npm audit --json in website/ if it exists. Preserve stderr and distinguish findings from a failed scan.
+3. Run: npm audit --json in apps/docs/ if it exists. Preserve stderr and distinguish findings from a failed scan.
 4. Check for any CVEs with CVSS score >= 7.0
 
 If vulnerabilities found:
@@ -443,7 +443,7 @@ If action is 'closed' and pull_request.merged is true:
 5. Reference the original PR in the new PR description
 
 If action is not 'closed' or not merged, respond with [SILENT]." \
-  --skills github-pr-workflow \
+  --skills github \
   --deliver log
 ```
 

@@ -2,7 +2,7 @@
 title: "Parallel Cli — エージェント向けのウェブ検索・深い調査・情報の補完"
 description: "エージェント向けのウェブ検索・深い調査・情報の補完"
 upstream_path: user-guide/skills/optional/research/research-parallel-cli.md
-upstream_blob: c0584b85c8ee8ef1f02d394769753f3538a2e5c4
+upstream_blob: e40b075b0e0b3a42b30a112dd925fa9b913d29bc
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-parallel-cli
 ---
@@ -17,7 +17,7 @@ sources:
 |---|---|
 | 提供元 | 追加の skill です。`hermes skills install official/research/parallel-cli` で入れられます |
 | パス | `optional-skills/research/parallel-cli` |
-| バージョン | `1.1.0` |
+| バージョン | `1.2.0` |
 | 作者 | Hermes Agent |
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
@@ -134,6 +134,7 @@ parallel-cli auth
 ## 早見表 {#quick-reference}
 
 <!-- ascii-guard-ignore -->
+
 ```text
 parallel-cli
 ├── auth
@@ -370,6 +371,20 @@ parallel-cli monitor create --help
 4. 必要なら完了まで確認を繰り返します
 5. 成功を報告する前に、出力されたファイルを確かめます
 
+### 幅広い調査（決まった対象群に同じ質問をする） {#wide-study-same-questions-across-a-fixed-cohort}
+
+利用者が対象の一覧（会社、製品、論文など）を挙げ、それぞれについて同じ事実を知りたいときに使います。作業を `parallel-cli enrich`/`research` で進める場合も、`delegate_task` の子や、組み込みの `web_search` で進める場合も同じです。ワーカーの出力をそのまま合計してはいけません。別名は二重に数えられ、失敗した検索は消え、中身の薄い行が答えとして通ってしまいます。
+
+1. まず `write_file` で対象群を書き出します。対象ごとに 1 件の記録を作り、変わらない `id`、表示用の `name`、分かっている `aliases` を入れます。さらに `required_fields`、成熟度を評価する調査なら段階を順に並べた基準 `maturity_levels`、そして `evidence_floor`（1 行あたりに必要な、異なる出典 URL の最小数）を加えます。書式は `scripts/cohort_table.py` の docstring にあります。
+2. 作業を並列に振り分けます。失敗も含めて、ワーカーの結果 1 つごとに、結果ファイルへ JSONL の記録を 1 件追記します: `{"entity", "status": "ok"|"failed", "fields", "maturity", "sources", "error"}`。`sources` は、ワーカーが実際に返した http(s) の URL の一覧です。それ以外のものが入っていると、スクリプトは数に入れずに拒否します。
+3. 合計を書く前に突き合わせます。
+   ```bash
+   python3 SKILL_DIR/scripts/cohort_table.py --cohort cohort.json --results results.jsonl --retry-out retry.json
+   ```
+   `SKILL_DIR` は、この SKILL.md があるディレクトリです。スクリプトは標準ライブラリだけで動く Python です。表には対象群の対象ごとに 1 行が入り、別名は変わらない ID にまとめられます。行が `complete` になるのは、結果が成功で、必須の項目がすべてそろい、成熟度が基準にある値で、出典の数が足りているときだけです。空白だけの文字列と空の一覧は欠けているものとして数えます（`0` と `false` は答えとして扱います）。余分な空白の付いた URL は、空白を除いてから重複をまとめます。有効なホスト名のない出典は拒否されます。条件を満たさない行には、`not-run`、`failed`、`missing-data`、`below-evidence-floor`、`unrated` のいずれかの印が付きます。対象群のどれにも一致しない結果は、対象外として一覧に出し、数には入れません。
+4. 未解決の行がある場合は、スクリプトが表示する、対象を絞った再試行を利用者に提案します。再試行の対象は未解決のものだけです（それぞれの理由は `retry.json` に入っています）。再試行のあと、すべての結果ファイルを渡して手順 3 をもう一度実行し（`--results first.jsonl --results retry-results.jsonl --retry-out retry.json`）、合計が対象群の全体を含むようにします。再試行で得た成熟度が基準にある値なら、基準から外れた値と置き換わります。`retry.json` は実行のたびに書き直されるので、すべての行が完了すると空になります。
+5. スクリプトが出した見出しの合計と表をそのまま報告し、まだ未解決の行はすべて名前を挙げます。未解決の行を、答えが出たものとして扱ってはいけません。
+
 ## エラーへの対応と終了コード {#error-handling-and-exit-codes}
 
 CLI の説明にある終了コードは次のとおりです:
@@ -409,4 +424,5 @@ parallel-cli config auto-update-check off
 - 短い処理は前面で実行し、バックグラウンド実行を使いすぎないでください。
 - 結果が大きいときは、すべてを文脈に詰め込まず `~/.hermes/cache/scratch/*.json`（Hermes の一時保存用ディレクトリ）に JSON を保存してください。
 - Hermes 本体のツールで足りている場面で、黙って Parallel を選ばないでください。
+- 幅広い調査では、ワーカーの出力の数を対象の数として数えないでください。先に `scripts/cohort_table.py` で突き合わせます。そうしないと、別名が二重に数えられ、失敗した検索が分母から抜け落ちます。
 - これは外部サービスを使う流れであり、たいていアカウント認証と、無料枠を超えれば料金が必要になります。

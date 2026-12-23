@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes で音声モードを使う"
 description: "CLI・Telegram・Discord・Discord のボイスチャンネルで Hermes の音声モードを設定して使うための実践ガイド"
 upstream_path: guides/use-voice-mode-with-hermes.md
-upstream_blob: 26412e6e885002992aba759e6888df4d8c1aea50
+upstream_blob: b0da1a6a7b72107c10e43d194ee3f68b5025d59d
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/use-voice-mode-with-hermes
 ---
@@ -184,6 +184,7 @@ voice:
   max_recording_seconds: 120
   auto_tts: false
   auto_tts_mode: "all"  # all (legacy default) | voice_only
+  concise_responses: true
   beep_enabled: true
   silence_threshold: 200
   silence_duration: 3.0
@@ -365,7 +366,7 @@ Telegram か Discord の中で次を実行します。
 #### 手元のスマートフォンで動く Telegram の助手 {#telegram-assistant-on-your-phone}
 
 次のような場面で使います。
-- 自分の端末から離れている
+- 自分のマシンから離れている
 - 音声メモを送って、読み上げの返答をすぐ受け取りたい
 - Hermes を持ち歩ける調査・運用の助手として使いたい
 

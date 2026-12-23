@@ -2,7 +2,7 @@
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: bd53f59bcdc76b2413032d3307b0979122476107
+upstream_blob: 246afc8ec165ac528b4092bf51dcb24b025cd159
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -65,7 +65,7 @@ LLM につなぐ手段が少なくとも 1 つ必要です。`hermes model` を�
 
 組み込みの OpenCode 系 2 プロバイダは、それぞれ `opencode.ai` 上の自分の中継先に固定されています（`opencode-zen` は `/zen/v1`、`opencode-go` は `/zen/go/v1`）。別の中継先のまま残った `model.base_url` は、選んだプロバイダの中継先に直されます。どの中継先を使うかは選んだモデル（`-m`、`/model`、フォールバックの項目、チャンネルごとの上書き）で決まるので、Zen のモデルから Go にしかないモデルへ切り替えても、リクエストが Zen へ送られることはありません。このモデルごとの振り分けは、セッションを再開したとき（`hermes --resume`、`/resume`、TUI やデスクトップアプリの再開経路）にも適用し直されます。そのセッションが別の OpenCode モデルで動いていたあいだに記録された通信形式や中継先の URL が、再開後のモデルに持ち越されることはありません。ID に `-vision` の印が付く OpenCode のモデル（たとえば `deepseek-v4-flash-vision-exp`）は、models.dev に載る前から画像を扱えるものとして扱われるので、`agent.image_input_mode: auto` なら `supports_vision` を上書きしなくても画像がそのまま添付されます。`providers:` の下に自分で定義したプロバイダの名前がこの系統のスラッグで始まる場合（たとえば `opencode-go-bridge`）、モデルごとの API モードの振り分けと `/v1` の扱いはその系統のものが適用されますが、`base_url` は書いたとおりに使われます。実際に指している中継先に合わせて名前を付けてください。補助的な処理（`auxiliary.compression`、タイトル生成、画像認識、MoA）を OpenCode のプロバイダに向けた場合も同じモデルごとの表に従うので、`gpt-5.6-luna` のような Responses 専用のモデルや、`minimax-m2.5` のような Anthropic 方式のモデルも、メインの会話とまったく同じように動きます。
 
-**Google AI Ultra プラン**や **Gemini API キー**で設定する方法については、専用の [Gemini で Hermes Agent を使うガイド](/hermes/docs/guides/google-gemini/)を参照してください。
+Google Gemini への対応（`gemini`、`google-ai-ultra`）は、公式の `google` プラグインで提供されます。新しくインストールした環境には最初から入っており、すでに Gemini を使っている環境は自動で移行されます。入っていない場合は `hermes plugins install google` を実行してください。**Google AI Ultra プラン**や **Gemini API キー**で設定する方法については、専用の [Gemini で Hermes Agent を使うガイド](/hermes/docs/guides/google-gemini/)を参照してください。
 
 :::tip model キーの別名
 `model:` の設定セクションでは、モデル ID のキー名として `default:` と `model:` のどちらでも使えます。`model: { default: my-model }` と `model: { model: my-model }` は同じ意味です。
@@ -141,7 +141,7 @@ Hermes には目的の違う **2 つ**のモデル関連コマンドがありま
 | **Anthropic — Claude Pro** | ❌ 使えません — Pro の契約者は OAuth の経路を使えません | 何も消費しません（経路が使えないため） | Pro のサブスクリプション | 動きそうに見えて動きません。代わりに `ANTHROPIC_API_KEY` を使ってください（トークン従量課金で、Claude のサブスクリプションとは無関係です） |
 | **OpenAI Codex — ChatGPT プランの OAuth** | ✅ 使えます — `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT のデバイスコードによる OAuth ログイン。Codex のモデルを使います） | *現時点で文書化されていません* | *現時点で文書化されていません* | ドキュメントが扱っているのは認証とトークン更新だけで、プランの利用枠がどう計算されるかはまだ書かれていません |
 | **xAI — SuperGrok / X Premium+ の OAuth** | ✅ 使えます — ブラウザでの OAuth。API キーは不要です | **サブスクリプションの利用枠**（X Search については明示されています。OAuth が API キーより優先され、「API の支出ではなくサブスクリプションの枠を使う」と書かれています）。それ以外の推論の枠の扱いは *現時点で文書化されていません* | OAuth の認証情報が設定されて優先される場合、`XAI_API_KEY` によるトークン従量課金の支出 | ログインに成功したのに `HTTP 403` が返る — xAI が OAuth の API アクセスを特定の SuperGrok ティアに限定しているためで、アプリ内の契約が有効でも起こります |
-| **Google — Google AI Ultra プラン** | ✅ 使えます — `hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)**（有効な Google AI Ultra の契約が必要です。Google AI Pro など Ultra 以外のプランは対象外です） | プランに含まれる月ごとの利用枠。対応するすべての Gemini のリリース版モデル（`Gemini 4 Hydrogen`、`Gemini 4 Neon`、`Gemini 4 Carbon`、Flash-Lite）で共有します。キャッシュされた入力トークンは割り引かれ、枠は 1 か月単位のローリング方式でリセットされます | `Gemini API key` / Google Cloud のトークン従量課金（AI Studio / Antigravity の上限とも別枠です） | [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services) のもとで動きます（Zero Data Retention はありません）。サインインの許可は 7 日ごとに切れます。月の上限に達して `429` が返ると、対応するすべての Gemini モデルがまとめて止まります（[Antigravity](https://antigravity.google/) で続けるか、`Gemini API key` に切り替えてください） |
+| **Google — Google AI Ultra プラン** | ✅ 使えます — `hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)**（有効な Google AI Ultra の契約が必要です。Google AI Pro など Ultra 以外のプランは対象外です） | プランに含まれる月ごとの利用枠。対応するすべての Gemini のリリース版モデル（`Gemini 4 Hydrogen`、`Gemini 4 Neon`、`Gemini 4 Carbon`、Flash-Lite）で共有します。キャッシュされた入力トークンは割り引かれ、枠は 1 か月単位のローリング方式でリセットされます | `Gemini API key` / Google Cloud のトークン従量課金（AI Studio / Antigravity の上限とも別枠です） | [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services) のもとで動きます（Zero Data Retention はありません）。サインインの許可は 7 日ごとに切れます。月の上限に達して `429` が返ると、対応するすべての Gemini モデルがまとめて止まります（リセットを待つか、`Gemini API key` に切り替えてください） |
 
 **Anthropic。** OAuth の経路は Anthropic アカウントに対して Claude Code として通り、**追加利用クレジットを購入済みの Claude Max プランでのみ動きます**。Max の基本枠が Hermes に使われることはなく、上乗せした追加 / 超過分のクレジットだけが減ります。Claude Pro の契約者はこの経路を使えません。代わりに使えるのは `ANTHROPIC_API_KEY` で、そのキーが属する組織に対して標準の API 料金でトークン従量課金されます。下の [Anthropic（ネイティブ）](#anthropic-native)を参照してください。
 
@@ -149,7 +149,7 @@ Hermes には目的の違う **2 つ**のモデル関連コマンドがありま
 
 **xAI（SuperGrok / X Premium+）。** ブラウザでの OAuth は、有効な SuperGrok の契約か、連携した X アカウントの X Premium+ の契約のどちらかで動きます。同じベアラートークンは xAI へ直接つなぐツール（TTS、画像生成、動画生成、文字起こし、X Search）でも再利用されます。ログインに成功したのに推論が `HTTP 403` を返す場合、それはトークンが古いのではなく xAI 側のティア / 権限の制限です。回避策は `XAI_API_KEY` に切り替えることです。下の [xAI（Grok）](#xai-grok--responses-api--prompt-caching)と [xAI Grok OAuth ガイド](/hermes/docs/guides/xai-grok-oauth/)を参照してください。
 
-**Google（Google AI Ultra プランまたは Gemini API キー）。** Google AI Ultra の契約者は、`hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** から直接サインインして、Google の Gemini モデルを動かせます。使われるのは、対応するすべてのリリース版モデルで共有する、別枠の月ごとのボーナス利用枠です（キャッシュされた入力トークンは割り引かれます。許可は 7 日ごとに更新され、[Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services) のもとで動くため、Zero Data Retention はありません）。月の利用枠に達すると、ローリング期間がリセットされるまで、対応するすべての Gemini モデルがまとめて止まります。そのあいだは [Antigravity](https://antigravity.google/) で続けるか、**Gemini API キー**に切り替えられます。Paid Services のデータ管理が必要な場合や、Ultra 以外のアカウント、従量課金で使いたい場合は、課金を有効にした Google Cloud プロジェクトで **Gemini API キー**（`GOOGLE_API_KEY` / `GEMINI_API_KEY`）を使うか、企業向けの GCP 課金なら [Google Vertex AI](#google-vertex-ai) を使ってください。[Gemini で Hermes Agent を使うガイド](/hermes/docs/guides/google-gemini/)を参照してください。
+**Google（Google AI Ultra プランまたは Gemini API キー）。** Google AI Ultra の契約者は、`hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** から直接サインインして、Google の Gemini モデルを動かせます。使われるのは、対応するすべてのリリース版モデルで共有する、別枠の月ごとのボーナス利用枠です（キャッシュされた入力トークンは割り引かれます。許可は 7 日ごとに更新され、[Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services) のもとで動くため、Zero Data Retention はありません）。月の利用枠に達すると、ローリング期間がリセットされるまで、対応するすべての Gemini モデルがまとめて止まります。リセットを待つか、**Gemini API キー**に切り替えてください。Paid Services のデータ管理が必要な場合や、Ultra 以外のアカウント、従量課金で使いたい場合は、課金を有効にした Google Cloud プロジェクトで **Gemini API キー**（`GOOGLE_API_KEY` / `GEMINI_API_KEY`）を使うか、企業向けの GCP 課金なら [Google Vertex AI](#google-vertex-ai) を使ってください。[Gemini で Hermes Agent を使うガイド](/hermes/docs/guides/google-gemini/)を参照してください。
 
 :::tip 5 つの契約より 1 つの契約
 プロバイダごとのプランの細かい違いを追いかけたくないなら、[Nous Portal](#nous-portal) なら 1 回の OAuth ログインと 1 つの契約で 300 以上のモデルが使えます。
@@ -346,7 +346,7 @@ Codex の利用はサブスクリプションに含まれたままで、API の�
 
 ### xAI（Grok）— Responses API + プロンプトキャッシュ {#xai-grok-responses-api-prompt-caching}
 
-xAI は Responses API（`codex_responses` トランスポート）経由でつながっており、Grok 4 系のモデルでは推論が自動で有効になります。`reasoning_effort` パラメータは不要で、サーバー側が既定で推論します。`~/.hermes/.env` に `XAI_API_KEY` を設定して `hermes model` で xAI を選ぶか、`/model grok-4-fast-reasoning` のように `grok` を近道として指定してください。
+xAI は Responses API（`codex_responses` トランスポート）経由でつながっており、Grok 4 系のモデルでは推論が自動で有効になります。`reasoning_effort` パラメータは不要で、サーバー側が既定で推論します。`~/.hermes/.env` に `XAI_API_KEY` を設定して `hermes model` で xAI を選ぶか、`/model grok-4.6` のように `grok` を近道として指定してください。
 
 SuperGrok と X Premium+ の契約者は、API キーの代わりにブラウザでの OAuth でサインインできます。`hermes model` で **xAI Grok OAuth (SuperGrok / Premium+)** を選ぶか、`hermes auth add xai-oauth` を実行してください。同じ OAuth のベアラートークンは、xAI へ直接つなぐツール（TTS、画像生成、動画生成、文字起こし）でも自動的に再利用されます。フロー全体は [xAI Grok OAuth ガイド](/hermes/docs/guides/xai-grok-oauth/)を参照してください。Hermes をリモートのホストで動かしている場合は、必要になる `ssh -L` のトンネルについて [SSH 越しの OAuth / リモートホスト](/hermes/docs/guides/oauth-over-ssh/)も参照してください。
 
@@ -356,7 +356,7 @@ xAI をプロバイダとして使っているとき（ベース URL に `x.ai` 
 
 xAI は専用の TTS エンドポイント（`/v1/tts`）も提供しています。`hermes tools` → Voice & TTS で **xAI TTS** を選ぶか、設定については [Voice & TTS](/hermes/docs/user-guide/features/tts/#text-to-speech) のページを参照してください。
 
-**廃止される xAI モデルの移行（2026 年 5 月 15 日）:** xAI は `grok-4*`、`grok-3`、`grok-code-fast-1`、`grok-imagine-image-pro` を 2026-05-15 に廃止します。`hermes doctor` と `hermes chat` の起動時のどちらでも、廃止される参照を指したままの設定を検出し、推奨される置き換え先を表示します。設定を一度に書き換えるには `hermes migrate xai` を使ってください。既定はドライランで、`--apply` を付けると変更が書き込まれます（書き込みの前に、直前の設定のタイムスタンプ付きの控えが `backups/config/` に置かれます）。
+**廃止された xAI モデルの移行（2026 年 5 月 15 日）:** xAI は 2026-05-15 に、`grok-4-0709`、`grok-4-fast-reasoning`、`grok-4-fast-non-reasoning`、`grok-4-1-fast-reasoning`、`grok-4-1-fast-non-reasoning`、`grok-code-fast-1`、`grok-3`（いずれも置き換え先は `grok-4.3`）と、`grok-imagine-image-pro`（置き換え先は `grok-imagine-image-quality`）を廃止しました。`grok-4.6` や `grok-4.3` など現行のモデルには影響しません。`hermes doctor` と `hermes chat` の起動時のどちらでも、廃止された参照を指したままの設定を検出し、推奨される置き換え先を表示します。設定を一度に書き換えるには `hermes migrate xai` を使ってください。既定はドライランで、`--apply` を付けると変更が書き込まれます（書き込みの前に、直前の設定のタイムスタンプ付きの控えが `backups/config/` に置かれます）。
 
 ```bash
 hermes migrate xai          # preview replacements
@@ -388,7 +388,7 @@ model:
 
 API キーは [novita.ai/settings/key-management](https://novita.ai/settings/key-management) で取得できます。ベース URL は `NOVITA_BASE_URL` で上書きできます。
 
-### Ollama Cloud — マネージドな Ollama モデル、OAuth + API キー {#ollama-cloud-managed-ollama-models-oauth-api-key}
+### Ollama Cloud — マネージドな Ollama モデル、API キー {#ollama-cloud-managed-ollama-models-api-key}
 
 [Ollama Cloud](https://ollama.com/cloud) は、ローカルの Ollama と同じオープンウェイトのカタログを、GPU を用意せずに使えるようにしたものです。`hermes model` で **Ollama Cloud** を選び、[ollama.com/settings/keys](https://ollama.com/settings/keys) の API キーを貼り付ければ、使えるモデルは Hermes が自動で見つけてくれます。
 
@@ -670,7 +670,7 @@ model:
   default: "step-3.5-flash"
 ```
 
-ベース URL は `STEPFUN_BASE_URL` で上書きできます（既定: `https://api.stepfun.com/v1`）。
+Hermes は既定で StepFun の Step Plan API（`https://api.stepfun.ai/step_plan/v1`）を使います。別の StepFun エンドポイントが必要な場合にだけ、`STEPFUN_BASE_URL` でベース URL を上書きしてください。
 
 ### Hugging Face Inference Providers {#hugging-face-inference-providers}
 

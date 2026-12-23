@@ -2,7 +2,7 @@
 title: "ソース版の更新の仕上げを誰が受け持つか"
 description: ""
 upstream_path: developer-guide/source-update-completion.md
-upstream_blob: feeb25269db6df381dd5b1921967934d35bda1de
+upstream_blob: 8ec3449c3cf3ee6cdd303c037b34445d86667eac
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/source-update-completion
 ---
@@ -33,7 +33,7 @@ sources:
 標準ライブラリだけで書かれた入口が、手元にある Python を `-I -S` 付きで起動するので、
 古い site-packages や実行可能な `.pth` ファイルは初期化されません。専用のバイトコードのキャッシュの
 置き場所を使い、新しいチェックアウトのものを読み込む前に古いキャッシュのファイルを締め出します。その明示的な
-
+import パスは、新しいチェックアウトを指します。新しい PM のインターフェースを呼び出して
 記録済みの依存関係の和集合を用意したうえで、新しい有効化の環境で選ばれた Python を起動します。
 このインタプリタも site の初期化を切った状態で起動し、アプリのものを読み込む前に、
 実行環境の受け持ちが選ばれた世代を借り受けて有効にします。アプリの仕上げのコードを読み込むのは、このインタプリタだけです。同じ
@@ -233,14 +233,15 @@ HEAD` が通ること。どの移動先も、起動のたびに読み込まれ�
 | セル | 強制終了の地点 | テスト | 修正するレーン |
 |---|---|---|---|
 | Windows `mid_fetch` | 更新の `git fetch` の子プロセスが動いているあいだに `taskkill /T /F` | `tests/e2e/core/windows_update/test_crash_cells.py::test_update_killed_mid_fetch_leaves_a_runnable_install` | 合格 |
-| Windows `mid_git` | 早送りのチェックアウトの途中で `taskkill /T /F`。ハーネスがインストールの `.git/config` と `.git/info/attributes` に設定した smudge フィルターが、`git merge` が `hermes_constants.py` を書き込んでいる最中に止めておきます（index.lock は保持され、2 つのファイルはすでに移動先の内容で、そのファイルは削除済み） | `tests/e2e/core/windows_update/test_crash_cells.py::test_update_killed_mid_git_leaves_a_runnable_install` | #132361（古い `.git/index.lock`。起動時の中断された pull の修復が素の `git` を実行していましたが、インストーラーの Git しかない端末にはそれがありません）。また、`hermes_bootstrap` が修復を実行する前にランチャーが `hermes_constants` を読み込んでいたため、削除されたモジュールが毎回の起動を先に落としていました。いまのランチャーは、チェックアウトのほかのどのモジュールよりも先に修復へたどり着きます。一連の流れの最後に実行します |
+| Windows `mid_git` | 早送りのチェックアウトの途中で `taskkill /T /F`。ハーネスがインストールの `.git/config` と `.git/info/attributes` に設定した smudge フィルターが、`git merge` が `hermes_constants.py` を書き込んでいる最中に止めておきます（index.lock は保持され、2 つのファイルはすでに移動先の内容で、そのファイルは削除済み） | `tests/e2e/core/windows_update/test_crash_cells.py::test_update_killed_mid_git_leaves_a_runnable_install` | #132361（古い `.git/index.lock`。起動時の中断された pull の修復が素の `git` を実行していましたが、インストーラーの Git しかないマシンにはそれがありません）。また、`hermes_bootstrap` が修復を実行する前にランチャーが `hermes_constants` を読み込んでいたため、削除されたモジュールが毎回の起動を先に落としていました。いまのランチャーは、チェックアウトのほかのどのモジュールよりも先に修復へたどり着きます。一連の流れの最後に実行します |
 | Windows `tree_moved` | チェックアウトが移動先に着いた直後、更新が終わる前 | `tests/e2e/core/windows_update/test_crash_cells.py::test_update_killed_after_the_tree_moved_leaves_a_runnable_install` | main で合格 |
 | Windows `desktop_handoff` | `hermes update` の子プロセスが動いているあいだに、`scripts/desktop-update/windows.ps1` とそのツリー全体 | `tests/e2e/core/windows_update/test_crash_cells.py::test_desktop_handoff_killed_mid_run_leaves_a_runnable_install` | main で合格 |
 | Windows `orphaned_update` | `windows.ps1` だけ（`/T` なし）。その `hermes update` は動き続け、終了するまでマーカーが有効（LIVE）なまま走り切り、終わったらマーカーが消えなければなりません | `tests/e2e/core/windows_update/test_crash_cells.py::test_desktop_handoff_script_killed_alone_keeps_the_marker_live_until_its_update_ends` | #132354 + #132365（4 行目の委譲） |
 | POSIX のコミット地点 | レーンごと | `tests/e2e/core/upgrade/<area>/test_hostile_<lane>.py` | そのファイルを持つレーン |
 
-Windows のセルは、Windows のインストールと更新の一連の流れ
-（`.github/workflows/windows-install-update-e2e.yml`）で実行します。必要なときに実行するには、`wine2e-install/**`
+Windows のセルは、Windows のインストールと更新の E2E
+（`.github/workflows/windows-install-update-e2e.yml`）で、3つの一連の流れ（`cli_kills`、`handoff_kills`、`git_hold_kills`）として実行します。
+それぞれがインストール1つとランナー1つを使います。必要なときに実行するには、`wine2e-install/**`
 ブランチを push します。プルリクエストでは、変更の分類器の `e2e_upgrade` レーンが発火したとき
 （更新経路上のいずれかのファイル: `scripts/ci/classify_changes.py`）は、実際の更新を行う 2 つのスイートの両方が必須になり、
 `e2e_desktop_update` が発火したときは Desktop の更新スイートが必須になります。それ以外のときは

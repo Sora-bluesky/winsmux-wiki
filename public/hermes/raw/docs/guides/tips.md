@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コツとベストプラクティス"
 description: "Hermes Agent を最大限に活かすための実践的なアドバイス。プロンプトのコツ、CLI のショートカット、コンテキストファイル、メモリ、コスト最適化、セキュリティ"
 upstream_path: guides/tips.md
-upstream_blob: b5055abf076e3d35017a8d805b4b6ea582ebca6f
+upstream_blob: 87920713f0b8240c091d30a9cdbe5a28320c1095
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/tips
 ---
@@ -38,7 +38,7 @@ Hermes Agent をすぐに使いこなせるようになる、実践的なコツ�
 
 ### 込み入った手順にはスキルを使う {#use-skills-for-complex-workflows}
 
-やり方を長々と説明するプロンプトを書き始める前に、それ用のスキルがすでにないか確かめましょう。`/skills` と打てば使えるスキルを一覧でき、`/axolotl` や `/github-pr-workflow` のように直接呼び出すこともできます。
+やり方を長々と説明するプロンプトを書き始める前に、それ用のスキルがすでにないか確かめましょう。`/skills` と打てば使えるスキルを一覧でき、`/axolotl` や `/github` のように直接呼び出すこともできます。
 
 ## CLI を使いこなすコツ {#cli-power-user-tips}
 

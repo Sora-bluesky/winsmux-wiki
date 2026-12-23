@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: bde5085c7b8f4bdb6563041e94a982ebe161980a
+upstream_blob: 53c3645216f4ccfec185ee64fd213b5be1ccfe31
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -189,7 +189,7 @@ JS のワークスペースのインストールや、ランチャー・シェ�
 | レシピ | 実行される内容 |
 |---|---|
 | `just setup` | `setup-hermes.sh --runtime-only --test-environment`（PowerShell では `setup-hermes.ps1 -RuntimeOnly`） |
-| `just check` | `scripts/check` で、マージを止める lint チェックをすべて実行します。`just check --only health` のように指定すると、実行するチェックを選べます |
+| `just check` | `scripts/check` で、マージを止める lint チェックを、`origin/main` との差分が影響しうる範囲に対してすべて実行します（`--full` を付けるとツリー全体が対象です）。`just check --only health` のように指定すると、実行するチェックを選べます |
 | `just fix` | 固定したバージョンの ruff を `--fix` 付きで実行し、続けて `pnpm -r fix` を実行します |
 | `just test <paths>` | `scripts/run_tests.sh <paths>`。フラグを付けていても、パスを指定しないと実行を拒否します |
 | `just test-all` | Python のテストスイート全体 |
@@ -332,6 +332,11 @@ gh run view <run-id> --job <job-id> --log > run<run-id>-<job-id>.log   # each sl
 python scripts/run_tests_parallel.py --write-slice-weights run*.log
 ```
 
+または、`scripts/ci/refresh_slice_weights.py <run-id> ...` に任せれば、それらの実行で成功したテストジョブを
+すべてダウンロードし、両方の作業をまとめて行えます。Windows のインストールと更新の一連の流れを確かめるジョブについては、
+それぞれの実測の所要時間も表示します。Windows のログが重みになることはありません。分割の対象は Linux のレーンで、
+Windows のランナーで 15 分かかる流れも、Linux では数秒でスキップされるからです。
+
 JS を変更したときは、関係する JS ワークスペースのチェックを実行してください。ネイティブのインストール・更新の
 E2E は使い捨ての CI ホストで実行し、開発者が実際に使っているアプリに対しては決して実行しません。
 PM のコマンドとランタイムの所有範囲については、[パッケージ管理](/hermes/docs/reference/package-management/)を参照してください。
@@ -426,7 +431,7 @@ refactor/description   # Code restructuring
 3. **クロスプラットフォームへの影響を確認する**: macOS、Linux、WSL2、ネイティブの Windows を考慮します。ファイル I/O、プロセス管理、ターミナル処理、サブプロセス、シグナルに触れた場合は、`scripts/check-windows-footguns.py` を実行してください。
 4. **PR を絞る**: 1つの PR には論理的な変更を1つだけ含めます
 5. **プロンプトやツールスキーマを変えたとき**: `tests/ci/test_prompt_surface.py` が失敗した場合、その変更はすべてのセッションが送るシステムプロンプトかツールスキーマを変えています。`scripts/run-in-hermes-env python scripts/ci/prompt_surface.py render` で作り直し、スナップショットをコミットしてください。この部分の変更にはメンテナーの承認が必要です（[プロンプトの組み立て](/hermes/docs/developer-guide/prompt-assembly/#reviewing-changes-to-the-prompt-surface)を参照）。
-6. **設定キーやスラッシュコマンドを新しく足したとき**: `tests/ci/test_docs_drift.py` が失敗した場合、追加した `DEFAULT_CONFIG` のキーかスラッシュコマンドにドキュメントがありません。ドット区切りのキー名（`agent.max_turns`）を本文で触れるか、`website/docs/` 配下（通常は `user-guide/configuration.md`）の YAML の例に入れてください。スラッシュコマンドは `reference/slash-commands.md` に追加します。どうしてもドキュメントに載せないキーは、`python scripts/ci/check_docs_drift.py --update` を実行すると `scripts/ci/docs_drift_baseline.json` に追加され、レビュアーの目に入る形で残ります。このチェックが入った時点でドキュメントがなかったキーは、すでに baseline に登録済みです。キーをドキュメントに書いたことで失敗することはありません。
+6. **設定キーやスラッシュコマンドを新しく足したとき**: `tests/ci/test_docs_drift.py` が失敗した場合、追加した `DEFAULT_CONFIG` のキーかスラッシュコマンドにドキュメントがありません。ドット区切りのキー名（`agent.max_turns`）を本文で触れるか、`apps/docs/content/en/` 配下（通常は `user-guide/configuration.mdx`）の YAML の例に入れてください。スラッシュコマンドは `reference/slash-commands.md` に追加します。どうしてもドキュメントに載せないキーは、`python scripts/ci/check_docs_drift.py --update` を実行すると `scripts/ci/docs_drift_baseline.json` に追加され、レビュアーの目に入る形で残ります。このチェックが入った時点でドキュメントがなかったキーは、すでに baseline に登録済みです。キーをドキュメントに書いたことで失敗することはありません。
 
 ### PR の説明 {#pr-description}
 

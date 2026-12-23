@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "オプションスキルの一覧"
 description: "hermes-agent に同梱されている公式のオプションスキル。hermes skills install official/<category>/<skill> で導入します"
 upstream_path: reference/optional-skills-catalog.md
-upstream_blob: 2fa9b830239578e2191035bee890ba55363fd38f
+upstream_blob: 484894b44ea9e3720a25c45653580719b5f44144
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
 ---
@@ -173,35 +173,26 @@ hermes skills uninstall <skill-name>
 | [**accelerate**](/hermes/docs/user-guide/skills/optional/mlops/mlops-accelerate/) | PyTorch の学習を、書き換えを最小限にして複数 GPU で走らせます。 |
 | [**axolotl**](/hermes/docs/user-guide/skills/optional/mlops/mlops-training-axolotl/) | Axolotl。YAML で LLM を追加学習します（LoRA、DPO、GRPO）。 |
 | [**chroma**](/hermes/docs/user-guide/skills/optional/mlops/mlops-chroma/) | RAG と意味検索のための埋め込みデータベースです。 |
-
 | [**dspy**](/hermes/docs/user-guide/skills/optional/mlops/mlops-research-dspy/) | DSPy。宣言的に言語モデルを組み、プロンプトを自動で最適化し、RAG を作ります。 |
 | [**evaluating-llms-harness**](/hermes/docs/user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness/) | lm-eval-harness。LLM をベンチマークで測ります（MMLU、GSM8K など）。 |
 | [**faiss**](/hermes/docs/user-guide/skills/optional/mlops/mlops-faiss/) | 10 億件規模でも速いベクトル類似検索です。 |
 | [**flash-attention**](/hermes/docs/user-guide/skills/optional/mlops/mlops-flash-attention/) | 長い系列を扱う Transformer の学習と推論を速くします。 |
-
 | [**lambda-labs**](/hermes/docs/user-guide/skills/optional/mlops/mlops-lambda-labs/) | 機械学習の学習用に、必要なときだけ GPU クラウドを借ります。 |
 | [**llama-cpp**](/hermes/docs/user-guide/skills/optional/mlops/mlops-inference-llama-cpp/) | llama.cpp による手元での GGUF 推論と、HF Hub でのモデル探しです。 |
-
 | [**modal**](/hermes/docs/user-guide/skills/optional/mlops/mlops-modal/) | 機械学習のジョブとモデル API のための、サーバー管理不要な GPU クラウドです。 |
 | [**nemo-curator**](/hermes/docs/user-guide/skills/optional/mlops/mlops-nemo-curator/) | LLM の学習データを整えます。重複除去、絞り込み、個人情報の伏せ字化。 |
 | [**obliteratus**](/hermes/docs/user-guide/skills/optional/mlops/mlops-obliteratus/) | OBLITERATUS。差分平均法で LLM の応答拒否を取り除きます。 |
-
 | [**peft**](/hermes/docs/user-guide/skills/optional/mlops/mlops-peft/) | 限られた GPU メモリでも、LoRA で大きな LLM を追加学習します。 |
-
 | [**pytorch-fsdp**](/hermes/docs/user-guide/skills/optional/mlops/mlops-pytorch-fsdp/) | 大きなモデルを、完全に分割したデータ並列で学習します。 |
 | [**pytorch-lightning**](/hermes/docs/user-guide/skills/optional/mlops/mlops-pytorch-lightning/) | 見通しのよい学習ループを書け、分散学習も最初から使えます。 |
-
 | [**saelens**](/hermes/docs/user-guide/skills/optional/mlops/mlops-saelens/) | 疎な自己符号化器を学習させ、モデルが何を捉えているかを読み解きます。 |
 | [**segment-anything-model**](/hermes/docs/user-guide/skills/optional/mlops/mlops-models-segment-anything-model/) | SAM。点、枠、マスクを手がかりに、学習なしで画像を切り分けます。 |
 | [**serving-llms-vllm**](/hermes/docs/user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm/) | vLLM。LLM を大量にさばく配信、OpenAI 互換 API、量子化に対応します。 |
 | [**simpo**](/hermes/docs/user-guide/skills/optional/mlops/mlops-simpo/) | 参照モデルなしの選好アライメント。DPO より手順が簡単です。 |
 | [**slime**](/hermes/docs/user-guide/skills/optional/mlops/mlops-slime/) | Megatron と SGLang を使い、LLM を強化学習で仕上げます。 |
-
 | [**tensorrt-llm**](/hermes/docs/user-guide/skills/optional/mlops/mlops-tensorrt-llm/) | NVIDIA の GPU で、LLM の推論をまとめて大量にさばきます。 |
 | [**torchtitan**](/hermes/docs/user-guide/skills/optional/mlops/mlops-torchtitan/) | PyTorch の 4 次元並列で、LLM を大規模に事前学習します。 |
-
 | [**unsloth**](/hermes/docs/user-guide/skills/optional/mlops/mlops-training-unsloth/) | Unsloth。LoRA/QLoRA の追加学習が 2〜5 倍速く、VRAM も少なく済みます。 |
-
 
 ## payments {#payments}
 
@@ -217,6 +208,7 @@ hermes skills uninstall <skill-name>
 | [**box**](/hermes/docs/user-guide/skills/optional/productivity/productivity-box/) | Box でクラウド上のファイル、共有、検索、メタデータを管理します。 |
 | [**canvas**](/hermes/docs/user-guide/skills/optional/productivity/productivity-canvas/) | API トークンで Canvas LMS の講義と課題を取得します。 |
 | [**decision-questionnaire**](/hermes/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire/) | 答えの出ない判断を、質問票の形の文書に組み替えます。 |
+| [**google-workspace**](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | gws CLI か Python で、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートを扱います。 |
 | [**here-now**](/hermes/docs/user-guide/skills/optional/productivity/productivity-here-now/) | &#123;slug&#125;.here.now にサイトを公開し、ファイルを Drives に保管します。 |
 | [**live-dashboard**](/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/) | ライブのデータ源から、自動で更新されるダッシュボードを作ります。 |
 | [**memento-flashcards**](/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/) | 間隔をあけて復習する単語カード。作成、復習、小テスト、書き出しに対応します。 |
@@ -238,7 +230,6 @@ hermes skills uninstall <skill-name>
 | [**llm-wiki**](/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/) | Karpathy が提唱した LLM 向けの方式で、相互にリンクした Markdown の知識ベースを作り、問い合わせます。 |
 | [**osint-investigation**](/hermes/docs/user-guide/skills/optional/research/research-osint-investigation/) | 公開記録と制裁リストから、お金の流れを追います。 |
 | [**parallel-cli**](/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/) | エージェント向けのウェブ検索、深掘り調査、情報の肉付けを行います。 |
-
 | [**qmd**](/hermes/docs/user-guide/skills/optional/research/research-qmd/) | 手元のメモ、文書、書き起こしを、複数の方式を組み合わせて横断検索します。 |
 | [**research-paper-writing**](/hermes/docs/user-guide/skills/optional/research/research-research-paper-writing/) | NeurIPS/ICML/ICLR 向けの機械学習論文を、構想から投稿まで書き上げます。 |
 | [**rss-feeds**](/hermes/docs/user-guide/skills/optional/research/research-rss-feeds/) | RSS、Atom、JSON のフィードを読みます。ページの裏に隠れたフィードも見つけます。 |

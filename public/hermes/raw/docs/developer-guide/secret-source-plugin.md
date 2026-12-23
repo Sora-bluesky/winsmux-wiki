@@ -3,12 +3,17 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "シークレットソースプラグイン"
 description: "Hermes Agent 用のシークレットマネージャ連携プラグインの作り方"
 upstream_path: developer-guide/secret-source-plugin.md
-upstream_blob: b0be2b99820772ae57c6f42f853182f870cdb038
+upstream_blob: afa21d77e6e6faecd6b54748d56ee579dda74c71
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/secret-source-plugin
 ---
 
 # シークレットソースプラグインを作る {#building-a-secret-source-plugin}
+
+:::caution 旧来のネイティブ API
+`ctx.register_secret_source` は、新しい Python プラグインでは非推奨です。[`SecretSource`](/hermes/docs/developer-guide/plugins/sdk/providers/#secret-source) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) から読むのがおすすめです。
+既存のプラグインは引き続き読み込まれます。このページでは、そうしたプラグインの API を説明します。
+:::
 
 シークレットソースは、外部のシークレットマネージャ（保管庫、パスワード管理ソフト、OS のキーストア、独自のスクリプトなど）からプロバイダの認証情報を取り出し、プロセスの起動時に環境変数として渡します。タイミングは `~/.hermes/.env` を読み込んだあと、Hermes が認証情報を参照する前です。Bitwarden、1Password、そして汎用のコマンド補助ソースは本体に同梱されていますが、**それ以外のバックエンドはすべてプラグイン** です。このページではその作り方を説明します。
 

@@ -2,7 +2,7 @@
 title: "ダッシュボードを広げる"
 description: "非推奨 — 旧来の Hermes Web ダッシュボード向けにテーマとプラグインを作ります。新しい拡張はデスクトップのプラグイン SDK に向けて作ってください"
 upstream_path: user-guide/features/extending-the-dashboard.md
-upstream_blob: 2453b29f9aa68aa42db697c96c2c8e8a01b649f0
+upstream_blob: f240fc18b1c81b1724757833620b8dffe1348715
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/extending-the-dashboard
 ---
@@ -734,6 +734,49 @@ window.__HERMES_PLUGINS__.registerSlot("my-plugin", "sessions:top", PinnedSessio
 
 ### 裏側の API ルート {#backend-api-routes}
 
+リクエストの範囲でセッションの概要を扱うには、`router` の代わりに `dashboard_backend` をエクスポートします。
+その `build_router(services)` メソッドは、どちらの分離モードでも FastAPI の `APIRouter` を返します。
+選択中のプロファイルの行が返るように、`recent_sessions` はリクエストのハンドラーの中で呼んでください。
+結果に含まれるのはセッションの ID、タイトル、発生元、メッセージの件数で、メッセージの本文は含まれません。
+
+```python
+from fastapi import APIRouter
+from hermes_cli.plugin_events import DashboardServices
+
+class Panel:
+    def build_router(self, services: DashboardServices) -> APIRouter:
+        routes = APIRouter()
+
+        @routes.get("/recent")
+        def recent():
+            return services.recent_sessions(10)
+
+        return routes
+
+dashboard_backend = Panel()
+```
+
+`services.services` は、そのプラグイン自身の [`Services`](/hermes/docs/developer-guide/plugins/sdk-guide/) です。プラグインのツールや
+フックが受け取るのと同じオブジェクトで、リクエストの対象になるプロファイル向けのものです。ハンドラーの中で読んでください。得られたものは
+そのプロファイルを保ち続けるので、応答のあとまで続く処理に渡せます。
+
+```python
+@routes.post("/setup")
+def setup(tasks: BackgroundTasks):
+    own = services.services
+    tasks.add_task(install, own)  # still this request's profile
+    return {"mode": own.settings.get("mode")}
+```
+
+- そのプロファイルでプラグインが有効でないときは `RuntimeError` を送出します。取っておいたオブジェクトも、
+  そこでプラグインが読み込み直されるか無効にされると、同じ例外を送出します。
+- 持ち運べる `plugin.json` 形式のパッケージに `requires_env` はありません。`config_schema` のうち `type: secret` の項目が、
+  読み取りと保存を許される変数を宣言します。`required: true` の項目は `requires_env` として数えられるので、
+  ほかのプラグインはその変数を変更できません。それ以外の項目は `optional_env` として数えられ、何も占有しません。
+- `services.reconcile_platforms()` は、設定の変更後に、動いているゲートウェイにそのプラグイン自身の
+  プラットフォームだけを起動、再起動、停止させます。ほかのプラットフォームには触れません。そのプロファイルを受け持つゲートウェイが
+  無ければ、何もしません。`async def` のハンドラーの中ではすぐに戻り、変更はバックグラウンドで適用されます。
+
 マニフェストで `api` を指定すると、プラグインは FastAPI のルートを登録できます。ファイルを作って `router` を公開してください。
 
 ```python
@@ -756,7 +799,7 @@ async def do_action(body: dict):
 - `GET  /api/plugins/my-plugin/data`
 - `POST /api/plugins/my-plugin/action`
 
-プラグインの API のルートは、ダッシュボードのふだんの認証の関門の後ろにあります — 認証していない要求はプラグインのルートに届く前に `401` になり、止めてあるプラグインのルートへの要求はその場で断られます。とはいえ、**信用できないプラグインを動かしているなら `--host 0.0.0.0` で外に向けてダッシュボードを開かないでください** — 認証を通ったセッションからは、そのルートにも手が届いてしまいます。
+プラグインの API のルートは、ダッシュボードのふだんの認証の関門の後ろにあります。認証していない HTTP の要求は、プラグインのルートに届く前に `401` になります。サインインが必要な構成では、資格情報の無い WebSocket へのアップグレードも、プラグインのハンドラーが動く前にダッシュボードが断ります。断られたハンドシェイクには、Uvicorn が HTTP `403` を返します。止めてあるプラグインのルートへの要求はその場で断られます。とはいえ、**信用できないプラグインを動かしているなら `--host 0.0.0.0` で外に向けてダッシュボードを開かないでください** — 認証を通ったセッションからは、そのルートにも手が届いてしまいます。
 
 #### イベントループを止めない {#dont-block-the-event-loop}
 

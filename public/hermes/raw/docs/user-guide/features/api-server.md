@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "API サーバー"
 description: "hermes-agent を OpenAI 互換の API として公開し、どんなフロントエンドからでも使えるようにします"
 upstream_path: user-guide/features/api-server.md
-upstream_blob: 37c5b21052385e09315c10f11a5eaf05e7c3bc56
+upstream_blob: 26e006a0270cee6eddb9a1a5c87dabec06cf784a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
 ---
@@ -506,6 +506,51 @@ API サーバーが他人の記録の上で、生きている持ち主と並行�
 ほかの入り口の会話で作業したいときは、OpenAI 互換の経路ではなく、ゲートウェイの WebSocket
 （共有セッションへの `prompt.submit`）からつないでください。
 
+#### 使用中のセッション: `if_busy` {#busy-sessions-ifbusy}
+
+ターンがまだ動いている `session_id` に向けた実行は、そのセッションの待ち行列に並び、
+ターンが終わると始まります。そうする代わりにどうするかを、その要求 1 回に限って選ぶには `if_busy` を送ります。
+
+| `if_busy` | セッションが自分の実行で使用中のとき | 202 の `delivery` |
+| --- | --- | --- |
+| 指定なし | 実行は順番を待ちます（従来どおり。`delivery` の項目は付きません） | — |
+| `queue` | 実行は順番を待ちます | `queued` |
+| `steer` | `POST /v1/runs/{run_id}/steer` と同じように、動いているターンの次のツールの切れ目で本文が合流します。この実行は、そのターンと一緒に `completed` で決着します | `steered` |
+| `interrupt` | 動いているターンを止め（その実行は `cancelled` で決着します）、この実行は先入れ先出しの待ち行列での位置を保ちます（先に並んでいた実行があれば、そちらが先に動きます） | `interrupted` |
+
+空いているセッションは `delivery: "started"` と答えます。`steer` と `interrupt` が働くのは、
+同じ API の認証情報とプロファイルで始めたターンが動いているときだけです（`/stop` と `/steer` がすでに求めている範囲と同じです）。
+ほかの人のターンや API 以外のターンの後ろに並ぶ場合、または画像の入力の場合は `queued` に切り替わります。
+動いているターンがまだ steer を受け取れないとき（エージェントを組み立てている途中）も、`queued` のままです。
+steer が動いているターンに渡すのは本文だけです。そのため、そのターンにないもの
+（独自の `instructions`、`model`、`conversation_history`、作者、オプション）を伴う実行も `queued` のままになり、
+それらを使って独立したターンとして動きます。
+
+`delivery` は、実行が実際にどこにあるかを常に示します。steer や停止が届く前に動いているターンが終わった場合、
+待ち行列がすでにその実行を取り出していれば `started` と報告します。処理の途中で保存に
+失敗しても、答えは `202` のままです（実行はすでに受け付けられていて、このあと動きます。二重の送信を
+招くようなエラーは返しません）。この判断は実行と一緒に保存されます。
+`GET /v1/runs/{run_id}` と、まったく同じ `Idempotency-Key` での再試行は、同じ `delivery` を返します（キー付きの実行では、
+`delivery` は状態のキャッシュからの追い出しや再起動のあとも残ります）。
+
+受け付けられた `steer` を動いているターンが取り込むと、そのターンと一緒に決着します。ターンが完了すれば
+`completed`、本文が届いたあとでターンが中断されれば、`"steer_evidence"`（`"consumed"`、`"needs_confirmation"`、
+`"unknown"` のいずれか）を伴う `cancelled` です（送り直す前に、何が変わったかを
+確かめてください）。ためてあった訂正を取り込む前に動いているターンが終わった場合、
+訂正は何も失われずに先入れ先出しの元の位置へ戻り、独立したターンとして 1 回だけ動きます。
+
+`if_busy` は `Idempotency-Key` の指紋に含まれます。違う値で再試行すると
+`409 idempotency_key_conflict` になります。上記以外の値は `400 invalid_if_busy` です。ゲートウェイ全体の
+`display.busy_input_mode` の設定が効くのはチャットの画面だけで、`/v1/runs` の動きは変わりません。
+対応しているかどうかは、`GET /v1/capabilities` の `features.run_if_busy` で判定してください。
+
+### POST /v1/runs/\{run_id\}/cancel {#post-v1runsrunidcancel}
+
+セッションで動いているターンの後ろに `queued` のまま並んでいる実行を取り下げます。`200` と
+実行の状態（`"status": "cancelled"`、`"reason": "withdrawn"`）を返し、その実行が動くことはありません。
+すでに始まった実行、決着した実行、steer で合流した実行には `409 run_not_cancellable` を返します（動いている実行に割り込むには
+`POST /v1/runs/{run_id}/stop` を使います）。対応していることは `features.run_cancel` で知らせます。
+
 ### GET /v1/runs/\{run_id\} {#get-v1runsrunid}
 
 いまの実行の状態を問い合わせます。SSE の接続をつなぎっぱなしにせずに状態だけ知りたいダッシュボードや、画面の移動のあとでつなぎ直す画面に向いています。
@@ -541,7 +586,9 @@ API サーバーが他人の記録の上で、生きている持ち主と並行�
 `message.interim` になることはありません。出し入れは `display.interim_assistant_messages` で決まります（既定は `true`）。
 
 ツールの節目のできごととして、`tool.started`（`tool` と、引数の `preview`）と
-`tool.completed`（`tool`、秒単位の `duration`、`error`、結果の `preview`）が流れます。
+`tool.completed`（`tool`、秒単位の `duration`、`error`、結果の `preview`）が流れます。ランタイムが
+渡す場合は、どちらにもその呼び出しの `tool_call_id` が付きます。同じツールの並行した呼び出しは名前が同じになるので、
+完了と開始はツール名ではなくこの ID で対応づけてください。
 `error` の旗はツール自身の結果を表します。終了時の `exit_code` が 0 以外だった、構造化された
 `{"error": ...}` の結果が返った、承認が拒まれた、といった場合で、結果が JSON 文字列で届いても、
 解析済みのオブジェクトで届いても同じように判定します。完了時の `preview` は結果の本文（構造化された結果は
@@ -636,7 +683,9 @@ bearer の資格情報でも、モデルへの入力でも、API の応答の項
 走っているエージェントの往復に割り込みます。この経路はすぐに `{"status": "stopping"}` を返し、その裏で Hermes が、いま動いているエージェントに次の安全な切れ目で止まるよう頼みます。
 実行は、その仕事が実際に終わるまで `stopping` として追われ、そのあと
 `cancelled` に落ち着きます。停止を頼んだからといって、まだ走っている働き手が
-隠されることはありません。
+隠されることはありません。往復がすでに終わったあとに届いた停止には、
+`stopping` ではなく、その実行のいまの状態を返します（答えを保存している間は
+`running`、そのあとは `completed`）。
 
 ### POST /v1/runs/\{run_id\}/approval {#post-v1runsrunidapproval}
 
@@ -711,7 +760,7 @@ MCP の信頼ゲートでの同意（`trust: untrusted` と設定したサーバ
 | `GET` | `/api/sessions/{id}/messages` | そのセッションのメッセージの履歴。`include_compacted=true` を付けると、コンテキストの圧縮で保管に回されたターンも返します（既定では現在のやり取りの記録だけです）。`inline_images=false` を付けると、画像の添付をインラインの data URI ではなく `[image]` というプレースホルダーとして返します。やり取りの記録が数キロバイトで届くので、ネットワーク越しに読むクライアントに向いています |
 | `POST` | `/api/sessions/{id}/fork` | セッションの保存先が持つ系譜をたどってセッションを枝分かれさせます（CLI の `/branch` と同じ考え方です） |
 | `POST` | `/api/sessions/{id}/chat` | エージェントの往復を 1 回、待ち合わせる形で走らせます |
-| `POST` | `/api/sessions/{id}/chat/stream` | 往復 1 回を SSE で包んだもの。`assistant.delta`、`assistant.commentary`（往復の途中の補足です。`message_id`、`text`、`already_streamed` が付き、`assistant.completed` に畳み込まれることはありません）、`tool.started`、`tool.completed`、`tool.failed`（エラーで終わったツール）を出し、最後に往復の終わり方に合わせて `run.completed` / `run.failed` / `run.cancelled` のいずれかの終端イベントを出します（[実行の終端状態](/hermes/docs/developer-guide/programmatic-integration/#terminal-run-status) を参照） |
+| `POST` | `/api/sessions/{id}/chat/stream` | 往復 1 回を SSE で包んだもの。`assistant.delta`、`assistant.commentary`（往復の途中の補足です。`message_id`、`text`、`already_streamed` が付き、`assistant.completed` に畳み込まれることはありません）、`tool.started`、`tool.completed`、`tool.failed`（エラーで終わったツール。ランタイムが渡す場合は、ツールの 3 つのイベントに `tool_call_id` が付きます。同じツールの並行した呼び出しはどの順で終わるか決まっていないので、完了と開始はこの ID で対応づけてください）を出し、最後に往復の終わり方に合わせて `run.completed` / `run.failed` / `run.cancelled` のいずれかの終端イベントを出します（[実行の終端状態](/hermes/docs/developer-guide/programmatic-integration/#terminal-run-status) を参照） |
 
 `/v1/capabilities` は `session_*` の機能の旗と `endpoints.session_*` の項目でこの窓口の全体を知らせるので、外部の画面は対応を調べたうえで安全に別の手に切り替えられます。`chat` と `chat/stream` の中身では、文中の画像にも対応しています（複数の形式を扱える経路です）。
 
@@ -734,7 +783,7 @@ curl -N -X POST http://localhost:8642/api/sessions/$ID/chat/stream \
 ```bash
 curl http://localhost:8642/v1/skills \
   -H "Authorization: Bearer $API_SERVER_KEY"
-# → [{"name": "github-pr-workflow", "description": "...", "category": "..."}, ...]
+# → [{"name": "github", "description": "...", "category": "..."}, ...]
 
 curl http://localhost:8642/v1/toolsets \
   -H "Authorization: Bearer $API_SERVER_KEY"
@@ -755,7 +804,7 @@ X-Hermes-Session-Id: transcript-alpha
 X-Hermes-Session-Key: agent:main:webui:dm:user-42
 ```
 
-決まりごと: 最大 256 文字、制御文字（`\r`、`\n`、`\x00`）は拒否され、値はレスポンス（JSON も SSE も）にそのまま返ります。`/v1/capabilities` は `"session_key_header": "X-Hermes-Session-Key"` で対応していることを知らせます。この鍵がないと、Honcho の `per-session` のやり方では `session_id` ごとに違う切り分けになります。Hermes がこれまでしていたのと、まさに同じ動きです。
+決まりごと: このヘッダーが効くのは `API_SERVER_KEY` で認証された要求だけです（RoomLink の部屋の許可で `/v1/runs` に送ると `403` が返ります）。最大 256 文字、制御文字（`\r`、`\n`、`\x00`）は拒否され、値はレスポンス（JSON も SSE も）にそのまま返ります。`/v1/capabilities` は `"session_key_header": "X-Hermes-Session-Key"` で対応していることを知らせます。この鍵がないと、Honcho の `per-session` のやり方では `session_id` ごとに違う切り分けになります。Hermes がこれまでしていたのと、まさに同じ動きです。
 
 自動の想起は**会話の記録**に沿って働きます。メモリプロバイダーはセッションごとに一度だけ初期化され、リクエストをまたいで保たれます。そのため、続きのセッション（`X-Hermes-Session-Id`、`previous_response_id`、または `X-Hermes-Session-Key` で宣言した会話）は、プロバイダーが前のターンのあとに用意した想起を受け取ります。Telegram や Discord のチャットとまったく同じです。続きの指定がないリクエストは新しいセッションを始めるので、新しい CLI セッションの最初のターンと同じく、用意されたものはまだ何もありません。使われていないセッションは、ゲートウェイのエージェントキャッシュと同じ待機時間（`agent.agent_cache.idle_ttl_secs`、既定は1時間）が過ぎるとプロバイダーを手放します。
 
@@ -840,7 +889,7 @@ gateway:
 
 ### 同時に走る実行の上限 {#concurrent-run-cap}
 
-API サーバーは、実行をその場で始めるエンドポイント、つまり OpenAI 互換のエンドポイント、Runs のエンドポイント、そしてセッションのチャット（`POST /api/sessions/{id}/chat` と、その `/stream` 版。端末をまたいだエージェント同士のやり取りはここを通ります）を合わせて、エージェントの実行が同時にいくつまで走れるかを制限します。cron から始まる実行（`POST /api/jobs/{id}/run`、`POST /api/cron/fire`）は cron のスケジューラを通るため、この上限ではなく cron 側の制限に従います。上限は `gateway.api_server.max_concurrent_runs` から読まれます（既定は **10**、`0` で制限なし、負の値は 0 に丸められます）。上限に達すると、新しく実行を始めようとするリクエストは **HTTP 429** の `Too many concurrent runs (max N)` ではじかれます。クライアント側は間を置いてやり直してください。
+API サーバーは、実行をその場で始めるエンドポイント、つまり OpenAI 互換のエンドポイント、Runs のエンドポイント、そしてセッションのチャット（`POST /api/sessions/{id}/chat` と、その `/stream` 版。マシンをまたいだエージェント同士のやり取りはここを通ります）を合わせて、エージェントの実行が同時にいくつまで走れるかを制限します。cron から始まる実行（`POST /api/jobs/{id}/run`、`POST /api/cron/fire`）は cron のスケジューラを通るため、この上限ではなく cron 側の制限に従います。上限は `gateway.api_server.max_concurrent_runs` から読まれます（既定は **10**、`0` で制限なし、負の値は 0 に丸められます）。上限に達すると、新しく実行を始めようとするリクエストは **HTTP 429** の `Too many concurrent runs (max N)` ではじかれます。クライアント側は間を置いてやり直してください。
 
 ### `previous_response_id` でつなぐときの履歴の大きさ {#stored-history-size-for-previousresponseid-chaining}
 

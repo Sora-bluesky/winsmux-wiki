@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインの公開 API"
 description: "プラグインが import してよい Hermes のモジュールと名前の一覧です。それ以外の Hermes の import には hermes plugins validate が警告を出します"
 upstream_path: developer-guide/plugins/public-api.md
-upstream_blob: 2703ad206f5f76eb284ab7f2144f05c126d2da82
+upstream_blob: dc02b1fe974d5babaccb2932cb90795ef9cd73ff
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/public-api
 ---
@@ -12,6 +12,13 @@ sources:
 <!-- tests/hermes_cli/test_plugin_validate_private_imports.py fails when this page is stale. -->
 
 # プラグインの公開 API {#public-plugin-api}
+
+:::caution 新しい Python プラグインでは `hermes_sdk` だけを import してください
+Hermes のコードは、`hermes_sdk` とその公開サブモジュールからだけ import してください（
+[Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) を参照）。`agent.*`、`hermes_cli.*`、`providers.*` などのモジュールの行は、
+既存の `register(ctx)` プラグインと、
+[現在の SDK の対象外](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk) の用途のために残しています。
+:::
 
 ここに挙げるのは、プラグインが import してよい Hermes のモジュールと名前です。`hermes plugins validate` も同じ
 一覧（`hermes_cli/data/plugin_api.json`）を読み込みます。ここにない Hermes モジュールを import していると警告を出しますが、検証そのものは失敗にしません
@@ -63,6 +70,21 @@ sources:
 | `hermes_cli.plugin_provider_requests` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `hermes_constants` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `hermes_platform` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.commands` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.context` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.gemini` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.hooks` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.memory` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.middleware` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.models` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.platform` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.providers` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.services` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.surface` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.terminal` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_sdk.testing` | モジュール全体 | developer-guide / plugins のドキュメント |
+| `hermes_secret_port` | モジュール全体 | developer-guide / plugins のドキュメント |
 | `hermes_state` | `AsyncSessionDB` | developer-guide / plugins のドキュメント |
 | `hermes_state` | `DEFAULT_DB_PATH` | developer-guide / plugins のドキュメント |
 | `hermes_state` | `DeletedWalGenerationError` | developer-guide / plugins のドキュメント |
@@ -187,8 +209,11 @@ sources:
 | `tools.skills_tool` | `skill_lookup_path_error` | plugins/index.md § スキルカタログを読み取る |
 | `tools.skills_sync` | `dir_hash` | plugins/index.md § スキルカタログを読み取る |
 | `tools.skill_usage` | `read_skill_name` | plugins/index.md § スキルカタログを読み取る |
+| `hermes_cli.skill_catalog` | `SkillCatalogProvider` | skill-catalog-provider.md（実験的な同期カタログと、スキルごとの来歴） |
+| `tools.skill_usage` | `skill_file_lock` | skill-catalog-provider.md（実験的な同期カタログと、スキルごとの来歴） |
 | `gateway.session_context` | `get_session_env` | plugins/index.md § プラットフォームプラグイン：セッションの識別情報はタスクローカルなコンテキストから読み取る |
 | `agent.redact` | `redact_sensitive_text` | plugin-llm-access.md § プラグインのフロントエンドから：プラグインの RPC メソッド（秘密情報を決して外に出してはいけない場面では `force=True`） |
+| `hermes_cli.plugin_rpc` | `PluginClientRequestError` | developer-guide/plugins/index.md の「自分のデスクトップ側に依頼する」（ctx.request_client） |
 | `hermes_cli.plugin_session` | `session_client` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがセッションを作成したか |
 | `hermes_cli.plugin_session` | `turn_client` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
 | `hermes_cli.plugin_session` | `turn_origin` | user-guide/features/plugins.md § ゲートウェイ内で動くプラグインのコード：どのクライアントがターンを送り、誰が接続しているか |
@@ -239,3 +264,4 @@ sources:
 | `tools.schema_sanitizer` | `normalize_type_array` | model-provider-plugin.md § ネイティブ Gemini の推論向けの公開ヘルパー |
 | `hermes_cli.config_effective` | `load_root_config` | plugins/index.md § ルートの Hermes ホームの設定を読み取る |
 | `hermes_cli.config_effective` | `RootConfigUnavailable` | plugins/index.md § ルートの Hermes ホームの設定を読み取る |
+| `agent.estop` | `check_paused` | plugins/index.md の「Hermes の一時停止中は新しい作業を保留する」 |

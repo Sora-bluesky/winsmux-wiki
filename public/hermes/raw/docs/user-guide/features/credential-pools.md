@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "認証情報プール"
 description: "プロバイダごとに複数の API キーや OAuth トークンをまとめておき、自動で切り替えてレート制限から復帰します。"
 upstream_path: user-guide/features/credential-pools.md
-upstream_blob: 9681f531878b190d0c6c6bf8693c3affb90f399d
+upstream_blob: 0cd96fac98d9f5a70572f25f5003aa1d22b6bd20
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-pools
 ---
@@ -222,6 +222,11 @@ hermes auth priority openai-codex work-seat 0 # ...and back to the front later
 
 `has_retried_429` のフラグは API 呼び出しが成功するたびに戻るので、一時的な 429 が 1 回出ただけで切り替えが起きることはありません。
 
+**Codex の利用枠の確認。** 利用枠が戻ったかを Hermes が確かめている間に Codex がサインインを
+拒否した場合、Hermes は、トークンの期限が切れていなくても、そのログインの更新を 1 回試みます。新しいログインも
+拒否されたら、元の再開時刻を待たずに、サインインし直してください。更新に成功しただけでは
+利用上限は解除されません。Hermes はその前に利用枠をもう一度確かめます。
+
 **使用量による待機は、動いているセッションにとっても一時的なものです。** 429 や 402 でセッションが
 ある認証情報から切り替わったとき、そのセッションは毎ターンの初めに、待機に入った認証情報が輪に戻って
 いないかを確かめ、待機時間が明けしだいそこへ戻ります。新しいセッションが選ぶのと同じものを選ぶわけです。
@@ -348,7 +353,7 @@ credential_pool_strategies:
 
 認証情報プールは、プロバイダを解決する層に組み込まれています。
 
-1. **`agent/credential_pool.py`** — プールの管理。保存、選択、切り替え、待機時間。**`agent/credential_pool_admin.py`** が、ロックを取った上での対象の特定、解除、追加、削除、優先度の変更を受け持ちます。**`agent/credential_pool_model_cooldowns.py`** が、Anthropic の 429 に対するモデルごとの待機時間を受け持ちます
+1. **`agent/credential_pool/`** — プールの管理。保存、選択、切り替え、待機時間。**`agent/credential_pool_admin.py`** が、ロックを取った上での対象の特定、解除、追加、削除、優先度の変更を受け持ちます。**`agent/credential_pool_model_cooldowns.py`** が、Anthropic の 429 に対するモデルごとの待機時間を受け持ちます
 2. **`hermes_cli/auth_commands.py`** — CLI のコマンドと対話式ウィザード
 3. **`hermes_cli/runtime_provider.py`** — プールを踏まえた認証情報の解決
 4. **`agent/turn_api_error.py`** — エラーからの復帰。429 / 402 / 401 → プール内での切り替え → フォールバック

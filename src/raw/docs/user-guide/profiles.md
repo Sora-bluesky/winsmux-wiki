@@ -2,14 +2,14 @@
 title: "エージェント: 複数のエージェントを動かす"
 description: ""
 upstream_path: user-guide/profiles.md
-upstream_blob: 7bda16fca9cb74fb40b1c1102be871b67d98f689
+upstream_blob: 6b64635c832832ab6dc54fda240c9f4814dd754b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profiles
 ---
 
 # エージェント: 複数のエージェントを動かす {#profiles-running-multiple-agents}
 
-同じ端末の上で、独立した Hermes エージェントを何体でも動かせます。設定も API キーも記憶もセッションもスキルもゲートウェイの状態も、エージェントごとに別々に持ちます。
+同じマシンの上で、独立した Hermes エージェントを何体でも動かせます。設定も API キーも記憶もセッションもスキルもゲートウェイの状態も、エージェントごとに別々に持ちます。
 
 ## エージェントとは {#what-are-profiles}
 
@@ -72,7 +72,7 @@ hermes profile create mybot
 
 複製したエージェントが自分のモデルを選んでいない場合は、プロバイダのモデル一覧を問い合わせずに、いま使っているエージェントのモデルを作成時に受け継ぎます。プロバイダとモデルは複製元で選んでいたものに固定されますが、URL と資格情報の参照先には新しいエージェントの環境が使われます。複製元のモデル単位のキー、キーの参照先、コンテキスト長の設定はコピーされません。モデルをはっきり指定した場合は、これまでどおりその指定が検証されます。
 
-- `--isolated-auth` を付けると、ログイン情報（`auth.json`）を共有せずに一度だけコピーします。名前付きのエージェントをもとに作った場合は、常にそのエージェントのログイン情報のコピーが渡されます。ただし、サブスクリプションのログイン（使い捨ての OAuth）はコピーできないため、そのプロバイダについては新しいエージェントが既定のエージェントのログインを読みます。その旨は `profile create` が表示します。
+- `--isolated-auth` を付けると、ログイン情報（`auth.json`）を共有せずに一度だけコピーします。名前付きのエージェントをもとに作った場合は、常にそのエージェントのログイン情報のコピーが渡されます。ただし、サブスクリプションのログイン（使い捨ての OAuth）はコピーできないため、そのプロバイダについては新しいエージェントが既定のエージェントのログインを読みます。どのプロバイダが当てはまるかは `profile create` が表示します。例外は、コピーされたログイン情報（`auth.json`）に別の資格情報（保存済みの API キー、Nous ならエージェントキー）が残っているプロバイダです。この場合、新しいエージェントはそちらを使います。
 - `--no-credentials` を付けると、キーもログイン情報もモデルもコピーしません。作成後に `mybot setup` を実行してください。
 
 いま使っているエージェントでゲートウェイが動いている場合、`profile create` はそのゲートウェイにエージェントの作成を頼みます。そのため、CLI でもダッシュボードでも Desktop アプリでも、作成は同じ動作中のプロセスを通して行われます。`HERMES_TUI_GATEWAY_URL` を設定しているときは、そのゲートウェイがあるマシンの上にエージェントが作られます。そのゲートウェイにつながらなければコマンドは失敗し、手元には何も作られません。ゲートウェイが動いていないときは、これまでどおりターミナル自身のプロセスでエージェントが作られます。
@@ -113,7 +113,7 @@ hermes profile create backup --clone-all
 設定・API キー・人格・すべての記憶・スキル・プラグインまで、**まるごと**コピーします。動く状態のスナップショットです。エージェントごとの履歴（セッション履歴、`state.db`、`backups/`、`state-snapshots/`、`checkpoints/`）は対象外です。これらは元のエージェントに属するもので、数十 GB に達することもあります。既定のエージェントから複製するときは、ローカルモデル用の実行環境のディレクトリ（`models/`、`runtimes/`、`node/`。ダウンロードした重みと管理下のバイナリで、必要になれば取り直されます）も、`hermes backup` と同じく対象外になります。あわせて、`~/.hermes` の直下にあるホスト側の `portal-recovery/` と `lost+found/`（Hermes Cloud の復旧用スナップショットと、ボリュームの `lost+found/` です。エージェントからは読めないこともよくあります）も外されます。スキルや名前付きのエージェントの中にある同じ名前のフォルダは、これまでどおりコピーされます。**cron ジョブも複製されません**。cron ジョブは元のエージェントとその配信チャンネルに結びついた予定作業なので、複製先がそれを引き継ぐと同じジョブが二重に走ってしまいます（ゲートウェイが 2 つ、ジョブ ID は同じ）。新しいエージェントの `cron/` は空の状態から始まります。履歴と cron ジョブまで含めた完全なバックアップが必要なら、`hermes profile export` か `hermes backup` を使ってください。
 
 :::note OAuth ログインはコピーせず共有します
-Anthropic（Claude Pro/Max）、OpenAI Codex、xAI の OAuth ログインは**使い捨てのリフレッシュトークン**を使います。コピーしても 2 つ目の資格情報にはならず、1 つの資格情報を 2 人で持っている状態になり、どちらかのエージェントが先に更新した時点で他方のコピーは失効します。そのため `--clone-all`（および `--isolated-auth` や名前付きのエージェントから作ったときのログイン情報のコピー）は、コピー先から OAuth の行を落とします。新しいエージェントは、ルートの `~/.hermes/auth.json` からログイン情報を読み続けます。どのエージェントの中でトークンを更新しても、その結果はルートに書き戻されるので、すべてのエージェントがログインしたままになります。静的な API キーは従来どおりコピーされます。あるエージェントに独自の OAuth ログインを持たせたいときは、そのエージェントで `hermes -p <name> auth add <provider>` を実行してください。このログインはエージェント自身の `auth.json` に保存されます。ルートにまだそのプロバイダのログインがない場合も同じです。以後、そのエージェントはルートのログインではなくこちらを使います。ルートの `auth.json` は変更されません。ログインを保存できなかったときは、`Added` と表示せずにエラーで終わります。
+Anthropic（Claude Pro/Max）、OpenAI Codex、xAI の OAuth、Nous Portal のログインは**使い捨てのリフレッシュトークン**を使います。コピーしても 2 つ目の資格情報にはならず、1 つの資格情報を 2 人で持っている状態になり、どれかのエージェントが先に更新した時点で、ほかのコピーはすべて失効します。そのため `--clone-all`（および `--isolated-auth` や名前付きのエージェントから作ったときのログイン情報のコピー）は、コピー先から OAuth の行を落とします。新しいエージェントは、ルートの `~/.hermes/auth.json` からログイン情報を読み続けます。ただし、コピーされたログイン情報（`auth.json`）にそのプロバイダの別の資格情報（保存済みの API キー、Nous ならエージェントキー）が残っている場合は、そちらを使います。エージェントの `.env` にあるキーが、ルートのログインを隠すことはありません。どのエージェントの中でトークンを更新しても、その結果はルートに書き戻されるので、すべてのエージェントがログインしたままになります。静的な API キーは従来どおりコピーされます。あるエージェントに独自の OAuth ログインを持たせたいときは、そのエージェントで `hermes -p <name> auth add <provider>` を実行してください。このログインはエージェント自身の `auth.json` に保存されます。ルートにまだそのプロバイダのログインがない場合も同じです。以後、そのエージェントはルートのログインではなくこちらを使います。ルートの `auth.json` は変更されません。ログインを保存できなかったときは、`Added` と表示せずにエラーで終わります。
 :::
 
 ### 特定のエージェントから複製する {#clone-from-a-specific-profile}
@@ -263,12 +263,14 @@ local バックエンドで `cwd: "."` と書いた場合は「Hermes を起動�
 
 ## ゲートウェイを動かす {#running-gateways}
 
-エージェントはそれぞれ、自分のボットトークンを持つ別プロセスとしてゲートウェイを動かします。
+マシン 1 台につき 1 つのゲートウェイが、すべてのエージェントを受け持ちます。既定のエージェントから動かしてください。エージェントごとのボットトークンをそれぞれ接続し、セッション、記憶、設定もエージェントごとに分けて保ちます。
 
 ```bash
-coder gateway start           # starts coder's gateway
-assistant gateway start       # starts assistant's gateway (separate process)
+hermes gateway start          # the host gateway: serves default, coder, assistant, ...
+hermes gateway status
 ```
+
+名前付きのエージェントが自分専用のゲートウェイを持つことはありません。`coder gateway start` や `coder gateway install` は断られ、ホストのゲートウェイを使うよう案内されます。以前からの環境でまだエージェントごとにゲートウェイを動かしている場合は、`hermes gateway migrate --multiplex` で 1 つにまとめてください。詳しい内容と、残っている例外は[ゲートウェイをいくつも同時に動かす](/hermes/docs/user-guide/multi-profile-gateways/#no-new-per-profile-gateways)を参照してください。
 
 ### ボットトークンを分ける {#different-bot-tokens}
 
@@ -289,11 +291,10 @@ nano ~/.hermes/profiles/assistant/.env
 ### 常駐サービスにする {#persistent-services}
 
 ```bash
-coder gateway install         # creates hermes-gateway-coder systemd/launchd service
-assistant gateway install     # creates hermes-gateway-assistant service
+hermes gateway install        # creates the hermes-gateway systemd/launchd service (Scheduled Task on Windows)
 ```
 
-エージェントごとに別のサービス名が付き、互いに独立して動きます。
+この 1 つのサービスが、すべてのエージェントを受け持ちます。エージェントごとの別サービス（`hermes-gateway-<name>`）は、複数の UNIX ユーザーに分かれた構成か、`HERMES_HOME` が `profiles/` の外にある場合だけのもので、`--force` が必要です。`hermes -p coder gateway install --force` のように実行します。
 
 :::note 公式 Docker イメージの中では
 エージェントごとのゲートウェイは [s6-overlay](https://github.com/just-containers/s6-overlay)（コンテナ内の PID 1）が管理します。そのため `hermes profile create <name>` を実行すると、`/run/hermes-service/gateway-<name>/` に s6 のサービス枠が自動で登録されます。`hermes -p <name> gateway start/stop/restart` は素のプロセスを起動する代わりに `s6-svc` へ渡されるので、落ちても自動で再起動し、`docker restart` しても直前に動いていたゲートウェイの組み合わせが保たれます。詳しくは[エージェントごとのゲートウェイ管理](/hermes/docs/user-guide/docker/#per-profile-gateway-supervision)を参照してください。
@@ -351,11 +352,11 @@ hermes profile show coder     # detailed info for one profile
 hermes profile rename coder dev-bot   # rename (updates alias; removes the old name's gateway service)
 hermes profile migrate-identity coder dev-bot   # retry a rename's identity migration
 hermes profile purge-identity dev-bot   # retry a delete's identity purge
-hermes profile export coder   # pack into coder.tar.gz (shareable; keys stripped)
+hermes profile export coder   # pack into ~/.hermes/profile-exports/coder-<timestamp>.tar.gz (shareable; keys stripped)
 hermes profile import coder.tar.gz   # install an archive as a new profile
 ```
 
-チャットの中では同じ 2 つが `/export` と `/import` として使えます。デスクトップアプリでは **⌘K → Export agent…** / **Import agent…** です。[エージェントを渡す](#sharing-a-profile)を参照してください。
+チャットの中では同じ 2 つが `/backup export` と `/backup import` として使えます。デスクトップアプリでは **⌘K → Export agent…** / **Import agent…** です。[エージェントを渡す](#sharing-a-profile)を参照してください。
 
 ### 既定のエージェントに名前を付ける {#naming-the-default-profile}
 
@@ -431,19 +432,19 @@ Hermes はサブプロセスに `HERMES_REAL_HOME` も渡すので、`home_mode:
 
 あるマシンで育てたエージェントは、別の場所へ持っていけます。自分のもう 1 台の作業機でも、同僚のノート PC でも、コミュニティへでも。方法は 2 つあります。
 
-**ファイルで渡す。** `/export` はエージェントを 1 つの `.tar.gz` にまとめます。スキル、記憶、人格、cron、プラグイン、設定、そしてデスクトップからならテーマとレイアウトも入ります。API キーは取り除かれます。受け取った側は `/import` を実行します。
+**ファイルで渡す。** `/backup export` はエージェントを 1 つの `.tar.gz` にまとめます。スキル、記憶、人格、cron、プラグイン、設定、そしてデスクトップからならテーマとレイアウトも入ります。API キーは取り除かれます。受け取った側は `/backup import` を実行します。承認は、それを与えたマシンに残ります。自分のエージェントを移す場合でも、読み込んだエージェントは、シェルフックの承認（`shell-hooks-allowlist.json`、`hooks_auto_accept`）、プラグインの権限の許可、保存済みの `command_allowlist` の項目が無い状態から動き出します。ユーザープラグインの権限を確かめるには、`hermes -p <name> plugins enable <plugin>` を対話的に実行します。対話できないセッションでは、承認されていないフックは飛ばされます。既存の配布の config を置き換えるとき、どちらかの config が読めない、または解析できない場合、Hermes はそこで止まります。受け取った側の承認を残すには、ファイルを直してからもう一度実行してください。
 
-端末ごとの PM の状態は持ち運べません。エクスポート、インポート、配布用のインストールでは、
+マシンごとの PM の状態は持ち運べません。エクスポート、インポート、配布用のインストールでは、
 エージェントの直下にある `installs/`、`tools/`、`cache/` を対象から外します。
 バックアップと復元でも、既定のホームと名前付きのエージェントに同じ決まりが当てはまります。
-古いアーカイブで、受け取る側の端末の PM の選択やツールを置き換えることはできません。
+古いアーカイブで、受け取る側のマシンの PM の選択やツールを置き換えることはできません。
 `plugins/example/facts.json` や `skills/example/tools/helper.py` のようなファイルは
 ユーザーのデータとして扱われ、そのまま残ります。受け取る側の依存は、環境をコピーするのではなく
 [PM](/hermes/docs/reference/package-management/) を通して入れてください。
 
 ```bash
 # In chat, run /export, hand over the file, and they run /import on it
-hermes profile export coder
+hermes profile export coder -o ./coder.tar.gz
 hermes profile import ./coder.tar.gz --name coder
 ```
 

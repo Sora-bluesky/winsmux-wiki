@@ -2,7 +2,7 @@
 title: "ゲートウェイのコマンド対応状況"
 description: "共有ゲートウェイ上の各スラッシュコマンドを、ローカルクライアントごとにどう扱うか"
 upstream_path: developer-guide/gateway-command-parity.md
-upstream_blob: 16fb1fbefae22fc386a4a02e2606db1ffae10622
+upstream_blob: f6394709da42eff157d33f45419bd69117e770be
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-command-parity
 ---
@@ -119,7 +119,7 @@ sources:
 | `/usage` | read（引数なしのみ（`reset` は refused）） | HermesCLI._handle_usage_command | 正規ルート | slash.exec | slash.exec |  |
 | `/verbose` | control | HermesCLI._handle_verbose_command | config.set | 利用不可: terminal | slash.exec | per-session setting (gateway handler) |
 | `/version` (/v) | read | HermesCLI._cmd_version | slash.exec | slash.exec | slash.exec |  |
-| `/voice` | control | HermesCLI._handle_voice_command | config.get, slash.exec; sidecar: voice.toggle; `tts` は refused | 利用不可: composer-voice | slash.exec | per-session setting (gateway handler) |
+| `/voice` | control | HermesCLI._handle_voice_command | canonical route | 利用不可: composer-voice | slash.exec | per-session setting (gateway handler) |
 | `/wake` | refused | HermesCLI._handle_wake_command | ローカル | action: wake | slash.exec: refused | client-local (cli_only) |
 | `/whoami` | read | HermesCLI._handle_whoami_command | slash.exec | slash.exec | slash.exec |  |
 | `/worktree` | refused | HermesCLI._handle_worktree_command | slash.exec: refused | 利用不可: terminal | slash.exec: refused | client-local (cli_only) |

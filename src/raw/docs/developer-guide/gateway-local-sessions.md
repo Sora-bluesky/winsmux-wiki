@@ -2,7 +2,7 @@
 title: "gateway のローカルセッション"
 description: "ローカルの CLI/TUI セッションを正規の gateway 受付として扱う仕組み"
 upstream_path: developer-guide/gateway-local-sessions.md
-upstream_blob: b9773cffe2e920c26d19d00a0d969123941166ec
+upstream_blob: 887a9db8cc31c98039bd753092674ac812674d21
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-local-sessions
 ---
@@ -87,6 +87,14 @@ away?}` を送ります。内容は、表示中のセッション（ID は最大
 Hermes 側の発生元を `turn_origin()` で、呼び出し元のセッションに接続している各接続を `session_viewers()` で、
 gateway 全体で稼働中のすべてのクライアント接続を `active_clients()` で読み取れます。
 
+返信の書式は、発信元の記録とは別に扱われます。`gateway.ready` が `reply_surface: true` を知らせている場合、
+対話型のクライアントは `prompt.submit` と `prompt.replace_queued` で、`surface: desktop`（Desktop か Webapp）、
+`tui`、`cli` のいずれかを送れます。キューが保持するのは送信した人の選択で、最後に見ていた人の選択では
+ありません。切り替わったときは、新しい書式とファイルの渡し方の指示が、ユーザーターンと一緒にモデルへ
+届きます。セッションの起動時の方針、ツール、キャッシュ済みのシステムプロンプトは変わりません。古い
+gateway に対しては、この項目を省いてください。まったく同じ内容の再試行では、アップグレードをまたいでも、最初に
+受け入れられたときの書式が保たれます。Bot Chat は起動時の書式のままで、明示的な HUD とライブ音声のターンは、それぞれ独自の書式を保ちます。
+
 認証済みの別のビューアーは `session.resume({session_id})` で接続でき、入力は
 `prompt.submit({session_id, submission_id, text})` で送ります。受け付けた受領記録は永続的な
 受付を意味するもので、推論の完了を意味しません。ビューアーをすべて閉じても、実行と保留中の承認は
@@ -158,6 +166,17 @@ ID ではありません。作成受領記録は元の所有者を保ち、受�
   `agent.coding_context: focus`、`agent/coding_context.py`）を適用します。これは作成時に1回だけ決まり、
   クライアントが選択として送ることはありません。適用するのは `session.create` だけで、`source: tool` には適用しません。
   Kanban のワーカー、cron ジョブ、A2A、ホストされたルーム、移行された旧形式の行は、エージェントのツールセットを保ちます。
+- `session.create` は、`gui` の別名も 2 つ受け付けます。どちらも、通信規約を直接使うクライアントが Desktop の
+  画面を指して送るもので、`desktop`（プラットフォーム名）と `webui`（ダッシュボードのチャットのラベルで、
+  Hermes-Relay のモバイルアプリが送ります）です。どちらも `gui` として作成され、`gui` に無い権限は
+  何も与えません（`gateway.session_policy.CREATE_SOURCE_ALIASES`）。これらは公開の一覧には出ません。
+  `runtime.describe` が `session_create.sources` に載せるのは正式な source だけで、
+  それ以外のラベルは `invalid_params`（`fields: ["source"]`）で拒否されます。
+- CLI のシンクライアントは、所有者が知らせているラベルだけを送ります。起動元のセッションからシェルが
+  引き継いだラベル（かんばんのワーカーの `kanban`、`cron`、`webui`）は、その実行自体の
+  ものではありません。そのため、1 回で終わる `chat -q` / `-Q` の実行は `oneshot` に、対話型の実行は
+  `cli` に落ち着きます。所有者が対応できない `--source` を明示した場合は、`session.create` を送る前に
+  クライアントが拒否します（`hermes_cli/gateway_session_store.py`）。
 - 作成時に任意で指定できるフラットな項目は、`cwd`（gateway のローカルに既存の絶対パスのディレクトリ）、
   `model`（デーモンに設定されたプロバイダーでの空でないモデル識別子）、`toolsets`
   （確立済みのツールセット名を明示した配列。空の配列も可）です。未知のツールセットや
@@ -171,8 +190,9 @@ ID ではありません。作成受領記録は元の所有者を保ち、受�
   バイパス起動と一緒には指定できません）、真偽値の `yolo`、`checkpoints`、`accept_hooks`、`pass_session_id`、
   `ignore_rules`、`safe_mode`、`ignore_user_config`（safe mode は ignore-user-config を含み、
   ターンを隔離されたワーカーで実行します）、`editor`（ACP のみ）、そして `title`（既存を解決、無ければ作成）
-  と `hidden` です。値の形式が正しくなければ `invalid_params` が返ります。これ以外の項目、cwd のワークツリー
-  作成、履歴の事前投入、エージェントの切り替え、サービス階層の選択は、引き続き
+  と `hidden`、さらに `cols`（端末の幅を表す整数で、型は `session.resume` が受け取るものと
+  まったく同じです。セッションには何の変化も与えません）です。値の形式が正しくなければ `invalid_params` が返ります。
+  これ以外の項目、cwd のワークツリー作成、履歴の事前投入、エージェントの切り替え、サービス階層の選択は、引き続き
   `invalid_params` を返します。対応する起動項目のどれも、デーモン全体の設定やプロセスの
   環境変数を書き換えません。
 - 新規作成には、サーバーで認証され `session:create` を持つ ID が必要です。この ID は

@@ -2,7 +2,7 @@
 title: "定期実行がうまくいかないとき"
 description: "Hermes の定期実行でよく起きる不具合を切り分けて直します。ジョブが動かない、配信が届かない、スキルが読み込めない、動きが遅いといった症状をあつかいます"
 upstream_path: guides/cron-troubleshooting.md
-upstream_blob: a16537a4dcbfe4733ae42fc288e937b381a34c85
+upstream_blob: 2c52dcd79d02fdb0a2842407b00f42925fac2998
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/cron-troubleshooting
 ---
@@ -43,11 +43,11 @@ hermes cron list
 
 放っておいてもジョブが動く状態にしたいなら、ゲートウェイを動かしておく必要があります（前面で動かすなら `hermes gateway`、サービスとして入れてあるなら `hermes gateway start`）。その場かぎりの切り分けであれば、`hermes cron tick` で時計を手動で 1 目盛り進められます。ただし、この手動の 1 目盛りもゲートウェイを必要とします。このコマンドがゲートウェイを起動することはなく、ゲートウェイが動いていなければエージェントのジョブは飛ばされます（ログに残り、`hermes cron list` にも表示されます）。飛ばされたジョブは、`hermes gateway start` のあとの次の目盛りまで動きません。
 
-**デスクトップアプリの場合:** ローカルのデスクトップアプリは、このマシンのゲートウェイにつながります。このゲートウェイの時計は、**ローカルにあるすべてのエージェント**の定期実行を見ています。そのため、別のエージェントのジョブも、アプリでそのエージェントを開いているかどうかに関係なく動きます。SSH で接続したデスクトップアプリの場合は、接続先のリモートのバックエンドが自前の時計を持ち、その端末にあるすべてのエージェントを見ています。予定したジョブを動かすために、そのエージェントを開いたままにしておく必要はありません。
+**デスクトップアプリの場合:** ローカルのデスクトップアプリは、このマシンのゲートウェイにつながります。このゲートウェイの時計は、**ローカルにあるすべてのエージェント**の定期実行を見ています。そのため、別のエージェントのジョブも、アプリでそのエージェントを開いているかどうかに関係なく動きます。SSH で接続したデスクトップアプリの場合は、接続先のリモートのバックエンドが自前の時計を持ち、そのマシンにあるすべてのエージェントを見ています。予定したジョブを動かすために、そのエージェントを開いたままにしておく必要はありません。
 
 ### 確認 4: 端末の時計とタイムゾーン {#check-4-check-the-system-clock-and-timezone}
 
-ジョブはローカルのタイムゾーンで動きます。端末の時計がずれていたり、思っているのと違うタイムゾーンになっていたりすると、意図しない時刻にジョブが動きます。次のコマンドで見比べてください。
+ジョブはローカルのタイムゾーンで動きます。マシンの時計がずれていたり、思っているのと違うタイムゾーンになっていたりすると、意図しない時刻にジョブが動きます。次のコマンドで見比べてください。
 
 ```bash
 date
@@ -81,9 +81,9 @@ hermes cron list   # Compare next_run times with local time
 
 ### 確認 2: `[SILENT]` の使い方 {#check-2-check-silent-usage}
 
-ジョブが何も出力しなければ、配信は行われません。エージェントの返答に定期実行の沈黙マーカー `[SILENT]` が含まれている場合も、同じく配信されません。これは見張り役のジョブのために用意された動きですが、書いたプロンプトのせいで意図せず全部が黙ってしまっていないか確かめてください。
+ジョブが成功しても出力がなければ、何も送られません。いつもどおりの報告を黙らせたいときは、`[SILENT]` だけを返すように頼んでください。角かっこ付きのこのマーカーは、返答の先頭か、最後の行に単独で置かれている場合にも配信を止めることがありますが、文の途中で触れただけでは止まりません。
 
-プロンプトは「変化がなければ [SILENT] だけを返して」のように書きます。長い説明文のなかに `[SILENT]` を混ぜるよう頼むのは避けてください。定期実行はこのマーカーを、配信を止める合図として受け取ります。
+たとえば `Expected [SILENT] but received an error` は配信されます。不完全なマーカーの扱いについては、[スケジュールされたタスク](/hermes/docs/user-guide/features/cron/)を参照してください。
 
 ### 確認 3: プラットフォーム側のトークン権限 {#check-3-platform-token-permissions}
 
@@ -107,7 +107,7 @@ cron:
 プラットフォームの認証情報が手元の `.env` ではなく中継コネクタ側にある場合（たとえば Team Gateway 越しの Slack や Discord）、**送信できるのは動いているゲートウェイの中継アダプタだけ**です。単体で配信する道はありません。
 
 - ゲートウェイが動いていれば、予定どおりの実行は成立します。中継越しの配信はゲートウェイの時計が受け持ちます。
-- 単体で `hermes cron run <id>` を実行すると、その実行は api_server 経由で**自動的にゲートウェイへ渡されます**（`POST /api/jobs/{id}/run`）。そのためには `api_server` プラットフォームが有効で、`API_SERVER_KEY`（16 文字以上）が入っている必要があります。`--prompt` や `cronjob(action='run', prompt=...)` で渡した内容も一緒に送られ、その 1 回の実行にだけ効きます。
+- 単体で `hermes cron run <id>` を実行すると、その実行は api_server 経由で**自動的にゲートウェイへ渡されます**（`POST /api/jobs/{id}/run`）。そのためには `api_server` プラットフォームが有効で、`API_SERVER_KEY`（16 文字以上）が入っている必要があります。1 回の実行にだけ効く内容を渡したいときは、`cronjob_manage(action="run", job_id="…", prompt="…")` を使うようエージェントに頼んでください。CLI の `run` コマンドに `--prompt` はありません。`edit --prompt` は、保存されているジョブそのものを書き換えます。
 - ゲートウェイに届かないときは、まぎらわしい `platform 'slack' not configured/enabled` ではなく「relay-fronted … start the gateway」というエラーで失敗します。ゲートウェイを起動してからやり直してください。
 
 ---
@@ -164,7 +164,7 @@ hermes cron edit <job_id> --script ~/.hermes/scripts/your-script.py
 ```
 
 **実行時の "Skill not found"**
-スキルは、スケジューラが動いている端末に入っている必要があります。端末を移しても、スキルはついてきません。移った先で `hermes skills install <skill-name>` を実行し直してください。
+スキルは、スケジューラが動いているマシンに入っている必要があります。マシンを移しても、スキルはついてきません。移った先で `hermes skills install <skill-name>` を実行し直してください。
 
 **ジョブは動くのに何も届かない**
 配信先の指定（上の「配信が届かない」を参照）、出力がそもそも空だった、あるいは返答に定期実行の沈黙マーカー `[SILENT]` が入っていた、のいずれかが疑わしいところです。
@@ -201,7 +201,7 @@ chmod 600 ~/.hermes/cron/jobs.json   # Your user should own it
 
 ### 同じ時刻にジョブが多すぎる {#too-many-overlapping-jobs}
 
-スケジューラは、1 回の刻みのなかでジョブを順番に実行します。同じ時刻に何本も予定が重なっていると、あとのものは前のものを待ちます。時刻をずらしてください（両方を `0 9 * * *` にせず、`0 9 * * *` と `5 9 * * *` に分けるなど）。
+同じ時刻に予定されたジョブは、並行して動くことがあります。時刻をずらすか、エージェントの `cron.max_parallel_jobs` に正の上限値を設定してください。これで制限されるのは同時に動く数で、予定に入れられるジョブの数ではありません。
 
 ### スクリプトの出力が大きい {#large-script-output}
 
@@ -213,7 +213,7 @@ chmod 600 ~/.hermes/cron/jobs.json   # Your user should own it
 
 ```bash
 hermes cron list                    # Show all jobs, states, next_run times
-hermes cron run <job_id>            # Schedule for next tick (for testing)
+hermes cron run <job_id>            # Request a real run now; may send messages
 hermes cron edit <job_id>           # Fix configuration issues
 hermes logs                         # View recent Hermes logs
 hermes skills list                  # Verify installed skills
@@ -225,7 +225,7 @@ hermes skills list                  # Verify installed skills
 
 ここまで試しても症状が続く場合は、次のようにします。
 
-1. `hermes cron run <job_id>` でジョブを走らせ（次のゲートウェイの刻みで動きます）、チャットの出力にエラーが出ないか見る
+1. 同じ処理が繰り返されても問題ない場合に限り、`hermes cron run <job_id>` でジョブを走らせます。もう一度試す前に、CLI に出た結果と `hermes cron runs <job_id>` を確かめてください。
 2. スケジューラのメッセージを `~/.hermes/logs/agent.log`、警告を `~/.hermes/logs/errors.log` で確かめる
 3. [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) に、次の内容を添えて issue を立てる
    - ジョブの ID とスケジュール

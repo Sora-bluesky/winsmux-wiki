@@ -2,21 +2,24 @@
 title: "ACP の内部"
 description: "ACP アダプタのしくみ — 起動から終了まで、セッション、イベントの橋渡し、承認、ツールの表示"
 upstream_path: developer-guide/acp-internals.md
-upstream_blob: e665b9f45eb301bfb677cc979da33e1860a65a24
+upstream_blob: 169919f1279f7e63b21e3b23c5527da36695854e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/acp-internals
 ---
 
 # ACP の内部 {#acp-internals}
 
-ACP アダプタは、Hermes の同期で動く `AIAgent` を、非同期の JSON-RPC stdio サーバーで包んだものです。
+`hermes acp` は、プロファイルの gateway デーモンが持つセッションをエディタに見せる、非同期の JSON-RPC stdio サーバーです。エージェント本体とそのツール、MCP サーバーを動かすのはデーモンで、ACP のプロセスが `AIAgent` を組み立てることはありません。
 
 実装の中心となるファイルは次のとおりです。
 
 - `acp_adapter/entry.py`
-- `acp_adapter/server.py`
-- `acp_adapter/session.py`
-- `acp_adapter/events.py`
+- `acp_adapter/gateway_server.py`
+- `acp_adapter/gateway_reply.py`
+- `acp_adapter/gateway_commands.py`
+- `acp_adapter/gateway_session_meta.py`
+- `acp_adapter/catalog.py`
+- `acp_adapter/history.py`
 - `acp_adapter/permissions.py`
 - `acp_adapter/tools.py`
 - `acp_adapter/auth.py`
@@ -29,7 +32,7 @@ hermes acp / hermes-acp / python -m acp_adapter
   -> parse --version / --check / --setup before server startup
   -> load ~/.hermes/.env
   -> configure stderr logging
-  -> construct HermesACPAgent
+  -> construct GatewayACPAgent
   -> acp.run_agent(agent, use_unstable_protocol=True)
 ```
 
@@ -46,74 +49,47 @@ hermes acp / hermes-acp / python -m acp_adapter
 
 ## 主な構成要素 {#major-components}
 
-### `HermesACPAgent` {#hermesacpagent}
+### `GatewayACPAgent` {#gatewayacpagent}
 
-`acp_adapter/server.py` が ACP のエージェントプロトコルを実装しています。
+`acp_adapter/gateway_server.py` が、gateway のクライアントとして ACP のエージェントプロトコルを実装しています。
 
 役割は次のとおりです。
 
 - 初期化と認証
-- セッションの新規作成・読み込み・再開・分岐・一覧・中止の各メソッド
-- プロンプトの実行
-- セッションのモデル切り替え
-- 同期で動く AIAgent のコールバックを、ACP の非同期の通知につなぐこと
+- セッションの新規作成・読み込み・再開・分岐・一覧・中止・終了の各メソッド
+- プロンプトの送信と、受け付けられたその送信の結果を待つこと
+- セッションのモデル、モード、設定オプションの変更
+- 再起動した gateway への再接続と、エディタのセッションのつなぎ直し
 
-### `SessionManager` {#sessionmanager}
+### セッションの一覧と再生 {#session-listing-and-replay}
 
-`acp_adapter/session.py` が、動いている ACP のセッションを管理します。
+`acp_adapter/catalog.py` は、保存済みの ACP セッションを読み取り専用で一覧にします。`session/load` と `session/resume` では、
+`acp_adapter/history.py` が保存済みの会話記録を `session/update` の通知に変換し、それを送ってから
+リクエストに応答します。
 
-セッションごとに次を持ちます。
+### イベントの変換 {#event-projection}
 
-- `session_id`
-- `agent`
-- `cwd`
-- `model`
-- `history`
-- `cancel_event`
+`GatewayACPAgent` は、gateway のセッションイベントを ACP の `session/update` 通知に変換します。
+`acp_adapter/gateway_reply.py` は返答の本文を `messageId` ごとにまとめ、それぞれの部分を 1 回だけ表示します。
 
-このマネージャはスレッドセーフで、次の操作に対応します。
-
-- 作成
-- 取得
-- 削除
-- 分岐
-- 一覧
-- 片づけ
-- 作業ディレクトリの更新
-
-### イベントの橋渡し {#event-bridge}
-
-`acp_adapter/events.py` が、AIAgent のコールバックを ACP の `session_update` イベントに変換します。
-
-橋渡しされるコールバックは次のとおりです。
-
-- `tool_progress_callback`
-- `thinking_callback`（ACP の橋渡しでは今のところ `None` に設定されていて、推論の内容は `step_callback` を通して送られます）
-- `step_callback`
-
-ACP のツール呼び出しは、必ずどれかの終端の状態にたどり着きます。`tool.completed` が
-その呼び出し自身の結果（`completed` / `failed`）で決着を付け、`step_callback` の
-`prev_tools` を見る処理は、完了を出さないランタイムのための予備でしかありません。
-ターンが終わった時点でまだ開いているもの（拒否された呼び出し、遮断された呼び出し、
-途中で中断されたもの）は、応答を返す前に `failed` として記録されます。
-
-`AIAgent` はワーカースレッドで動く一方、ACP の入出力はメインのイベントループにあるため、橋渡しには次を使います。
-
-```python
-asyncio.run_coroutine_threadsafe(...)
-```
+ACP のツール呼び出しは、必ずどれかの終端の状態にたどり着きます。`tool.complete` が
+その呼び出し自身の結果（`completed` / `failed`）で決着を付け、ターンが終わった時点でまだ開いているもの（拒否された呼び出し、
+遮断された呼び出し、途中で中断されたもの）は `failed` として記録されます。呼び出しはツール呼び出しの ID で対応付けるので、
+同じツールを並行して呼んだ場合も、どの順番で終わってもかまいません。
 
 ### 承認の橋渡し {#permission-bridge}
 
-`acp_adapter/permissions.py` が、危険なターミナル操作の承認の問いかけを、ACP の許可の要求に合わせます。
+`acp_adapter/permissions.py` が、gateway の承認の問いかけに対する ACP の許可の要求を組み立てます。
 
 対応は次のとおりです。
 
 - `allow_once` -> Hermes の `once`
+- `allow_session` -> Hermes の `session`
 - `allow_always` -> Hermes の `always`
 - 拒否の選択肢 -> Hermes の `deny`
 
-待ち時間切れと橋渡しの失敗は、既定で拒否になります。
+カードを閉じたり、エディタとの接続が切れたりしても、回答したことにはなりません。問いかけは gateway で開いたまま残り、
+ほかのクライアントから回答できます。
 
 ### ツールの表示を助けるしくみ {#tool-rendering-helpers}
 
@@ -130,20 +106,14 @@ asyncio.run_coroutine_threadsafe(...)
 
 ```text
 new_session(cwd)
-  -> create SessionState
-  -> create AIAgent(platform="acp", enabled_toolsets=<_get_platform_tools(config, "acp"), as on the
-                   gateway: platform_toolsets.acp (default hermes-acp) plus the resolver's extras
-                   such as plugin toolsets, with its admitted MCP servers keyed mcp-<server>>,
-                   disabled_toolsets=<agent.disabled_toolsets>)
-  -> bind task_id/session_id to cwd override
+  -> gateway creates the session (source acp, editor cwd, editor MCP servers)
 
 prompt(..., session_id)
-  -> extract text from ACP content blocks
-  -> reset cancel event
-  -> install callbacks + approval bridge
-  -> run AIAgent in ThreadPoolExecutor
-  -> update session history
-  -> emit final agent message chunk
+  -> slash command? answer it through its gateway verb
+  -> otherwise convert the ACP content blocks and stage images
+  -> submit the prompt to the gateway
+  -> project the turn's events to the editor
+  -> return the admission's terminal outcome as stopReason
 ```
 
 終端の失敗で終わったターン（プロバイダーによる拒否、やり直しのきかないエラー、
@@ -156,15 +126,22 @@ prompt(..., session_id)
 
 ### 中止 {#cancelation}
 
-`cancel(session_id)` は次のように動きます。
+`cancel(session_id)` は、このエディタが送ったプロンプトを中止し、その応答は
+`stop_reason="cancelled"` を返します。ほかのクライアントが始めたターンは、そのまま動き続けます。
 
-- セッションの中止イベントを立てる
-- 使えるときは `agent.interrupt()` を呼ぶ
-- プロンプトの応答が `stop_reason="cancelled"` を返すようにする
+### セッションを閉じる {#closing}
+
+`session/close`（`sessionCapabilities.close` として公開されます）を使うと、エディタは自分を動かしたまま、
+スレッドを 1 つだけ閉じられます。
+
+- そのスレッドでのこのエディタの作業を中止し、購読を切り離して、ローカルの状態を片づけます
+- gateway は、待ち行列が空いた時点でエディタの MCP サーバーを解放し、セッションの行を終了させます
+  （`end_reason: acp_disconnect`）
+- 会話記録は残り、あとで `session/load` を呼べばもう一度つなげます
 
 ### 分岐 {#forking}
 
-`fork_session()` は、メッセージの履歴を深くコピーして新しいセッションを作ります。会話の状態はそのまま引き継ぎつつ、分岐した側には独自のセッション ID と作業ディレクトリを与えます。
+`fork_session()` は、セッションの分岐を gateway に依頼します。分岐した側は履歴を引き継ぎ、独自のセッション ID と作業ディレクトリを持ちます。
 
 ## プロバイダと認証の扱い {#providerauth-behavior}
 
@@ -181,25 +158,11 @@ ACP は独自の認証情報の保管場所を持ちません。
 
 ACP のセッションは、エディタ側の作業ディレクトリを持ちます。
 
-セッションマネージャは、その作業ディレクトリを、タスク単位のターミナル・ファイルの上書き設定を通して ACP のセッション ID に結びつけます。これにより、ファイルとターミナルのツールはエディタの作業場所を基準に動きます。
-
-## 同じ名前のツールが重なって呼ばれるとき {#duplicate-same-name-tool-calls}
-
-イベントの橋渡しは、ツール ID をツール名ごとに先入れ先出しで管理します。名前ごとに 1 つだけ持つのではありません。これは次の場合に効いてきます。
-
-- 同じ名前のツールが並行して呼ばれるとき
-- 1 つのステップで同じ名前のツールが繰り返し呼ばれるとき
-
-先入れ先出しの待ち行列がないと、完了のイベントが別の呼び出しに結び付いてしまいます。
-
-## 承認コールバックの復元 {#approval-callback-restoration}
-
-ACP は、プロンプトの実行中だけターミナルのツールに承認のコールバックを差し込み、終わったら元のコールバックに戻します。これにより、ACP のセッション固有の承認の処理が、いつまでも全体に居座ることを防ぎます。
+gateway はその作業ディレクトリをセッションに保持するので、ファイルとターミナルのツールはエディタの作業場所を基準に動きます。
 
 ## 今のところの制限 {#current-limitations}
 
-- ACP のセッションは共有の `~/.hermes/state.db` に（`persistence_assembly.open_persistence` を通して）保存され、プロセスを再起動しても自動で戻ります。`session_search` にも出てきます
-- テキスト以外のプロンプトの塊は、今のところ本文の取り出しでは無視されます
+- ACP のセッションはプロファイルの `state.db` に保存され、再起動しても残ります。`session_search` にも出てきます
 - エディタごとの使い勝手は、ACP クライアントの実装によって変わります
 
 ## 関連するファイル {#related-files}

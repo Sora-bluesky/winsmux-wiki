@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールの実行基盤"
 description: "ツールの登録簿、ツールセット、振り分け、ターミナル環境の動き"
 upstream_path: developer-guide/tools-runtime.md
-upstream_blob: a0972d30064ecd98f1ed6cafe1e3f452ff56a57c
+upstream_blob: 42e1410cfd9c06b290e981e215811714d0554a30
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime
 ---
@@ -244,6 +244,26 @@ PID を取り違えないプロセスの引き取りを受け持ちます。終�
 ## 並行実行 {#concurrency}
 
 ツールの呼び出しは、ツールの組み合わせや対話の要件に応じて、順番に実行されることも同時に実行されることもあります。
+
+`agent/tool_dispatch_helpers.py::_plan_tool_batch_segments` は、バッチを並列の区間と
+順次の区間に分けます。`trace=[]` を渡すと、順次実行に回された呼び出しや、区間を分けた呼び出しごとに1件の記録が得られます。
+内容は、その位置と理由コードです（`overlapping_writer` には `waits_for` の位置が付きます。ほかに `interactive_barrier`、
+`unknown_scope`、`server_opt_out`、`extended_deadline`、`unparseable_args`、
+`not_parallel_safe` と、並列にしても安全なのに、同じ区間に入れる隣の呼び出しが無くて
+単独で実行されたことを示す `singleton_run` があります。たとえば `[read_file, terminal, read_file]` の2つの読み取りがそうです）。記録は
+呼び出し順に並び、呼び出しの位置だけを持ち、引数やパスは決して含みません。また、
+trace を渡しても計画は変わりません。実際のディスパッチャーは、空でない trace をデバッグレベルでログに出します。
+
+不正な引数は、呼び出し ID ごとに判定します（`agent/turn_tool_validation.py::validate_tool_calls`）。
+2つの呼び出しが同じ名前を持つことがあるので、ツール名では判定しません。最後まで受信した応答（長さによる
+打ち切りではないもの）で、JSON が壊れている呼び出しが一部にあり、正しい形の残りがすべて影響を及ぼさない読み取りなら、
+バッチは出力されたとおりに実行されます。読み取りは1回ずつ実行され、壊れた呼び出しにはそれぞれ「実行されなかった」という結果が返ります。
+残りのどれかに副作用の可能性があれば、応答全体を再試行するので、その応答からは何も実行されません。
+再試行を使い切ると、壊れた呼び出し ID だけが不正な JSON のエラーを受け取り、残りはスキップされます。
+ストリーミングの経路では、`agent/chat_completion_helpers.py::_StreamingCall._assemble_tool_calls` が
+呼び出しを途中で切れたものと見なすのは、終了理由なしでストリームが終わったか、引数が
+`}` か `]` で終わっていない場合だけです。全体が届いていて構文エラーがある呼び出しは、
+出力長の経路ではなく、この同じ ID ごとの検査に進みます。
 
 ## 関連するページ {#related-docs}
 

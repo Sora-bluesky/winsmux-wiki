@@ -2,7 +2,7 @@
 title: "メール"
 description: "IMAP/SMTP 経由で Hermes Agent をメール応対の相棒として設定する"
 upstream_path: user-guide/messaging/email.md
-upstream_blob: 37b3cced272b71a2994d882633001ba5c9df6b1a
+upstream_blob: 45345d3fda73558cd5c5ac4a82f4340b126d207a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/email
 ---
@@ -237,3 +237,7 @@ Hermes がメッセージに応じるのは、受信側のメールサーバー�
 | `EMAIL_AUTHSERV_ID` | はい（送信者の認証を無効にしている場合を除く） | — | 受信側サーバーがいちばん上の `Authentication-Results` ヘッダーに書く authserv-id をそのまま。ないと、認証済みの `From:` が必要なメッセージはすべて破棄されます |
 | `EMAIL_HOME_ADDRESS` | いいえ | — | cron ジョブの既定の宛先 |
 | `EMAIL_ALLOW_ALL_USERS` | いいえ | `false` | すべての差出人を許可（おすすめしません） |
+| `EMAIL_IMAP_SECURITY` | いいえ | `tls` | IMAP 接続の保護方式: `tls`、`starttls`、`plain` |
+| `EMAIL_SMTP_SECURITY` | いいえ | ポート 465 では `tls`、それ以外は `starttls` | SMTP 接続の保護方式: `tls`、`starttls`、`plain` |
+| `EMAIL_IMAP_TLS_VERIFY` | いいえ | `true` | IMAP サーバーの証明書を検証します。無効にするのはループバックのブリッジを使う場合だけにしてください |
+| `EMAIL_SMTP_TLS_VERIFY` | いいえ | `true` | SMTP サーバーの証明書を検証します。無効にするのはループバックのブリッジを使う場合だけにしてください |

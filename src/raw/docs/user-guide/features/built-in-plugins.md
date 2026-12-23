@@ -2,7 +2,7 @@
 title: "同梱のプラグイン"
 description: "Hermes Agent に最初から入っていて、節目ごとのフックで自動的に動くプラグイン群 — disk-cleanup とその仲間たち"
 upstream_path: user-guide/features/built-in-plugins.md
-upstream_blob: d084b119b5042ce89713f01f65d746eda9a8c200
+upstream_blob: 932e2074f34ba8d5d95c8d321c26056002e6a2b6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins
 ---
@@ -42,7 +42,9 @@ plugins:
     - disk-cleanup
 ```
 
-これは自分で入れたプラグインとまったく同じ仕組みです。同梱プラグインが勝手に有効になることはありません。新しく入れたときも、すでに使っている環境を新しい Hermes に上げたときもです。いつでも自分の意思で有効にします。
+これは自分で入れたプラグインとまったく同じ仕組みです。リポジトリに入っている**同梱**プラグイン（`<repo>/plugins/`）が勝手に有効になることはありません。新しく入れたときも、更新したときもです。いつでも自分の意思で有効にします。
+
+一方、**既定のカタログプラグイン**は、導入時、`hermes update` の実行時、エージェントの作成時に、自動で一度だけ導入されて有効になります。`security.allow_lazy_installs` を無効にしている場合は除きます。これは `plugin-catalog/` にある公式または検証済みの項目のうち、`default: true` の印が付いたものです（たとえば、Hermes Mobile のプッシュ通知に使う公式の `hermes-mobile-app-connector` プラグイン）。既定のカタログプラグインを無効にしたり削除したりすると、そのことは以後の更新でも覚えています。詳しくは [プラグインカタログ](/hermes/docs/user-guide/features/plugin-catalog/) を参照してください。
 
 同梱プラグインをまた止めたいときはこうします。
 
@@ -59,7 +61,6 @@ hermes plugins disable disk-cleanup
 |---|---|---|
 | `disk-cleanup` | フック＋スラッシュコマンド | その場限りのファイルを自動で覚えておき、セッションの終わりに片づける |
 | `security-guidance` | フック | `write_file`／`patch` の中身から危ないコードの型を見つけ、警告を書き添える（あるいは書き込みを止める） — 全25ルール（Anthropic の `claude-plugins-official` にある型を Apache-2.0 のまま取り込んだもの） |
-
 | `image_gen/openai` | 画像バックエンド | OpenAI の GPT Image 2 と 2.5 Flare／Sunburst による画像の生成と編集（API キーが要ります） |
 | `image_gen/openai-codex` | 画像バックエンド | Codex の OAuth を通した OpenAI の画像生成 |
 | `image_gen/xai` | 画像バックエンド | xAI の `grok-2-image` バックエンド |
@@ -175,7 +176,7 @@ hermes plugins install teams-pipeline --enable   # Graph-backed Teams meeting su
 保存されたデータ（`workspace/meetings/`、`teams_pipeline_store.json`）は
 これまでと変わりません。
 
-`google-meet` プラグインが手元の端末の外へ送るものは次のとおりです。ボットは Meet の
+`google-meet` プラグインがマシンの外へ送るものは次のとおりです。ボットは Meet の
 URL を Playwright の Chromium で開きます（Google Meet から見えるのはゲストの名前と、ボットの
 カメラとマイクです。書き起こしのやり方では、これらは Chromium の偽の装置です）。
 字幕はページから読み取られて手元の `transcript.txt` に書き込まれ、
@@ -204,7 +205,7 @@ NeMo Relay は、もう Hermes に同梱されるプラグインを使いませ�
 
 準備のしかた、プラグインの設定、トレースの書き出しについては [NeMo Relay のガイド](/hermes/docs/integrations/nemo-relay/) を見てください。
 
-Relay の中間処理や書き出しは、Relay の標準的な `plugins.toml` で設定します。Hermes は Relay の利用者ごとの設定（`~/.config/nemo-relay/plugins.toml`）を読み、続いて端末全体のシステム設定（`/etc/nemo-relay/plugins.toml`、Windows では `%ProgramData%\nemo-relay\plugins.toml`）を読みます。Hermes を立ち上げる前に `HERMES_NEMO_RELAY_PLUGINS_TOML` を設定するのは、利用者ごとの設定の代わりに特定のファイルを使いたいときだけです。その場合もシステム設定のほうが優先されます。この決まりは、その Hermes のプロセスが抱えるすべてのプロファイルに一括で効きます。どのファイルが使われているかは `hermes doctor` で確かめられます。ATOF、ATIF、OpenTelemetry の選び方は [NeMo Relay observability configuration](https://docs.nvidia.com/nemo/relay/configure-plugins/observability/about) を見てください。
+Relay の中間処理や書き出しは、Relay の標準的な `plugins.toml` で設定します。Hermes は Relay の利用者ごとの設定（`~/.config/nemo-relay/plugins.toml`）を読み、続いてマシン全体のシステム設定（`/etc/nemo-relay/plugins.toml`、Windows では `%ProgramData%\nemo-relay\plugins.toml`）を読みます。Hermes を立ち上げる前に `HERMES_NEMO_RELAY_PLUGINS_TOML` を設定するのは、利用者ごとの設定の代わりに特定のファイルを使いたいときだけです。その場合もシステム設定のほうが優先されます。この決まりは、その Hermes のプロセスが抱えるすべてのプロファイルに一括で効きます。どのファイルが使われているかは `hermes doctor` で確かめられます。ATOF、ATIF、OpenTelemetry の選び方は [NeMo Relay observability configuration](https://docs.nvidia.com/nemo/relay/configure-plugins/observability/about) を見てください。
 
 以前の `HERMES_NEMO_RELAY_ATOF_*` と `HERMES_NEMO_RELAY_ATIF_*` の設定では、もう書き出しの設定はできません。`HERMES_NEMO_RELAY_PLUGINS_TOML` が設定されていないとき、残っている古い変数についてゲートウェイが警告し、`hermes doctor` も知らせます。これとは関係なく、Relay の利用者ごとの設定やシステム設定で見つかった書き出しはそのまま効きます。
 

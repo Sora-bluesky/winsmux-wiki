@@ -2,12 +2,17 @@
 title: "委任プロバイダーのプラグイン"
 description: ""
 upstream_path: developer-guide/delegation-provider-plugin.md
-upstream_blob: 6ad33fcacd041429fc6fb1ada8f495f9a76f5fd6
+upstream_blob: 69971d83654a361539d8736656687700432adae8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin
 ---
 
 # 委任プロバイダーのプラグイン {#delegation-provider-plugins}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.register_delegation_provider` は非推奨です。`plugin.provider(...)` を [`DelegationProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#delegation-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+:::
 
 委任プロバイダーは、**`delegate_task` の各タスクをどのような子の実行にするか**を決めます。つまり、サブエージェントが使うモデル、
 プロバイダー、エンドポイント、推論の強さ（reasoning effort）や、どの Hermes エージェントとして動くかを決めます。
@@ -122,8 +127,19 @@ hermes plugins enable delegation-tiers
   子の会話記録は起動した側のエージェントのセッションデータベースに残り（親の仕事だからです）、ツールセットも親のものを使います。
   エージェントの経路では、ほかの経路のキーは無視されます。
 - `label`: 経路を見分けるための短い文字列です（選択肢のタイトルやエージェント名など）。
+- `instructions`: その経路に常に適用される指示です。その経路で動くすべてのタスクで、子のシステムプロンプトに
+  追加されます（何に注力するか、何を作るか、どう報告するか）。タスクの目標とコンテキストは、これまでどおり
+  最初のユーザーターンとして届きます。同じ経路の子は 1 つのシステムプロンプトを共有するので、
+  兄弟どうしで互いのプロンプトキャッシュを読み続けられます。
+- `toolsets`: 子のツールを**絞り込む**ための、空でないツールセット名のリストです。中核部分が親のツールセットとの
+  共通部分を取るので、経路はツールを減らせても、増やすことは決してできません。リストの結果、子にツールが 1 つも
+  残らない場合（挙げたツールセットがすべて、親に無い、親で無効、または親で利用できない場合）は、ほかの経路の拒否と
+  同じく、そのタスクだけが拒否されます。制限付きの経路が `delegation` を挙げていなければ、末端の子として
+  起動するので、`delegate_task` を得ることはありません。親の MCP ツールセットは、
+  `delegation.inherit_mcp_toolsets: false` でない限り残ります（ツールを絞った子すべてに共通の規則です）。
+  `instructions` や `toolsets` の値の形式が正しくないときは、制限なしで実行するのではなく、タスクを拒否します。
 
-知らないキーは捨てられます。エージェントの経路では、`service_tier` と `reasoning_effort` も無視されます。
+知らないキーは捨てられます。エージェントの経路では、`service_tier`、`reasoning_effort`、`instructions`、`toolsets` も無視されます（これらは、そのエージェント自身の `SOUL.md` とツールセットの設定で決まります）。
 
 エージェントでない経路のうち、自分の `fallback_providers` を持たないものには `delegation.fallback_providers` が使われます。ある経路で
 フォールバックを無効にするには `"fallback_providers": []` を返してください。エージェントの経路は、そのエージェントの連鎖を使い続けます。

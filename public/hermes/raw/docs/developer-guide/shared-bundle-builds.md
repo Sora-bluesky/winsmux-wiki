@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "共有バンドルビルド"
 description: ""
 upstream_path: developer-guide/shared-bundle-builds.md
-upstream_blob: 8f30f1eb01b9828da052ea48e8df45c407112830
+upstream_blob: a6813f82ad34b144bdd34edb9644ee99ee51173e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/shared-bundle-builds
 ---
@@ -250,11 +250,22 @@ uv の環境を明示的に組み立てるために `pm.environment.PythonEnviro
 デスクトップのバンドルには、さらに Webapp が `hermes-agent/apps/desktop/dist-webapp/` に入っています。
 `hermes webapp` はこれを同梱されたままの形で配信し、作り直すことはありません。
 TUI のアセットのディレクトリには、`entry.js` と、モジュールモードのパッケージのメタデータが入っています。
-`tools` ストアには、ユーザーのインストールで使う固定された版の PM ツールが同梱されます。ただし Chromium は例外です。
-macOS、Windows、Linux のデスクトップのバンドルには Chromium を含めず、ブラウザーツールが初回の使用時に
-書き込み可能なストアへインストールします。Chromium を省くことで、どのデスクトップのペイロードもアーキテクチャーごとに
-約 200 MiB（Windows のユニバーサル版の `.msixbundle` では約 420 MiB）小さくなります。また、macOS の更新用 ZIP を、
-Electron 44.7 より前の Squirrel.Mac の上限である 1 GiB 未満に抑えられます（v0.22.0 には Electron 40 が同梱されています）。
+`tools` ストアには、ユーザーのインストールで使う固定された版の PM ツールが同梱されます。ただし、次のものは例外です。
+
+- **ローカル AI のエンジン（`llamacpp-*`）:** macOS、Windows、
+  Linux のデスクトップのバンドルには、任意で使う llama.cpp のエンジンのパッケージ5つ（`cpu`、`cuda`、
+  `hip`、`metal`、`vulkan`）をどれも含めません。使わない GPU バックエンドをインストーラーに詰め込まないためです
+  （Windows x64 で約 1.04 GiB、Windows ARM64 で約 498 MiB、Linux x64 で約 996 MiB、
+  Linux ARM64 で約 799 MiB）。Local Models は、そのホストに合うエンジンだけを、
+  必要になったときに書き込み可能なストアへダウンロードします。CLI やソースからのインストールと同じ動きです。
+- **macOS と Linux の Chromium:** これらのデスクトップのバンドルには含めず、
+  ブラウザーツールが初回の使用時に書き込み可能なストアへインストールします（アーキテクチャーごとに
+  約 200 MiB。macOS の更新用 ZIP を、Electron 44.7 より前の Squirrel.Mac の上限である
+  1 GiB 未満に抑えられます）。Windows のバンドルには Chromium を残します。Smart App Control は、
+  Microsoft のクラウドがそのハッシュそのものをすでに信頼していない限り、署名のない実行ファイルをブロックします。
+  新しく固定した Chrome for Testing の版は、まだ信頼されていないことがあります。ペイロードの中では、
+  バンドルの署名処理（`batch-sign-binaries.mjs`）が、すべての `.exe` と
+  `.dll` にアプリの証明書で署名します。
 
 Docker は、既存の TUI のプロダクトを `/opt/hermes/ui-tui` に、Web の出力を
 `/opt/hermes/hermes_cli/web_dist` に置いたままにします。アセンブラーは、共有の TUI の

@@ -2,7 +2,7 @@
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: 8c92f23d9e7194f4d1dccd82d29f6ef20ff71d31
+upstream_blob: 369a980e1e654cfe7c2e10d20b1265ae9f9ab8f3
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -231,13 +231,19 @@ API、ACP、cron、エージェントチャット）をすべて受け持ちま�
   すべて取り消します。
 - **動いているゲートウェイ**は、チェックアウトがそうしたリリースへ戻されると、約 30 秒以内に
   自分で止まり、古いリリースが自分のゲートウェイを起動できるようにします。
+- **このリリースでは読めない作業を含む、とより新しいリリースが印を付けた保存先**（このリリースが
+  知らない保存状態の機能）でゲートウェイを起動すると、その作業を復旧、再生、実行する前に、
+  保存先の引き継ぎを拒否します。起動したプロファイルの場合は、起動が
+  `incompatible_saved_state` で失敗し、妨げている機能の名前が示されます。一緒に配信している
+  ほかのプロファイルの場合は、そのプロファイルだけが保留になり、残りは配信されます。新しいほうのリリースに戻って
+  その作業を終えるか取り消すか、下の手順で更新前の状態を復元してください。
 
 それでも戻したい場合は、更新済みのデータベースの上で古いリリースを動かすのではなく、
 更新前の状態を復元してください。
 
 1. `hermes gateway stop`
 2. 古いリリースをチェックアウトします。
-3. 更新前の最新のスナップショットを復元する（`/snapshot restore <id>`）か、
+3. 更新前の最新のスナップショットを復元する（`/backup snapshot restore <id>`）か、
    `hermes update --backup` で取った完全バックアップを復元します（`hermes import <backup.zip>`）。クイックスナップショットは
    1 GiB を超える `state.db` を含めないので、大きな保存先には完全バックアップが必要です。
 
@@ -426,7 +432,7 @@ updates:
 ```
 
 - `stash`（既定） — 自動で stash し、取得し、更新後のコードの上に変更を自動で戻します。何も失われません。戻すときに競合した場合は git の stash に残るので、あとから手作業で回収できます。
-- `discard` — 自動で stash し、取得後にその stash を捨てるので、更新は常にきれいなツリーに着地します。Hermes のソースへのローカルな変更をまったく残すつもりがない端末だけで使ってください。処理は stash の削除であって `git reset --hard` + `git clean -fd` ではないため、`node_modules`、`venv`、ビルド成果物のような無視対象のパスには一切触れません。
+- `discard` — 自動で stash し、取得後にその stash を捨てるので、更新は常にきれいなツリーに着地します。Hermes のソースへのローカルな変更をまったく残すつもりがないマシンだけで使ってください。処理は stash の削除であって `git reset --hard` + `git clean -fd` ではないため、`node_modules`、`venv`、ビルド成果物のような無視対象のパスには一切触れません。
 
 デスクトップアプリでは **Settings → Advanced → In-App Update Local Changes** に相当します。
 
@@ -439,6 +445,10 @@ git stash apply stash@{0}
 ```
 
 端末での `hermes update` でも `--keep-stash` を渡せます。対話的な実行でも同じく「戻さない」動作にしたいときに使ってください。
+
+### 無人で更新する: `--yes` {#unattended-updates---yes}
+
+`hermes update --yes`（または `-y`）は、確認の問いかけで止まらずに最後まで動きます。スクリプトや cron ジョブから実行するときに向いています。設定の移行は適用されます（API キーの入力は飛ばされるので、あとで `hermes config migrate` を実行して埋めてください）。フォークに upstream を追加するかどうかの確認は、リモートを追加せずに飛ばします。ソースに加えたローカルの変更は、対話なしの更新と同じように扱われ、元に戻すか破棄するかは `updates.non_interactive_local_changes` で決まります。
 
 ### 確認だけする: `hermes update --check` {#preview-only-hermes-update---check}
 
@@ -516,8 +526,8 @@ updates:
 
 従来の真偽値も使えます。`true` は `full`、`false` は `off` を意味します。
 
-:::tip 別の端末へ引っ越すのですか？
-更新時のバックアップは、その場での更新を守るためのものです。環境まるごとを別のハードウェアへ移すのであれば、代わりに `hermes backup` と `hermes import` を使ってください。詳しくは [Hermes を別の端末へ移す](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine) と [`hermes backup` と `hermes profile export` の違い](/hermes/docs/reference/faq/#hermes-backup-vs-hermes-profile-export) をご覧ください。
+:::tip 別のマシンへ引っ越すのですか？
+更新時のバックアップは、その場での更新を守るためのものです。環境まるごとを別のハードウェアへ移すのであれば、代わりに `hermes backup` と `hermes import` を使ってください。詳しくは [Hermes を別のマシンへ移す](/hermes/docs/reference/faq/#exporting-hermes-to-another-machine) と [`hermes backup` と `hermes profile export` の違い](/hermes/docs/reference/faq/#hermes-backup-vs-hermes-profile-export) をご覧ください。
 :::
 
 ### Windows のプロセスの持ち主と依存関係の変更 {#windows-process-ownership-and-dependency-changes}
@@ -533,6 +543,14 @@ Python や Hermes という名前のプロセスを片っ端から終了させ�
 Windows では、`--force` を付けると、ほかの `hermes.exe` が見つかっても更新を進められます。また `--force-venv` は、
 ほかのプロセスが venv を使っている間でもそれを書き換えます。どちらも通常の更新手順ではなく、OS のファイルロックを回避できる保証でもありません。失敗した更新をやり直す前に、
 `hermes update --plan`、更新ログ、`hermes pm status` を確認してください。
+
+インストール先の Python 環境をどのプロセスがつかんでいるかを正確に知るには、
+`hermes update --list-venv-holders` を実行します。このコマンドは何も変更しません。更新を
+拒む原因になるプロセスを、`{pid, exe, argv, kind}` の項目を並べた JSON の一覧で表示します
+（`kind` は `gateway`、デスクトップのバックエンドを表す `backend`、
+`hermes:<subcommand>`、`python` のいずれかです）。環境が空いていれば `0`、
+つかんでいるプロセスがあれば `3` で終了します。定期実行の更新では、該当するプロセスだけを
+止めてからやり直せます。Linux と macOS では、一覧は常に空です。
 
 ### 更新後に確認しておきたいこと {#recommended-post-update-validation}
 
@@ -684,7 +702,7 @@ canary は `Hermes Agent Canary.app`、ソースからビルドしたデスク�
 同じ管理ツールを使います。それらのパッケージのファイルは、ソース用のアンインストーラーでは削除されません。
 データの削除は、パッケージの削除とは別の作業です。
 
-:::tip やめるのではなく、別の端末へ引っ越すのですか？
+:::tip やめるのではなく、別のマシンへ引っ越すのですか？
 インストールを削除する前に `hermes backup` を実行してください。完全なアーカイブには認証情報が含まれますが、
 ダウンロードしたランタイム、依存関係の環境、キャッシュ、ブラウザーのプロファイルは含まれません。
 ソースのデータを消す前に、飛ばしたファイルの報告を確認してください。

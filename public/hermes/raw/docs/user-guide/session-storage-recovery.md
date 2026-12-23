@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セッション保存領域の復旧"
 description: "別のプロセスがセッションデータベースの先行書き込みログの古いコピーを保持していると Hermes に言われたときの対処と、state.db の横にあるファイルの正体"
 upstream_path: user-guide/session-storage-recovery.md
-upstream_blob: 3d074f6843886ca85fd694ec681131a058c3dc70
+upstream_blob: 7b580946edf2b83f87f5915953975fa4cb287a67
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery
 ---
@@ -115,3 +115,16 @@ hermes sessions recover --source ~/.hermes/state.db --inspect-only
 背後にある仕組みは、開発者ガイドで解説しています。
 [State DB の復旧](/hermes/docs/developer-guide/state-db-recovery/) と
 [セッションの保存](/hermes/docs/developer-guide/session-storage/) です。
+
+## 壊れたデータベースから読める行を取り出す {#recovering-readable-rows-from-a-damaged-database}
+
+ログのハンドルが古いというだけでは、壊れている証拠になりません。先に上の手順を試してください。データベース自体が壊れている場合は、書き込んでいるプロセスを止め、元のデータベースと付属ファイルをひとまとめにして残しておきます。作業は、保存しておいたコピーに対してオフラインで行います。
+
+```bash
+hermes sessions recover --source saved/state.db --inspect-only
+hermes sessions recover --source saved/state.db --output recovered.db
+```
+
+通常の復旧に失敗した場合は、`hermes sessions recover --source saved/state.db --output partial.db --allow-partial` で、読める範囲だけの救出を試みます。出力先には**新しいパス**を指定してください。結果を頼りにする前に、`partial.db.recovery.json` で読み飛ばされた範囲を確かめます。検証を通った出力でも、データが欠けていることがあります。復旧しても、使用中のデータベースは置き換わりません。`--allow-partial` は `--inspect-only` と同時には使えません。
+
+テーブルのスキーマ自体が読めない場合、`--allow-partial` は最後の手段として、`sqlite3` のコマンドラインシェルを使ったページ単位の救出に切り替わります。この方法には、`sqlite_dbpage` を有効にしてビルドした `sqlite3` 3.55.0 以降が `PATH` 上に必要です（たとえば `brew install sqlite` で入るものや、sqlite.org で配布されているビルド済みの `sqlite-tools`）。通常の復旧と行の範囲単位の救出は Python の SQLite ライブラリで動くので、`sqlite3` のシェルは要りません。

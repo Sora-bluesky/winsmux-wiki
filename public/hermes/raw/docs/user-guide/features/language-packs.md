@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "言語パック"
 description: "CLI・ゲートウェイ・TUI・Desktop の表示言語を、プラグインか個人用の上書きファイルで追加・変更します"
 upstream_path: user-guide/features/language-packs.md
-upstream_blob: 4855a24e2d9b57a4cb79512d29e4f683c72a24a0
+upstream_blob: b7f23a6f2cb69b5f513239c653f75252a6b7cc12
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/language-packs
 ---
@@ -88,6 +88,11 @@ provides_locales:
 - **`pl.tui.yaml` / `pl.desktop.yaml`** は、TUI と Desktop アプリの英語カタログと同じ構造にします。キーの一覧は
   Hermes リポジトリの `locales/_keys.tui.json` と `locales/_keys.desktop.json` に書き出されており、
   検証ツールはこれと照合します。
+- 新しくなった Desktop の画面は、文言の一部をカタログの外に持っていて、領域ごとに分かれています。
+  `pl.desktop.yaml` では、それらを `redesign.<area>.*` の下で訳します（たとえば
+  `redesign.settingsHome.sections.account.title` や `redesign.connections.page.title`）。これらのキーは
+  `_keys.desktop.json` にも入っています。リストの項目は、その位置をキーの最後の区切りに使います
+  （`redesign.pinnedEmpty.0`）。
 - YAML の値は**文字列**でなければなりません。数値、リスト、`true`/`false`、空の値は拒否されます。
 - YAML の予約語（`on`、`off`、`yes`、`no`）はキーに使わないでください。
 

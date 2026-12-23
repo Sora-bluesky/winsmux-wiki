@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Buzz"
 description: ""
 upstream_path: user-guide/messaging/buzz.md
-upstream_blob: 0d030b72664a1fd861497574061ec1ba6bf15339
+upstream_blob: 79dd7a0928ed5222603c3182996d92c46f63a250
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/buzz
 ---
@@ -68,6 +68,10 @@ BUZZ_PRIVATE_KEY=nsec1...
 | `BUZZ_POLL_INTERVAL` | — | 受信を見に行く間隔の秒数（既定: 4） |
 | `BUZZ_CLI_PATH` | — | `buzz` の実行ファイルのパス（既定: PATH 上の `buzz`、次に `~/bin/buzz`） |
 | `BUZZ_CREDENTIALS_FILE` | — | nsec を持つ JSON の認証情報ファイル。`BUZZ_PRIVATE_KEY` が未設定のときに使われます |
+| `BUZZ_REQUIRE_MENTION` | — | チャンネルでは、呼びかけられたときだけ応答します（既定は `true`。DM には常に応答します） |
+| `BUZZ_REPLY_TO_MODE` | — | `first` / `all` は返信をスレッドにまとめ、`off` はスレッドにせず投稿します（既定は `first`） |
+| `BUZZ_REPLY_IN_THREAD` | — | `false` にすると、返信をスレッドにせずチャンネルに直接投稿します（`BUZZ_REPLY_TO_MODE=off` と同じです） |
+| `BUZZ_REACTION_ONLY_USERS` | — | `BUZZ_ALLOWED_USERS` に含まれない相手のうち、エージェントにメンションしたときに 👀 のリアクションだけを返す（返信はしない）相手の npub または 16 進の公開鍵を、カンマ区切りで指定します |
 
 ## おすすめの既定の設定 {#recommended-default-settings}
 

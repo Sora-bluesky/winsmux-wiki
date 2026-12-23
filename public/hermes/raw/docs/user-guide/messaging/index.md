@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: e43c587e7baf6bfba746cbf52ed054202f92a2ac
+upstream_blob: b6414601a201fae3e58b6bf4164ca0bdbe1d54e9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -41,10 +41,10 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 
 | プラットフォーム | 音声 | 画像 | ファイル | スレッド | リアクション | 入力中表示 | 逐次表示 |
 |----------|:-----:|:------:|:-----:|:-------:|:---------:|:------:|:---------:|
-| Telegram | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| Telegram | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Discord | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Slack | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Google Chat | — | ✅ | ✅ | ✅ | — | ✅ | — |
+| Google Chat | — | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | WhatsApp | — | ✅ | ✅ | — | — | ✅ | ✅ |
 | WhatsApp Cloud API | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | Signal | — | ✅ | ✅ | — | — | ✅ | — |
@@ -69,6 +69,7 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 | IRC | — | — | — | — | — | — | — |
 | Buzz | — | ✅ | — | ✅ | — | — | — |
 | SimpleX | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| A2A（エージェント間） | — | — | — | — | — | — | — |
 
 **音声** = TTS による音声返信、または音声メッセージの文字起こし。**画像** = 画像の送受信。**ファイル** = 添付ファイルの送受信。**スレッド** = スレッド形式の会話。**リアクション** = メッセージへの絵文字リアクション。**入力中表示** = 処理中に出る入力中インジケーター。**逐次表示** = メッセージを編集しながら少しずつ更新していく表示。
 
@@ -190,6 +191,46 @@ hermes gateway stop         # Stop the default service
 hermes gateway status       # Check default service status
 hermes gateway status --system         # Linux only: inspect the system service explicitly
 ```
+
+システムサービスが、コマンドを実行しているアカウントとは別のアカウントで動いている場合（たとえば、自分のアカウントで
+動くサービスに対して `sudo hermes gateway status --system` を実行した場合）、status は
+そのアカウントのプロファイルの設定を読む確認（認証情報の重複、ほかのプロファイルのゲートウェイ、
+単独で動くプロファイル）を省きます。これらを確認するには、そのアカウントで `hermes gateway status` を実行してください。
+このようなユニットをインストールした場合や `uninstall --decline` を実行した場合も、そのアカウントの設定に
+`gateway.service_install_choice` は記録されません。
+
+このコマンドは、そのアカウントのツリーへの次の書き込みも省き、それぞれについて注記を出します。
+`stop` は計画停止の目印を書きません。現在の Hermes がインストールしたユニットでは、`ExecStop=` のフックが
+サービスのアカウントとして目印を書きます（古いユニットには、注記に表示される `HERMES_HOME` を付けて
+`hermes gateway install --system --force` を実行すると、フックが追加されます）。`restart --all` は再起動の目印を書かないので、
+そのゲートウェイはホームチャンネルへオンラインの通知を出さずに復帰します。これを手動で補う方法はありません。
+そこに残った古い `gateway.pid` は、ゲートウェイが起動時に置き換えるのに任せます。systemd からアカウント名が分かる場合は、
+早めに削除するための `sudo -u <user> -- rm -- <file>` コマンドが注記に表示されます。`--system` でのインストールは、
+そのアカウントが変更できるチェックアウトにはランチャーを配置しません。変更できるとみなすのは、`<checkout>/.hermes/bin` までのパスが
+通るディレクトリやリンク（`..` も含め、カーネルと同じ方法でたどります）のどれかが、そのアカウントの所有であるか、
+そのアカウントが書き込めるディレクトリである場合です。スティッキービットによる保護が考慮されるのは、
+たどる途中にある既存の項目に対してであり、ランチャーのファイルや、足りないディレクトリを作る先の
+ディレクトリには適用されません。注記には、
+そのアカウントとしてランチャーを配置するコマンド
+`sudo -u <user> -- <python> -I <checkout>/hermes_cli/_launchers.py <checkout>/.hermes/bin` が表示され、
+ランチャーがまだそこにない場合、インストールは中止されます。root だけが制御するチェックアウトには、
+確認した実際のディレクトリへ配置され、所有者は root のままです。そこに新しく作るディレクトリは、umask にかかわらず
+`0700` で作ってから、それ自身のディスクリプターを通して `0755` に広げます。既存のディレクトリに
+サービスのアカウントが入れない場合は、そのアカウントの区分に合った `chmod` を示してインストールを中止します。これは確認であって、
+封じ込めではありません。確認と配置は別々の手順なので、その間に加えられた変更は検出されません。このようなユニットの停止が
+失敗するかタイムアウトした場合、`stop`、`stop --all`、`restart --all` はエラーで終了し、ゲートウェイの扱いを systemd に任せます。
+このコマンドから安全に手動で停止する方法はありません。ホームが誰のものかは `systemctl show`（ドロップインを含む `User=`。
+空なら root）から判断し、1 回のコマンドにつきユニットごとに 1 回だけ問い合わせます。systemd から完全な答えが得られない場合や、
+ユニットが `DynamicUser=` を使っている場合は、上の設定の確認も含めて、ここで述べたすべてが、自分のホーム以外の
+あらゆるサービスのホームに適用されます。最初に確認したときとリンク先が変わったホームは、
+自分のものだと確認できなくなり、そのコマンドが終わるまでその扱いが続きます。
+
+`User=` のないインストール済みのシステムユニットを、root のものとして比較・更新するのは、
+`[Service]` セクションに Hermes が書くキーしかなく、`PrivateUsers=` と `DynamicUser=` が
+ないか、`0`、`no`、`false`、`off`（大文字小文字は問いません）に設定されている場合だけです。ほかのキー（`ProtectSystem=` など）がある場合、
+`PrivateUsers=` や `DynamicUser=` がそれ以外の値の場合、Hermes が読み取れない `User=` の行がある場合は、
+ユニットに手を付けず、`install --system` は終了コード 1 で終わります。表示される修復の手順に従ってください。強制的な再インストールには、
+使いたいアカウントの指定と、既定以外のユニットでは同じサービスのホームが必要です。
 
 ### 必要なときにスタックを書き出す（`SIGUSR2`） {#stack-dump-on-demand-sigusr2}
 
@@ -506,7 +547,7 @@ gateway:
 
 **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲では層の区分が無効になり、許可された利用者は全員がすべてを使えます。すでに動いている環境はそのまま動き続けます。区分が欲しくなったときに有効にしてください。
 
-**コマンドにまとめられた形には、それぞれ専用のキーがあります。** あるコマンドを許可しても、次の形までは許可されません。`goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧にまだ古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が書かれていれば、それに対応する新しいキーが許可されます。また `topup` は `billing` を許可します。
+**コマンドにまとめられた形には、それぞれ専用のキーがあります。** あるコマンドを許可しても、次の形までは許可されません。`goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧にまだ古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が書かれていれば、それに対応する新しいキーが許可されます。また `topup` は `billing` を許可します。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。
 
 **プロンプトに答えることは、コマンドを実行するのと同じ扱いです。** 危険なコマンドの承認に答えることは `/approve` か `/deny` を実行することにあたり、スラッシュコマンドの確認（`/reset`、`/reload mcp` など）に答えると、そのコマンドが実行されます。そのため、層で分けている範囲では、管理者でない人はほかの方法でもこれらに答えられません。`yes` / `always` とだけ入力しても、確認の返事を入力しても、プラットフォーム標準のボタン（Telegram、Discord、Slack、Matrix、Feishu、Teams、WhatsApp Cloud、QQ Bot、relay）を押しても、同じ *⛔ /approve is admin-only here* という通知が返り、プロンプトは管理者が答えるまで保留のままになります。`user_allowed_commands` に `approve`（あるいは `deny`、または確認の対象になっているコマンド）を加えると、そのコマンドを入力できるようになるのとまったく同じように、メンバーも答えられるようになります。確認のための質問（clarify）はコマンドではないので、影響を受けません。[`approvals.approvers`](/hermes/docs/user-guide/security/#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) で答えられる人を絞っている場合はそちらが優先され、依頼した本人、一覧にある ID の人、そして管理者が答えられます。
 
@@ -696,7 +737,9 @@ hermes gateway stop                  # Stop the service
 hermes gateway status                # Check status
 journalctl --user -u hermes-gateway -f  # View logs
 
-# Enable lingering (keeps running after logout)
+# Lingering (keeps the user service running after logout):
+# `hermes gateway install` tries `loginctl enable-linger <user>` without sudo first.
+# Run this manually only if non-root lingering was denied or unavailable:
 sudo loginctl enable-linger $USER
 
 # Or install a boot-time system service that still runs as your user
@@ -730,8 +773,8 @@ systemctl --user restart hermes-gateway   # or: sudo systemctl restart hermes-ga
 ログインしない画面のない VM なら、linger を有効にした**ユーザー**サービスにすれば、root を一切使わずに同じ「起動時に立ち上がる」挙動が得られます。
 
 ```bash
-hermes gateway install          # user service
-sudo loginctl enable-linger $USER   # one-time: start at boot, survive logout
+hermes gateway install              # installs user service and tries non-root `loginctl enable-linger`
+sudo loginctl enable-linger $USER   # only if install reports linger was denied / unavailable
 ```
 
 こうしておけば、`hermes update` は特権なしでゲートウェイを再起動できます。システムサービスのままにしたい場合は、更新を `sudo hermes update` で実行するか、サービス用のアカウントに systemctl のパスワードなし sudo を与えてください。たとえば `sudo visudo -f /etc/sudoers.d/hermes-gateway` に次のように書きます。
@@ -750,7 +793,7 @@ hermes ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed he
 :::
 
 :::info 複数のインストール
-同じ端末で複数の Hermes を（`HERMES_HOME` のディレクトリを分けて）動かしている場合、それぞれが別の systemd サービス名を持ちます。既定の `~/.hermes` は `hermes-gateway` を、ほかは `hermes-gateway-<hash>` を使います。`hermes gateway` のコマンドは、いまの `HERMES_HOME` に対応するサービスを自動で選びます。
+同じマシンで複数の Hermes を（`HERMES_HOME` のディレクトリを分けて）動かしている場合、それぞれが別の systemd サービス名を持ちます。既定の `~/.hermes` は `hermes-gateway` を、ほかは `hermes-gateway-<hash>` を使います。`hermes gateway` のコマンドは、いまの `HERMES_HOME` に対応するサービスを自動で選びます。
 :::
 
 ### macOS（launchd） {#macos-launchd}
@@ -854,19 +897,25 @@ hermes gateway status                # Check status, including registration drif
 
 ゲートウェイはたいてい複数のアダプターを同時に動かします（Telegram + Discord + Slack など）。ここから先は、すべてのプラットフォームにまたがる日々の運用の話です。
 
-### `/platform` コマンド {#platform-command}
+### `/platforms` コマンド {#platforms-command}
 
-ゲートウェイが動き出したら、つながっている CLI のセッションやチャットから `/platform` のスラッシュコマンドを使って、ゲートウェイ全体を再起動せずに個々のアダプターを確認・操作できます。
+ゲートウェイが動き出したら、つながっている CLI のセッションやチャットから `/platforms` のスラッシュコマンドを使って、ゲートウェイ全体を再起動せずに個々のアダプターを確認・操作できます。
 
 ```
-/platform list                  # show all adapters and their state
-/platform pause <name>          # stop dispatching new messages to one adapter
-/platform resume <name>         # re-enable a paused adapter
+/platforms list                  # show all adapters and their state
+/platforms pause <name>          # stop dispatching new messages to one adapter
+/platforms resume <name>         # re-enable a paused adapter
 ```
 
-`/platform list` は、各アダプターが `running` なのか、（手動で）`paused` なのか、`paused-by-breaker`（後述）なのかを表示します。一時停止してもアダプターは読み込まれたままで、バックグラウンドのループも生きています。届いたメッセージは捨てられますが、接続そのものは開いたままなので、再開は一瞬です。
+`/platforms list` は、各アダプターが `running` なのか、（手動で）`paused` なのか、`paused-by-breaker`（後述）なのかを表示します。一時停止してもアダプターは読み込まれたままで、バックグラウンドのループも生きています。届いたメッセージは捨てられますが、接続そのものは開いたままなので、再開は一瞬です。
 
 より広い状態のまとめを出すコマンド [`/platforms`](/hermes/docs/reference/slash-commands/#info) も併せてご覧ください。
+
+### 起動時に依存関係をまだインストール中のプラットフォーム {#a-platform-still-installing-its-dependencies-at-startup}
+
+ゲートウェイの起動時に、有効にしたプラットフォームの依存関係が足りない場合、インストールはバックグラウンドで進み、ほかのプラットフォームはそれを待たずに接続します。インストールが終わるまで、`/platforms list` と `hermes status` ではそのプラットフォームが `retrying`（試行 0 回）と表示されます。インストールが成功すると、プラットフォームは自動で接続します。失敗すると、対応が必要なものとして印が付き（足りないものの名前はゲートウェイのログに出ます）、そのプロファイルが再スキャンされるか、ゲートウェイが再起動したときにインストールをやり直します。インストールは 1 つずつ実行されます。インストール中に `/platforms pause` で止めたプラットフォームは、インストールが終わっても止まったままです。`/platforms resume <name>` で起動できます。
+
+複数のプロファイルを受け持つゲートウェイでは、担当するプロファイルのプラットフォームも同じようにバックグラウンドでインストールされ、実行時の状態は `<profile>:<platform>` という名前で記録されます。`/platforms list`、`pause`、`resume` が対象にするのは、ゲートウェイ自身のプロファイルだけです。担当するプロファイルのプラットフォームを、インストールが終わっても接続させたくない場合は、そのプロファイルの `config.yaml` で `platforms.<name>.enabled: false` を設定してください。
 
 ### 認証情報が `.env` に残ったままプラットフォームを無効にする {#disabling-a-platform-whose-credentials-are-still-in-env}
 
@@ -920,17 +969,17 @@ gateway:
 
 各アダプターはサーキットブレーカーに包まれています。再試行できる失敗（ネットワークの一瞬の途切れ、レート制限の応答、上流の 5xx の応答、WebSocket の切断）が続くとブレーカーが落ち、アダプターは自動で一時停止し、ほかに生きているプラットフォームが設定されていればそのホームチャンネルへ運用者向けの通知が送られ、構造化されたログの行が出力されます。
 
-ブレーカーは自動では**復帰しません**。手で `/platform resume <name>` を実行するまで開いたままです。これは意図した挙動です。プラットフォームの障害が続いているときに、ゲートウェイが再接続を繰り返して暴れるのは望ましくないからです。
+ブレーカーは自動では**復帰しません**。手で `/platforms resume <name>` を実行するまで開いたままです。これは意図した挙動です。プラットフォームの障害が続いているときに、ゲートウェイが再接続を繰り返して暴れるのは望ましくないからです。
 
 ### プラットフォームが一時停止したときに見る場所 {#where-to-look-when-a-platform-is-paused}
 
 アダプターが一時停止していたら、次を確認してください。
 
 1. **ゲートウェイのログ**（`~/.hermes/logs/gateway.log`、または systemd / launchd のユニットのログ）。プラットフォーム名と `circuit breaker`、`paused`、`disabled` で検索します。ブレーカーが落ちたイベントには失敗の回数と最後のエラーが含まれます。
-2. **`/platform list`** の出力。いまの状態と直近の理由が分かります。
+2. **`/platforms list`** の出力。いまの状態と直近の理由が分かります。
 3. **提供元の稼働状況のページ**（Telegram の Bot API の状況、Discord の状況など）。ブレーカーが落ちたのはプラットフォーム側が不健全だったからです。復旧するまでは再開しないでください。
 
-上流が復旧したら、`/platform resume <name>` でブレーカーを解除し、アダプターを再び構えさせます。
+上流が復旧したら、`/platforms resume <name>` でブレーカーを解除し、アダプターを再び構えさせます。
 
 ### 再起動の通知 {#restart-notifications}
 

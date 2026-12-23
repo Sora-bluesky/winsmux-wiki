@@ -2,7 +2,7 @@
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: 21d02b9f5df330427f85e984ef7c5a4fb34ad553
+upstream_blob: 1b0ba3830c0ff0a1a17a0c70af3876aa644d547d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -106,7 +106,7 @@ Appearance → Redesigned interface** を切り替えると、そのウィンド
 | `workspace.pageHeader` | 作業領域のページの見出しです。 | 同じです。 |
 | `statusBar.left` / `.right` | ステータスバーです（Advanced。Simple では、いつでも届くようにしておくべきものがあるときだけバーを出します）。 | **今のところ制限があります**。ステータスバーはありません。項目はレールの **System** のポップオーバーの中、畳まれた System の開閉部の下に並び、表示されるのは Advanced モードのときだけです。 |
 | `themes` | 一覧に載り、描画されます。 | 一覧には載ります。新デザインはテーマの上に自前のレイアウトのトークンを重ねて描くので、そこでは**クラシックのマークアップに向けて書いたテーマの CSS に、今のところ制限があります**。 |
-| 入力欄の領域、`modelMenu.row`、`palette`、`keybinds`、`chat.empty`、`transcript.*`、`kanban.card.badges`、`appearance.extra`、Settings ▸ Plugins のページ、`layouts`、`host.openWorkspace` | それぞれの面です。 | 同じ面が、新デザインの枠の中に出ます。 |
+| 入力欄の領域、`modelMenu.row`、`palette`、`keybinds`、`chat.empty`、`chat.overlay`、`transcript.*`、`kanban.card.badges`、`appearance.extra`、Settings ▸ Plugins のページ、`layouts`、`host.openWorkspace` | それぞれの面です。 | 同じ面が、新デザインの枠の中に出ます。 |
 
 シェルが変わっても変わらない取り決め:
 
@@ -189,8 +189,10 @@ export default {
 :::note JSX もビルドもありません
 ディスク上のファイルは**コンパイルせずに**読み込まれるので、JSX の構文は解釈できません。UI は
 `react/jsx-runtime` の `jsx()` / `jsxs()`（または `React.createElement`）で書いてください。
-読み込める指定子は `@hermes/plugin-sdk`、`react`、
-`react/jsx-runtime` の 3 つだけです。それ以外は意図的に解決に失敗します。
+実行時に読み込むプラグインが import できるのは、`@hermes/plugin-sdk`、`@hermes/plugin-sdk/status`、
+`react`、`react/jsx-runtime`、`react/jsx-dev-runtime` です。それ以外の import は拒否されます。
+状態のチップを 1 つ出すだけなら、`import { defineStatus } from '@hermes/plugin-sdk/status'`
+と `export default defineStatus({ id: 'sync', label: 'Connected' })` を使ってください。
 :::
 
 ## プラグインの取り決め {#the-plugin-contract}
@@ -236,6 +238,8 @@ interface PluginContext {
   socket: (path: string, onMessage: (data: unknown) => void) => () => void
   /** Gateway event stream by type (`'*'` = all). Tracked: removed on unload/reload/disable. */
   onEvent: (type: string, listener: (event: GatewayEvent) => void) => () => void
+  /** Answer your own Python half's `ctx.request_client(...)` (see "Answering your Python half"). */
+  onRequest: (name: string, handler: (request: PluginRequest) => unknown) => () => void
   /** Any other cleanup to run on unload/reload/disable (store subscriptions, injected DOM). */
   onDispose: (fn: () => void) => void
   /** Scoped timers and DOM listeners — cleared with the plugin. Each returns a disposer. */
@@ -515,6 +519,71 @@ host.onEvent('gateway.ready', () => {
 スクロール位置を `requestAnimationFrame` のループで見張り、自前のルート属性を切り替える仕組み）を
 置き換えるものです。移行は、上の CSS だけで済みます。
 
+### チャットのオーバーレイ {#chat-overlays}
+
+入力欄の中の行ではなく、チャットに付いて動く視覚効果には `CHAT_OVERLAY_AREA`（`chat.overlay`）を
+使います。Desktop は、入力欄が固定表示されている表示中のチャットごとに、はみ出しを切り取り、クリックを
+下へ通す層を用意します。この層は、タブが隠れたとき、入力欄がフローティングになったとき、セッションが
+変わったときに取り外されます。タイルにはそれぞれ専用のインスタンスが付きます。
+
+```javascript
+import { CHAT_OVERLAY_AREA, useChatOverlay } from '@hermes/plugin-sdk'
+import { jsx } from 'react/jsx-runtime'
+
+function Marker() {
+  const { composer, busy } = useChatOverlay(16)
+  return jsx('span', {
+    'aria-hidden': true,
+    style: {
+      position: 'absolute', top: composer.top - 12, left: composer.left + 20,
+      width: 8, height: 8, borderRadius: '50%', background: 'currentColor',
+      opacity: busy ? 1 : 0.4
+    }
+  })
+}
+
+export default {
+  id: 'chat-marker',
+  name: 'Chat marker',
+  register(ctx) {
+    ctx.register({ id: 'marker', area: CHAT_OVERLAY_AREA, render: Marker })
+  }
+}
+```
+
+`useChatOverlay(clearance)` は、登録した部品の中で呼び出します。`clearance` は、最後のメッセージの
+後ろに追加してほしい余白を CSS ピクセルで指定する値で、既定は 0 です。有効な要求のうち最大のものが
+採用され、上限は 120 です。何も描かないときは 0 を渡してください。クリックなどを受け取らせるのは
+個々の操作部品だけにし、`pointerEvents: 'auto'` を指定します。
+
+- `width`、`height`、`composer: { left, top, width }` は、層の左上を基準とした CSS ピクセルです。
+  入力欄の端は、表示中の状態の引き出しや帯が開閉すると、それに合わせて動きます。
+- `sessionId` は実行時の ID です。新しい下書きのときと、チャットの再開が終わっていない間は
+  `null` になります。再マウントなしで変わることもあります。`busy`、`focused`、
+  `landing`、`scrolledUp` は、ウィンドウ全体ではなくこのチャットの状態を表します。
+- `onActivity(listener)` は購読を解除する関数を返します。リスナーが受け取るのは
+  `{ type: 'pointer', x, y }`、`{ type: 'leave' }`、`{ type: 'input' }` のいずれかで、
+  下書きや DOM イベントが渡ることはありません。`focusComposer()` は、この入力欄へフォーカスを戻します。
+- `playTextEffect({ x, y, mode, radius, durationMs })` は、近くの本文か開始画面のタイトルに効果をかけます。
+  必須なのは `x` と `y` だけで、ポインターの動きと同じ、層の中での CSS ピクセルです。
+  半径の既定は 160（最大 480）です。
+  - `mode: 'ripple'`（既定）は、単語を 900 ms（最大 2000）の間、強調します。
+  - `mode: 'scatter'` は、見えている文字を最大 360 文字、入力欄の端まで弾ませながら落とし、
+    その後、元の位置へ巻き戻します。既定の長さは 5500 ms（最大 6000）です。
+    ペインをスクロールするか文字を入力すると、アニメーションは取り消されます。
+
+効果を描くのはホスト側です。受け取れるのは取り消し用の関数だけで、テキスト、範囲、一致した件数は
+渡されません。新しく呼び出すと、この部品が出していた効果は置き換わります。視差効果を減らす設定では、
+動きのない強調になります。CSS Custom Highlights が無い環境では、呼び出しても何も起きません。
+`playTextEffect` を持つ古いホストは `mode` を無視し、単語の波紋を再生します。
+ゲームの進行は、効果が実際に描画されるかどうかに左右されないようにしてください。
+
+```js
+const cancel = chat.playTextEffect({ mode: 'scatter', x, y, radius: 260 })
+// On replay or early dismissal:
+cancel()
+```
+
 ### 入力欄の拡張 {#composer-extensions}
 
 `COMPOSER_AREAS`（`top`、`bottom`、`underside`、`leading`、`actions`、
@@ -523,7 +592,10 @@ host.onEvent('gateway.ready', () => {
 `ComposerMiddleware`）できます。`top` は入力の上の帯、`bottom` は入力の格子の下の行で、どちらも
 入力欄の枠の内側にあります。`underside` は入力欄全体の**下**に浮かぶ帯で、自前の枠を持ちません。
 入力の枠の外に置きたい提案のピルや状態の案内の置き場所です（next-prompt のプラグインは、
-「next prompt」のピルをここに描画しています）。
+「next prompt」のピルをここに描画しています）。`leading` か `actions` に登録した操作部品が
+マウントされている間、カードは 2 行の配置になります。入力は専用の 1 行を保ち、`+` とツールの並びは
+次の行に入ります。そのため、プラグインのアイコンが入力を狭めたり、モデル名を途中で切ったりすることは
+ありません。こうした部品の最後の 1 つが登録を解除すると、1 行のピルに戻ります。
 
 ### 入力欄の右クリックメニュー — 入力欄を右クリックしたときの行 {#composer-context-menu}
 
@@ -685,6 +757,47 @@ pet-wallet の行は[ペットの吹き出し](#pet-bubble)の窓口を使いま
 
 表の `sessionId` は、プラグインの UI が紐づいているセッションの id です。入力欄の差し込み口の
 描画では `host.state.focusedSessionId.get()` です。
+
+**文字入力を受け取る自前の画面。** 専用の入力欄を持つプラグインのペイン（グループルームもその
+1 つです）は、ユーザーがその中で作業している間、アプリの「有効な入力欄」のキーを保持します。すると、
+「有効な入力欄」に向けた要求は、分割表示の隣にあるチャットではなく、その入力欄に届きます。対象は、
+Escape での停止、入力開始でのフォーカス、フォーカスと音声入力のキー、`null` 宛ての `host.composer` の
+操作、フォーカスの無い状態での画像の貼り付けです。
+
+```tsx
+import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from '@hermes/plugin-sdk'
+
+// owner: the connection and profile your surface belongs to (recording, STT settings, transcription)
+const dictation = useSurfaceDictation({ focusInput, onTranscript: text => append(text), owner })
+
+const { holds } = useActiveComposerClaim(surfaceRef, {
+  target: 'my-plugin:room-1',
+  focus: typeChar => { input.focus(); if (typeChar) append(typeChar) },
+  insert: (text, mode) => { append(text); return true },
+  draft: { read: () => draft, write: text => { setDraft(text); return true } },
+  dictate: dictation.dictate,
+  escape: true, // your own Escape handler stops or dismisses
+  available: feature => !locked // withdraw a feature for a moment
+})
+
+{dictation.status !== 'idle' && (
+  <DictationStrip activity={dictation.activity} cancel={dictation.cancel}
+    onStop={dictation.dictate} onStopAndSend={dictation.stopAndSend} />
+)}
+```
+
+`surfaceRef` の内側をクリックするかフォーカスするとキーを取得し、それ以外の場所をクリックするかフォーカスすると返します。画面の上に開いたダイアログ、メニュー、ポップオーバー、コマンドパレットは、画面を離れたことにはなりません。要素が
+マウントされていない間や、隠れたペインにある間も、キーは失効します。渡したハンドラーの 1 つひとつが、
+キーの対象になる機能です。渡さなかった機能や `available` で取り下げた機能は、取得前にキーを持っていた
+チャットへ回るので、有効な入力欄に向けた要求が行き場を失うことはありません。音声会話、送信、参照チップ、
+モデルメニュー、スクリーンショット、承認のキー、HUD は、常にそのチャットへ
+届きます。
+`holds()` は、ユーザーの最後のクリックかフォーカスが画面の内側だったかどうかを返します。文字起こしのように後から完了する処理は、これが成り立つ間だけフォーカスを戻してください。`useSurfaceDictation` は、入力欄と同じ録音と文字起こしを実行します。`onTranscriptAndSend` を渡さない場合、帯の ↑ は `onTranscript` を通して言葉を渡します。`status` が `idle` でない間は
+必ず `DictationStrip` を描画し、マイクが開いていることが見えるようにしてください。
+
+自前のキー処理には次のものが使えます。`OVERLAY_SURFACE_SELECTOR` は、ダイアログ、メニュー、リストボックス、
+ポッパーの層が開いている間、アプリが処理を控えるために使っているセレクターです。`isEditableTarget` は
+テキスト欄とほかの対象を見分け、`isImeComposing` は IME の変換中のキーかどうかを示します。
 
 ### セッションの行 — 装飾とセッション一覧の API {#session-rows-decorations-the-session-list-api}
 
@@ -1110,6 +1223,21 @@ Webapp では枠が新しく作り直されます（`ref.current` が新しく�
 消えます。アプリ側にはこのために何も登録されません（Webapp はゲスト用の外枠を 1 つの共有のリスナーで
 振り分けていて、そのリスナーは枠を弱い参照でしか持ちません）。
 
+*自分の生成元が必要な Web アプリ: `siteOrigin`。* ホストされた Web アプリの中には（エディターや
+ホワイトボードなど）、起動時に自分の `localStorage`/IndexedDB を読み、生成元を持たない環境では
+クラッシュするものがあります。`<SandboxedFrame src="https://app.example.com" siteOrigin />`
+と書くと、**アプリとは別の生成元にある `https:` のページ**が、自分の生成元を保てます。
+フレームのトークンに `allow-same-origin` が加わるためです。この組み合わせが抜け道になるのは、
+フレームが親と同じ生成元のときだけです。別の生成元のサイトは、これまでどおりアプリのものに一切
+手が届きません（通常の、生成元の異なる iframe と同じ分離です）。ポップアップ、最上位のページ移動、
+モーダルも閉じたままです。サイトには専用の Cookie と保存領域が与えられ、ブラウザがアプリの下に
+区切って管理します。`siteOrigin` は、`data:`、`http:`、アプリ自身の生成元にある `src` では
+無視されます。確認は `src` に対して行います。サイトが後からフレームをアプリの生成元へ移動させた場合、
+そのページの読み込み時に空白にされますが、それまでの間にページ上のスクリプトが動く可能性があります。
+そのため `siteOrigin` は、自分のプラグインと同じくらい信頼できるサイトにだけ指定してください。古いホストは
+この prop を無視します。これが無いと動かない埋め込みでは、
+`typeof sdk.frameSandboxFor === 'function'` を確認してください。
+
 **rss-reader** (#115972) の移行: 仮置きの `/preview` → 501 →
 `host.openWorkspace('rss-browser')` → 空の `RssBrowserFrame` → `ctx.os.openExternal`
 という連鎖を、作業領域のページの中の `<SandboxedFrame src={article.url} title={article.title} />` に
@@ -1174,8 +1302,9 @@ function TaskCard({ taskId, sessionId }) {
 ウィンドウの大きさが変わるとそれに合わせて追従します。高さは中身に合わせて随時変わります。また、テーマの前置きが、アプリで解決済みの
 色の値（`--foreground`、`--muted-foreground`、
 `--accent`、`--border`、`--card`）、アプリのフォント、透明な背景を文書に渡します。そのため部品の
-ような HTML は最初から馴染んで見え、丸ごとのページは自分のデザインを保ちます。HTML 以外の対象と
-遠隔のマシンでは、従来のプレビューのカードに戻ります。自作の指示子はスキルの中で
+ような HTML は最初から馴染んで見え、丸ごとのページは自分のデザインを保ちます。HTML 以外の対象と、
+セッションの作業ディレクトリの外にあるファイルでは、従来のプレビューのカードに戻ります。このカードは、
+ユーザーがクリックしたときにだけファイルを開きます。自作の指示子はスキルの中で
 エージェントに教えてください（それが出し方を覚える経路です）。
 
 プレビューした部品は**返事もできます**。枠の中で
@@ -1395,15 +1524,26 @@ host.state.awaitingResponse // ReadableAtom<boolean>  true until the first assis
 host.state.busy             // ReadableAtom<boolean>  focused chat is working after a send
 host.state.busyBySession    // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
 host.state.focusedSessionId // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
-host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — prefer over `profile` for per-bot/profile readouts)
+host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — same value as `profile`)
 host.state.focusedStoredSessionId // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
 host.state.focusedUsage     // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
 host.state.cwd              // ReadableAtom<string>
 host.state.gateway          // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
 host.state.model            // ReadableAtom<string>
-host.state.profile          // ReadableAtom<string>
+host.state.profile          // ReadableAtom<string>  the agent the plugin is used for (see below)
+host.state.gatewayProfile   // ReadableAtom<string>  the agent the window's gateway socket is homed on
 host.state.viewport         // ReadableAtom<{ width, height, narrow }>
 ```
+
+`profile` は、プラグインが今どのエージェントのために使われているかを示します。フォーカス中のチャットの
+持ち主か、下書きのエージェントで、どちらも無ければウィンドウ自体のエージェントです。フォーカスに合わせて
+随時変わり、`ctx.rest` / `ctx.socket` も同じエージェントのバックエンドへ向かいます。これはソケットの
+所属先ではありません。1 つのバックエンドがすべてのエージェントを受け持つので、別のエージェントのチャットを
+開いても、ソケットは元の場所のままです。処理をソケット単位で区切るプラグインは、`connectionId` と
+`gateway` に加えて `gatewayProfile` を読みます。プラグインのデスクトップ側はアプリ単位のものなので、
+どのエージェントが画面に出ていても、アプリが動かすのは 1 つだけです。エージェントに別のバージョンが
+入っている場合は、Plugins ページにその旨が表示され、
+「Use vX in the app」を選べます。
 
 `viewport.narrow` は、どちらのシェルでも、サイドバーが横に固定される境目の 640px 未満で true になります。新デザインは
 1024px 未満で自前のサイドバーとページのパネルをシートに変えますが、それはシェルの枠の話で、この取り決めとは
@@ -2250,8 +2390,9 @@ canvas へ描くときは、
 #### 統合パッケージを開発する {#developing-a-unified-package}
 
 アプリが読み込むのは `desktop-plugins/<id>/` にある**複製**で、パッケージそのものではありません。
-入れたパッケージ（カタログ、Git の URL、`file://` のパス）の複製が更新されるのは、元の `plugin.js` が
-複製より新しく、しかも何かが更新を求めたとき（**Capabilities → Plugins** の **Rescan**、アプリからの
+入れたパッケージ（カタログ、Git の URL、`file://` のパス）の複製が更新されるのは、デスクトップ側の
+いずれかのファイルが複製と異なるか、`plugin.yaml` のバージョンが変わっていて、しかも何かが更新を求めたとき
+（**Capabilities → Plugins** の **Rescan**、アプリからの
 インストールや更新、再起動）だけです。そのため `~/.hermes/plugins/<id>/desktop/plugin.js` をその場で
 書き換えても、それまで画面には何も反映されません。代わりに、`plugins/` へリンクしたチェックアウトから開発してください。
 
@@ -2261,8 +2402,9 @@ ln -s ~/src/my-plugin ~/.hermes/plugins/my-plugin
 
 リンクしたパッケージの複製には `"linked": true` の印が付きます。アプリはチェックアウトの
 `desktop/plugin.js` を見張り、保存するたびに複製を同期し直して（更新日時ではなく中身で比べるので、
-`git stash pop` でも反映されます）、プラグインをその場で読み込み直します。カタログや Git から入れたものは、
-これまでどおり更新日時の規則に従います。
+`git stash pop` でも反映されます）、プラグインをその場で読み込み直します。カタログや Git から入れたものも、
+確認の処理が走るたびに、デスクトップ側の全体を同じ方法で比べます。ファイルを常時見張るのは、
+リンクしたものだけです。
 
 `hermes plugins doctor <path-or-id>` は、複製が手元のソースと食い違っているときに警告を出し、
 見つけた複製の場所を示します。
@@ -2347,6 +2489,51 @@ async def action(body: dict):
 自動で読み込むことはありません。これは見落としではなく、セキュリティ上の線引きです
 （GHSA-mcfc-hp25-cjv7）。
 :::
+
+#### Python 側の要求に答える: `ctx.onRequest` {#plugin-requests}
+
+プラグインの**ツール**では、デスクトップ側に動作させて結果を返してもらう必要が生じることがあります（埋め込んだ
+エディターを操作する、プラグインが描いたペインを読むなど）。Python 側は
+`ctx.request_client(session_id, name, payload, timeout=60)` を呼びます（[Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)の
+「デスクトップ側に尋ねる」を参照）。バックエンドは、そのチャットを表示しているウィンドウに
+**1 つずつ**、**そのプラグイン**宛ての `plugin.request` で尋ねます。各ウィンドウは、それを登録済みの
+ハンドラーへ渡します。
+
+```javascript
+register(ctx) {
+  if (typeof ctx.onRequest !== 'function') return // older host
+  ctx.onRequest('canvas.run', async request => {
+    // request: { payload, sessionId, windowShowsSession, windowServesProfile, signal, decline }
+    if (!request.windowShowsSession) return request.decline()
+    return await runOnMyCanvas(request.payload, request.signal) // JSON → the Python call's return value
+  })
+}
+```
+
+- ハンドラーに届くのは、同じプラグインの Python 側からの要求だけです。バックエンドが送信元の
+  プラグイン ID を刻印し、アプリはプラグインを読み込んだときの ID でハンドラーを
+  探します。
+- 返す値（または解決した値）は JSON に変換できるものでなければなりません。それが
+  `request_client` の戻り値になります。例外を投げると、呼び出しにはそのメッセージを持つ
+  `PluginClientRequestError(reason="failed")` が返ります。
+- 1 回の呼び出しでハンドラーが動くのは、多くても 1 つのウィンドウです。`request.decline()` を返した
+  ウィンドウ（または、デスクトップ側がそこでは無効で、その名前のハンドラーが無いウィンドウ）は、
+  次のウィンドウへ回します。`hermes chat` を実行しているターミナルは、常に辞退します。すべての
+  ウィンドウが辞退すると、Python 側は期限まで待たされずに、すぐ
+  `reason="unanswered"` を受け取ります。要求を受け取った**後**に切断したウィンドウは、まだ処理を
+  続けている可能性があります。そのため呼び出しは次へ回されず、`reason="unanswered"` で終わります。
+- `windowServesProfile` は、`ctx.rest` の呼び出し先である（接続、プロファイル）の組にチャットが
+  属しているときに true になります。`windowShowsSession` が true になるのは、それに加えて、
+  このウィンドウがそのチャットを表示しているときだけです。`windowServesProfile` が false の要求は
+  辞退してください。そうすれば、背後にあるプロファイルのチャットが、前面のプロファイルのデータを
+  操作することはありません。
+- `signal` は、Python 側が待つのをやめたとき（ターンが止められたか、期限が過ぎたとき）と、
+  このウィンドウが別のプロファイルや gateway に切り替わったとき（その後の `ctx.rest` は新しい方へ
+  届いてしまいます）に中断を知らせます。その答えはもう読まれないので、処理を止め、`ctx.rest` で
+  書き込む前には毎回 `signal.aborted` を確認してください。
+- 答えがまったく無い場合（接続中のウィンドウが無い、すべてが辞退した、ターンが止められた、期限が過ぎた）、
+  Python 側では `reason="unanswered"` になります。再接続したウィンドウに、要求が
+  送り直されることはありません。
 
 #### デスクトップ側へイベントを送る {#pushing-events-to-your-desktop-half}
 
@@ -2558,7 +2745,7 @@ CSP、権限の制御）が必要です。この経路を信頼の境界とし�
 | React と状態 | `useValue`、`atom`、`computed`、`useQuery`、`useMutation`、`useQueryClient`、`queryClient`、`Contribute`、`WorkspacePageHeaderControl` |
 | テーマ | `useTheme`、`requestTheme`、`setAccentOverride`、`$accentOverride`、`retintTheme`、`themeHue`、`DesktopTheme`、`DesktopThemeColors`。さらに OKLCH の計算（`hexToOklch`、`oklchToHex`、`oklchToSrgb255`、`mixOklab`、`maxChroma`、`hueDelta`、`normalizeHex`）と sRGB の測定（`contrastRatio` は `number | null` で、解析できない入力では null、それに `readableOn`） |
 | UI キット | `Button`、`Input`、`Textarea`、`Select*`、`Switch`、`Checkbox`、`SegmentedControl`、`Tabs*`、`Dialog*`、`ConfirmDialog`、`DropdownMenu*`、`ContextMenu*`、`Popover*`、`Tip`/`Tooltip*`、`Badge`、`Kbd`/`KbdGroup`、`SearchField`、`ScrollArea`、`Separator`、`Skeleton`、`GlyphSpinner`、`Loader`、`EmptyState`、`ErrorState`、`CopyButton`、`StatusDot`、`LogView`、`Codicon`、`DecodeText`、`SandboxedFrame` |
-| 補助 | `cn`、`icons`、`haptic`、`useI18n`、`profileColor`、`profileColorSoft`、`relativeTime`、`fmtDateTime`、`fmtDayTime`、`coarseElapsed`、`evaluateRuntimeReadiness`、`catalogProviderMatches`、`PROFILE_ID_ARG_RE`（プロファイル ID の書式） |
+| 補助 | `cn`、`icons`、`haptic`、`useActiveComposerClaim`（`ComposerFeature` / `ComposerInsertMode` の型を含む）、`useSurfaceDictation`、`DictationStrip`、`OVERLAY_SURFACE_SELECTOR`、`isEditableTarget`、`isImeComposing`、`useI18n`（文字列と、言語設定の `isLoadingConfig` / `configLoadError`）、`useI18nConfigStatus`（この 2 つの状態の項目だけ）、`profileColor`、`profileColorSoft`、`relativeTime`、`fmtDateTime`、`fmtDayTime`、`coarseElapsed`、`evaluateRuntimeReadiness`、`catalogProviderMatches`、`PROFILE_ID_ARG_RE`（プロファイル ID の書式） |
 
 いつでも最新の正式な一覧は `apps/desktop/src/sdk/index.ts` です。
 

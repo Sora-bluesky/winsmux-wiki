@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Arxiv — arXiv の論文をキーワード・著者・分野・ID で探す"
 description: "arXiv の論文をキーワード・著者・分野・ID で探す"
 upstream_path: user-guide/skills/bundled/research/research-arxiv.md
-upstream_blob: 9d0d19a99f430f71ceae1b4f23470a7fc8afc08a
+upstream_blob: b61cfce24ff1a3aa9220222f763cdc12a086e395
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-arxiv
 ---
@@ -191,6 +191,14 @@ web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
 | `physics.comp-ph` | 計算物理学 |
 
 全体の一覧: https://arxiv.org/category_taxonomy
+
+## 書誌情報を調べる {#metadata-lookup}
+
+正確な題名、筆頭著者、投稿日、版番号付きの ID が必要なときは、記憶から推測せずに
+`python scripts/search_arxiv.py --id 1706.03762,1512.03385 --metadata`
+を使います。論文 1 本につき 1 つの JSON オブジェクトが、API の返す順で出ます。
+並び順ではなく ID で突き合わせてください。指定した ID が 1 つでも見つからなければ、ほかの行が出力されていても終了コードは 0 以外になります。
+要旨、分類、リンク、著者全員の一覧がほしいときは `--metadata` を外します。
 
 ## 補助スクリプト {#helper-script}
 

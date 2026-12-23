@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Chronos managed-cron の契約"
 description: "Chronos cron プロバイダーにおけるエージェントと NAS の間の通信契約"
 upstream_path: developer-guide/chronos-managed-cron-contract.md
-upstream_blob: ae0cc3948bd1897a5eb46f37fb7558a777bf2d96
+upstream_blob: 94da0ccd34a69c9c003f3c0ef1f575e8d418bef3
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract
 ---
@@ -253,7 +253,11 @@ cron が発火のきっかけを失うことはありません。
 **プロファイルが 2 つ以上ある場合。** NAS の登録はプロファイル単位ではなくインスタンス単位なので、
 Chronos が対応するのはプロファイルが 1 つだけのホストに限られます。それ以外では gateway が組み込みの刻み処理を動かし、
 仕掛ける経路はどれも同じ `effective_cron_scheduler()` に問い合わせるので、NAS には何も仕掛けられません。
-フォールバックした gateway は、起動時に各プロファイルのジョブ用に仕掛けてあった単発タイマーを取り消します（ベストエフォート）。
+数えるのはインストール済みのすべてのプロファイルで、単独で動くものや休止中のものも含みます。そのため、ホスト上のどのプロセスも
+同じ答えを得ます。フォールバックした gateway は、起動時に各プロファイルのジョブ用に仕掛けてあった
+単発タイマーを取り消します（ベストエフォート）。Chronos で起動した gateway は、プロファイルの再走査で 2 つ目のプロファイルを
+初めて見つけた時点で、多重化しているかどうかにかかわらず組み込みの刻み処理へ切り替えます。
+単発タイマーもそのときに取り消し、再起動するまで組み込みの刻み処理を使い続けます。
 
 ## 非常口（既定ではありません） {#escape-hatch-not-default}
 

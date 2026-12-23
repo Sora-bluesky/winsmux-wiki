@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 description: "gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 upstream_path: user-guide/skills/optional/productivity/productivity-google-workspace.md
-upstream_blob: fe22fd0ab114fb6635ed583445252ec97c41a3b1
+upstream_blob: 6ad81358f880dd8411f4cfb929a0cdb4065c8ba8
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace
 ---
@@ -16,8 +16,8 @@ gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱います�
 
 | | |
 |---|---|
-| 提供元 | 最初から入っています |
-| パス | `skills/productivity/google-workspace` |
+| 提供元 | 任意で追加します。`hermes skills install official/productivity/google-workspace` で入ります |
+| パス | `optional-skills/productivity/google-workspace` |
 | バージョン | `1.2.0` |
 | 作者 | Nous Research |
 | ライセンス | MIT |
@@ -34,6 +34,8 @@ gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱います�
 # Google Workspace {#google-workspace}
 
 Gmail、Calendar、Drive、Contacts、Sheets、Docs を、Hermes が管理する OAuth と薄い CLI のラッパー越しに扱います。`gws` が入っていれば、この skill はそれを実行の土台として使い、Google Workspace のより広い範囲をカバーします。入っていない場合は、同梱の Python 実装に切り替わります。
+
+Nous Portal にサインインしていますか。ホスト型の Gmail、Google Calendar、Drive、Docs、Sheets、Slides、Tasks のコネクタなら、Google Cloud のプロジェクトや OAuth クライアントを用意しなくても、同じことができます（`manage_connections`）。この skill は、自分の OAuth クライアント、連絡先（Contacts）、`gws` CLI を使いたいときに使います。
 
 ## 参考資料 {#references}
 

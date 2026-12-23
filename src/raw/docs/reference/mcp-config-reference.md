@@ -2,7 +2,7 @@
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: d600103c9ba456dc0e1b848f8dd9eb2974023b67
+upstream_blob: 22a4114efcc3a360147212abc95d8ee4c9527a5e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -12,7 +12,6 @@ sources:
 このページは、MCP の本編ドキュメントに対応する簡潔な早見表です。
 
 考え方から知りたいときは、こちらをご覧ください。
-
 - [MCP (Model Context Protocol)](/hermes/docs/user-guide/features/mcp/)
 - [Hermes で MCP を使う](/hermes/docs/guides/use-mcp-with-hermes/)
 
@@ -60,7 +59,7 @@ mcp_servers:
 | `enabled` | 真偽値 | 両方 | false にすると、そのサーバーをまるごと飛ばします |
 | `timeout` | 数値 | 両方 | ツール呼び出しの制限時間を秒で指定します（既定は `300`） |
 | `connect_timeout` | 数値 | 両方 | 最初に接続するときの制限時間を秒で指定します（既定は `60`） |
-| `protocol` | 文字列 | 両方 | どの世代のプロトコルで話すかの決め方です。`auto`（既定。まず従来の `initialize` のやりとりを試し、サーバーが新しい方式しか受け付けないと断ってきたら 2026-07-28 の `server/discover` によるステートレスな問い合わせに切り替えます）、`stateless`（先に `server/discover` を試し、従来方式は一度だけ再試行します）、`legacy`（従来のやりとりだけを使い、切り替えません）が選べます |
+| `protocol` | 文字列 | 両方 | どの世代のプロトコルで話すかの決め方です。`auto`（既定。まず 2026-07-28 の `server/discover` によるステートレスな接続先に問い合わせ、だめなら従来の `initialize` のやりとりに切り替えます）、`stateless`（別名 `modern`、`2026-07-28`。同じく `server/discover` を先に試し、従来方式に切り替えます）、`legacy`（別名 `handshake`。`initialize` のやりとりだけを使い、`server/discover` の問い合わせはしません）が選べます |
 | `supports_parallel_tool_calls` | 真偽値 | 両方 | このサーバーのツールを同時に走らせてよいかどうかです |
 | `single_instance` | 真偽値 | stdio | 動いている子プロセスを、システム全体で 1 つだけに限ります（書き込めるのが 1 つだけのデータストア向けです）。2 つ目の利用元は、そのリソースがすでに使われていると分かると、静かに待機します（一定の間隔で自分から確認しに行くこともしません）。明示的に再接続したときに再び動き出します。詳しくは MCP のガイドをご覧ください |
 | `skip_preflight` | 真偽値 | HTTP | HEAD/GET に MCP 以外の content type を返してくる、けれども Streamable HTTP としては正しいエンドポイント向けに、事前確認で即座に打ち切る動きを回避します（既定は `false`） |
@@ -156,7 +155,6 @@ tools:
 ```
 
 結果はこうなります。
-
 - `create_issue` はそのまま使えます
 - `delete_issue` は、`include` が優先されるので無視されます
 
@@ -165,17 +163,14 @@ tools:
 Hermes は、MCP サーバーごとに次のユーティリティの包みを登録することがあります。
 
 リソース関連:
-
 - `list_resources`
 - `read_resource`
 
 プロンプト関連:
-
 - `list_prompts`
 - `get_prompt`
 
 イベント関連（`events: true` のサーバーだけ）:
-
 - `list_event_types`
 - `subscribe_event`
 - `unsubscribe_event`
@@ -199,7 +194,6 @@ tools:
 `resources: true` や `prompts: true` にしていても、Hermes がそのユーティリティツールを登録するのは、MCP のセッションが対応する能力を実際に備えているときだけです。
 
 ですから、次のようなことは正常な動きです。
-
 - プロンプトを使う設定にした
 - でもプロンプト関連のツールが出てこない
 - サーバーがプロンプトに対応していないから
@@ -216,7 +210,6 @@ mcp_servers:
 ```
 
 このときの動きです。
-
 - 接続を試みません
 - ツールの探索もしません
 - ツールの登録もしません
@@ -297,7 +290,6 @@ mcp_servers:
 ```
 
 補足です。
-
 - パスの `~` は展開されます。ファイルが見つからないときは、接続しようとした時点で、そのサーバーの名前を添えたエラーですぐ止まります。
 - `ssl_verify: false` にすると、サーバー証明書の検証をまったくしなくなります。本番のサービスに対しては使わないでください。
 - Streamable HTTP と SSE のどちらでも使えます。
@@ -319,13 +311,11 @@ mcp__<server>__<tool>
 ```
 
 例です。
-
 - `mcp__github__create_issue`
 - `mcp__filesystem__read_file`
 - `mcp__my_api__query_data`
 
 ユーティリティツールにも、同じ形で接頭辞が付きます。
-
 - `mcp__<server>__list_resources`
 - `mcp__<server>__read_resource`
 - `mcp__<server>__list_prompts`
@@ -357,18 +347,25 @@ mcp_servers:
 ```
 
 このときの動きです。
-
 - Hermes は MCP SDK の OAuth 2.1 PKCE の流れ（メタデータの探索、クライアントの識別、トークンの取得、更新）を使います
 - 最初に接続するとき、承認のためにブラウザーの画面が開きます
-- トークンは `~/.hermes/mcp-tokens/<server>.json`（名前付きのエージェントでは `~/.hermes/profiles/<name>/mcp-tokens/`）に保存され、次のセッションでも使い回されます
-- トークンの更新は自動です。更新に失敗したときだけ、もう一度承認を求めます
+- OAuth の状態は、使用中のエージェントの `$HERMES_HOME/mcp-tokens/` に保存され、次のセッションでも使い回されます（名前付きのエージェントでは、通常 `~/.hermes/profiles/<name>/mcp-tokens/` です）
+- 保存済みの許可は使い回され、可能なら自動で更新されます。使えなくなった許可は、もう一度承認が必要です
 - HTTP/StreamableHTTP でつなぐサーバー（`url` を書いたもの）だけが対象です
 - [多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) のもとでは、OAuth の接続がエージェントをまたいで共有されることはありません。`mcp_servers` の設定がまったく同じでも、エージェントごとに自分のトークンで認証し、自分の接続を開きます
+
+### 保存される OAuth の状態 {#persisted-oauth-state}
+
+OAuth の状態は、使用中のプロファイルの `$HERMES_HOME/mcp-tokens/` ディレクトリー（既定のプロファイルでは `~/.hermes/mcp-tokens/`）に JSON で保存されます。`<server>.json` にはトークン、`<server>.client.json` にはクライアントの登録、`<server>.meta.json` にはトークンの接続先を含む、見つかった認可サーバーのメタデータが入ります。`oauth.client_id` を設定したサーバーには `<server>.client-binding.json` も作られます。そのクライアントが最初にサインインした認可サーバーを記録し、クライアントの秘密の値が別の認可サーバーに渡らないようにするためのものです。ここでの `<server>` は、ファイル名に使えるように整えたサーバー名です。ファイルは必要になったときに作られます。内部で使うロック、印、バックアップのファイルが置かれることもあります。
+
+Hermes は起動時に、控えておいたメタデータを読み戻します。メタデータがなく、保存済みのトークンがある場合は、更新の前にメタデータの検出を試みます。メタデータのファイルを残しておけば、この余分な検出が要らず、見つかったトークンの接続先も保たれます。メタデータがないだけで再ログインが必要になるわけではありませんが、検出や更新に失敗すると、もう一度承認が必要になることがあります。
+
+別のマシンにあらかじめ状態を入れておくときは、まず元のマシンで、そのサーバーを使っている Hermes のプロセスを止めてください。そのうえで、これらの JSON ファイルのうち存在するもの（`<server>.client-binding.json` を含む）を、移す先のプロファイルの `mcp-tokens/` ディレクトリーにコピーします。サーバーの設定は同じにし、ファイルには Hermes のサービスアカウントだけがアクセスできるようにして、Unix ではモードを `0600` にしてください。同時に動いているマシンの間で、リフレッシュトークンを共有しないでください。
 
 ### デバイスコードでのログイン（RFC 8628） {#device-code-login-rfc-8628}
 
 `device_authorization_endpoint` を知らせている認可サーバーに対しては、Hermes を動かしている
-端末のターミナルから、デバイス認可をはっきり選んで実行します。
+マシンのターミナルから、デバイス認可をはっきり選んで実行します。
 
 ```bash
 hermes mcp login protected_api --flow device
@@ -405,7 +402,9 @@ Hermes は承認されるまで問い合わせを続け、`authorization_pending
 ### クライアントの識別: CIMD と DCR {#client-identification-cimd-and-dcr}
 
 Hermes は自分が何者かを認可サーバーに伝えるのに、**Client ID Metadata Document**（CIMD）を使います。これは MCP の `2026-07-28` 版の仕様が、動的クライアント登録（DCR）に代えて採り入れた仕組みです。この文書は
-`https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json` に置かれていて、この URL 自体が `client_id` になります。認可サーバーはこれを取得して、Hermes の名前、ロゴ、許可されたリダイレクト先を知ります。インストールごとに何かを登録することはありませんし、利用者ごとの情報も含みません。
+`https://hermesagent.com/oauth/client-metadata.json` に置かれていて、この URL 自体が `client_id` になります。認可サーバーはこれを取得して、Hermes の名前、ロゴ、許可されたリダイレクト先を知ります。インストールごとに何かを登録することはありませんし、利用者ごとの情報も含みません。
+
+以前のリリースでは `https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json` を使っていました。そのリリースで行ったサーバーへのログインは、その `client_id` を使い続けます。Hermes は新しく登録し直さず、保存済みのクライアント登録を使い回すためで、アップグレード後もそのまま動きます。古い文書も、そうしたログインのために公開したままにしてあります。新しい `client_id` に移すには、`hermes mcp login <server>` を実行してください。
 
 最後に決めるのは認可サーバーです。SDK がこの文書の URL を `client_id` として送るのは、サーバーがメタデータで `client_id_metadata_document_supported: true` を掲げているときだけで、そうでなければ従来どおり DCR で登録します。DCR は MCP の仕様では非推奨になりましたが、いま動いているサーバーのほとんどは今も DCR を使っています。
 

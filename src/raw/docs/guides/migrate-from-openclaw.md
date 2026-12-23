@@ -2,7 +2,7 @@
 title: "OpenClaw から移ってくる"
 description: "OpenClaw / Clawdbot の環境を Hermes Agent へ移すための案内です。何が移るのか、設定がどう対応するのか、移したあとに何を確かめるのかをまとめます。"
 upstream_path: guides/migrate-from-openclaw.md
-upstream_blob: 14347f382ac125eb992334d809372f4aad618818
+upstream_blob: 6acbf49c6524a1fae89d3593883d84e2f5d26666
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/migrate-from-openclaw
 ---
@@ -96,7 +96,7 @@ hermes import-agent openclaw --preset full --migrate-secrets --yes
 | 詳しい表示 | `agents.defaults.verboseDefault` | `agent.verbose` | "off" / "on" / "full" |
 | 考える深さ | `agents.defaults.thinkingDefault` | `agent.reasoning_effort` | "always"/"high"/"xhigh" → "high"、"auto"/"medium"/"adaptive" → "medium"、"off"/"low"/"none"/"minimal" → "low" |
 | 圧縮 | `agents.defaults.compaction.mode` | `compression.enabled` | "off" → false、それ以外 → true |
-| 圧縮に使うモデル | `agents.defaults.compaction.model` | `compression.summary_model` | 文字列をそのままコピー |
+| 圧縮に使うモデル | `agents.defaults.compaction.model` | `auxiliary.compression.model` | 文字列をそのままコピー |
 | 人らしい間 | `agents.defaults.humanDelay.mode` | `human_delay.mode` | "natural" / "custom" / "off" |
 | 間の長さ | `agents.defaults.humanDelay.minMs` / `.maxMs` | `human_delay.min_ms` / `.max_ms` | そのままコピー |
 | タイムゾーン | `agents.defaults.userTimezone` | `timezone` | 文字列をそのままコピー |
@@ -165,8 +165,8 @@ TTS の設定は、OpenClaw の**2 か所**から、この優先順で読み取�
 | ブラウザの CDP の URL | `browser.cdpUrl` | `config.yaml` → `browser.cdp_url` | |
 | ブラウザの画面なし動作 | `browser.headless` | `config.yaml` → `browser.headless` | |
 | Brave の検索キー | `tools.web.search.brave.apiKey` | `.env` → `BRAVE_API_KEY` | `--migrate-secrets` が要ります |
-| ゲートウェイの認証トークン | `gateway.auth.token` | `.env` → `HERMES_GATEWAY_TOKEN` | `--migrate-secrets` が要ります |
-| 作業ディレクトリ | `agents.defaults.workspace` | `config.yaml` → `terminal.cwd` | 古い移行では、互換のために `MESSAGING_CWD` を書き出すことがあります |
+| ゲートウェイの認証トークン | `gateway.auth.token` | `.env` → `HERMES_GATEWAY_TOKEN` | `--migrate-secrets` が要ります。控えとして残すだけで、Hermes はこの変数を読みません。ゲートウェイの設定全体も `archive/gateway-config.json` に保管されます |
+| 作業ディレクトリ | `agents.defaults.workspace` | `config.yaml` → `terminal.cwd` | ワークスペースが OpenClaw のディレクトリの中にある場合は飛ばされます。すでにある `terminal.cwd` は、`--overwrite` を付けない限りそのまま残ります |
 
 ### 保管されるもの（Hermes に対応するものが無いため） {#archived-no-direct-hermes-equivalent}
 

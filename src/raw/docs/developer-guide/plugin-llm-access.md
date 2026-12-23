@@ -2,12 +2,17 @@
 title: "プラグインからの LLM 呼び出し"
 description: "ctx.llm を使うと、プラグインの中からどんな LLM 呼び出しもできます。チャットでも構造化出力でも、同期でも非同期でも同じです。認証はホストが持ち、信頼ゲートは既定で閉じ、JSON Schema による検証も選べます。"
 upstream_path: developer-guide/plugin-llm-access.md
-upstream_blob: 87ea347f5edaad9059cd6448f46dca0eba8c84b1
+upstream_blob: ff615751f4c7ad5ff3a3499e91c35d23f84bdd2d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugin-llm-access
 ---
 
 # プラグインからの LLM 呼び出し {#plugin-llm-access}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.llm` は非推奨です。`services.llm`（[`LlmService`](/hermes/docs/developer-guide/plugins/sdk/services/#llm-service)）を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。`ctx.side_question` と `ctx.fork_session` に相当するものは SDK に無いので、これらを必要とするプラグインは引き続きこの API を使います。
+:::
 
 プラグインが LLM を呼ぶときは、`ctx.llm` を使うのが正式なやり方です。
 チャット補完でも、構造化された抽出でも、同期でも非同期でも、画像があってもなくても、
@@ -396,7 +401,7 @@ def register(ctx):
 
 - **境界で伏せ字にする。** `agent.redact.redact_sensitive_text` は
   [公開プラグイン API](/hermes/docs/developer-guide/plugins/public-api/) の一部です。モデルに送るテキストのように、
-  秘密の情報が決して端末の外に出てはいけない場所では `force=True` を渡してください。そうすると、
+  秘密の情報が決してマシンの外に出てはいけない場所では `force=True` を渡してください。そうすると、
   運用側が `security.redact_secrets: false` で伏せ字処理を切っていても、秘密の情報を隠します。
   `force=True` を付けなければ、その設定に従います。
 - **タスクが経路を決める。** `task=` には自分のプラグインが登録したタスクを指定する必要があります。

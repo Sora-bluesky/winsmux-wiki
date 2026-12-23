@@ -1,16 +1,16 @@
 ---
 license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "画像生成"
-description: "FAL.ai 経由で画像を生成します。FLUX 2、GPT Image（1.5 と 2）、Nano Banana Pro、Ideogram、Recraft V4 Pro、Krea 2 など 11 モデルに対応し、`hermes tools` で選べます。"
+description: "FAL.ai 経由で画像を生成します。FLUX 2、GPT Image 2、Nano Banana Pro、Nano Banana 3、Ideogram、Recraft V4 Pro、Krea 2 などのモデルに対応し、`hermes tools` で選べます。"
 upstream_path: user-guide/features/image-generation.md
-upstream_blob: 8f30534b042fb664b01d2378be36003c640da1ca
+upstream_blob: 568635d1ac71210a40084bf72508906718100b59
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/image-generation
 ---
 
 # 画像生成 {#image-generation}
 
-Hermes Agent は FAL.ai を通して、文章のプロンプトから画像を作ります。最初から 11 のモデルが使えて、速さ・品質・料金のバランスがそれぞれ違います。どのモデルを使うかは `hermes tools` で選べて、選んだ内容は `config.yaml` に残ります。
+Hermes Agent は FAL.ai を通して、文章のプロンプトから画像を作ります。最初から下のモデルが使えて、速さ・品質・料金のバランスがそれぞれ違います。どのモデルを使うかは `hermes tools` で選べて、選んだ内容は `config.yaml` に残ります。
 
 ## 対応モデル {#supported-models}
 
@@ -20,8 +20,8 @@ Hermes Agent は FAL.ai を通して、文章のプロンプトから画像を�
 | `fal-ai/flux-2-pro` | 約 6 秒 | スタジオ撮影のような写実性 | $0.03/MP |
 | `fal-ai/z-image/turbo` | 約 2 秒 | 英語と中国語の二言語対応、60 億パラメータ | $0.005/MP |
 | `fal-ai/nano-banana-pro` | 約 8 秒 | Gemini 3 Pro ベース。じっくり考えた構図と文字の描画 | $0.15/枚（1K） |
-| `fal-ai/gpt-image-1.5` | 約 15 秒 | 指示への忠実さ | $0.034/枚 |
-| `fal-ai/gpt-image-2` | 約 20 秒 | 最高水準の文字描画（日本語などの表意文字も）と、現実感のある写実表現 | $0.04〜0.06/枚 |
+| `google/nano-banana-3` | 約 20 秒 | Gemini の最新の画像モデル。複数の画像を使った正確な編集 | 約 $0.05/枚（1K） |
+| `openai/gpt-image-2` | 約 20 秒 | 最高水準の文字描画（日本語などの表意文字も）と、現実感のある写実表現 | $0.04〜0.06/枚 |
 | `fal-ai/ideogram/v3` | 約 5 秒 | 文字組みが一番きれい | $0.03〜0.09/枚 |
 | `fal-ai/recraft/v4/pro/text-to-image` | 約 8 秒 | デザイン、ブランドの統一、そのまま使える仕上がり | $0.25/枚 |
 | `fal-ai/qwen-image` | 約 12 秒 | 大規模言語モデル方式。込み入った文字に強い | $0.02/MP |
@@ -108,7 +108,15 @@ image_gen:
 
 ### GPT Image の品質 {#gpt-image-quality}
 
-`fal-ai/gpt-image-1.5` と `fal-ai/gpt-image-2` のリクエスト品質は `medium` に固定しています（1024×1024 で 1 枚あたり約 $0.034〜$0.06）。`low` と `high` を利用者が選べるようにしていないのは、Nous Portal の請求額が誰にとっても予測できる範囲に収まるようにするためです。段階の間で費用が 3〜22 倍も開いてしまいます。もっと安く済ませたいときは Klein 9B か Z-Image Turbo を、もっと品質を上げたいときは Nano Banana Pro か Recraft V4 Pro を選んでください。
+FAL では、請求額を予測しやすくするため、`openai/gpt-image-2` は `medium` の品質を使います（1024×1024 で 1 枚あたり約 $0.04〜$0.06）。もっと安く済ませたいときは、Klein 9B か Z-Image Turbo を選んでください。
+
+FAL で保存済みの選択が `fal-ai/gpt-image-1.5`（提供終了）でも `fal-ai/gpt-image-2`（名称変更）でも、`openai/gpt-image-2` で動きます。設定を変える必要はありません。
+
+OpenRouter では、`openai/gpt-image-1-mini` を選ぶと `openai/gpt-image-2.5-flare` が使われるようになりました。こちらは Image API で `background: transparent` に対応しています。
+
+### Nano Banana 3 の設定 {#nano-banana-3-settings}
+
+`google/nano-banana-3` はトークン単位（プロンプト、思考、出力画像）で課金されるため、Hermes は費用に関わる設定を `resolution: 1K`、`thinking_level: medium`、`limit_generations: true` に固定しています（最後の設定がないと、頼んだ枚数より多くの画像が返り、その分も請求されることがあります）。呼び出す側では上書きできません。`image_url` に加えて `reference_image_urls` を渡すと、合計 14 枚までの画像を使って編集できます。このとき Hermes は `google/nano-banana-3/edit` を呼びます。Nous のサブスクリプションで使うには有料の契約が必要です。無料のツール枠には含まれません。
 
 ### Meta Model API: Muse Image {#meta-model-api-muse-image}
 
@@ -304,7 +312,7 @@ Blend these two product shots into one hero image → <image1> <image2>
 
 | 接続先 | 画像から画像へ | 参考画像の上限 | 仕組み |
 |---|---|---|---|
-| **FAL.ai**（下に挙げた編集対応モデル） | ✓ | 最大 16 枚（モデルによる） | そのモデルの `/edit` の窓口に振り分けます |
+| **FAL.ai**（下に挙げた編集対応モデル） | ✓ | 最大 16 枚（モデルによる） | そのモデルの `/edit` の窓口に振り分けます。Nous Tool Gateway（有料プラン）では、手元のファイルは元の大きさのまま FAL の CDN にアップロードされます（下の注記を参照）。それ以外では、リクエストに埋め込まれ、合計 3.5 MB に収まるよう縮小されます |
 | **OpenAI**（GPT Image 2 / 2.5 Flare / Sunburst） | ✓ | 最大 16 枚 | `images.edit()` |
 | **xAI**（Grok Imagine） | ✓ | 1 枚 | `/v1/images/edits`（`grok-imagine-image-quality`） |
 | **Krea**（`Krea 3`） | ✓ | 最大 4 枚 | 渡した画像を指示どおりに編集（`image_urls`）。手元のファイルはリクエストに埋め込まれ、合計 3 MB まで |
@@ -313,10 +321,16 @@ Blend these two product shots into one hero image → <image1> <image2>
 | **OpenRouter**（Image API のモデル） | ✓ | 最大 14〜16 枚（モデルによる） | `POST /images/generations` の `input_references`。チャット経由のモデルは `image_url` の内容を使います（3 枚まで） |
 
 編集の窓口を持つ FAL のモデルは `flux-2/klein/9b`、`flux-2-pro`、
-`nano-banana-pro`、`gpt-image-1.5`、`gpt-image-2`、`ideogram/v3`、
+`nano-banana-pro`、`gpt-image-2`、`ideogram/v3`、
 `qwen-image` に、上で触れた GPT Image 2.5 Flare と Sunburst を加えたものです。文章から画像を作ることしかできない FAL のモデル（`z-image/turbo`、`recraft`、
 `krea/*`）は画像の入力を受け付けず、編集できるモデルを使うよう
 はっきり示すエラーを返します。
+
+:::note Nous Tool Gateway 経由の FAL: アップロードしたファイルは 24 時間、リンクを知っていれば誰でも開けます
+
+Nous の有料プランでは、手元の画像（動画生成では、手元の開始フレームや終了フレームも）は、ジョブが動く前に FAL の CDN へアップロードされます。24 時間後に FAL が削除するまで、返されたリンクを持つ人は誰でもファイルを開けます。アップロード時の名前は中立的なもの（`image.png`）になるので、手元のファイル名は公開されません。アップロードは、ゲートウェイのアカウントごとの 1 日の上限に数えられます。50 MB を超える画像は、アップロードの前に縮小されます。ファイルを CDN に置きたくない場合は、自分の `FAL_KEY` を使うか（画像はリクエストの中に入れて送られます）、自分で公開している URL を渡してください。
+
+:::
 
 :::note OpenAI (Codex auth): 画質とサイズは裏側が決めます
 
@@ -338,11 +352,11 @@ Hermes は Codex の裏側にある専用の
 
 エージェントから見ると、どのモデルでも同じ 3 つの縦横比を指定できます。裏側では、モデルごとの本来のサイズ指定が自動で埋められます。
 
-| エージェントの指定 | image_size（flux/z-image/qwen/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image-1.5） | image_size（gpt-image-2） |
-|---|---|---|---|---|
-| `landscape` | `landscape_16_9` | `16:9` | `1536x1024` | `landscape_4_3`（1024×768） |
-| `square` | `square_hd` | `1:1` | `1024x1024` | `square_hd`（1024×1024） |
-| `portrait` | `portrait_16_9` | `9:16` | `1024x1536` | `portrait_4_3`（768×1024） |
+| エージェントの指定 | image_size（flux/z-image/qwen/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image-2） |
+|---|---|---|---|
+| `landscape` | `landscape_16_9` | `16:9` | `landscape_4_3`（1024×768） |
+| `square` | `square_hd` | `1:1` | `square_hd`（1024×1024） |
+| `portrait` | `portrait_16_9` | `9:16` | `portrait_4_3`（768×1024） |
 
 GPT Image 2 で 16:9 ではなく 4:3 のプリセットに割り当てているのは、必要な画素数の下限が 655,360 だからです。`landscape_16_9` のプリセット（1024×576 = 589,824）では受け付けてもらえません。
 

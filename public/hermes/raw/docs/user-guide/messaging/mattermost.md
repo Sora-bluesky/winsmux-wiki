@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Mattermost"
 description: "Hermes Agent を Mattermost のボットとして設定する"
 upstream_path: user-guide/messaging/mattermost.md
-upstream_blob: d95302e6dd1ae36e8579f7d591b43adff562c04f
+upstream_blob: c5e579fe2a757cbb451514ec320c06da48179b81
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/mattermost
 ---
@@ -164,10 +164,12 @@ MATTERMOST_ALLOWED_USERS=3uo8dkh1p7g1mfk49ear5fzs5c
 # Optional: channels where bot responds without @mention (comma-separated channel IDs)
 # MATTERMOST_FREE_RESPONSE_CHANNELS=channel_id_1,channel_id_2
 
-# Optional: peer bot user IDs. Posts from Mattermost bot accounts (props.from_bot) are
-# recognised on their own; list personal-access-token bots here. These senders use the bot
-# loop guard; set MATTERMOST_ALLOW_BOTS=all (or mentions) only when bot-to-bot messages are
-# intentional. The config.yaml spelling is `mattermost: bot_users: [...]`.
+# Optional: peer bot user IDs (e.g. service accounts using personal access tokens).
+# The adapter verifies bot-marked posts against Mattermost's users API, including for allowlisted
+# senders. It also checks unmarked posts when bot admission could admit the sender. If the API
+# can't see a bot (HTTP 403), list its user ID explicitly to apply the bot loop guard.
+# Set MATTERMOST_ALLOW_BOTS=all (or mentions) only when bot-to-bot messages are intentional.
+# The config.yaml spelling for explicit peer IDs is `mattermost: bot_users: [...]`.
 # MATTERMOST_BOT_USERS=peer_bot_user_id_1,peer_bot_user_id_2
 ```
 
@@ -234,6 +236,8 @@ MATTERMOST_REPLY_MODE=thread
 |----------|---------|-------------|
 | `MATTERMOST_REQUIRE_MENTION` | `true` | `false` にすると、チャンネル内のすべてのメッセージに返事をします（DM はいつでも動きます）。 |
 | `MATTERMOST_FREE_RESPONSE_CHANNELS` | _(なし)_ | `@mention` なしでもボットが返事をするチャンネル ID を、カンマ区切りで並べます。require_mention が true でも、ここに挙げたチャンネルでは返事をします。 |
+
+Mattermost への接続をプロキシ経由にするには、`MATTERMOST_PROXY` を設定します（設定しない場合は、標準の `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` 変数が使われます）。`MATTERMOST_ALLOW_ALL_USERS=true` にすると、許可一覧がなくても、Mattermost のすべての利用者がボットと話せるようになります。
 
 Mattermost でチャンネル ID を調べるには、そのチャンネルを開き、見出しのチャンネル名をクリックして、URL かチャンネルの詳細に出ている ID を探します。
 

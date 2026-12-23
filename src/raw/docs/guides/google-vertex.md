@@ -2,7 +2,7 @@
 title: "Google Vertex AI"
 description: "Hermes Agent を Google Cloud Vertex AI の Gemini で使う — OAuth2 のサービスアカウントまたは ADC、GCP の請求とクォータ、固定の API キーは不要"
 upstream_path: guides/google-vertex.md
-upstream_blob: c53918850a00bf7ae496bdd7280b4e0676ca14cb
+upstream_blob: 6ca61971b1c8d7208cd56cc4e4013ee74632c450
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/google-vertex
 ---
@@ -93,6 +93,7 @@ Vertex ではモデル ID に `google/` というベンダー接頭辞が必要�
 |-------|----|
 | Gemini 3.8 Flash | `google/gemini-3.8-flash` |
 | Gemini 4 Neon | `google/gemini-4-neon` |
+| Gemini Helium | `google/gemini-helium` |
 | Gemini 4 Hydrogen | `google/gemini-4-hydrogen` |
 | Gemini 4 Carbon | `google/gemini-4-carbon` |
 | Gemini 4 Argon | `google/gemini-4-argon` |
@@ -122,7 +123,7 @@ Gemini 3.x のプレビューモデルと Gemini 4 のモデルは `global` の�
 
 ## 推論・思考 {#reasoning-thinking}
 
-Vertex は Gemini の思考予算を OpenAI 互換の形で公開しています。Hermes は推論の強さの設定を `extra_body.google.thinking_config` へ自動的に対応づけるので、`reasoning_effort` はほかの Gemini 系と同じように働きます。Gemini 4 Hydrogen と Neon では、`xhigh`・`max`・`ultra` のどれを指定しても `xhigh` の思考レベルが送られます。Gemini 4 Argon と Carbon は `high` が上限です。なお、長い出力（64K を超える出力）はこの経路では使えません。
+Vertex は Gemini の思考予算を OpenAI 互換の形で公開しています。Hermes は推論の強さの設定を `extra_body.google.thinking_config` へ自動的に対応づけるので、`reasoning_effort` はほかの Gemini 系と同じように働きます。Gemini Helium、Gemini 4 Hydrogen、Gemini 4 Neon では、`xhigh`・`max`・`ultra` のどれを指定しても `xhigh` の思考レベルが送られます。Gemini 4 Argon と Carbon は `high` が上限です。Gemini Helium は下限として `minimal` にも対応しています（`none` と `minimal` のときに使われ、`none` では思考を表示しません）。Argon、Carbon、Hydrogen、Neon の下限は `low` のままです。なお、長い出力（64K を超える出力）はこの経路では使えません。
 
 ## 診断 {#diagnostics}
 

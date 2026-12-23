@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スキルを使いこなす"
 description: "スキルの探し方、入れ方、使い方、作り方をまとめます。スキルは Hermes に新しい進め方を教える、必要なときだけ読み込まれる知識です。"
 upstream_path: guides/work-with-skills.md
-upstream_blob: 59b81b6321f11664eaaad264e09447e22bdd9e8c
+upstream_blob: 42b07ec3b4e25142736aff4a21932637689d6589
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/work-with-skills
 ---
@@ -30,10 +30,12 @@ hermes skills list
 
 名前と説明が並んだ、短い一覧が出ます。
 
+この例には、追加で入れるスキルが含まれています。該当のコマンドを試す前に、`ascii-art` と `excalidraw` をインストールしてください。
+
 ```
 ascii-art         Generate ASCII art using pyfiglet, cowsay, boxes...
 arxiv             Search and retrieve academic papers from arXiv...
-github-pr-workflow Full PR lifecycle — create branches, commit...
+github            GitHub via gh CLI: PRs, issues, reviews, repos, auth.
 plan              Plan mode — inspect context, write a markdown...
 excalidraw        Create hand-drawn style diagrams using Excalidraw...
 ```
@@ -68,7 +70,7 @@ excalidraw        Create hand-drawn style diagrams using Excalidraw...
 # Load a skill and give it a task
 /ascii-art Make a banner that says "HELLO WORLD"
 /plan Design a REST API for a todo app
-/github-pr-workflow Create a PR for the auth refactor
+/github Create a PR for the auth refactor
 
 # Just the skill name (no task) loads it and lets you describe what you need
 /excalidraw

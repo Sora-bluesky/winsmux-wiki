@@ -2,7 +2,7 @@
 title: "セッションの保存領域"
 description: ""
 upstream_path: developer-guide/session-storage.md
-upstream_blob: 39fbdcf2942afce89cb8edba5577683dee88c883
+upstream_blob: 29f397c5240fd9a77b8b25f01f035059ad3459ae
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/session-storage
 ---
@@ -151,6 +151,22 @@ CLI の起動処理は、Hermes のほかの部分を import する前に `_appl
 そうなると、その保存領域への書き込みは、ゲートウェイを再起動するまですべて `stale_epoch` で失敗し、
 `/reset` を実行しても元に戻りません（#142330）。
 
+引き継ぎは、ビルドがストアの保存済みの状態を受け入れる場面でもあります。そのため同じ書き込みの中で、まず
+このビルドがその状態を読めるかを確かめます（`persistence/sqlite/authority/state_compat.py`。規則は
+`session_rules/state_compat.py` にあります）。ビルドは、自分が知らない保存済みの状態を探し当てることができません。そのため、
+古いビルドが解釈できない状態を保存する機能は、それを宣言する必要があります。その状態を保存する
+トランザクションの中で `state_meta` のマーカー `state_compat.feature.v1.<name>` を書き、
+状態がなくなったらマーカーを削除し、`STATE_FEATURES` に `<name>` を加えます。引き継ぎは、
+このビルドの `STATE_FEATURES` にない機能をマーカーが示しているとき、または `state_compat.writer.v1` の刻印（
+最後にストアを引き継いだリリース）を解釈できないときに、
+`IncompatibleSavedState`（`incompatible_saved_state`）で拒否します。このとき引き継ぎの書き込みは巻き戻され、
+エポックもストアも元のまま残ります。復旧や振り分けはまだ何も動いていません。拒否のメッセージには、
+妨げになっている機能か、読めない刻印の名前が示されます。起動に使ったプロファイルが拒否されると、起動は失敗します。
+一緒に受け持つ2つ目以降のプロファイルが拒否された場合は、それだけを保留にし、ゲートウェイはほかのプロファイルを受け持ちます。（書き込み可能で
+開くたびに走るスキーマの準備は引き継ぎより前に行われ、この確認の対象にはなりません。）このビルドが
+読めるストアは引き継がれ、`state_compat.writer.v1` にこのビルドが刻まれます。マーカーを読むのは
+この確認を備えたビルドだけなので、この確認より古いリリースへ移る場合の守りにはなりません。
+
 `hermes sessions recover` を実行すると、上のうち行を持つテーブルが復旧先の
 データベースへコピーされます（FTS の索引と `schema_version` は作り直されます）。
 コピー元にあれば、必要になったときだけ作られる `delivery_obligations` の台帳も対象になり、
@@ -284,6 +300,17 @@ CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, id);
 - `absorbed_message_uids` は統合の記録です。ホストがこの行へ畳み込んだメッセージの `message_uid` を JSON の配列で持ちます（交互の並びを直すときのユーザー同士・アシスタント同士の統合、圧縮器による処理途中の言い直しとアンカーの畳み込み、マイクロ圧縮による隣り合うユーザー発言の統合が対象で、まとめた行は最初の構成要素の uid を引き継ぎます）。残った行を書き出すときに書き込み、その行と一緒に書き直され、実行中の `_absorbed_message_uids` として復元されます。何も取り込んでいない行では `NULL` です。
 - `tool_call_uids`（アシスタントの行）は JSON の `{tool_call_id: uid}` の対応表で、`tool_calls` の各項目に出現ごとの ID を与えます。プロバイダのツール呼び出し ID は重複するためです（1 つの応答の中で同じ ID を繰り返す呼び出しは uid を共有し、2 つのアシスタントのターンを畳み込んだあとは、両方が持つ ID が uid の配列、つまり呼び出し順に出現ごと 1 つずつの uid に対応します）。`tool_call_uid`（ツールの行）は、その結果に対応する値です。`tool_calls` の JSON 自体は変更しません。アシスタントの行を最初に挿入したときに発行し、書き出し時に結果の行へ対にして付けます。列が `NULL` の場合は、復元時に直前のアシスタントの行から導きます。実行中の `_tool_call_uids` / `_tool_call_uid` として復元されます。
 
+### そのほかのテーブル {#other-tables}
+
+上の一覧は、多くの利用側が問い合わせるテーブルを扱っています。`SCHEMA_SQL` では、ほかに
+`schema_version`、`system_prompts`、`session_model_usage`、
+`runtime_epoch`、`session_admissions`、`worker_executions`、`worker_receipts`、
+`state_meta`、`sessions_change_journal`、`gateway_routing`、
+`gateway_hygiene_state`、`conversation_generations`、`gateway_heartbeats`、
+`compression_locks`、`session_turn_leases`、`async_delegations`、
+`resumable_subagents` と、あとで説明する仮想テーブルの `messages_fts` と `messages_fts_trigram` も
+宣言しています。
+
 ### FTS5 の全文検索 {#fts5-full-text-search}
 
 ```sql
@@ -301,7 +328,6 @@ FTS5 のテーブルは、`messages` テーブルへの INSERT、UPDATE、DELETE
 `fts_rebuild_high_water` / `fts_rebuild_progress` の目印で制御されており（背後で
 FTS の作り直しが進んでいても二重に索引されません）、索引対象の 3 列すべてを
 扱います。正確な SQL は `persistence/sqlite/_schema_ddl.py` の `SCHEMA_SQL` にあります。
-
 
 ## ダッシュボードでの閲覧と持ち主による保守 {#dashboard-browsing-and-owner-maintenance}
 
@@ -321,9 +347,25 @@ SQLite の WAL を読む側も、共有メモリによる調整には加わり�
 禁じているのは、正規のスキーマやデータへの書き込み、修復、チェックポイントです。動作中の
 SQLite の調整用ファイルまで書き換え不可にするものではありません。
 
+## ストレージを変更する {#making-storage-changes}
+
+`persistence/` と `persistence_assembly.py` の外にあるコードは、ストレージのインターフェースを通してだけ `state.db` に触れます。この状態を保つための規則が3つあります。
+
+1. インターフェースにないデータが必要なときは、契約テストを添えてインターフェースに操作を追加し、バックエンドで実装します。ファイルを直接開いてはいけません。
+2. テーブルとトリガーはバックエンドのものです。どのストアも、何かがファイルを開いたときではなく、アップグレードの手順を通して受け取ります。
+3. スキーマの変更をマージする前に、1つ前のリリースのストアを新しいコードで開きます。読み書き可能だけでなく、読み取り専用でも開いて確かめます。
+
+1つ目の規則は、`scripts/ci/check_backend_imports.py` が CI と `scripts/check` で強制します。ストレージ層の外にある関数は、次のときに失敗します。SQLite の接続を開き、`state.db` の名前を書いているとき（`state-db-connect`）。別のデータベース向けだと分からない接続で、`state.db` のテーブルに SQL を実行しているとき（`state-db-sql`。引数で渡された接続は対象になり、`kanban.db` で開いた接続は対象になりません）。`state.db` の名前を書いているファイルで `sqlite_master` を読んでいるとき（`state-db-schema-read`）。失敗のたびに、ファイル、行、規則が示されます。テスト、`evals/` の下の評価用ハーネス、`scripts/desktop_rig/` の下の検証用ハーネスは、意図してストアを外から調べるものなので確認しません。
+
+このガードは、テーブル名をバックエンドの `CREATE TABLE` 文から読み取ります。実行時に名前を組み立てるテーブルについては、ガードの中の `_RUNTIME_TABLES` も使います。新しいストアが作るテーブルを走査が見落としていると `tests/scripts/test_check_backend_imports.py` が報告したら、その名前を `_RUNTIME_TABLES` に追加してください。
+
+ストレージのインターフェースへ移るまでこうしたアクセスを残すファイルは、`scripts/ci/state_db_access_allowlist.tsv` に `path<TAB>reason` の形で1行ずつ載せます。載っているファイルが `state.db` に触れなくなると、その行を取り除くまで確認は失敗します。
+
+`state.db` に触れていないコードをガードが指摘したときは、接続を開く場所で別のデータベースの名前を示します。`kanban.db` のようなパスの文字列か、`kanban_db_path()` のようにそのデータベースの名前が付いたパス用の補助関数を使います。`gateway.hosted_rooms.default_db_path()` は対象になりません。これが返す `shared-state.db` は、ストレージ層のものだからです。コードが実際に `state.db` を読んでいて、インターフェースにそのための操作がないときは、操作を追加します。許可リストへの行の追加は例外で、persistence の担当者のレビューが必要です。
+
 ## スキーマのバージョンと移行 {#schema-version-and-migrations}
 
-現在のスキーマバージョン: **31**
+現在のスキーマバージョン: **35**
 
 `schema_version` テーブルには整数が 1 つだけ入ります。単純な列の追加は `_reconcile_columns()` が宣言的に処理します（実際の列と `SCHEMA_SQL` を突き合わせ、足りない列を ADD します）。バージョンで段階を切る移行の連なりは、宣言的に書けないデータ移行や索引・FTS の変更のために取ってあります。
 
@@ -345,9 +387,14 @@ SQLite の調整用ファイルまで書き換え不可にするものではあ�
 | 20 | モデル別の使用量の割り当て。過去のセッションごとの合計値から `session_model_usage` の行を作成 |
 | 22 | タスクの軸を加えた使用量の割り当て。`task` 列が PRIMARY KEY に加わるように `session_model_usage` を作り直し |
 | 23 | FTS の保存方式の見直し。v11 のインライン方式の複製を外部コンテンツ方式の FTS テーブルに置き換え（既存のデータベースは希望した場合のみ移行） |
+| 25 | システムプロンプトのスナップショットの重複をなくし、`system_prompts` テーブルにまとめます（以前の行内の `sessions.system_prompt` 列は、読み取りの代替として残ります） |
 | 29 | cron のセッションをトライグラム（部分一致・CJK）索引から外す。`messages_fts_trigram_src` ビューとトリガーが `sessions.source` で絞り込み、一度だけの作り直しで過去の行を掃除 |
 | 30 | 委任先（副エージェント）のセッションもトライグラム索引から外す。判定は `source='subagent'` か `$._delegate_from` の印（`FTS_TRIGRAM_SESSION_SQL`）。行は `messages` と通常の単語索引 `messages_fts` に残るので `session_search` では見つかり、約 2.6 倍に膨らむトライグラムの影テーブルだけが小さくなる。作り直しは v29 と同じく一度だけ |
 | 31 | `messages.message_uid`、`absorbed_message_uids`、`tool_call_uids`、`tool_call_uid`（宣言的な列追加）。列ができる前からある全行に新しい `message_uid` を埋める（2,000 id ずつの塊に分け、塊ごとに短い書き込みにする。1 回の起動では最初の塊のあと約 1 秒だけ進め、次の起動で `message_uid_backfill_id` のメタ情報のカーソルから再開し、`message_uid_backfill` の印で終わる。そのため大きな保存領域でも表全体の書き込みロックを握り続けない）。さらに uid なしで挿入された行（古いビルドがこの保存領域へ書き込んだ場合）に 1 つ発行する `messages_message_uid_insert` トリガーを加える。これで v31 の保存領域は、すべての行を ID 付きで利用側へ渡す（ツール呼び出しの uid は行が次に書き込まれるときに発行し、結果は復元時に対にする） |
+| 32 | データの移行はありません。v31 で宣言したテーブルと列（`SCHEMA_SQL` と `_reconcile_columns()` がすでに作成済み）がストアにあることを記録します |
+| 33 | `model_config` から `$._delegate_from` の印が失われた、委任のサブエージェントの行（親を持つ `source='subagent'`）に印を付け直します。親を再開したときに、子を続きとしてたどることがなくなります |
+| 34 | サブエージェントとして作られ、あとから `/handoff` で引き渡されたセッションに、チャットが引き取ったという印（`$._chat_adopted`）を付けます。経路のガードは、それらを取り込まれたものとして追い出さずに残します |
+| 35 | 継続の処理が別の所有者のセッションで上書きしてしまった子セッションに、`$._delegate_from` の印を戻します。子が親自身の続きとして読まれることがなくなります |
 
 上の表に出てこないバージョンは、`_reconcile_columns()` が処理した宣言的な列追加です（バージョンを上げるだけで、データ移行はありません）。
 
@@ -397,7 +444,6 @@ messages_fts` という文面で届きます。これも `database is locked` �
 保存領域を開くときは最大 `_WRITE_PATIENCE_S` まで待ちます。読み取り専用で開くときは、読み取りの持ち時間
 `_READ_BUSY_TIMEOUT_S`（5 秒）を1回だけ待ちます。ロックがそれより長く続くと、ダッシュボードは
 500 ではなく 503（busy）を返します。
-
 
 ## よく使う操作 {#common-operations}
 

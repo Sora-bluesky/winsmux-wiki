@@ -2,12 +2,17 @@
 title: "画像生成プロバイダのプラグイン"
 description: "Hermes Agent 向けに画像生成のバックエンドのプラグインを作る方法"
 upstream_path: developer-guide/image-gen-provider-plugin.md
-upstream_blob: 411f9f9f7f7545b18b8d6479061f7c717ddc5090
+upstream_blob: 0317cf6873246c73586fd49733bf53469a2df263
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/image-gen-provider-plugin
 ---
 
 # 画像生成プロバイダのプラグインを作る {#building-an-image-generation-provider-plugin}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.register_image_gen_provider` は非推奨です。`plugin.provider(...)` を [`ImageGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#image-gen-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+:::
 
 画像生成プロバイダのプラグインは、`image_generate` ツールの呼び出しをすべて受け持つバックエンドを登録します。DALL·E、gpt-image、Grok、Flux、Imagen、Stable Diffusion、fal、Replicate、手元の ComfyUI の構成など、何でもかまいません。組み込みのプロバイダ（OpenAI、OpenAI-Codex、xAI、FAL、Krea、DeepInfra、OpenRouter、Meta Model API）もすべてプラグインの形で入っています。新しく足すのも、同梱のものを差し替えるのも、`plugins/image_gen/<name>/` にディレクトリを置くだけです。
 

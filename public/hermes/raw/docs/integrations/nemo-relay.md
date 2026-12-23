@@ -3,20 +3,20 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "NeMo Relay"
 description: "Hermes のモデル呼び出しとツール呼び出しを記録し、トレースをエクスポートして、NeMo Relay プラグインを設定します"
 upstream_path: integrations/nemo-relay.md
-upstream_blob: 62e4f1fec6204f6a7ae058e376f747f7b6cc701c
+upstream_blob: 50cdaf68d542cb2083c8ed9876882ddeabdc515c
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/nemo-relay
 ---
 
 # NeMo Relay {#nemo-relay}
 
-[NeMo Relay](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/overview) を使うと、Hermes の会話を、モデルへのリクエスト、ツール呼び出し、委任先のエージェントまでたどって追跡できます。どのコマンドが実行されて何が返されたか、どのモデルリクエストが再試行されたか、実行のどこで時間がかかったかを確認できます。
+[NeMo Relay](https://docs.nvidia.com/nemo/relay/v1.0.0/about-nemo-relay/overview) を使うと、Hermes の会話を、モデルへのリクエスト、ツール呼び出し、委任先のエージェントまでたどって追跡できます。どのコマンドが実行されて何が返されたか、どのモデルリクエストが再試行されたか、実行のどこで時間がかかったかを確認できます。
 
 Hermes は Relay に直接対応しています。Hermes はいつもどおり起動するだけでよく、別の Relay デーモンや `nemo-relay run` コマンド、Hermes の可観測性プラグインは必要ありません。
 
 まずはローカルのトレースファイルから試し、そのうえでファイルとして残すか、トレースをダッシュボードへ送るか、完了した軌跡（trajectory）を分析用に保存するかを選びます。Relay プラグインを使えば、エクスポートするデータの墨消し（redaction）や、コストとリソースの計測値の追加もできます。
 
-可観測性だけでなく、Hermes はモデル呼び出しとツール呼び出しを Relay の[ミドルウェア](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/concepts/middleware)（非同期ミドルウェアを含む）に通して実行します。設定したプラグインは、リクエストや結果を検査・変更したり、ポリシーチェックを適用したり、キャッシュ済みの応答を返したりできます。可観測性の墨消しはこれとは別の機能で、エクスポートされるコピーだけを変更し、実際にモデルやツールへ渡るペイロードは変更しません。
+可観測性だけでなく、Hermes はモデル呼び出しとツール呼び出しを Relay の[ミドルウェア](https://docs.nvidia.com/nemo/relay/v1.0.0/about-nemo-relay/concepts/middleware)（非同期ミドルウェアを含む）に通して実行します。設定したプラグインは、リクエストや結果を検査・変更したり、ポリシーチェックを適用したり、キャッシュ済みの応答を返したりできます。可観測性の墨消しはこれとは別の機能で、エクスポートされるコピーだけを変更し、実際にモデルやツールへ渡るペイロードは変更しません。
 
 :::note Hermes Relay とは別物です
 NeMo Relay はエージェントの可観測性とミドルウェアを担当します。[Hermes Relay](/hermes/docs/user-guide/messaging/relay/) は、Hermes ゲートウェイをメッセージングプラットフォームに接続するものです。
@@ -37,7 +37,7 @@ Relay は、Hermes の `AIAgent` 会話経路を通る処理を記録します�
 | 委任先のエージェント | Hermes がその関係を把握している場合、子の Hermes セッションが、それを開始したターンの下に記録されます。 |
 | スキル、メモリ、MCP | Hermes のツール経由で行われた呼び出しと、その引数・結果。これらは通常のツール記録であり、各システムの内部で起きたことをすべて個別にトレースするものではありません。 |
 
-取得できるフィールドは、プロバイダー、コーデック、プラグイン、エクスポート形式によって異なります。OpenAI Chat Completions、OpenAI Responses、Anthropic Messages では[プロバイダー対応のコーデック](https://docs.nvidia.com/nemo/relay/v0.11.1/integrate-into-frameworks/provider-codecs)が使われます。それ以外の経路では汎用の JSON 射影が使われるため、正規化されたモデルのフィールドが欠けることがあります。
+取得できるフィールドは、プロバイダー、コーデック、プラグイン、エクスポート形式によって異なります。OpenAI Chat Completions、OpenAI Responses、Anthropic Messages では[プロバイダー対応のコーデック](https://docs.nvidia.com/nemo/relay/v1.0.0/integrate-into-frameworks/provider-codecs)が使われます。それ以外の経路では汎用の JSON 射影が使われるため、正規化されたモデルのフィールドが欠けることがあります。
 
 ### 1 回の実行を読み解く {#reading-one-run}
 
@@ -62,9 +62,9 @@ Relay は、Hermes やお使いのマシンのすべてを記録するわけで�
 
 | 出力 | 含まれる内容 | 向いている用途 |
 |---|---|---|
-| [ATOF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof) | 個々のスコープの開始・終了イベントとマーク。JSONL として逐次書き出されます。 | 記録されたフィールドの確認、実行のデバッグ、独自のコレクターへのイベント送信。 |
-| [ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif) | 完了した軌跡をまとめた JSON で、会話のステップとツールのステップに整理されています。最上位のエージェントスコープが閉じたときに書き出されます。 | オフラインでの分析や、評価用・学習用データセットの準備。 |
-| [OpenTelemetry / OTLP](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/opentelemetry) | OTLP コレクターへ送られるトレース。ログとメトリクスは別途設定します。完了したスパンは、セッション全体が終わる前に表示されることがあります。 | Phoenix などの可観測性バックエンドで、所要時間、失敗、入れ子になった呼び出しを確認する。 |
+| [ATOF](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/atof) | 個々のスコープの開始・終了イベントとマーク。JSONL として逐次書き出されます。 | 記録されたフィールドの確認、実行のデバッグ、独自のコレクターへのイベント送信。 |
+| [ATIF](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/atif) | 完了した軌跡をまとめた JSON で、会話のステップとツールのステップに整理されています。最上位のエージェントスコープが閉じたときに書き出されます。 | オフラインでの分析や、評価用・学習用データセットの準備。 |
+| [OpenTelemetry / OTLP](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/opentelemetry) | OTLP コレクターへ送られるトレース。ログとメトリクスは別途設定します。完了したスパンは、セッション全体が終わる前に表示されることがあります。 | Phoenix などの可観測性バックエンドで、所要時間、失敗、入れ子になった呼び出しを確認する。 |
 
 Hermes が何を記録しているかを正確に確かめたい場合は、**まず ATOF** を使ってください。トレースのダッシュボードには **OpenTelemetry** を、完了した軌跡のファイルには **ATIF** を使います。ATIF は、外部のツール呼び出しやモデル呼び出しをすべて自動で再現できる記録ではありません。
 
@@ -76,7 +76,7 @@ Hermes が何を記録しているかを正確に確かめたい場合は、**�
 
 通常の Hermes のセットアップを済ませ、お使いのモデルプロバイダーで会話を実行できることを確認してください。
 
-Hermes は `nemo-relay>=0.11,<0.12` を使います。Hermes の依存関係の設定では、次のプラットフォームの **Python 3.14** 上に Relay がインストールされます。
+Hermes は `nemo-relay>=1.0,<2` を使います。Hermes の依存関係の設定では、次のプラットフォームの **Python 3.14** 上に Relay がインストールされます。
 
 | OS | アーキテクチャ |
 |---|---|
@@ -84,7 +84,7 @@ Hermes は `nemo-relay>=0.11,<0.12` を使います。Hermes の依存関係の�
 | Linux（glibc 系と musl 系のディストリビューションを含む） | x86_64 または ARM64 |
 | Windows | x86_64 または ARM64 |
 
-Intel Mac と Android/Termux は、この連携ではサポートされていません。Relay のバインディングがなくても Hermes 自体は動きますが、Relay による記録とミドルウェアは使えません。Hermes が管理する環境のパッケージを直接変更せず、通常の Hermes のインストール手順や更新手順を使ってください。Relay の[サポート状況の一覧](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/support-matrix)も参照してください。
+Intel Mac と Android/Termux は、この連携ではサポートされていません。Relay のバインディングがなくても Hermes 自体は動きますが、Relay による記録とミドルウェアは使えません。Hermes が管理する環境のパッケージを直接変更せず、通常の Hermes のインストール手順や更新手順を使ってください。Relay の[サポート状況の一覧](https://docs.nvidia.com/nemo/relay/v1.0.0/about-nemo-relay/support-matrix)も参照してください。
 
 `hermes doctor` を実行すると、そのマシンにすでに Relay の設定が適用されているかを確認できます。Hermes は Relay のユーザー設定ファイルとシステム設定ファイルを読み込みます。後述する任意のオーバーライドが置き換えるのは、ユーザー設定ファイルだけです。また、有効になっている可観測性コンポーネントが、継承された OTLP エンドポイントの設定を拾うこともあります。テストの出力先はローカルファイルだけだと思い込む前に、[設定](#how-configuration-is-applied)を確認してください。
 
@@ -113,7 +113,7 @@ filename = "events.jsonl"
 mode = "append"
 ```
 
-これで、[ATOF イベント](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof)が `./hermes-relay/events.jsonl` に書き出されます。出力先の相対パスは、設定ファイルのディレクトリではなく、Hermes の作業ディレクトリが基準になります。サービスとして動かす場合は、出力先に絶対パスを指定してください。
+これで、[ATOF イベント](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/atof)が `./hermes-relay/events.jsonl` に書き出されます。出力先の相対パスは、設定ファイルのディレクトリではなく、Hermes の作業ディレクトリが基準になります。サービスとして動かす場合は、出力先に絶対パスを指定してください。
 
 `enable_full_payloads = false` は、繰り返し含まれるモデルの履歴を減らす設定ですが、プロンプト、レスポンス、ツールの引数、ツールの結果を取り除くわけでは**ありません**。このファイルは機密情報として扱ってください。
 
@@ -189,7 +189,7 @@ service_name = "hermes-agent"
 
 新しく Hermes プロセスを起動し、リクエストを 1 つ最後まで実行します。[http://127.0.0.1:6006](http://127.0.0.1:6006) を開き、`hermes-relay` プロジェクトを選択してください。エクスポートはまとめて送られるため、表示まで数秒待ってください。ローカルでのテストを終えるときは、`docker stop hermes-relay-phoenix` でコンテナを停止します。
 
-この例では Phoenix を自分のマシンだけにバインドしており、認証はかかっていません。共有環境に導入する場合は、コレクターの認証とデプロイの手順に従ってください。エクスポートされるフィールドについては、Relay の [OpenInference の解説](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/openinference)を参照してください。
+この例では Phoenix を自分のマシンだけにバインドしており、認証はかかっていません。共有環境に導入する場合は、コレクターの認証とデプロイの手順に従ってください。エクスポートされるフィールドについては、Relay の [OpenInference の解説](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/openinference)を参照してください。
 
 ### その他の OpenTelemetry コレクター {#other-opentelemetry-collectors}
 
@@ -198,12 +198,12 @@ Relay には、OpenTelemetry のトレース射影（projection）が 3 種類�
 | 射影 | 用途 |
 |---|---|
 | `openinference` | OpenInference 互換のエージェント、モデル、ツールのスパン。上記の Phoenix の例もこれを使います。 |
-| `gen_ai` | 標準の OpenTelemetry GenAI フィールド。その規約を前提とするコレクター向けです。Relay 固有の属性や、メトリクス以外のマークはトレースに含まれません。 |
+| `gen_ai` | 標準の OpenTelemetry GenAI フィールド。既定では Relay 固有の属性を含めず、メトリクス以外のマークも除きます。`attribute_mappings` を使うと、選んだフィールドを追加できます。 |
 | `full` | Relay のスコープ階層、メタデータ、メトリクス以外のマーク。OTLP バックエンドで Relay の詳細なイベントビューが必要な場合に使います。 |
 
 お使いのコレクターが対応している射影を選んでください。射影が異なる場合は出力先を分ける必要があり、同じエンドポイントに異なる射影を指定すると Relay はその設定を拒否します。ログやメトリクスも必要な場合は、それぞれのパイプラインを別途設定してください。
 
-Relay の可観測性コンポーネントが有効になっていると、明示的なエンドポイントのブロックがなくても、標準の OTLP エンドポイント用の環境変数によって自動エクスポートが設定されることがあります。明示的に設定したエンドポイントと自動エクスポーターは併存できます。出力先を追加する前に、継承されているエンドポイントやヘッダーの変数を確認してください。[OpenTelemetry の設定](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/opentelemetry)を参照してください。
+Relay の可観測性コンポーネントが有効になっていると、明示的なエンドポイントのブロックがなくても、標準の OTLP エンドポイント用の環境変数によって自動エクスポートが設定されることがあります。明示的に設定したエンドポイントと自動エクスポーターは併存できます。出力先を追加する前に、継承されているエンドポイントやヘッダーの変数を確認してください。[OpenTelemetry の設定](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/opentelemetry)を参照してください。
 
 ### ATIF の軌跡 {#atif-trajectories}
 
@@ -218,9 +218,9 @@ output_directory = "./hermes-relay"
 filename_template = "trajectory-{session_id}.json"
 ```
 
-[ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif) は、最上位のエージェントスコープが閉じたときに軌跡を書き出します。そのため、長時間動き続けるゲートウェイのセッションでは、セッション全体の軌跡が完成する前に、ターンのスパンだけが表示されることがあります。[継続的なゲートウェイセッション](#continuous-gateway-sessions)を参照してください。
+[ATIF](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/atif) は、最上位のエージェントスコープが閉じたときに軌跡を書き出します。そのため、長時間動き続けるゲートウェイのセッションでは、セッション全体の軌跡が完成する前に、ターンのスパンだけが表示されることがあります。[継続的なゲートウェイセッション](#continuous-gateway-sessions)を参照してください。
 
-ファイル名には Relay の軌跡識別子が使われるため、`hermes sessions` で表示される ID と一致するとは限りません。ATIF ファイルとトレースを突き合わせる必要がある場合は、Relay の[相関付けの解説](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about#correlating-trajectories-and-traces)を参照してください。
+ファイル名には Relay の軌跡識別子が使われるため、`hermes sessions` で表示される ID と一致するとは限りません。ATIF ファイルとトレースを突き合わせる必要がある場合は、Relay の[相関付けの解説](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/about#correlating-trajectories-and-traces)を参照してください。
 
 ## 利用できる Relay プラグイン {#available-relay-plugins}
 
@@ -228,20 +228,19 @@ Relay プラグインは、[Hermes プラグイン](/hermes/docs/user-guide/feat
 
 | プラグイン | 追加される機能 | 実際の呼び出しを変更するか |
 |---|---|---|
-| [`observability`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about) | ATOF・ATIF ファイルの出力、または OpenTelemetry へのエクスポート。 | いいえ。記録した動作をエクスポートするだけです。 |
-| [`pii_redaction`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/pii-redaction/about) | 検出した機密性の高い値を、エクスポート前に可観測性用のコピーから取り除きます。 | いいえ。モデルやツールへのペイロードは変更されません。 |
-| [`pricing`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/model-pricing) | 設定した価格と報告された使用量から、モデル呼び出しのコストを推定します。 | いいえ。推定には、該当する価格と利用できる使用量データが必要です。 |
-| [`resource_metrics`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/resource-metrics) | CPU、メモリ、プロセス、ディスク、ネットワーク、および対応する GPU の計測値を、ポーリングまたはスナップショットで取得します。ポーリングは有効にするまでオフです。 | 呼び出しの書き換えは行いません。一部の計測値はシステム全体やデバイス全体のものです。取得できるかどうかはプラットフォームとドライバーによって異なります。 |
-| [`adaptive`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/adaptive/about) | プロンプトキャッシュの計画、レスポンスのキャッシュ、その他の適応機能。 | 変更することがあります。キャッシュにヒットすると、実際のプロバイダー呼び出しやツール呼び出しが省略されることがあります。 |
-| [`nemo_guardrails`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/nemo-guardrails/about) | 従来の Guardrails によるポリシーチェック。**非推奨です。新しく設定する場合は選ばないでください。** | はい。ポリシーチェックが実際の実行に影響することがあります。 |
+| [`observability`](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/about) | ATOF・ATIF ファイルの出力、または OpenTelemetry へのエクスポート。 | いいえ。記録した動作をエクスポートするだけです。 |
+| [`pii_redaction`](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/pii-redaction/about) | 検出した機密性の高い値を、エクスポート前に可観測性用のコピーから取り除きます。 | いいえ。モデルやツールへのペイロードは変更されません。 |
+| [`pricing`](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/model-pricing) | 設定した価格と報告された使用量から、モデル呼び出しのコストを推定します。 | いいえ。推定には、該当する価格と利用できる使用量データが必要です。 |
+| [`resource_metrics`](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/resource-metrics) | CPU、メモリ、プロセス、ディスク、ネットワーク、および対応する GPU の計測値を、ポーリングまたはスナップショットで取得します。ポーリングは有効にするまでオフです。 | 呼び出しの書き換えは行いません。一部の計測値はシステム全体やデバイス全体のものです。取得できるかどうかはプラットフォームとドライバーによって異なります。 |
+| [`adaptive`](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/adaptive/about) | プロンプトキャッシュの計画、リクエストのヒント、その他の適応機能。 | 送信するモデルリクエストを変更することがあります。 |
 
-[NeMo Switchyard](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/switchyard) は、モデルのルーティング用に別途インストールする NVIDIA 製のプラグインです。Hermes には同梱されていません。お使いの Relay のバージョンと互換性のあるリリースを使い、そのインストール手順に従ってください。
+[NeMo Switchyard](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/switchyard/about)、[NeMo Guardrails](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/nemo-guardrails/about)、[Response Cache](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/response-cache/about) は、それぞれモデルのルーティング、ツール呼び出しのチェック、キャッシュのために別途インストールする NVIDIA 製のプラグインです。Hermes には同梱されていません。Relay 1.0 と互換性のあるリリースを使い、それぞれのインストール手順に従ってください。
 
 可観測性を目的とする場合は、まず `observability` から始め、必要に応じて `pii_redaction` を追加し、そのうえで pricing やリソース計測を検討してください。実行内容を変えるプラグインは、実際に使うプロバイダーとツールで検証する必要があります。可観測性の墨消しでは、レスポンスキャッシュの内容は無害化されません。
 
 ## Relay プラグインを設定する {#configure-relay-plugins}
 
-以下の例は、クイックスタートの `relay-plugins.toml` を拡張したものです。その他のコンポーネントについては、上の一覧にある設定へのリンクを参照してください。ファイルの構造は、Relay の[設定ファイルの解説](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/plugin-configuration-files)に記載されています。
+以下の例は、クイックスタートの `relay-plugins.toml` を拡張したものです。その他のコンポーネントについては、上の一覧にある設定へのリンクを参照してください。ファイルの構造は、Relay の[設定ファイルの解説](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/plugin-configuration-files)に記載されています。
 
 ### エクスポートから一般的な値を墨消しする {#redact-common-values-from-exports}
 
@@ -272,7 +271,7 @@ action = "redact"
 detector = "api_key"
 ```
 
-これにより、コピーされた可観測性データから、検出されたメールアドレスと API キーが墨消しされます。実際にツールやモデルへ渡るペイロードは墨消しされず、あらゆる種類の機密データに対応するわけでもありません。検出器（detector）と設定については、[PII の墨消し](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/pii-redaction/configuration)を参照してください。
+これにより、コピーされた可観測性データから、検出されたメールアドレスと API キーが墨消しされます。実際にツールやモデルへ渡るペイロードは墨消しされず、あらゆる種類の機密データに対応するわけでもありません。検出器（detector）と設定については、[PII の墨消し](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/pii-redaction/configuration)を参照してください。
 
 ### 動的プラグインを読み込む {#load-a-dynamic-plugin}
 
@@ -285,7 +284,7 @@ manifest = "./plugins/example/relay-plugin.toml"
 
 マニフェストのパスは、設定ファイルからの相対パスです。プラグインのドキュメントに設定項目が記載されている場合は、`[plugins.dynamic.config]` の下に記述してください。
 
-Hermes は設定を Relay のプラグインホストに渡し、プラグインホストが検証、互換性、完全性、信頼に関するルールを適用します。マニフェストを記載しただけでは、これらのチェックは省略されません。お使いの Relay のバージョンと互換性のあるプラグインのリリースを使い、Relay の[インストールと検証の手順](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/discoverable-plugins)に従ってください。
+Hermes は設定を Relay のプラグインホストに渡し、プラグインホストが検証、互換性、完全性、信頼に関するルールを適用します。マニフェストを記載しただけでは、これらのチェックは省略されません。お使いの Relay のバージョンと互換性のあるプラグインのリリースを使い、Relay の[インストールと検証の手順](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/discoverable-plugins)に従ってください。
 
 Hermes は、会話の開始時に成果物をダウンロードしたり、依存関係をインストールしたりはしません。ネイティブプラグインは Hermes のプロセス内で動作します。ワーカープラグインは別のプロセスで動作しますが、セキュリティ上のサンドボックスではありません。設定を変更したら Hermes を再起動し、プラグインのドキュメントに書かれた動作を実際に試して、正しく動くことを確認してください。
 
@@ -302,7 +301,7 @@ Hermes は、初期化に失敗した場合でも Relay プラグインなしで
 - セッションはそれぞれ別のスコープとして扱われますが、プラグインのポリシーまで分かれるわけではありません。エージェントごとに出力先や信頼設定を変える必要がある場合は、Hermes のプロセスを分けてください。
 - 変更はプロセスを再起動した後に反映されます。有効なコンポーネントも選択された動的プラグインもないファイルを読み込んだだけでは、管理されたミドルウェアは有効になりません。
 
-`hermes doctor` を実行すると、実際に使われているファイルのパスと検証結果を確認できます。設定ファイルの探索場所とマージのルールについては、[Relay の設定ファイルの解説](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/plugin-configuration-files)を参照してください。
+`hermes doctor` を実行すると、実際に使われているファイルのパスと検証結果を確認できます。設定ファイルの探索場所とマージのルールについては、[Relay の設定ファイルの解説](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/plugin-configuration-files)を参照してください。
 
 ## 継続的なゲートウェイセッション {#continuous-gateway-sessions}
 
@@ -343,6 +342,21 @@ telemetry:
 
 ## 以前の設定から移行する {#migrate-an-older-setup}
 
+### Relay 0.11 からアップグレードする {#upgrade-from-relay-011}
+
+既存の環境を更新する前に、Relay の [1.0 への移行ガイド](https://docs.nvidia.com/nemo/relay/v1.0.0/about-nemo-relay/migration-guides)を確認してください。
+
+- 既存の `gen_ai` の `attribute_mappings` を見直してください。Relay 1.0 では、対応づけたフィールドがエクスポートされるようになりました。
+- ネイティブプラグインとワーカープラグインのバンドルを、Relay 1.0 向けにビルドされたリリースに置き換えてください。古いバンドルは読み込めません。
+- 署名のないプラグインを ID 指定で例外扱いにしている場合は、承認した `artifact_sha256` をその信頼ルールに追加してください。
+- 組み込みの `nemo_guardrails` コンポーネントを削除してください。別途インストールする Guardrails プラグインは、フックサーバーを通してツール呼び出しをチェックするもので、以前のモデル入出力のチェックを置き換えるものではありません。
+- `adaptive.response_cache` の設定を、別途インストールする Response Cache プラグインへ移してください。古いセクションを残したままにすると、検証に失敗します。
+- 独自の価格カタログでキャッシュ書き込みの価格を定義している場合は、`cache_write_per_million` と `cache_write_1h_per_million` を `cache_write_rates` に置き換えてください。
+
+トラフィックを切り替える前に、新しい設定とプラグインをテストしてください。Relay は、1.0 の環境を 0.11 に戻すダウングレードには対応していません。
+
+### 従来の Hermes エクスポーター設定を移行する {#migrate-legacy-hermes-exporter-settings}
+
 以前の Hermes の `observability/nemo_relay` プラグインと、古い `HERMES_NEMO_RELAY_ATOF_*` / `HERMES_NEMO_RELAY_ATIF_*` のエクスポーター用変数は、現在の設定方法ではなくなりました。
 
 `hermes update` を実行すると、Hermes の `.env` にある、サポート対象の旧エクスポーター変数が移行されます。移行を自分で実行するには、次のコマンドを使います。
@@ -368,12 +382,12 @@ hermes migrate relay
 | モデル呼び出しやツール呼び出しが記録されていない | 重なったターン、入れ子になった管理されたコールバック、エージェントのターン外で行われた処理、選択したプロバイダーのコーデック対応状況を確認してください。 |
 | 想定外のリモートエクスポートが行われる | ユーザー設定・システム設定と、継承された `OTEL_EXPORTER_OTLP_*ENDPOINT` 変数を確認してください。Relay で明示的に指定したエンドポイントと自動エクスポートは併存できます。 |
 
-さらに詳しく調べるには、新しい Hermes プロセスを起動する前に [Relay の運用ログ](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/operational-logging)を有効にしてください。Relay の運用ログは、Relay がエクスポートする OpenTelemetry のログとは別のものです。
+さらに詳しく調べるには、新しい Hermes プロセスを起動する前に [Relay の運用ログ](https://docs.nvidia.com/nemo/relay/v1.0.0/operate-and-troubleshoot/operational-logging)を有効にしてください。Relay の運用ログは、Relay がエクスポートする OpenTelemetry のログとは別のものです。
 
 ## 関連ドキュメント {#related-documentation}
 
-- [Relay の可観測性](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about)
-- [Relay プラグインの開発](https://docs.nvidia.com/nemo/relay/v0.11.1/build-plugins/about)
+- [Relay の可観測性](https://docs.nvidia.com/nemo/relay/v1.0.0/configure-plugins/observability/about)
+- [Relay プラグインの開発](https://docs.nvidia.com/nemo/relay/v1.0.0/build-plugins/about)
 - [Hermes の環境変数](/hermes/docs/reference/environment-variables/#nemo-relay)
 - [Hermes のセッション](/hermes/docs/user-guide/sessions/)
 - [Hermes の委任](/hermes/docs/user-guide/features/delegation/)

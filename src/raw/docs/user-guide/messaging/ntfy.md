@@ -2,7 +2,7 @@
 title: "ntfy"
 description: ""
 upstream_path: user-guide/messaging/ntfy.md
-upstream_blob: 8dd632006463224a10a3fcc3cbafcb6969ab4121
+upstream_blob: c09b0849a4ab8ad9758b17090ca72b4ef92ed033
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ntfy
 ---
@@ -97,7 +97,7 @@ cronjob(
 cron ジョブの `deliver:` フィールドで送り先のトピックを個別に指定することもできますし、シェルスクリプトからは [`hermes send` コマンド](/hermes/docs/guides/pipe-script-output/)で送れます。
 
 ```bash
-hermes send ntfy:alerts-channel "Done!"
+hermes send --to ntfy:alerts-channel "Done!"
 ```
 
 これは cron がゲートウェイとは別のプロセスで動いている場合でも機能します。プラグインが `standalone_sender_fn` を登録し、自前の HTTP 接続を開くためです。

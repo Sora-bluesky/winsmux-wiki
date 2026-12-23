@@ -2,7 +2,7 @@
 title: "文書からの本文抽出"
 description: "read_file が PDF・Office 文書・ノートブックをどう文字に変換するか、そして PDF が画像を並べただけのときにどうするか"
 upstream_path: user-guide/features/document-extraction.md
-upstream_blob: 308c0e894b83222219fc325850677b271acc1204
+upstream_blob: 125f6950d0f57944ae474d030087a6edf2467a3d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/document-extraction
 ---
@@ -59,7 +59,7 @@ Decide which gaps you actually need — do NOT OCR or render everything. ...]
    pdftoppm -jpeg -r 150 -f 92 -l 94 document.pdf $TMPDIR/page
    ```
    そのうえで各画像を `vision_analyze` で確かめます。追加で入れるものはありません（そもそも検出のために poppler が必要です）。
-2. **多くのページなら、OCR。** `ocr-and-documents` スキルが marker-pdf を使った一括 OCR を扱います（90 以上の言語に対応し、数式や表も処理できます。導入には 3〜5 GB ほど必要です）。
+2. **多くのページなら、OCR。** `pdf` スキルが marker-pdf を使った一括 OCR を扱います（90 以上の言語に対応し、数式や表も処理できます。導入には 3〜5 GB ほど必要です）。
 
 検出にはページごとの文字数を数えるため poppler の `pdftotext` を使います。poppler が入っていない場合も抽出そのものは動き、読み取り率の確認だけが静かに省かれます。
 

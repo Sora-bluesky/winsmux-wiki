@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイの監視"
 description: "ヘルス情報のエクスポート、構造化された診断、フリート全体のクエリ、監視の仕組みを拡張する方法"
 upstream_path: developer-guide/gateway-monitoring.md
-upstream_blob: 41b1966639cb5f56d607eb19501ae5e6dcc6b373
+upstream_blob: 42505ca0edd48e9ffdfbedae49aa2a69c5992346
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-monitoring
 ---
@@ -303,8 +303,8 @@ cron の形（`cron_health.py` とその組み込み）を真似します。読�
 
 ### 既存のイベント・スパンにコンテンツを含まない属性を追加する {#adding-a-content-free-attribute-to-an-existing-eventspan}
 
-`agent/monitoring/otlp_exporter.py::_span_attrs` にある出力処理の、種類ごとの `keep_by_kind` 許可リストに
-キーを追加します（載っていないキーは捨てられます）。文字列になる可能性があれば
+`agent/monitoring/otlp_exporter.py` にある、種類ごとの `_KEEP_BY_KIND` 許可リストに
+キーを追加します（`_span_attrs` が適用し、載っていないキーは捨てられます）。文字列になる可能性があれば
 マスク処理を通します。そしてメトリクスと同じく、環境のコレクターにスパン属性の `keep_keys(...)` 許可リストがあるなら、
 そこにも属性を追加します。追加しないと、途中で取り除かれます。
 
@@ -340,7 +340,8 @@ goodbye と食い違うことはありません。一時停止が受け付けら
 
 - **有効にできるのはデプロイ環境だけです。** 既定の URL も
   `config.yaml` のキーもありません。この変数は起動時にだけ有効で、エージェントの `.env` や
-  シークレットの取得元にある値は無視され、`.env` を書き込む処理もこの変数を受け付けません。
+  シークレットの取得元にある値は無視され、`.env` を書き込む処理もこの変数を受け付けません。ウォームスロットが
+  報告を始めるのは claim の後だけで、再起動時も同じ起動時の URL を使います。
 - **URL の形式。** `t` クエリパラメーターに認証情報を持つ絶対 `https` URL で、
   `GATEWAY_RELAY_SLEEP_URL` と同じ形です。ゲートウェイは
   認証情報を `Authorization: Bearer` に移し、認証情報を取り除いた URL へ送信します。

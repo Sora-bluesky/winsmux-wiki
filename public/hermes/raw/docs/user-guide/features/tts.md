@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "音声と読み上げ"
 description: "どのプラットフォームでも使える、文章の読み上げと音声メッセージの文字起こし"
 upstream_path: user-guide/features/tts.md
-upstream_blob: 04cd57bbdd5e44ab1402f634fffcb217d01f0850
+upstream_blob: 7a813274e7c57289278b1c33ce98841e56d7ff44
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tts
 ---
@@ -62,7 +62,8 @@ tts:
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
+    voice: ""                   # unset: marin for gpt-*-tts on OpenAI or Nous, alloy for tts-1/tts-1-hd and a custom base_url. gpt-4o-mini-tts: marin, cedar, alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse (tts-1 has no marin/cedar)
+    instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # Delivery direction for gpt-*-tts models only; "" sends nothing
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
     pcm_sample_rate: 24000      # Streaming PCM rate expected from the endpoint (auto-overridden by X-Audio-Sample-Rate)
     speed: 1.0                  # 0.25 - 4.0
@@ -158,7 +159,7 @@ tts:
 
 書き換えには `auxiliary.tts_audio_tags` を使い、既定ではメインのチャットモデルになります。タグ入れをもっと安いモデルや速いモデルに任せたいなら、この補助タスクを上書きしてください。
 
-**ストリーミング時のサンプルレート（OpenAI 互換のエンドポイント）**: ストリーミング再生ではヘッダの付かない生の PCM が届くので、Hermes 側がそのサンプルレートを知っている必要があります。公式の OpenAI API は 24 kHz で出します。レートを自分から知らせてくる互換サーバー（レスポンスヘッダの `X-Audio-Sample-Rate`、または `Content-Type` に入る `rate=`（`audio/pcm; rate=44100`））なら自動でそれに従い、レスポンスが届いた時点でスピーカーも一時 WAV の再生も、ゲートウェイの音声ストリームも、知らされたレートで開きます。何も知らせてこないサーバーの場合は、`tts.openai.pcm_sample_rate` にそのエンドポイントの出力レートを設定してください（Piper を使うサーバーなら `22050` など）。設定しないと、速さも高さもずれた音声が流れます。おかしな値を入れると警告がログに出て、`24000` に戻ります。
+**ストリーミング時のサンプルレート（OpenAI 互換のエンドポイント）**: ストリーミング再生ではヘッダの付かない生の PCM が届くので、Hermes 側がそのサンプルレートを知っている必要があります。公式の OpenAI API は 24 kHz で出します。レートを自分から知らせてくる互換サーバー（レスポンスヘッダの `X-Audio-Sample-Rate`、または `Content-Type` に入る `rate=`（`audio/pcm; rate=44100`））なら自動でそれに従い、レスポンスが届いた時点でスピーカーも一時 WAV の再生も、ゲートウェイの音声ストリームも、知らされたレートで開きます。何も知らせてこないサーバーの場合は、`tts.openai.pcm_sample_rate` にそのエンドポイントの出力レートを設定してください（Piper を使うサーバーなら `22050` など）。設定しないと、速さも高さもずれた音声が流れます。おかしな値を入れると警告がログに出て、`24000` に戻ります。デスクトップがクライアントから直接行う読み上げも、同じヘッダと設定キーに従います。
 
 **言語（OpenAI 互換のエンドポイント）**: `tts.openai.language` は `lang_code` というリクエストのパラメータとしてエンドポイントに渡されます。これは `lang_code` に対応した OpenAI 互換の読み上げサーバー向けの指定です。たとえば [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) では、`language: "es"` にすると既定の英語ではなくスペイン語の音素変換が選ばれます。公式の OpenAI API はこのパラメータを受け付けないので、そちらを使うときは未設定のままにしてください。未設定なら、余計なものは何も送られません。
 
@@ -297,7 +298,7 @@ tts:
 手元で動くエンジン（Piper、KittenTTS）はモデルを必要になってから読み込みます。そのままだと、音声を有効にしてから*最初の*返信でモデルの読み込みを丸ごと引き受けることになり、入れたばかりなら声のダウンロードまで待つことになって、最初のひと言までが無音になります。Hermes は音声出力の切り替えを「これから読み上げが要る」という合図として扱います。
 
 - **デスクトップ** — **返信を読み上げる**（入力欄のボタン、または設定 → 音声にある **このアプリで返信を読み上げる**）はデスクトップの設定で、開いているデスクトップのウィンドウすべてがこれに従います。切ると、読み上げている途中の返信も止まります。設定 → 音声にある **応答を読み上げる** は、編集しているエージェントのメッセージングと CLI に効く `voice.auto_tts` です。この値は最初に一度だけデスクトップの切り替えに引き継がれ、そのあと変更しても、デスクトップの切り替えが上書きされることはありません。手元の保存領域がいっぱいだったり使えなかったりしても、選んだ状態はそのウィンドウのあいだは保たれます（読み込み直したあとまで残るかどうかは、できる範囲での対応です）。**返信を読み上げる**を有効にしたり、**音声での会話**を始めたりすると、その場で設定済みのエンジンを裏で先に読み込みます。両方とも切ると、常駐していたモデルを解放します（Piper の声は数十 MB、KittenTTS は最大 80MB ほどあるので、無駄にメモリに置いたままにしません）。
-- **CLI / TUI** — `/voice tts`（および `voice.auto_tts` を設定してあるときの `/voice on`）が同じことをします。`/voice off` で解放されます。共有のゲートウェイにつながった TUI では `/voice tts` は拒否されます。ゲートウェイはその端末で音声を再生できないためです。
+- **CLI / TUI** — `/voice tts`（および `voice.auto_tts` を設定してあるときの `/voice on`）が同じことをします。`/voice off` で解放されます。共有のゲートウェイにつながった TUI では、音声の出力はその TUI だけでオンになります。返事が完成するたびに、同じマシンにあるゲートウェイのスピーカーから読み上げます。事前準備のための確保は行いません。
 
 切り替えのそれぞれがエンジンの*使用権*を持ちます。モデルが解放されるのは、あらゆる画面にまたがる最後の使用権が手放されたときだけです。だから、あるデスクトップの窓で読み上げを切っても、別の窓で進んでいる会話から声を取り上げてしまうことはありません。解放は、最後の使用権が手放されてから `tts.keep_warm_seconds`（既定は `60`）秒待ってから行われます。その間にどこかの切り替えで音声出力がふたたび有効になれば、読み込んだモデルはそのまま残ります。そのため、ウェイクワードの待ち受けを繰り返すときや、音声での会話をすぐにやり直すときに、毎回声を読み込み直さずに済みます。`0` にするとすぐに解放されます。クラウドの提供元には抱えておくモデルがないので、切り替えは必要になってから入る SDK（edge-tts、ElevenLabs、Mistral）があるかを確かめるだけです。先読みはできる範囲での話で、エンジンが読み込めなくても切り替え自体は成功し、最初の返信はこれまでどおりその場での読み込みに落ちます。
 
@@ -455,10 +456,13 @@ class MyTTSProvider(TTSProvider):
         return "My Custom TTS"
 
     def is_available(self) -> bool:
-        # Return False when credentials/deps are missing — picker skips
-        # this row but the dispatcher still routes here on explicit config.
-        import os
-        return bool(os.environ.get("MY_TTS_API_KEY"))
+        # Return False when credentials/deps are missing. Read secrets with
+        # agent.secret_scope.get_secret, never os.environ: one Hermes process
+        # serves several profiles, and the picker and dispatcher call this
+        # inside the target profile's scope, where os.environ still holds
+        # the launch profile's values.
+        from agent.secret_scope import get_secret
+        return bool(get_secret("MY_TTS_API_KEY"))
 
     def synthesize(self, text, output_path, *, voice=None, model=None,
                    speed=None, format="mp3", **extra) -> str:
@@ -499,11 +503,12 @@ Telegram、Discord、WhatsApp、Slack、Signal に届いた音声メッセージ
 | 提供元 | 品質 | 費用 | API キー |
 |----------|---------|------|---------| 
 | **手元の Whisper**（既定） | 良い | 無料 | 不要 |
+| **Nous Subscription**（サインインしているときの既定） | 良い〜最高 | Nous Portal のプランに含まれます | Nous Portal へのサインイン |
 | **Groq Whisper API** | 良い〜最良 | 無料枠あり | `GROQ_API_KEY` |
 | **OpenAI Whisper API** | 良い〜最良 | 有料 | `VOICE_TOOLS_OPENAI_KEY` または `OPENAI_API_KEY` |
 
 :::info 設定なしで動きます
-`faster-whisper` が入っていれば、手元での文字起こしはそのまま動きます。それが使えないときは、よくある置き場所（`/opt/homebrew/bin` など）にある手元の `whisper` コマンドや、`HERMES_LOCAL_STT_COMMAND` で指定した自前のコマンドも使えます。
+手元での文字起こしに準備は要りません。`faster-whisper` がなければ、最初の文字起こしのときに Hermes が自分の環境へ導入します（モデルのダウンロードも 1 回だけ行います）。導入できないときは、よくある置き場所（`/opt/homebrew/bin` など）にある手元の `whisper` コマンドや、`HERMES_LOCAL_STT_COMMAND` で指定した自前のコマンドも使えます。
 :::
 
 ### 設定 {#configuration}
@@ -531,7 +536,7 @@ stt:
 
 ### 提供元ごとの詳しい話 {#provider-details}
 
-**手元（faster-whisper）** — [faster-whisper](https://github.com/SYSTRAN/faster-whisper) を使って、Whisper を手元で動かします。既定では CPU を使い、GPU があればそちらを使います。モデルの大きさは次のとおりです。
+**手元（faster-whisper）** — [faster-whisper](https://github.com/SYSTRAN/faster-whisper) を使って、Whisper を手元で動かします。NVIDIA の CUDA ランタイム（cuBLAS/cuDNN）を読み込めれば GPU を、読み込めなければ CPU を使います。CUDA のライブラリ（たとえば Windows の `cublas64_12.dll`）が見つからず、読み込みや最初の文字起こしに失敗したときは、そのプロセスが終わるまで CPU（`int8`）に切り替え、そのことを 1 回だけログに残します。使う装置を固定するには `stt.local.device` / `stt.local.compute_type` を設定します。モデルの大きさは次のとおりです。
 
 | モデル | 大きさ | 速さ | 品質 |
 |-------|------|-------|---------|
@@ -556,7 +561,7 @@ HF_HUB_DISABLE_XET=1
 
 **Mistral API（Voxtral Transcribe）** — `MISTRAL_API_KEY` が要ります。Mistral の [Voxtral Transcribe](https://docs.mistral.ai/capabilities/audio/speech_to_text/) のモデルを使います。13 言語、話者の切り分け、単語ごとの時刻に対応します。`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mistral'], explicit=True)"` で入れてください。
 
-**xAI Grok STT** — `XAI_API_KEY`（または xAI の OAuth）が要ります。`https://api.x.ai/v1/stt` に multipart/form-data で送り、`model` を指定します（既定は `grok-voice-transcribe-2.0`。`grok-voice-transcribe-1.0` に固定したいときは `stt.xai.model` か `STT_XAI_MODEL` で指定します）。Hermes は必ずモデル名を指定するので、サーバー側の既定が変わっても、使うモデルが黙って切り替わることはありません。`stt.language: ""`（自動判別）のときは `format` の指定を外します。xAI では、文章の整形に言語の指定が必要なためです。すでにチャットや読み上げで xAI を使っていて、API キーを 1 本にまとめたいなら良い選択です。自動判別の順番では Mistral のあとになるので、確実に使いたいときは `stt.provider: xai` を明示してください。
+**xAI Grok STT** — `XAI_API_KEY`（または xAI の OAuth）が要ります。`https://api.x.ai/v1/stt` に multipart/form-data で送り、`model` を指定します（既定は `grok-voice-transcribe-2.0`。`grok-voice-transcribe-1.0` に固定したいときは `stt.xai.model` か `STT_XAI_MODEL` で指定します）。Hermes は必ずモデル名を指定するので、サーバー側の既定が変わっても、使うモデルが黙って切り替わることはありません。`stt.language: ""`（自動判別）のときは `format` の指定を外します。xAI では、文章の整形に言語の指定が必要なためです。すでにチャットや読み上げで xAI を使っていて、API キーを 1 本にまとめたいなら良い選択です。使うときは `stt.provider: xai` を設定してください。xAI のキーやサインインがあるだけで選ばれることはありません。
 
 **手元のコマンドを使う受け皿** — Hermes に手元の文字起こしコマンドを直接呼ばせたいなら `HERMES_LOCAL_STT_COMMAND` を設定します。コマンドの雛形では `{input_path}`、`{output_dir}`、`{language}`、`{model}` の置き換え文字を使えます。Hermes は組み立てた雛形を引数の並びに分解し、シェルを通さずに実行します。だから `|`、`>`、`&&`、`;` といった記号は、そのままの文字として引数に渡ります。コマンドは `{output_dir}` の下のどこかに `.txt` の文字起こしを書かなければなりません。
 
@@ -593,11 +598,10 @@ Hermes は届いた音声メッセージを `{input_path}` に書き、コマン
 
 `stt.provider` を**はっきり選んである**とき（`hermes tools` などで `config.yaml` に書かれているとき）は、その選択が厳密に守られます。その提供元が動かせなければ、黙ってほかのエンジンに乗り換えるのではなく、はっきりしたエラー（`stt is configured to use <provider> (set via hermes tools), but <failure>. Run 'hermes tools' to change it.`）で文字起こしが失敗します。設定に書かれた `stt.provider: local` も、はっきりした選択として数えられます。
 
-**一度も選んだことがない**ときは、Hermes が使えるものから自動で判別します。
-- **手元の faster-whisper が使えない** → クラウドの提供元より先に、手元の `whisper` コマンドか `HERMES_LOCAL_STT_COMMAND` を試します
-- **Groq のキーがない** → 飛ばして、次に使えるものへ
-- **OpenAI のキーがない** → 飛ばして、次に使えるものへ
-- **Mistral のキーか SDK がない** → 自動判別では飛ばし、次に使えるものへ落ちます
+**一度も選んだことがない**ときは、Hermes が追加の費用のかからない既定を使います。
+- **Nous Portal にサインインしている**（文字起こしを含むプラン） → Nous Subscription の経路を使い、プランに請求されます
+- **それ以外** → 手元の Whisper（faster-whisper。初めて使うときに導入されます）、次に手元の `whisper` コマンドか `HERMES_LOCAL_STT_COMMAND` を使います
+- **API キーがあるだけで有料の API が選ばれることはありません。** チャットや読み上げのために設定した `GROQ_API_KEY`、`OPENAI_API_KEY`、`MISTRAL_API_KEY`、`XAI_API_KEY`、`ELEVENLABS_API_KEY`、`DEEPINFRA_API_KEY`、`GEMINI_API_KEY` は、その提供元を自分で選ぶまで文字起こしには使われません（`hermes tools` → Speech-to-Text、デスクトップの Voice の設定、または `hermes config set stt.provider groq`）。このリリースより前の Hermes は、手元の Whisper がないときにこれらのキーへ切り替えていました。その動きを残したい場合は `stt.provider` を設定してください。
 - **何も使えない** → 音声メッセージはそのまま素通りし、その旨が正確に伝えられます
 
 ### 文字起こしのコマンド型の提供元を自作する {#stt-custom-command-providers}
@@ -741,10 +745,13 @@ class MySTTProvider(TranscriptionProvider):
         return "My Custom STT"
 
     def is_available(self) -> bool:
-        # Return False when credentials/deps are missing — picker skips
-        # this row but the dispatcher still routes here on explicit config.
-        import os
-        return bool(os.environ.get("MY_STT_API_KEY"))
+        # Return False when credentials/deps are missing. Read secrets with
+        # agent.secret_scope.get_secret, never os.environ: one Hermes process
+        # serves several profiles, and the picker and dispatcher call this
+        # inside the target profile's scope, where os.environ still holds
+        # the launch profile's values.
+        from agent.secret_scope import get_secret
+        return bool(get_secret("MY_STT_API_KEY"))
 
     def transcribe(self, file_path, *, model=None, language=None, **extra):
         # Return the standard transcribe envelope:
@@ -780,6 +787,6 @@ def register(ctx):
 
 - `list_models()` → `{id, display, languages, max_audio_seconds}` の辞書の一覧を返します。
 - `default_model()` → 利用者がモデルを上書きしなかったときに返る文字列です。
-- `get_setup_schema()` → `{name, badge, tag, env_vars: [{key, prompt, url}]}` を返して、`hermes tools` / `hermes setup` の選択画面の行を作ります（文字起こし向けの選択画面はまだ出ていません。この情報は、先を見越してプラグインが持てるようにしてあります）。
+- `get_setup_schema()` → `{name, badge, tag, env_vars: [{key, prompt, url}]}` を返して、文字起こしの選択画面（`hermes tools` と、デスクトップアプリにあるエージェントの Voice の設定）にプラグインの行を出します。その行が使える状態かどうかは、（宣言した `env_vars` がすべて設定されたうえで）`is_available()` の結果で決まります。軽く、ネットワークを使わずに済む処理にしておいてください。
 
 説明文まで含めた抽象基底クラスの全体は `agent/transcription_provider.py` にあります。

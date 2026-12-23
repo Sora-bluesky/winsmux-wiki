@@ -2,7 +2,7 @@
 title: "xAI Grok OAuth（SuperGrok / X Premium+）"
 description: "SuperGrok または X Premium+ のサブスクリプションでサインインして、Hermes Agent から Grok モデルを使う — API キーは不要"
 upstream_path: guides/xai-grok-oauth.md
-upstream_blob: f0da4238f1c36c9404252636b042e8d3af977203
+upstream_blob: 190ffa027b27f16e481aadb7cae14032d636997a
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/xai-grok-oauth
 ---
@@ -115,7 +115,7 @@ hermes config set model.provider xai-oauth
 model:
   default: grok-4.6
   provider: xai-oauth
-  base_url: https://api.x.ai/v1
+  base_url: https://cli-chat-proxy.grok.com/v1
 ```
 
 ### プロバイダーの別名 {#provider-aliases}
@@ -123,10 +123,10 @@ model:
 次のものはすべて `xai-oauth` として扱われます。
 
 ```bash
-hermes --provider xai-oauth        # canonical
-hermes --provider grok-oauth       # alias
-hermes --provider x-ai-oauth       # alias
-hermes --provider xai-grok-oauth   # alias
+hermes chat --provider xai-oauth        # canonical
+hermes chat --provider grok-oauth       # alias
+hermes chat --provider x-ai-oauth       # alias
+hermes chat --provider xai-grok-oauth   # alias
 ```
 
 ## xAI へ直接つながるツール（読み上げ / 画像 / 動画 / 文字起こし / X 検索） {#direct-to-xai-tools-tts-image-video-transcription-x-search}
@@ -151,6 +151,10 @@ OAuth のトークンがすでに保存されていれば、ピッカーがそ�
 
 :::note xAI の認証情報があると X 検索は自動で有効になります
 `x_search` のツール群は、xAI の認証情報（SuperGrok / X Premium+ の OAuth トークンまたは `XAI_API_KEY`）が設定されていると自動で有効になります。これを望まない場合は、`hermes tools` → `🐦 X (Twitter) Search` でスペースキーを押して明示的に無効にしてください。このツールは xAI に組み込みの `x_search` Responses API を通ります。SuperGrok / X Premium+ の OAuth ログインでも、有料の `XAI_API_KEY` でも**どちらでも**使え、両方が設定されている場合は OAuth を優先します（API の従量課金ではなくサブスクリプションの枠を使うためです）。xAI の認証情報が何も設定されていない場合は、ツール群が有効かどうかにかかわらず、ツールの定義自体がモデルから隠されます。
+:::
+
+:::note デスクトップの音声チャットで Grok Voice を使う
+デスクトップの Grok Voice エンジン（`voice.voice_chat_mode: grok-live`）は、SuperGrok / X Premium+ のサインインを使って短時間だけ有効なリアルタイム用トークンを発行するので、API キーは要りません。サインインと xAI の API キー（`XAI_API_KEY` または `voice.grok_live.api_key`）の両方がある場合、`voice.grok_live.auth: auto`（既定）はまずサインインを使い、xAI がサインインを拒否したときか、その利用枠を使い切ったときにだけキーを使います。`subscription` と `api_key` は、どちらか一方に固定する指定です。[サブスクリプションか API キーか](/hermes/docs/user-guide/features/voice-mode/#subscription-or-api-key)を参照してください。
 :::
 
 ### モデル {#models}

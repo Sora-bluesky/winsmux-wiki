@@ -2,7 +2,7 @@
 title: "モデルカタログ"
 description: "OpenRouter と Nous Portal のモデル選択リストを組み立てる、遠隔に置かれた一覧ファイルです。"
 upstream_path: reference/model-catalog.md
-upstream_blob: 19ee831a2d9c12968411f854d12e6a2ade369558
+upstream_blob: b67f5d5cac0608c05d303921ae960d5c42a456ae
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/model-catalog
 ---
@@ -19,7 +19,7 @@ Hermes は **OpenRouter** と **Nous Portal** 向けに選び抜いたモデル�
 https://hermes-agent.nousresearch.com/docs/api/model-catalog.json
 ```
 
-`main` にマージされるたび、これまでどおり `deploy-site.yml` の GitHub Pages の仕組みで公開されます。おおもとはリポジトリの `website/static/api/model-catalog.json` にあります。
+`main` にマージされるたび、これまでどおり `deploy-site.yml` の GitHub Pages の仕組みで公開されます。おおもとは `apps/docs/public/api/model-catalog.json` にあります。リリース済みのクライアントには、今も GitHub の raw URL から `website/static/api/model-catalog.json` を取得するものがあるので、このファイルはバイト単位で同じ内容に保ってください。
 
 ## スキーマ {#schema}
 
@@ -61,14 +61,16 @@ https://hermes-agent.nousresearch.com/docs/api/model-catalog.json
 
 | どんなとき | 何が起きるか |
 |---|---|
-| `/model` または `hermes model` | ディスクの控えが古ければ取りにいき、そうでなければ控えを使います |
-| ゲートウェイが動いているとき | `ttl_minutes`(既定 20)ごとに裏側で更新するので、選択画面が公開済みの一覧より遅れるのは最大でも1回分の間隔です |
-| ディスクの控えが新しい(TTL 内) | 通信しません |
-| 通信に失敗し、控えがある | 何も言わずに控えへ戻り、ログを 1 行だけ残します |
+| 選択画面を開いていないとき | 定期的な更新はありません。従来の CLI と TUI は、起動時に一度だけ、選択画面用の控えを裏側で準備します。このとき、ないか古くなった一覧と、提供元ごとのモデルの一覧を取りにいくことがあります。モデルの一覧を読むほかの処理でも、一覧が更新されることがあります |
+| 選択画面を開き、ディスクの控えが新しい(`ttl_minutes` 以内、既定 20) | 一覧を取りにいきません。提供元ごとの一覧は別に更新されます |
+| 選択画面を開き、ディスクの控えが古い | 保存済みの一覧をすぐに表示し、変わったかどうかを条件付きのリクエスト(`If-None-Match`)1 回で確かめます。`304`、または同じ内容の `200` が返れば、一覧を差し替えずに TTL を数え直します。開いている選択画面に反映されるのは、一覧が変わったときだけです |
+| 選択画面を開いているあいだに、差し替えた一覧が届く | TUI と Desktop の選択画面はその場で更新され、選んでいるモデルもそのまま保たれます。OpenRouter の行は、裏側で OpenRouter の最新のカタログと照らして絞り直してから、少し遅れて更新されます。従来の CLI の `/model` は、表示する前に最大 1.5 秒だけ返答を待ちます。メッセージングの選択画面(Telegram、Discord、Slack)では、次に開いたときに新しい一覧が出ます |
+| `/model --refresh`、`hermes model --refresh`、**Refresh models** | 一覧をその場で確かめ直し、すべての提供元に問い合わせ直します |
+| 通信に失敗し、控えがある | 何も言わずに控えへ戻り、ログを 1 行だけ残します。その URL には 5 分間、再試行しません |
 | 通信に失敗し、控えもない | 何も言わずにリポジトリ内の控えへ戻ります |
 | 一覧がスキーマの検査に通らない | 届かなかったときと同じ扱いになります |
 
-控えの置き場所は `~/.hermes/cache/model_catalog.json` です。
+Hermes は一覧を `~/.hermes/cache/model_catalog.json` に保存します。隣の `model_catalog.confirmed.json` には、取得元の URL、ETag、確認した時刻、一覧のハッシュが記録されます。Hermes がこの記録を使うのは、ハッシュが保存済みの一覧と一致するときだけです。
 
 ### 画面のモデル選択に出る提供元ごとの一覧 {#per-provider-model-lists-in-the-gui-picker}
 
@@ -84,7 +86,7 @@ model_catalog:
   providers: {}
 ```
 
-`enabled: false` にすると、遠隔からの取得をまったくやめて、常にリポジトリ内の控えを使います(ゲートウェイの裏側での更新も止まります)。`ttl_minutes` は、控えの有効期限とゲートウェイの更新の間隔の両方を決めます。従来の `ttl_hours` キーも、明示的に設定すれば引き続き使えます。
+`enabled: false` にすると、遠隔からの取得をまったくやめて、常にリポジトリ内の控えを使います。`ttl_minutes` は、取得または確認した控えを新しいとみなす時間を決めます。従来の `ttl_hours` キーも、明示的に設定すれば引き続き使えます。
 
 ### プロバイダーごとに URL を差し替える {#per-provider-override-urls}
 
@@ -123,6 +125,6 @@ model_catalog:
 python scripts/build_model_catalog.py
 ```
 
-そのあと、生まれた `website/static/api/model-catalog.json` の変更を `main` へ PR に出します。マージするとドキュメントのサイトが自動で配信され、数分のうちに新しい一覧が反映されます。
+そのあと、生成された 2 つのファイル `apps/docs/public/api/model-catalog.json` と `website/static/api/model-catalog.json` の両方を、`main` へ PR に出します。マージするとドキュメントのサイトが自動で配信され、数分のうちに新しい一覧が反映されます。
 
 リポジトリ内の控えに入れるほどではない細かな metadata の変更なら、JSON を直に手で書き換えてもかまいません。生成スクリプトは便利道具であって、唯一のよりどころではありません。

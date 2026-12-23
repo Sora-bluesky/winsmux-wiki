@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スキルの仕組み"
 description: "必要なときだけ読み込む知識の文書 — 段階的な開示、エージェント管理のスキル、スキルのハブ"
 upstream_path: user-guide/features/skills.md
-upstream_blob: 712704e737d1b5a9f6b1933852d7d984ce27f5f1
+upstream_blob: d61cb4a780254be265ee8aafc277269111d1fdc1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skills
 ---
@@ -20,6 +20,8 @@ Hermes に**外部のスキルのディレクトリ**を教えることもでき
 
 - [同梱スキル一覧](/hermes/docs/reference/skills-catalog/)
 - [公式の追加スキル一覧](/hermes/docs/reference/optional-skills-catalog/)
+
+`skills.index_desc_limit` は、モデルが見る索引で、スキルごとに表示する説明の長さを制限します（既定は 60 文字、範囲は 60〜1024）。スキルを使うときに読み込まれる手順が切り詰められることはありません。
 
 ## Desktop のインストールリンク {#install-from-the-website}
 
@@ -44,7 +46,6 @@ Desktop は **Install “skill-name”?** と表示し、**Source**（提供元�
 `skill/install` の経路を使うには、更新した Desktop が必要です。アプリが入っていない、
 またはリンクが認識されない場合は、同じく提供元を明示した指定で
 `hermes skills install <identifier>` を実行すると、スキルを入れられます。
-
 
 ## まっさらな状態から始める {#starting-with-a-blank-slate}
 
@@ -82,13 +83,13 @@ hermes skills opt-in --sync      # undo: remove the marker and re-seed now
 
 ```bash
 # In the CLI or any messaging platform:
-/excalidraw sketch the request flow for our API
-/axolotl help me fine-tune Llama 3 on my dataset
-/github-pr-workflow create a PR for the auth refactor
+/architecture-diagram sketch the request flow for our API
+/arxiv find recent papers on speculative decoding
+/github create a PR for the auth refactor
 /youtube-content summarize https://youtu.be/dQw4w9WgXcQ
 
 # Just the skill name loads it and lets the agent ask what you need:
-/excalidraw
+/architecture-diagram
 ```
 
 ### 1つのコマンドで複数のスキルを重ねる {#stacking-multiple-skills-in-one-command}
@@ -97,14 +98,14 @@ hermes skills opt-in --sync      # undo: remove the marker and re-seed now
 先頭から続く `/skill` の並び（最大5つ）が読み込まれ、残りが指示になります。
 
 ```bash
-/github-pr-workflow /test-driven-development fix issue #123 and open a PR
+/github /test-driven-development fix issue #123 and open a PR
 ```
 
 読み取りは、入っているスキルではない最初の語で止まります。ですから、たまたま `/` で
 始まる引数（ファイルのパスなど）が飲み込まれることはありません。
 
 ```bash
-/ocr-and-documents ~/.hermes/cache/scratch/scan.pdf extract the tables   # loads one skill; ~/.hermes/cache/scratch/scan.pdf is the argument
+/pdf ~/.hermes/cache/scratch/scan.pdf extract the tables   # loads one skill; ~/.hermes/cache/scratch/scan.pdf is the argument
 ```
 
 何度も使う組み合わせなら、[スキルのまとめ](#skill-bundles)のほうが向いています。
@@ -421,7 +422,7 @@ skills:
 - **外部のディレクトリは書き込みを防ぐ壁ではありません**: 外部のスキルのディレクトリが Hermes のプロセスから書き込めるなら、エージェントによるスキルの更新はそのディレクトリのファイルを変えられます。共有する外部のスキルを読み取り専用に保ちたいなら、ファイルシステムの権限か、別のエージェント・ツール群の設定を使ってください。
 - **優先の順**: 同じ名前のスキルが複数のディレクトリにあるときは、優先度の高いディレクトリのものがどこでも勝ちます。スキルの索引、`skills_list`、`hermes skills list`、`skill_view`、スラッシュコマンド、`-s` での事前読み込み、cron のすべてで同じです。順は `project → local (~/.hermes/skills/) → skills.create_dir → external_dirs` です。隠れたほうは、覆い隠された（shadowed）ものとしてログに記録されます。[同じ名前のスキル](#duplicate-skill-names)を参照してください。
 - **完全に統合されます**: 外部のスキルも、システムのプロンプトの索引、`skills_list`、`skill_view`、`/skill-name` のスラッシュコマンドに現れます。手元のスキルと変わりません。
-- **無いパスは黙って飛ばされます**: 設定したディレクトリが存在しなくても、Hermes はエラーを出さずに無視します。端末によって在ったり無かったりする共有のディレクトリに向いています。
+- **無いパスは黙って飛ばされます**: 設定したディレクトリが存在しなくても、Hermes はエラーを出さずに無視します。マシンによって在ったり無かったりする共有のディレクトリに向いています。
 
 ### 例 {#example}
 
@@ -522,9 +523,9 @@ TUI とデスクトップでは、プロジェクトのルートは**セッシ�
 ```bash
 # Create a bundle for backend feature work
 hermes bundles create backend-dev \
-  --skill github-code-review \
+  --skill github \
   --skill test-driven-development \
-  --skill github-pr-workflow \
+  --skill requesting-code-review \
   -d "Backend feature work — review, test, PR workflow"
 ```
 
@@ -544,9 +545,9 @@ hermes bundles create backend-dev \
 name: backend-dev
 description: Backend feature work — review, test, PR workflow.
 skills:
-  - github-code-review
+  - github
   - test-driven-development
-  - github-pr-workflow
+  - requesting-code-review
 instruction: |
   Always start by writing failing tests, then implement.
   Open the PR through the standard workflow with co-author tags.
@@ -729,8 +730,10 @@ hermes skills check                               # Check installed hub skills f
 hermes skills update                              # Reinstall hub skills with upstream changes when needed
 hermes skills audit                               # Re-scan all hub skills for security
 hermes skills uninstall k8s                       # Remove a hub skill
-hermes skills reset google-workspace              # Un-stick a bundled skill from "user-modified" (see below)
-hermes skills reset google-workspace --restore    # Also restore the bundled version, deleting your local edits
+hermes skills diff himalaya               # Show how your copy of a bundled skill differs from stock
+hermes skills reset himalaya              # Un-stick a bundled skill from "user-modified" (see below)
+hermes skills reset himalaya --restore    # Also restore the bundled version, deleting your local edits
+hermes skills repair-official 1password    # Re-link an official optional skill to its hub record (see below)
 hermes skills publish skills/my-skill --to github --repo owner/repo
 hermes skills snapshot export setup.json          # Export skill config
 hermes skills tap add myorg/skills-repo           # Add a custom GitHub source
@@ -912,6 +915,7 @@ hermes skills install skills-sh/anthropics/skills/pdf --force
 ```
 
 大事な動き:
+- インストール先に Hub が管理していないスキルがあると、`--yes` を付けてもインストールは失敗します。先にそのディレクトリを移動するか、`--force` を使ってディレクトリと中のファイルをすべて置き換えてください。
 - `--force` は、caution や warn の類の指摘による方針上の遮断を越えられます。
 - `--force` は `dangerous` の判定を越えることは**できません**。
 - 公式の追加スキル（`official/...`）は組み込みの信頼として扱われ、第三者向けの警告の画面は出ません。
@@ -1074,31 +1078,51 @@ Hermes は、リポジトリの `skills/` に同梱のスキルを持ってい�
 
 この守りはよくできていますが、1つだけ鋭い角があります。同梱のスキルを編集したあとで、その変更をやめて同梱の版に戻ろうと、`~/.hermes/hermes-agent/skills/` から単に複製し直した場合、記録には最後に同期が成功したときの*古い*元のハッシュが残ったままです。複製し直した中身（いまの同梱のハッシュ）はその古い元のハッシュと合わないので、同期はそれを「利用者が手を入れた」と言い続けます。
 
+リセットする前に `hermes skills diff <name>` を実行すると、手元の版と現在の同梱版との差分が unified diff の形で表示され、何が失われるのかを正確に確かめられます。
+
 `hermes skills reset` がその抜け道です。
 
 ```bash
 # Safe: clears the manifest entry for this skill. Your current copy is preserved,
 # but the next sync re-baselines against it so future updates work normally.
-hermes skills reset google-workspace
+hermes skills reset himalaya
 
 # Full restore: also deletes your local copy and re-copies the current bundled
 # version. Use this when you want the pristine upstream skill back.
-hermes skills reset google-workspace --restore
+hermes skills reset himalaya --restore
 
 # Non-interactive (e.g. in scripts or TUI mode) — skip the --restore confirmation.
-hermes skills reset google-workspace --restore --yes
+hermes skills reset himalaya --restore --yes
 ```
 
 同じコマンドは、チャットの中でもスラッシュコマンドとして使えます。
 
 ```text
-/skills reset google-workspace
-/skills reset google-workspace --restore
+/skills reset himalaya
+/skills reset himalaya --restore
 ```
 
 :::note エージェント
 エージェントごとに、自分の `HERMES_HOME` の下に自分の `.bundled_manifest` を持ちます。ですから `hermes -p coder skills reset <name>` は、そのエージェントにだけ効きます。
 :::
+
+### 公式の追加スキルを修復する {#repairing-official-optional-skills}
+
+公式の追加スキル（`hermes skills install official/...` で入れたもの）は、手作業でコピーしたり、古いリリースから入れたりすると、ハブのメタデータを失うことがあります。その場合、Hermes の記録では公式の提供元から入れたものとして扱われなくなります。これを直すのが `hermes skills repair-official` です。
+
+```bash
+# Metadata only: record hub provenance for active copies that exactly match
+# the official source. No skill files change.
+hermes skills repair-official 1password
+hermes skills repair-official all
+
+# Replace missing or changed copies with the official source. Existing copies
+# are moved to ~/.hermes/skills/.restore-backups/ first. Asks for confirmation
+# unless you pass --yes.
+hermes skills repair-official 1password --restore
+```
+
+`--restore` を付けない場合、このコマンドが修復するのはメタデータだけです。`--restore` を付けると、置き換える前のコピーをバックアップしたうえで、スキルのファイルを置き換えます。
 
 ### スラッシュコマンド（チャットの中） {#slash-commands-inside-chat}
 
@@ -1112,7 +1136,7 @@ hermes skills reset google-workspace --restore --yes
 /skills install openai/skills/skill-creator --force
 /skills check
 /skills update
-/skills reset google-workspace
+/skills reset himalaya
 /skills list
 ```
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スクリプトの出力をメッセージングプラットフォームへ流す"
 description: "シェルスクリプト、cron ジョブ、CI のフック、監視デーモンなどのテキストを、`hermes send` で Telegram・Discord・Slack・Signal などへ送ります。"
 upstream_path: guides/pipe-script-output.md
-upstream_blob: 8829e4710869877e4cd849b6f150280497d32384
+upstream_blob: 2f68b13554e4d12f6e7a51a0187e4316722ff16e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/pipe-script-output
 ---
@@ -56,6 +56,12 @@ hermes send --list telegram
 ```
 
 ---
+
+WhatsApp のグループで本来のメンションとして相手に知らせるには、1 人につき 1 回ずつ `--mention` を付け、本文にも対応する `@number` を入れます。本文に書いただけでは相手に通知されません。このフラグは WhatsApp 専用です。
+
+```bash
+hermes send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
+```
 
 ## 引数の早見表 {#argument-reference}
 
@@ -127,8 +133,8 @@ if [ "$ram_pct" -ge 85 ]; then
 fi
 ```
 
-`hermes send` は Hermes の設定を流用するので、Hermes が入っている端末なら
-同じスクリプトがそのまま動きます。ボットのトークンを端末ごとに環境変数へ
+`hermes send` は Hermes の設定を流用するので、Hermes が入っているマシンなら
+同じスクリプトがそのまま動きます。ボットのトークンをマシンごとに環境変数へ
 書き出す手間はありません。
 
 :::tip ゲートウェイ自身の異常をゲートウェイ経由で知らせない
@@ -251,7 +257,7 @@ yet」と出る場合は、一度ゲートウェイを起動して（`hermes gat
 何を言うかをエージェントに考えさせたいなら、cron ジョブを組んでください。
 エージェントの最終応答は、設定した `deliver:` の宛先へ自動で配信されます
 （エージェント自身がメッセージを送ることはもうありません）。定期実行に
-LLM が生成した内容を載せたい場合は、`cronjob(action='create', prompt=...)` に
+LLM が生成した内容を載せたい場合は、`cronjob_manage(action='create', prompt=...)` に
 `deliver='telegram:...'` を添えて使います。文字列をそのまま流したいだけなら
 `hermes send` の出番です。
 

@@ -2,7 +2,7 @@
 title: "公式ドメインとフィッシング対策"
 description: "本物の Hermes Agent のリソースを使っているかどうかを確かめる方法と、なりすまし詐欺の見分け方を説明します。"
 upstream_path: getting-started/official-domains.md
-upstream_blob: 0187e7164ff1b7723ef569991c7c0765b8e58ce6
+upstream_blob: 62704a18f38a86e00c95dacc5056c45c503058a8
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/official-domains
 ---
@@ -27,7 +27,7 @@ Nous Research は `hermesagent.com` と、`nousresearch.com` およびそのサ�
 `nousresearch.com` 以外の公式の場所は次のとおりです。
 
 - **GitHub:** [NousResearch の組織アカウント](https://github.com/NousResearch)と、その中の [hermes-agent リポジトリ](https://github.com/NousResearch/hermes-agent)です（ソースコード、リリース、Nix flake）。このリポジトリのファイルをそのまま取得するときは `raw.githubusercontent.com/NousResearch/hermes-agent/...` から配信されますが、これは同じリポジトリで、別の提供元ではありません。これ以外のアカウントやリポジトリは私たちのものではありません。
-- **Docker Hub:** [`nousresearch/hermes-agent`](https://hub.docker.com/r/nousresearch/hermes-agent) イメージです。リポジトリのリリース用ワークフローから公開されています（[Docker](/hermes/docs/user-guide/docker/) を参照してください）。公式なのは `nousresearch` の名前空間だけで、ほかの名前やレジストリにあるイメージは公式ではありません。
+- **Docker Hub:** [`nousresearch/hermes-agent`](https://hub.docker.com/r/nousresearch/hermes-agent) イメージです。リポジトリのリリース用ワークフローから公開されています。`-pr<N>-` を含むタグはプルリクエストのプレビューで、リリースではありません（[Docker](/hermes/docs/user-guide/docker/) を参照してください）。公式なのは `nousresearch` の名前空間だけで、ほかの名前やレジストリにあるイメージは公式ではありません。
 - **X (Twitter):** [@NousResearch](https://x.com/NousResearch)
 - **Discord:** [discord.gg/NousResearch](https://discord.gg/NousResearch)
 

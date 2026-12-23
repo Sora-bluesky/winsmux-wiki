@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルの設定"
 description: ""
 upstream_path: user-guide/configuring-models.md
-upstream_blob: d8de8e1f6828e56d0cb284794cd1958cd72aae70
+upstream_blob: 403bf192ad6a4edc40ceb55eeb263021b91c9061
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
 ---
@@ -15,7 +15,7 @@ Hermes には、モデルを割り当てる枠が 2 種類あります。
 - **メインモデル** — エージェントが考えるのに使うモデルです。利用者のメッセージ、ツール呼び出しの繰り返し、逐次表示される応答は、すべてこのモデルを通ります。
 - **補助モデル** — エージェントが脇に逃がす仕事です。コンテキストの圧縮、画像の解析、承認の判定、セッション名の生成、`/review` によるレビュー、音声チャットの返答などが該当します。それぞれに専用の枠があり、個別に上書きできます。ダッシュボードに表示される枠は、[補助モデルを決める](#setting-auxiliary-models)にまとめています。
 
-このページでは、その両方をダッシュボードから設定する方法を説明します。設定ファイルや CLI のほうがよければ、末尾の[別のやり方](#alternative-methods)へ飛んでください。クラウドの提供元ではなく自分の端末でモデルを動かしたい場合は、[ローカルモデル](/hermes/docs/user-guide/local-models/)をご覧ください。
+このページでは、その両方をダッシュボードから設定する方法を説明します。設定ファイルや CLI のほうがよければ、末尾の[別のやり方](#alternative-methods)へ飛んでください。クラウドの提供元ではなく自分のマシンでモデルを動かしたい場合は、[ローカルモデル](/hermes/docs/user-guide/local-models/)をご覧ください。
 
 :::tip いちばん手早い道: Nous Portal
 [Nous Portal](/hermes/docs/user-guide/features/tool-gateway/) では、1 つの契約で 300 を超えるモデルが使えます。まっさらな環境なら `hermes setup --portal` を実行すれば、ログインと Nous のプロバイダ設定が 1 つのコマンドで済みます。何がつながったかは `hermes portal info` で確認できます。
@@ -55,7 +55,11 @@ Main model の行で **Change** をクリックします。
 
 ### サブスクリプションでの速度と、拡張コンテキスト {#subscription-speed-and-extended-context}
 
+**Persistent** は、GPT-6.3 Astra（拡張コンテキストのオプションを含む）で、明示的に選んだときだけ使われるモードです。推論の強さのメニューで選ぶか、対応している Codex サブスクリプションまたは OpenAI Responses への直接の経路で `/reasoning persistent` を使います。**Max** と違い、Astra は期限に向けて1つの仕事に取り組み続けられます。[OpenAI の Responses API](https://developers.openai.com/api/docs/guides/persistent-reasoning) では最長24時間まで使えます。モデルがそれより早く終えることもあり、Hermes の反復回数の上限も引き続き適用されます。長い仕事では、使うトークンが増えることがあります。このモードをやめるには、`/reasoning high` のように決まった強さを選んでください。
+
 速度は推論の深さ（reasoning effort）とは別の設定です。対応しているサブスクリプションのモデルでは、**Fast** を選ぶと Priority を、**Ultrafast** を選ぶと Ultrafast 枠を要求します。片方を選ぶともう片方は解除されます。選んだ速度はモデルごとに記憶され、新しいチャットにも引き継がれます。エージェントの既定値は **Settings → Model → Main model → Speed**（`agent.service_tier`: `normal`、`fast`、`ultrafast` のいずれか）にあり、Ultrafast はそれを提供するモデルにだけ表示されます。サブスクリプションの場合は、アカウントの Codex カタログがそのモデルに Ultrafast を載せているときだけ表示されます。古い設定が残っている場合は **Use standard speed** で解除できます。リクエストが受け付けられても、要求した枠で OpenAI が処理したとは限りません。
+
+常に速さを優先するのではなく時間を区切りたい場合は、`/fast auto` を使うと、各ターンの最初の `agent.fast_auto_seconds` 秒間だけ高速になります。`/fast cold` では、それまでの会話がないときに限り、その時間だけ高速になります。この時間が過ぎると、新しいリクエストは標準の速度になります。
 
 Hermes は、アカウントの Codex カタログでより大きな最大ウィンドウが公開されているモデル（`max_context_window` が `context_window` より大きいもの）すべてに、`-900k` の選択肢（たとえば **GPT-6.2 Sol-900k**）を作ります。そのため、新しいモデルにも Hermes を更新しなくてもこの選択肢が付きます。カタログを読み取れない場合は、既知のモデルの一覧（GPT-6.2 Sol と Astra、GPT-6.1 Sol と Terra、GPT-6 と GPT-5.6 の各ティア）に切り替えます。CLI、TUI、メッセージングの `/model` のモデル選択では、これが独立した 1 行として並びます。デスクトップアプリではモデルは 1 つだけ表示され、その **Options** の中に、Thinking、Fast、Daybreak と並んで **900K context** のスイッチが出ます（ラベルには 872K のように、アカウントで実際に使える量が表示されます）。サブエージェントの経路を編集する画面では、**Context: Standard / Extended** として選べます。`-900k` という接尾辞は手元でコンテキストの大きさを選ぶためのもので、OpenAI に送るモデル ID からは取り除かれます。Hermes は使えるコンテキストの上限をアカウントのカタログにある最大値までに抑えます。Codex が自分の予約分を差し引いた結果、実際に使えるコンテキストをもっと小さく報告することもあります。新しいモデルが出てこない場合は **Refresh models** を使ってください。モデルの取得に失敗したときは、互換性のための短期間だけ有効な手がかりを使い、それを取得に成功したアカウントのカタログとしてキャッシュすることはありません。
 
@@ -110,7 +114,7 @@ hermes config set security.allow_data_training_tiers_noninteractive true
 | **Approval** | `approval_mode: smart` のとき。速くて安いモデル（haiku、flash、gpt-5-mini）が、危険の少ないコマンドを自動承認してよいか判断します。ここに高価なモデルを置くのは無駄です。 |
 | **Review** | `/review` でレビューを担当するサブエージェントです。`auto` ではメインモデルを使います。レビューには別の（多くはより強力な）モデルを固定するのも手です。詳しくは[レビュー用のモデル](/hermes/docs/user-guide/features/delegation/#review-model)をご覧ください。 |
 | **MCP** | MCP のツールの振り分けです。たいてい `auto` のままで十分です。 |
-| **Voice Chat** | 音声チャットで声に出して返す返答です。メインモデルより速いモデルを指定します。音声でのやり取りでは既定で推論が切られており、GPT-Live の音声チャットはこの枠を使いません。詳しくは[音声チャットのモデル](/hermes/docs/user-guide/features/voice-mode/#voice-chat-model)をご覧ください。 |
+| **Voice Chat** | 音声チャットで声に出して返す返答です。メインモデルより速いモデルを指定します。音声でのやり取りでは既定で推論が切られています（`""` にするとセッションの思考の設定を引き継ぎ、Anthropic のキャッシュを文字入力のターンと共有したままにできます）。GPT-Live、Grok、Gemini のライブ音声がこのモデルを使うことはありませんが、そこから仕事を委任するときは、この枠の推論の強さを使います。詳しくは[音声チャットのモデル](/hermes/docs/user-guide/features/voice-mode/#voice-chat-model)をご覧ください。 |
 | **Triage Specifier** | Kanban の仕分け役（`hermes kanban specify`）を担当します。ざっくり 1 行で書かれた話を、具体的な仕様に膨らませます。安くて有能なモデルが向いています。 |
 | **Kanban Decomposer** | Kanban のタスク分解を担当します。仕分けされたタスクを、専門エージェント向けの子タスクの網に分けます。 |
 | **Profile Describer** | エージェントの説明文の生成（`hermes profile describe --auto` やダッシュボードの自動生成ボタン）を担当します。短く安く済む呼び出しです。 |
@@ -329,7 +333,7 @@ Hermes は、使える認証情報があるプロバイダしか一覧に出し�
 
 1. **新しいセッションを始めましたか?** 既存のチャットは設定を読み直しません。
 2. **`provider` が `auto` 以外になっていますか?** 欄が `auto` のままなら、その仕事はまだメインモデルを使っています。**Change** をクリックして、実在のプロバイダを選んでください。
-3. **そのプロバイダの認証は通っていますか?** ある仕事に `minimax` を割り当てても MiniMax の API キーがなければ、その仕事は openrouter の既定に戻り、`agent.log` に警告が記録されます。
+3. **そのプロバイダの認証は通っていますか?** ある仕事に `minimax` を割り当てても MiniMax の API キーがない場合、Hermes が自分の判断で別のプロバイダに切り替えることはありません。その仕事に `fallback_chain` を設定していればそれを試し、なければ仕事は `Provider 'minimax' is set in config.yaml but no API key was found. Set the MINIMAX_API_KEY environment variable, or switch to a different provider with hermes model.` のようなエラーで失敗します。認証情報を追加するか、`fallback_chain` を設定するか（[フォールバックプロバイダ](/hermes/docs/user-guide/features/fallback-providers/)を参照）、その仕事に別のプロバイダを選んでください。
 
 ### モデルを選んだのに、プロバイダまで変わってしまった {#i-picked-a-model-but-hermes-switched-providers-on-me}
 
@@ -368,7 +372,7 @@ model_aliases:
     model: claude-sonnet-4.6
     provider: anthropic
   grok:
-    model: grok-4
+    model: grok-4.6
     provider: x-ai
 ```
 
@@ -395,7 +399,7 @@ model_aliases:
 
 ```bash
 hermes config set model.aliases.fav anthropic/claude-opus-4.6
-hermes config set model.aliases.grok x-ai/grok-4
+hermes config set model.aliases.grok x-ai/grok-4.6
 ```
 
 > `hermes config set` は、1 行で書いた **一覧やマッピング**（JSON / YAML のフロー形式）も受け付けます。シェルがそのまま渡せるように引用符で囲んでください。
@@ -457,4 +461,4 @@ curl -X POST -H "Content-Type: application/json" -H "X-Hermes-Session-Token: $TO
   http://localhost:PORT/api/model/set
 ```
 
-セッショントークンは起動時にダッシュボードの HTML へ埋め込まれ、サーバーを再起動するたびに新しくなります。動いているダッシュボードに対してスクリプトを書く場合は、ブラウザの開発者ツールから取り出してください（`window.__HERMES_SESSION_TOKEN__`）。
+セッショントークンは、あらかじめ指定しない限り、サーバーを再起動するたびに新しくなります。決まったトークンでスクリプトから操作するには、`HERMES_DASHBOARD_SESSION_TOKEN=<token>`（または `file:<path>`）を付けてダッシュボードを起動してください。ダッシュボードのどのページにも、このトークンは含まれていません。

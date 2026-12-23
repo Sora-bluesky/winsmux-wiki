@@ -2,7 +2,7 @@
 title: "SimpleX Chat"
 description: ""
 upstream_path: user-guide/messaging/simplex.md
-upstream_blob: 2085ac8b24b58052621250ab5ad5a55299ef1c8c
+upstream_blob: cf09ee4d296bab118bdad81c488d56b640973d5c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex
 ---
@@ -172,13 +172,13 @@ cronjob(
 定期実行の仕事の `deliver:` で相手を名指しすることもできますし、シェルのスクリプトから [`hermes send` の CLI](/hermes/docs/guides/pipe-script-output/) を使うこともできます。
 
 ```bash
-hermes send simplex:<contact-id> "Done!"
+hermes send --to simplex:<contact-id> "Done!"
 ```
 
 ## プライバシーについて {#privacy-notes}
 
 - SimpleX は電話番号もメールアドレスも明かしません。連絡先は中身のわからない ID で扱われます
-- Hermes と常駐プロセスのあいだは手元の WebSocket（`ws://127.0.0.1:5225`）でつながっており、データが端末の外へ出ることはありません
+- Hermes と常駐プロセスのあいだは手元の WebSocket（`ws://127.0.0.1:5225`）でつながっており、データがマシンの外へ出ることはありません
 - メッセージは常駐プロセスに届く前に、SimpleX のプロトコルによって端末どうしのあいだだけで暗号化されています
 
 ## 困ったときは {#troubleshooting}

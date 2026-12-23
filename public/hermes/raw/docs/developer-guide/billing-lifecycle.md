@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "課金のライフサイクル（TUI）"
 description: "課金・サブスクリプションのあらゆる状態と型付きの拒否を、TUI の表示文言と回復手順に対応づけた一覧"
 upstream_path: developer-guide/billing-lifecycle.md
-upstream_blob: 90e86c57d0cc1909fe95797ad59a0189a578f07b
+upstream_blob: c5a807201b4024458af8780d70956f169dd1ebc2
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/billing-lifecycle
 ---
@@ -88,7 +88,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 | ポーリング中の取り消し（ポーリング中に `remote_spending_revoked` / `session_revoked`） | 対応する §2 の文言を表示し、**そのあとに** `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.` を付け加えます。 | CF-7 ルール4: ポーリング中の取り消し後の 403 はどちらとも取れる（請求がすでに確定しているかもしれない）ため、決して「失敗」とは呼びません。 |
 | ポーリング中の 429/503（`rate_limited`/`temporarily_unavailable`/`stripe_unavailable`） | エラーは表示しません。`retry_after` に従って間隔を空け（既定5秒、上限30秒）、5分の上限までポーリングを続け、その後はタイムアウトとして扱います。 | 支払いの失敗ではありません。 |
 | それ以外の `!ok` な状態確認エラー | `🔴 Could not check the charge: {message \|\| error \|\| 'error'}` | |
-| 通信の途絶（ポーリングの RPC が例外を投げる・reject される） | `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.`（`UNCONFIRMED_CHARGE_MESSAGE`） | ポーリング中の取り消しと同じく「未確認なので残高を確認」という伝え方です。接続が切れたことを「失敗」と読むことは決してありません。 |
+| 通信の途絶（ポーリングの RPC が例外を投げる・reject される） | `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.` | ポーリング中の取り消しと同じく「未確認なので残高を確認」という伝え方です。接続が切れたことを「失敗」と読むことは決してありません。 |
 
 ## 4. サブスクリプションのプレビュー・保留中の変更・アップグレードの結果 {#4-subscription-preview-pending-change-upgrade-outcomes}
 

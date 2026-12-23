@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp"
 description: "内蔵の Baileys ブリッジを使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp.md
-upstream_blob: a7f8895464e0c865ca95e75adb64bde22afb4708
+upstream_blob: 6c2f216d49787c17480a59c51737a51dbbb30447
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp
 ---
@@ -85,7 +85,7 @@ platforms:
 ### ブリッジの API の認証 {#bridge-api-authentication}
 
 ブリッジはループバックでしか待ち受けません。ただし、ループバックからの接続というだけでは、呼び出し元が誰なのかはわかりません。
-何も対策しなければ、同じ端末で動くどのプロセスでも、届いたメッセージをすべて読んだり
+何も対策しなければ、同じマシンで動くどのプロセスでも、届いたメッセージをすべて読んだり
 （`GET /messages`）、あなたになりすまして送ったり（`POST /send`）できてしまいます。そのため、セッションごとに
 秘密の値として `platforms/whatsapp/session/.bridge-token` を持たせています（持ち主だけが読めるファイルで、
 ゲートウェイが初めて起動したときに作ります）。ブリッジは、どの窓口への要求にもこの値を bearer トークンとして求めます。
@@ -149,7 +149,7 @@ QR コードを読み取ったあとに WhatsApp がパスキーを求めてき�
 hermes whatsapp --passkey-browser "/absolute/path/to/browser"
 ```
 
-上の場所は仮のものです。お使いの端末にあるブラウザの実行ファイルの場所に置き換えてください。
+上の場所は仮のものです。お使いのマシンにあるブラウザの実行ファイルの場所に置き換えてください。
 設定を始めると、パスキーの確認を済ませるために、一時的なブラウザのウィンドウで WhatsApp Web が開きます。
 アカウントのパスキーを使って、その確認を承認してください。
 設定の画面に確認コードが出た場合は、電話に出ているコードと見比べ、
@@ -161,7 +161,7 @@ Hermes が WhatsApp を有効にするのは、連携がうまくいったあと
 認証の方法から使える状態になっている必要があります。電話や OS のパスキーが使えるかどうか、
 また実際のアカウントで WhatsApp が受け付けるかどうかは、通しての検証がまだ済んでいません。
 
-この方法では、設定を動かす端末で、対話形式で操作できる端末の画面と、画面表示のあるブラウザが必要です。
+この方法では、設定を動かすマシンで、対話形式で操作できる端末の画面と、画面表示のあるブラウザが必要です。
 ダッシュボードからの初期設定や、画面のない SSH の接続からは使えません。
 ブラウザが要るのはパスキーで連携するあいだだけで、連携したあとのふだんのやりとりには要りません。
 
@@ -234,7 +234,7 @@ whatsapp:
 取りこぼしません。送り主の許可リストを置いていない場合、
 `allowlist` はグループ JID の一覧だけを信頼して、載っているグループの参加者全員を通します。`open` のほうは、やはり参加者がペアリング済みか
 `WHATSAPP_ALLOW_ALL_USERS=true` である必要があります。初期状態では、通したグループのメッセージにはボットが毎回返します。
-`require_mention: true` / `WHATSAPP_REQUIRE_MENTION=true` にすると、@メンション・ボットへの返信・`/commands` のときだけ返すようになります（`free_response_chats` に入れたグループは対象外です）。ボットを呼ぶ言葉を正規表現で決めたいときは `mention_patterns` に書きます。
+`require_mention: true` / `WHATSAPP_REQUIRE_MENTION=true` にすると、@メンション・ボットへの返信・`/help` のようなスラッシュコマンドのときだけ返すようになります（`free_response_chats` に入れたグループは対象外です）。ボットを呼ぶ言葉を正規表現で決めたいときは `mention_patterns` に書きます。
 文字の添えられていないボイスメモがこれに一致するのは、`voice_mention_patterns: true` にした場合だけです。この設定では、グループのボイスメモを先に文字に起こします
 （初期状態では無効です。有効にすると、ボットあてでないボイスメモもすべて音声認識の提供元に送られます。
 そのターンでは、起こした文字をそのまま使います）。
@@ -248,6 +248,42 @@ sudo hermes gateway install --system   # Linux only: boot-time system service
 ```
 
 ゲートウェイは、保存されたセッションを使って WhatsApp のブリッジを自動で立ち上げます。
+
+### 環境変数 {#environment-variables}
+
+これらはエージェントの `.env` に設定します。ほとんどは `config.yaml` の `whatsapp:` の下にも対応するキーがあります（たとえば `require_mention`、`reply_prefix`、`send_read_receipts`、`web_version`）。
+
+| 変数 | 初期値 | 説明 |
+|----------|---------|-------------|
+| `WHATSAPP_ENABLED` | — | WhatsApp のプラットフォームを有効にします |
+| `WHATSAPP_MODE` | `self-chat` | `bot`（別の電話番号）か `self-chat` |
+| `WHATSAPP_ALLOWED_USERS` | — | ボットにメッセージを送れる電話番号（カンマ区切り）、または `*` |
+| `WHATSAPP_ALLOW_ALL_USERS` | `false` | すべての送り主を許可します |
+| `WHATSAPP_DM_POLICY` | `pairing` | 個別のメッセージを通す方針 |
+| `WHATSAPP_GROUP_POLICY` | `pairing` | グループを通す方針。`pairing`、`allowlist`、`open` のいずれか |
+| `WHATSAPP_GROUP_ALLOWED_USERS` | — | `allowlist` で通すグループ JID（カンマ区切り。`WHATSAPP_GROUP_ALLOW_FROM` でも受け付けます） |
+| `WHATSAPP_REQUIRE_MENTION` | `false` | グループでは、@メンション・ボットへの返信・`/help` のようなスラッシュコマンドにだけ返します |
+| `WHATSAPP_MENTION_PATTERNS` | — | グループでボットを呼ぶ言葉を表す正規表現の JSON 配列 |
+| `WHATSAPP_FREE_RESPONSE_CHATS` | — | メンションを必須にしないグループ JID（カンマ区切り） |
+| `WHATSAPP_REPLY_PREFIX` | `☤ **Hermes Agent**` の見出し | すべての返信の先頭に付ける文字。空にすると付きません |
+| `WHATSAPP_SEND_READ_RECEIPTS` | `false` | 受け付けたメッセージを既読にします（青いチェック） |
+| `WHATSAPP_WEB_VERSION` | 自動 | WhatsApp Web のビルドを固定します（[WhatsApp Web のバージョン](#whatsapp-web-version)を見てください） |
+| `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | ボットの使い方のとき、許可リストにあるトークで連携済みの電話から自分が打ったメッセージを、捨てずに持ち主のメッセージとして Hermes に転送します |
+| `WHATSAPP_MAX_MESSAGE_LENGTH` | `4096` | 送信するメッセージを分割するときの、一通あたりの文字数 |
+| `WHATSAPP_CHUNK_DELAY_MS` | `300` | 長い返信を分割して送るときの間隔（ミリ秒） |
+| `WHATSAPP_SEND_TIMEOUT_MS` | `60000` | ブリッジがメッセージを一通送るときのタイムアウト（ミリ秒） |
+| `WHATSAPP_NPM_INSTALL_TIMEOUT` | `300` | ブリッジの最初の `npm install` に許す秒数 |
+| `WHATSAPP_DEBUG` | `false` | 生のメッセージイベントを `bridge.log` に記録します |
+
+### スクリプトから @メンション付きで送る {#sending-from-scripts-with-mentions}
+
+`hermes send` では、グループの参加者を WhatsApp 本来のメンションで呼べます。相手ごとに `--mention`（電話番号か参加者の JID）を繰り返し指定し、対応する `@<number>` を本文の先頭近くに入れてください。
+
+```bash
+hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@15551234567 the build is green"
+```
+
+`--mention` が使えるのは、送り先が WhatsApp のときだけです。
 
 ---
 
@@ -375,7 +411,7 @@ Baileys ブリッジのアダプター（ボットの使い方）は、WhatsApp 
 
 ### メッセージのまとめ送り（待ち合わせ） {#message-batching-debounce}
 
-WhatsApp はメッセージを一通ずつ届けます。そのため、立て続けに届いた場合（まとめての転送、貼り付けで分かれたもの、複数行の文章）、そのままでは断片ごとにエージェントが呼ばれてしまい、トークンを無駄にしたうえ、ばらばらの返事がいくつも並ぶことになります。アダプターは同じチャットから続けて届いた文章をためておき、少し静かになってから一つの依頼としてまとめて渡します（初期値は **0.3 秒**、断片がとても長い場合は **1 秒** に延びます。上限はそれぞれ 2 秒と 4 秒です）。`config.yaml` で調整できます。
+WhatsApp はメッセージを一通ずつ届けます。そのため、立て続けに届いた場合（まとめての転送、貼り付けで分かれたもの、複数行の文章）、そのままでは断片ごとにエージェントが呼ばれてしまい、トークンを無駄にしたうえ、ばらばらの返事がいくつも並ぶことになります。アダプターは同じチャットの同じ送り主から続けて届いた文章をためておき、少し静かになってから一つの依頼としてまとめて渡します（初期値は **0.3 秒**、断片がとても長い場合は **1 秒** に延びます。上限はそれぞれ 2 秒と 4 秒です）。`config.yaml` で調整できます。
 
 ```yaml
 # ~/.hermes/config.yaml

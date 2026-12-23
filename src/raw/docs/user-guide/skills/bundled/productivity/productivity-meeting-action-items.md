@@ -2,7 +2,7 @@
 title: "Meeting Action Items — 会議メモから、根拠付きの決定事項・担当者・チケットを起こす"
 description: "会議メモから、根拠付きの決定事項・担当者・チケットを起こす"
 upstream_path: user-guide/skills/bundled/productivity/productivity-meeting-action-items.md
-upstream_blob: c653c1bb6bbc9e278e4bd56b5db86e1445d7a989
+upstream_blob: f2240d5f4d58516f60285357649b8abdb363a91b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items
 ---
@@ -22,7 +22,7 @@ sources:
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `Meetings`, `Action-Items`, `Follow-Up`, `Productivity` |
-| 関連 skill | [`teams-meeting-pipeline`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/), [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) |
+| 関連 skill | [`teams-meeting-pipeline`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 

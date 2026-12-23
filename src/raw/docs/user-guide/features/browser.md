@@ -2,7 +2,7 @@
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 88121d5a68aa12d1eb3631ef7752fdac5965e476
+upstream_blob: b642a1701d6a751388d4e0d883143c7e4e15173e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -85,7 +85,7 @@ print(js("[...document.querySelectorAll('article h2 a')].slice(0, 10).map(a => a
 を有効にしているときは、この道具に `local` という旗も現れます（その節を見てください）。
 
 :::note
-`browser_exec` はモデルが書いた Python を手元の機械で動かすので、
+`browser_exec` はモデルが書いた Python を利用者のマシンで動かすので、
 `terminal` の道具一式も持つセッションにだけ渡されます。端末を使えないように
 設定された場（たとえば締めたメッセージの窓口）には、
 ブラウザは渡されません。
@@ -122,11 +122,11 @@ Desktop アプリを含むどのインストールにも最初から入ってい
 
 1. `browser.executable_path`。設定されているとき。
 2. Hermes のパッケージマネージャーが入れた Chromium（Chrome for Testing）。
-   ソースからのインストーラーと `hermes update` が既定で入れます。デスクトップアプリの配布物
-   （macOS、Windows、Linux）には同梱されていないため、初めてブラウザを使うときに
+   ソースからのインストーラーと `hermes update` が既定で入れます。Windows のデスクトップアプリには
+   配布物の中に同梱されていて、スマート アプリ コントロールに許可されるよう、アプリの証明書で署名されています。
+   macOS と Linux のデスクトップアプリの配布物には同梱されていないため、初めてブラウザを使うときに
    （約 200 MB。`security.allow_lazy_installs` で許可されている場合）、Hermes が書き込める道具の置き場
-   （macOS/Linux では `~/.hermes/tools`、
-   Windows では `%LOCALAPPDATA%\hermes\tools`）へダウンロードされます。
+   （`~/.hermes/tools`）へダウンロードされます。
 3. 公式の Docker イメージでは `/etc/hermes/chromium-executable-path`。
 4. `PATH` 上にあるシステムの `chromium` / `chromium-browser`（Android/Termux や、
    パッケージマネージャーに Chromium のビルドがない環境）。

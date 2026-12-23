@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "シークレット"
 description: ""
 upstream_path: user-guide/secrets/index.md
-upstream_blob: c776f2abbfd50a6e5f1e24921e38ce1cfb3900e9
+upstream_blob: 64a6c936c67339af96fb0dc98753eec188ce3458
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/secrets
 ---
@@ -57,7 +57,11 @@ secrets:
 
 ## 子プロセスに渡るシークレット {#secrets-in-child-processes}
 
-ターミナルのコマンド、`execute_code` のサンドボックス、[`no_agent` の定期実行スクリプト](/hermes/docs/user-guide/features/cron/#giving-a-script-a-credential)は、掃除された環境で動きます。Hermes が管理している認証情報は取り除かれ、`terminal.env_passthrough`（または読み込んだ skill の `required_environment_variables`）で宣言した変数だけが渡ります。宣言した変数には、**持ち主のエージェント**の値、つまりそのエージェントの `.env` か取得元から来た値が渡ります。複数のエージェントを受け持つゲートウェイや Desktop ／ダッシュボードの裏側がそのエージェントを扱っていて、シークレットがプロセスの環境変数に一度も入っていない場合でも同じです。あるエージェントで宣言した値が、別のエージェントの子プロセスに届くことはありません。受け持っているエージェントのために動く子プロセスからは、起動時のエージェントの `.env` にある認証情報が落とされます。プロバイダーの認証情報は宣言できません。[セキュリティ → 認証情報の範囲](/hermes/docs/user-guide/security/)を参照してください。
+ターミナルのコマンド、`execute_code` のサンドボックス、[`no_agent` の定期実行スクリプト](/hermes/docs/user-guide/features/cron/#giving-a-script-a-credential)は、掃除された環境で動きます。Hermes は既定で、自分の認証情報を取り除きます。そのままでは除かれてしまう変数のうち、対応しているものを渡したいときは、`terminal.env_passthrough` か、読み込んだ skill の `required_environment_variables` で宣言します。
+
+ローカルのターミナルは、変数を取得元ではなく名前でふるい分けます。`.env` やシークレットの取得元から来た値でも、名前がふるい分けの対象でなければ、宣言しなくてもローカルのコマンドに届くことがあります。このふるい分けは封じ込めではありません（[SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) の §2.3 を参照してください）。Docker と SSH は、既定ではホストの任意の変数を引き継ぎません。Docker には別に `terminal.docker_forward_env` という一覧もあります。バックエンドごとの決まりは[環境変数の受け渡し](/hermes/docs/user-guide/security/#environment-variable-passthrough)を参照してください。
+
+宣言した変数には、**持ち主のエージェント**の値、つまりそのエージェントの `.env` か取得元から来た値が渡ります。複数のエージェントを受け持つゲートウェイや Desktop ／ダッシュボードの裏側がそのエージェントを扱っていて、シークレットがプロセスの環境変数に一度も入っていない場合でも同じです。あるエージェントで宣言した値が、別のエージェントの子プロセスに届くことはありません。受け持っているエージェントのために動く子プロセスからは、起動時のエージェントの `.env` にある認証情報が落とされます。標準の受け渡しでは、プロバイダーの認証情報は断られます。
 
 ## 自分で取得元を足す {#adding-your-own-backend}
 

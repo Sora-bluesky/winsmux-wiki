@@ -2,7 +2,7 @@
 title: "プラグインカタログ"
 description: "審査済みのプラグインをワンクリックで入れて、Hermes に新しい力を足す"
 upstream_path: user-guide/features/plugin-catalog.md
-upstream_blob: 3848b3212a7869da0d55d1e1dffaa726ecb2cb6f
+upstream_blob: eea7488199d62c417717ac8f981d8f6643c47e0a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugin-catalog
 ---
@@ -58,7 +58,7 @@ hermes plugins install <name>
 | `version` | 固定した sha に付ける読みやすいラベル。たとえば `"1.4.0"`。CLI、カタログのカード、デスクトップの **Update to** ボタンでは `1.4.0 @ abcd1234` と表示されます（任意、見た目だけ） |
 | `image` | カタログのカードとプラグインページの見出しに使うバナー画像。2:1 で表示されます（1200×600 が使いやすく、他の比率は中央で切り取られます）。`raw.githubusercontent.com`、`github.com`、`*.githubusercontent.com` 上の `https` URL を指定します（任意）。審査の下で中身が変わらないよう、その項目のコミットに固定してください（`raw.githubusercontent.com/owner/repo/<sha>/...`） |
 | `screenshots` | プラグインページにギャラリーとして並ぶ画像、最大6枚。ホストの条件は `image` と同じです（任意）。これもコミットに固定してください |
-| `readme` | プラグインページは既定でリポジトリの README を表示します（まず項目の `subdir`、無ければリポジトリのルート）。取得はドキュメントのビルド時に**固定されたコミットから**行われ、ブランチからは取りません。つまり審査した人が読んだ README がそのまま出て、固定が動いたときだけ変わります。隠したいときは `false` にします。GitHub と GitLab のリポジトリに対応（任意、既定は `true`） |
+| `readme` | プラグインページは既定でリポジトリの README を表示します（まず項目の `subdir`、無ければリポジトリのルート）。取得は**固定されたコミットから**行われ、ブランチからは取りません。つまり審査した人が読んだ README がそのまま出て、固定が動いたときだけ変わります。隠したいときは `false` にします。GitHub と GitLab のリポジトリに対応（任意、既定は `true`） |
 
 ## 信頼の考え方 {#trust-model}
 

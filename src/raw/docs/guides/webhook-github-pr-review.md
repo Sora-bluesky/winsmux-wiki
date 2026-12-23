@@ -2,7 +2,7 @@
 title: "Webhook で GitHub の PR に自動でコメントする"
 description: "Hermes を GitHub につないで、PR の差分を取り、コードの変更をレビューし、コメントを書き込むところまでを自動にします。きっかけは webhook で、こちらから頼む必要はありません"
 upstream_path: guides/webhook-github-pr-review.md
-upstream_blob: 428b2e6d3aca6b3ac21680da208db2464d3458fa
+upstream_blob: 68f01e7987bde1bf159afb8987d7bddda793da09
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/webhook-github-pr-review
 ---
@@ -170,6 +170,7 @@ curl -s -X POST http://localhost:8644/webhooks/github-pr-review \
   -H "X-Hub-Signature-256: $SIG" \
   -d "$BODY"
 # Expected: {"status":"accepted","route":"github-pr-review","event":"pull_request","delivery_id":"..."}
+# Re-sending the identical BODY returns "status":"duplicate"; change a field (e.g. "number") to send a new delivery.
 ```
 
 そのうえで、エージェントが動く様子を眺めます。
@@ -287,7 +288,7 @@ GitLab のペイロードの項目名は GitHub とは違います。たとえ�
 - 本番では **`INSECURE_NO_AUTH` を絶対に使わないでください**。署名の検証が丸ごと無効になります。手元での開発のためだけのものです。
 - **webhook の秘密の値は定期的に入れ替えて**、GitHub 側（webhook の設定）と `config.yaml` の両方を更新してください。
 - **回数の制限**は、既定でルートごとに毎分 30 回です（`extra.rate_limit` で変えられます）。超えると `429` が返ります。
-- **同じ配信が重複したとき**（webhook の再送）は、1 時間だけ覚えておく仕組みで重複を落とします。目印にするのは、あれば `X-GitHub-Delivery`、次に `X-Request-ID`、それもなければリクエストごとに振るランダムな ID です。配信の ID のヘッダーがどちらも付いていない場合、再送は重複として落とされ**ません**。
+- **同じ配信が重複したとき**（webhook の再試行や再送）は、1 時間だけ覚えておく仕組みで重複を落とします。目印にするのは、署名されたリクエスト本文の SHA-256 です（`X-GitHub-Delivery` は署名の対象ではないので、目印には使いません）。本文が 1 バイトも違わない 2 つのイベントは、1 つとして数えられます。
 - **プロンプトインジェクション:** PR のタイトル、説明、コミットのメッセージは、攻撃者が自由に書けます。悪意のある PR がエージェントの動きを操ろうとしてくることがあります。インターネットに向けて開くなら、ゲートウェイは隔離された環境（Docker、仮想マシン）で動かしてください。
 
 ---

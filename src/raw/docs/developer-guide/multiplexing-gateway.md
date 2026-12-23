@@ -2,7 +2,7 @@
 title: "Multiplexing Gateway の内部構造"
 description: "1 つの gateway ですべてのエージェントを受け持つモードの設計: スコープの組み立て、シークレットのスコープ、受信のルーティング、永続化"
 upstream_path: developer-guide/multiplexing-gateway.md
-upstream_blob: aa866bcaf93590997639bafcac6864cbf4a5d82e
+upstream_blob: bb7ecd29bf0f1bc38aae0ca675fa77dfbb241acd
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/multiplexing-gateway
 ---
@@ -60,7 +60,7 @@ HTTP リスナー、プロセスロック、状態の表示面は 1 つずつを
 - ダッシュボードやリモート Desktop のバックエンド（`hermes serve`）にはそうしたフラグがないので、
   `hermes_cli/web_server.py::start_server` が起動の最後の手順として
   `tui_gateway.launch_profile_policy.activate_multi_profile_hosting_eagerly()` を呼びます。
-  最初の `?profile=<other>` のリクエストを待たず、その端末に提供できるエージェントのホームが
+  最初の `?profile=<other>` のリクエストを待たず、そのマシンに提供できるエージェントのホームが
   2 つ以上あれば、ホスト側がこの防御を有効にします。有効化は一方通行で、それまでにバックエンドが
   済ませていたこと（アイドル時の後片付けによる会話記録の書き出し、ホストしているルーム、cron）が
   あとからスコープし直されることはありませんでした。最後に回しているのは、有効化の時点で
@@ -173,8 +173,12 @@ scope unwound in finally
 `.env` を `os.environ` にまとめて入れるやり方だと、エージェント A のキーがエージェント
 B のターンに漏れ、`env=dict(os.environ)` で起動されるあらゆるサブプロセスにも漏れるからです。
 
-- `build_profile_secret_scope(home)` は、エージェントの `.env` と、設定された
-  シークレットソースをまとめます。グローバルなものは除きます。
+- `build_profile_secret_scope(home)` は、エージェントのシークレットの対応表を返します。これは
+  `hermes_cli/secret_snapshot.py` が `PROFILE_SECRET_PRECEDENCE` の順で組み立てます。優先度の低い順に、
+  `config.yaml` の全許可の設定（プロセス自身のエージェントのみ）、エージェントの `.env`、設定された
+  シークレットソース、管理者が管理する `.env` です。シークレットソースと管理者の層が、プロセス全体に共通の
+  名前を独自に加えることはありません。起動時のエージェントの `launch_secret_scope` は、これらすべての下に起動時の環境変数を
+  加えます。
 - `set_secret_scope(mapping)` は、それを現在のタスクに組み込みます。
 - `get_secret(name)` は、グローバルの許可リスト → 有効なスコープ → フォールバック の順に
   解決します。要になるのはフォールバックです。
@@ -341,10 +345,15 @@ HERMES_HOME の上書きの下で実行します。資源の書き込みはア�
 
 ## 失敗のしかた {#failure-modes}
 
-- 起動時に致命的になるもの: 多重化の設定エラーと、2 つ目以降のエージェントがポートを
-  使うプラットフォームを有効にしている場合（`MultiplexConfigError`、
-  `SecondaryPortBindingConfigError`）です。共有される HTTP リスナーは 1 つで、
-  既定のエージェントが持っています。
+- 起動時に致命的になるもの: 多重化の設定エラー（`MultiplexConfigError`）です。たとえば、2 つ目以降の
+  エージェントが、対応する全許可のフラグなしで `dm_policy` / `group_policy` を全員に開放している場合が
+  該当します。
+- 2 つ目のポートではなく、共有のリスナーを使うもの: 2 つ目以降のエージェントにある、ポートを使う
+  プラットフォーム（SMS、LINE、Teams、BlueBubbles など）が、自分のポートを開くことはありません。
+  HTTP リスナーは 1 つで、既定のエージェントが持ち、`/p/<agent>/<path>` をそのプラットフォームへ
+  転送します（`gateway/platforms/shared_ingress.py`）。既定のエージェントが `api_server` も `webhook` も
+  動かしていない場合、そのアダプターは起動せず、状態は
+  `multiplex_no_shared_listener` になります。
 - 飛ばすが致命的にはしないもの: 2 つ目以降のアダプターのうち 1 つだけ設定が誤っていれば、
   多重化した gateway ごと落とすのではなく、警告を出してそのアダプターを飛ばします。
 - 安全側に倒して失敗させるもの: 多重化の下でスコープなしに `get_secret()` を呼ぶと

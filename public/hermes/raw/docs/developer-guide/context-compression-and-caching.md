@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキストの圧縮とキャッシュ"
 description: ""
 upstream_path: developer-guide/context-compression-and-caching.md
-upstream_blob: 66cfe9e9b776f1440a1e40764dea8b613f0a21ab
+upstream_blob: 43711582248f56b3ef0e4a30146bf7bbafbcb414
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching
 ---
@@ -279,10 +279,10 @@ compression:
   codex_gpt55_autoraise: true  # gpt-5.5 on Codex OAuth: raise trigger to 85% (default: true)
   codex_gpt55_autoraise_notice: true  # Show the one-time autoraise notice (default: true)
   codex_app_server_auto: native  # native|hermes|off for Codex app-server thread compaction
-  codex_responses_native: false  # Opt-in server compaction: gpt-5.6 on OpenAI/Codex; Astra on Codex OAuth
-  codex_responses_compact_threshold: null  # Server compaction trigger; only used when codex_responses_native: true
+  codex_responses_native: auto  # Official Codex subscriptions by default; false disables native compaction
+  codex_responses_compact_threshold: null  # Server trigger, used only when native compaction is active
   in_place: true             # Compact on the same session id, no rotation (default: true)
-  prepare_ahead: false       # Opt-in: prepare the next summary in the background (default: false)
+  prepare_ahead: true        # Prepare the next summary in the background (default: true)
 
 # Summarization model/provider configured under auxiliary:
 auxiliary:
@@ -308,10 +308,10 @@ auxiliary:
 | `codex_gpt55_autoraise` | `true` | bool | ChatGPT Codex の OAuth 経路で gpt-5.4/5.5/5.6 と gpt-6 Astra を使うとき、発動点を 85% に引き上げます（後述）。`false` にすると全体の `threshold` のままになります |
 | `codex_gpt55_autoraise_notice` | `true` | bool | Codex の gpt-5.5 で自動引き上げが起きたときの一度きりの通知を表示します。`false` にすると 85% への引き上げは残したまま、案内だけを出さなくなります |
 | `codex_app_server_auto` | `native` | `native`, `hermes`, `off` | Codex app-server のセッションにおけるスレッド圧縮のモードです（後述） |
-| `codex_responses_native` | `false` | bool | Responses API での OpenAI によるサーバー側圧縮を利用します。OpenAI の直接 API か ChatGPT Codex のサブスクリプションでの gpt-5.6 系のモデルと、公式の Codex OAuth で `gpt-6-astra`（モデル選択での別名 `-900k` を含む）を使う場合に働きます（後述） |
-| `codex_responses_compact_threshold` | `null` | `null` または正の整数 | サーバー側の圧縮の発動点です。**`codex_responses_native: true` のときだけ**読まれ、ローカルの圧縮がいつ走るかは変えません。ローカルの発動点は `threshold`（割合）を `threshold_tokens` で頭打ちにしたものです。`null` の場合は、解決済みのローカルの圧縮発動点に 8,192 トークンの余裕を持たせた値に従います。正の整数を指定すると絶対値として扱われ、必要なときだけ下方向に丸められます。不正な値は自動の挙動になります。使えるローカルの発動点がない場合、自動モードは `200000` にフォールバックします |
+| `codex_responses_native` | `auto` | `auto`、`true`、`false` | 公式の Codex OAuth で、サーバー側の圧縮を自動で求めます。`true` にすると、条件に合うほかの Responses の経路でも有効になり、`false` にすると無効になります。ローカルの圧縮は、予備として引き続き使えます。 |
+| `codex_responses_compact_threshold` | `null` | `null` または正の整数 | サーバー側の圧縮の発動点です。**ネイティブ圧縮が効いているときだけ**読まれ、ローカルの圧縮がいつ走るかは変えません。ローカルの発動点は `threshold`（割合）を `threshold_tokens` で頭打ちにしたものです。`null` の場合は、解決済みのローカルの圧縮発動点に 8,192 トークンの余裕を持たせた値に従います。正の整数を指定すると絶対値として扱われ、必要なときだけ下方向に丸められます。不正な値は自動の挙動になります。使えるローカルの発動点がない場合、自動モードは `200000` にフォールバックします |
 | `in_place` | `true` | bool | 新しいセッションに切り替えず、同じセッション ID のまま圧縮します（後述） |
-| `prepare_ahead` | `false` | bool | 任意設定: 発動点が近づいたら次の要約をバックグラウンドで書いておき、それがまだ同じメッセージを対象にしていれば、次の自動の圧縮で差し込みます（後述） |
+| `prepare_ahead` | `true` | bool | 発動点が近づいたら次の要約をバックグラウンドで書いておき、それがまだ同じメッセージを対象にしていれば、次の自動の圧縮か、引数なしの `/compress` で差し込みます（後述） |
 
 キャッシュの期限際での圧縮は、プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。後述のプロンプトキャッシュを参照）のステップ 2 にあたります。どの圧縮の経路も、先に要約し、そのあとで保管します。`CompactionWindowMixin._plan_compaction_window`（`agent/context_compressor_window.py`）は何も書き込まず、境界を決めるだけです。`summary_view` は、範囲内のツール結果を元の形に戻して要約役に渡します（`clarify` の結果は絞り込んだ 1 行のままで、古いヘッドレス時代の案内はそこで落ちます）。`_commit_window` は要約ができてから初めて動きます。`tools.results.archive_compaction_drops` が、削除されたり短くされたりした元の結果をそれぞれバイト単位でそのまま `cache/pruned/` に書き出し（短い結果や重複した文字列の結果も含みます）、スタブにそのファイルを指させます。`_offload_window_results` は範囲内の結果を丸ごと保管し、lean モードでは末尾の古くなった結果を縮めます。先回りの処理（`agent/prepared_compaction.py`）は `summary_view` の行を要約するだけで何も書き込まず、保管は差し込む側の `compress()` が行います。要約が中断した場合は何も保管しません。書き込みに失敗した場合は、その結果を丸ごと残したまま圧縮を進めます。サンドボックス化されたバックエンドでは、スタブにはサンドボックスの側から読めるパスを記します（`tools.results._archive_stub_path`。`cache/pruned` は `credential_files._CACHE_DIRS` に含まれているので、docker ではこのフォルダーがバインドマウントされ、modal/ssh/daytona/vercel_sandbox では同期されます）。ただのスタブを残すのは、このフォルダーを公開しないバックエンド（プラグインやホスト型のスコープで、`_archive_backend()` が None になるもの）だけです。
 
@@ -448,10 +448,11 @@ Codex app-server のセッション（`api_mode: codex_app_server` — codex の
   自動圧縮を完全に止めます（codex 自身がネイティブに圧縮することはあります）。
 
 この実行環境では Hermes のローカルのやり取りが書き換えられることはありません。state.db には
-圧縮の境界が記録され、見えているやり取りはそのまま残ります。これ以外のすべての経路
-（Codex OAuth のチャットセッションを含む）では、Hermes の要約による圧縮機構が使われます。
+圧縮の境界が記録され、見えているやり取りはそのまま残ります。Codex OAuth の
+チャットセッションでは、次に説明する Responses の別の仕組みを使い、Hermes の要約は
+予備に回ります。
 
-### Responses のネイティブ圧縮（対応する経路での gpt-5.6 と Astra） {#native-responses-compaction-gpt-56-and-astra-on-supported-routes}
+### Responses のネイティブ圧縮 {#native-responses-compaction}
 
 OpenAI の Responses API はサーバー側での圧縮に対応しています。リクエストに
 `context_management: [{type: "compaction", compact_threshold: N}]` が含まれていて、
@@ -462,35 +463,35 @@ OpenAI の Responses API はサーバー側での圧縮に対応しています�
 長い文脈を思い出せるうえ、ZDR とも相性がよい方式です（`store: false` で、
 `previous_response_id` を使いません）。
 
-利用するには `compression.codex_responses_native: true` を設定します。適用の条件は
-意図的に狭く、リクエストごとに毎回確認されます。
+`compression.codex_responses_native` の既定値は `auto` です。Hermes は、モデルの切り替えやフォールバックのあとも含めて、
+使っている経路をリクエストごとに確認します。
 
-- **モデル**: gpt-5.6 系と、公式の Codex サブスクリプションの OAuth で
-  `gpt-6-astra`（とモデル選択での別名 `-900k`）を使う場合です。直接 API での Astra、その他の Astra の派生版、その他の GPT-6 の
-  モデルは対象外です。gpt-5.1 / 5.2 はこのフィールドがあると HTTP 500 を返すか
-  ストリームが止まってしまい、機能を落として再試行できるような構造化された拒否は
-  返ってきません（2026 年 8 月に実地で確認）。
-- **経路**: `api.openai.com`（OpenAI の API キー）か ChatGPT Codex のバックエンド
-  （Codex サブスクリプションの OAuth）のみ。xAI、プラグインのプロバイダー、OpenRouter、中継、
-  ローカルのサーバーにはこのフィールドは送られません。
+- **Codex サブスクリプションの OAuth**: Hermes は、新しく出たモデルや `-900k` の選択用の別名も含め、
+  すべてのモデルで圧縮を求めます。これには、プロバイダーが `openai-codex` であることと、
+  接続先が公式の `https://chatgpt.com/backend-api/codex` であることの
+  両方が必要です。プロキシでは、このモデルを問わない動作を有効にできません。
+- **OpenAI の直接 API**: `true` の指定が必要です。対象は gpt-5.6 系だけです。`api.openai.com` では、
+  gpt-5.1 と gpt-5.2 が `context_management` を明示的に拒否せず、HTTP 500 を返したり
+  止まったりしたことがあります。
 
-Astra の場合は、解決されたプロバイダーが `openai-codex` であることと、接続先が公式の
-HTTPS の `chatgpt.com/backend-api/codex` であることの両方が要ります。信頼済みプロキシで
-上書きしても Astra の圧縮は有効になりません。この仕組みは既存の自動の
-`context_management` の経路を使うもので、`configuration_update` の履歴を足すことはありません。
+すでに設定してある `true` と `false` は、そのまま残ります。以前のインストーラーは、利用者が選んでいなくても
+`false` を書き込んでいました。条件に合うチャットでは、Hermes が一度だけ
+お知らせを出します。新しい既定値を使うには、gateway のホストで、使用中のプロファイルに対して
+`hermes config set compression.codex_responses_native auto` を実行します。Hermes の要約を使い続けるなら、`false` の
+ままにしておきます。`compression.enabled: false` にすると自動の圧縮が全面的に無効になり、
+`compression.checkpoint_required: true` にすると圧縮の主導権は Hermes に残ります。
 
-圧縮に関するそれ以外の点は変わりません。ローカルの圧縮機構は最後の受け皿として
-待機したままです（サーバーが先に圧縮するよう、ネイティブのしきい値はローカルの発動点より
-約 8K トークン低く抑えられます）。またプロバイダーがこのフィールドを構造化された形で拒否した場合、
-そのセッションではネイティブ圧縮を無効にし、フィールドなしでリクエストを再試行します。
-条件に合わないモデルや経路へ切り替えた場合は、単にフィールドが送られなくなるだけです。
-取り込んだチェックポイントは、接続先が変わったときに既存の発行元チェックによって
-再送の対象から外されます。
+圧縮を求めても、チェックポイントが必ず返るとは限りません。サーバーが何も返さなければ、
+Hermes はローカルのしきい値に達した時点でローカルで圧縮できます。サーバーが
+圧縮のフィールドを明示的に拒否した場合、Hermes はその経路のネイティブ圧縮を無効にし、
+フィールドなしで 1 回だけ再試行します。タイムアウトと 5xx エラーは、通常の
+リトライの処理に従います。条件に合わない経路へ切り替えると、リクエストのフィールドも
+チェックポイントの再送も止まります。Codex のモデルを切り替えても、別のモデルで作られた
+チェックポイントを再送できるようにはなりません。
 
-`compression.codex_responses_compact_threshold` が読まれるのは
-`codex_responses_native: true` が効いている間だけです。ネイティブ圧縮を使わない既定の
-状態では無視され、ローカルの圧縮は `threshold` と `threshold_tokens` だけで発動します。
-既定では `codex_responses_compact_threshold: null` となっていて、
+`compression.codex_responses_compact_threshold` が読まれるのは、
+ネイティブ圧縮が効いている間だけです。それ以外では、ローカルの圧縮は `threshold` と
+`threshold_tokens` だけで発動します。既定では `codex_responses_compact_threshold: null` となっていて、
 ネイティブのしきい値は解決済みのローカルの発動点から導かれます。たとえばローカルの発動点が
 765,000 なら 756,808 が選ばれます。200,000 のように絶対値で固定したい場合は正の整数を
 設定してください。不正な値の場合は自動の挙動になります。使えるローカルの発動点がない場合、
@@ -636,9 +637,23 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 直前の要約の文面を保持しています。決まった手順で作る代替の要約もここに保存されます。
 それがいまの会話記録に残る引き継ぎになるためです。
 
-### 先回りして準備する圧縮（任意） {#prepared-compaction-opt-in}
+### すぐに埋まり直すときの一時停止 {#rapid-refill-pause}
 
-`compression.prepare_ahead: true` にすると（エージェントの構築時に読まれるので、次のセッションか、
+システムプロンプト、ツールのスキーマ、そのまま残す末尾だけですでにしきい値に近いと、
+圧縮してもしきい値をわずかに下回るだけで、1〜2 回の呼び出しでまた埋まって
+しまうことがあります。空きがしきい値の 10% 未満しかできず（プロバイダーが報告した実際の
+プロンプトのトークン数で判断します）、3 回以内の呼び出しでまたしきい値を超える圧縮が 3 回続くと、
+自動の圧縮は一時停止します。このとき Hermes は一度だけ警告を出し、これ以上減らせない下限を示したうえで、
+範囲を絞った要約のための `/compress <topic>` か、`/new` を勧めます。一時停止の対象は、
+見送ってもよい圧縮だけです。プロバイダーが実際にあふれを返したときの復旧と、手動の
+`/compress` は引き続き動きます。大きな入力が 1 つ加わったために埋まり直した場合（添付ファイルのように、
+1 ステップでしきい値の 25% 以上になるもの）は、一時停止の回数に数えず、
+回数をリセットすることもありません。十分な空きを作れた圧縮があれば、一時停止は解けます。この状態は
+メモリ上にだけあるので、作り直されたエージェントは一時停止していない状態から動きます（`agent/context_compressor_refill.py`）。
+
+### 先回りして準備する圧縮 {#prepared-compaction}
+
+`compression.prepare_ahead` が有効なとき（既定で有効です。エージェントの構築時に読まれるので、変更は次のセッションか、
 ゲートウェイのエージェントが作り直されたときから効きます）、`agent/prepared_compaction.py` が
 発動点に達する前に次の要約を書いておきます。プロバイダーが最後に報告したプロンプトのトークン数が
 発動点（`threshold_tokens`）の手前 12% 以内に入ると、ターンのループがバックグラウンドの処理を 1 回だけ始めます。
@@ -649,7 +664,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 プロンプトキャッシュには手を付けません。処理は圧縮 1 回につき 1 回です。要約を持っているあいだは、
 プロンプトがどれだけ大きくなっても次の処理は始まりません。
 
-次にしきい値による自動の圧縮が走るとき、完成した要約がまだ同じメッセージを対象にしていれば、
+次にしきい値による自動の圧縮が走るとき、または引数なしの手動の `/compress` を実行したとき、完成した要約がまだ同じメッセージを対象にしていれば、
 `compress()` はそれを差し込みます。条件は、同じセッションであること、先頭の境界が変わっていないこと、
 その境界までのメッセージの構造（役割、ツール呼び出しの ID と名前、ツール結果の ID）が同じであることで、
 各メッセージは永続的な `message_uid` によって裏付けられます。保存済みのメッセージの本文、ツールの引数、
@@ -673,17 +688,33 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 （期限がなければ圧縮用の補助呼び出しのタイムアウト）まで、取り消されるまで、またはセッションの境界でその処理が
 捨てられるまでで、その後はその場で要約します。
 
+引数なしの手動の `/compress`（注目する話題も `here [N]` も付けないもの）も、同じ確認と、上限のある同じ待ち方を経て
+この要約を受け取ります。まさにこの圧縮のために準備したものだからです。メッセージングのゲートウェイは
+使い捨てのエージェントで圧縮するので、`_run_manual_compression_outcome`（メッセージングの `/compress`、キャッシュの期限切れによる圧縮、アイドル時の
+圧縮）は、まずキャッシュにある動作中のエージェントの準備済みの状態をそのエージェントに渡します（`prepared_compaction.hand_over`）。
+これは hygiene の処理と同じです。
+
 それ以外はすべて、このフラグがないときとまったく同じようにその場で実行します。候補がない場合、候補や動いている処理が
-もう合わない場合、手動の `/compress`、注目する話題を指定した圧縮、プロバイダーのあふれからの復旧、そしてメモリの
+もう合わない場合、`/compress <focus>`（`focus_topic`）、`/compress here [N]`（そのまま残す末尾があるとき、`compress_context` が
+`fresh_summary` を渡します）、プロバイダーのあふれからの復旧、そしてメモリの
 プロバイダーが要約に文脈を加える圧縮です（そうした圧縮が最初に起きた時点で、そのエージェントでは以降の処理も止まります。
 どうせ捨てられるからです）。圧縮やセッションの境界（`/resume` や `/branch` で別のセッション ID に結び直す場合を含む）に
 追い越された処理は取り消されます。結果を公開することはできず、要約のストリームは最後まで課金されるのではなく閉じられます。
 失敗した処理はそれ以降の処理を一時停止させますが、実際の圧縮機構の失敗クールダウンを仕掛けることはありません。
-状態は圧縮機構ごとにメモリ上にだけあるので、ゲートウェイのエージェントが追い出されたりプロセスが再起動したりした場合は、
-次の圧縮がその場で走るだけです。エージェントを解放したとき（キャッシュからの追い出し、巻き戻し、`close()`）も、
-動いている処理は取り消されます。したがって、持っている要約が役立つのは、ターンをまたいで生き続けるエージェント
-（対話型の CLI、TUI / Desktop、メッセージングのセッション）だけです。`-q --resume` の連続実行では実行ごとに
-新しいエージェントを作るので、先回りの効果はありません。処理のログ行には `session=<id>` が付き、任意で有効にする
+
+完成した要約は、チャットを閉じても残ります。エージェントが解放されたとき（ゲートウェイのキャッシュやアイドルによる
+追い出し、巻き戻し、CLI / TUI / Desktop の終了時やゲートウェイの停止時の `close()`）、セッションが終わったとき、利用者が
+別のチャットに切り替えたとき（`/resume`、`/branch`）、圧縮機構が別のセッションに結び直されたときは、要約とその範囲、
+差し込みの確認に使うメッセージの指紋が、セッションの行に保存されます（`model_config` のキー `_prepared_compaction_summary`、
+`prepared_compaction.SAVED_SUMMARY_KEY`）。保存には、圧縮機構に結び付いたストア、つまり持ち主の
+プロファイルのストアを使います。そのセッションの次のエージェント（`--resume` や、追い出しのあとのゲートウェイでの作り直し）は、これを
+一度だけ読み込んで行から削除し、次の自動の圧縮で、上の規則に従って差し込みます。
+会話記録がもう一致しない場合（巻き戻し、分岐、編集、短縮）は、最初のツールの一括実行か圧縮のときの
+確認で断ります。`/new` と `/reset` は要約を捨て、離れるセッションに
+保存してあった写しも削除します。動いている途中の処理は、これまでどおり閉じるときに取り消されます。置き換える範囲より
+小さくならない要約（範囲がまだ小さかったときに計画したもの）は、決して差し込みません。差し込んでも、会話記録が
+増えるとして確定の時点で断られ、空回りを防ぐ遮断機構の回数に数えられてしまうからです。その場合の圧縮は、
+新しく計画した範囲をその場で要約します。処理のログ行には `session=<id>` が付き、任意で有効にする
 共有指標は、採用と、処理と差し込みのすべての結果を数えます（`hermes.prepared_compaction.count`。共有指標のガイドを参照）。
 プラグインのコンテキストエンジン、Codex app-server のセッション、Responses のネイティブ圧縮、細かい圧縮は、
 先回りの準備の対象外です。
@@ -825,7 +856,7 @@ prompt_caching:
 
 `"auto"` は、`agent/agent_init.py::_init_prompt_cache_config` の中で `agent/prompt_caching.py::auto_cache_ttl_for_source` を通じてセッションごとに 1 回だけ決まります。人が操作するペースの呼び出し元では `1h`、`MACHINE_PACED_SOURCES`（subagent、cron、oneshot、webhook、kanban、api、api_server、tool、batch、curator）では `5m` になります。`auto` のもとでは、サイドエージェント（`side_agent=True`: `/background`、`/btw`、`/refine`）は `5m` を使い、別のモデルへ回されたバックグラウンドのレビューや `/btw` の分岐も、委任された子エージェントと同じく `5m` に抑えられます。補助の呼び出しやスタブの呼び出し（`configured_cache_ttl()`）は、`auto` を `5m` として扱います。
 
-プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。`__init__` が窓口、`replay.py` が再送の形と上限、`economics.py` が `evaluate_economics`、`warmer.py` が制御役、`edge.py` が `EdgeDecision` と `human_paced`、そして圧縮と退避の判定を受け持ちます）は、エージェントごとに 1 つの制御役（`PromptCacheWarmer`。`get_prompt_cache_warmer` から得ます）で、共有の時計（`agent/prompt_cache_clock.py`。TTL の唯一の出どころ）に従って動きます。時計は API の仕様に従います（`classify_route`、2 種類）。`cache_control` の目印が付いたリクエストは、どの通信方式やゲートウェイを通っても `anthropic_spec` です（5m / 1h は求められたとおりに宣言し、`route_ttl_ceiling` で頭打ちにします）。それ以外のキャッシュされるリクエストは、ベンダーやモデルの世代にかかわらずすべて `openai_spec` です（宣言は `30m` で、読み込みがあると `max(existing, read + 30m)` まで延びます）。段から外れるのは期限の見積もりだけです（`_estimated_end`）。`prompt_cache_retention: 24h` を付けて送ったリクエストは、`guaranteed_until` を 30m（温め直しの期限）に保ちつつ、`estimated_until` を `read + 24h` にします。また `is_local_endpoint` のホストは、確度が分かった状態で `estimated_until=None` になります。そのため、どちらも時計の上で冷えたとして刈り込まれることはありませんが、`route_changed` と圧縮による退避は引き続き行われます（chatgpt.com の Codex は保持期間のフィールドを取り除くので、30m のままです）。`prompt_cache_markers_from_catalog=True` を持つプロバイダーのプロファイル（Nous）では、その `/models` カタログが目印を付けるモデルを選びます（`prompt_caching.catalog_cache_markers`。`cache_write` の料金があれば目印を付けます）。`agent/prompt_cache_routes.py` はセッションをまたぐ層です。`prompt_cache_clock._learn` は時計に取り込んだすべてのレスポンスから `observe` に材料を渡し（間隔 = 送信時刻から直前のイベントの `sent_at` を引いたもので、その段と照らし合わせます）、`PromptCacheWarmer.start` / `_refresh` が `learned_window` を適用し、`prompt_caching.learned_or_catalog_markers` によって、学習した目印の好みがカタログより優先されます。規則が成り立つには、`MIN_SAMPLES` 個の異なるセッションから、一致する標本が `MIN_SAMPLES` 個必要です（`observe(session_id=...)`）。`_learn` は、上流がキャッシュしたときと異なる返答を飛ばします。学習した寿命は `longest_hit`（刈り込まれる `hit_gaps` とは別に保持します）を超えていなければならず、学んだ事実は `EXPIRY_SECONDS` を過ぎると失効します。ファイルは、呼び出しのたびに解決される `get_hermes_home()` の下に置かれます。料金の計算では、1h の書き込みに固定の 2 倍ではなく、カタログの `cache_write_1h`（なければ単一の書き込み料金）を使います。`cache_warming_delay_s`（TTL の 5/6 で、期限の少なくとも 10 秒前）の時点で、一度だけ判断します。まず**温め直す**（直前のリクエストを `replay_output_cap(model)` で再送します。OpenAI の GPT-5 / o シリーズでは 1 か 16 です。アイドル中の延命のための再送（keep-alive）は、利用者のメッセージ 1 件につき最大 `WARM_BUDGET`=3 回までです。`agent._executing_tools` が立っているあいだは、延命はその実行の分として記録されます（`tool_warms` / `tool_spent_usd`）。これは回数に数えず、そのツール待ちの支出に対する `evaluate_economics` の「書き直し 1 回分」の上限だけで抑えます。返答をまだ生成している最中のリクエストにも、同じ記録の仕方を当てはめます。`build_api_request` は `record_attempt_sent` の直後に `start_in_flight` を起動します。これはそのリクエストを再送する実行（`awaiting_reply`）で、その期間は今回の送信の時点から、リクエストが求める段で始まり、`route_ttl_ceiling` で頭打ちにします（`_in_flight_window`。`cache_control` の目印が付いたリクエストは、時計の Anthropic 仕様の規則と同じように自分の段を宣言します。自動のキャッシュでは、まず時計の上に確認済みまたは宣言済みのイベントが必要です）。大きさはペイロードから見積もり（`_request_tokens`）、延命のたびにエージェントの `_prompt_cache_attempt` の送信時刻を先へ進める（`_carry_renewal`）ので、返答は最新の更新の時点を起点に時計へ取り込まれます。返答が届くと `start` がこれに取って代わり、再試行では作り直し、`end_turn` で取り消します。キャッシュに当たらなかった回は `_miss_streak` に数えます。ただし、`prompt_cache_clock.response_upstream`（ゲートウェイの上流のフィールド、なければレスポンス ID の系統。Nous では `chatcmpl` か `gen` か）が、前半部分をキャッシュした返答と異なる場合や、安定したシステムとツールの前半部分の半分をまだ読めていた場合は数えません。本当に当たらなかった回が `REAL_MISSES_TO_STOP`=2 回（または種類を問わず `ANY_MISSES_TO_STOP`=3 回）続くと `_missed_route` が立ち（`_disable_warming`）、`start` はそのセッションのその経路での以降の起動をすべて断ります（`WARMING_DISABLED`。`/context` には `warming_off` と表示されます）。再試行した外れの書き直し分は、金額の上限に計上しません。`_MISSED_ROUTES` はこれをセッション ID ごとに保持し、エージェントを作り直しても残し、圧縮でできた子にも引き継ぎます。これを解除するのは、経路の切り替えか `/new`（`reset_session_state`。予算とラッチも捨てます）だけです。アイドル中の予算は、`_user_turn_count` をキーにした 1 つの `_Budget` オブジェクトで、そのターンのすべての実行が共有します。延命はそれぞれ受け付けの時点（`_admit`）で予算から確保され、`_record` で実際に課金された額と突き合わされるので、途中で差し替えられた実行も数に入ります。外れ、3 回目の延命、金額の上限のいずれかで予算は終わり（`_end_budget`。どの場合もステップ 2 / 3 が判断します）、その後のツールの回の返答が、終わった予算をターンの最後のプロンプトまで持ち越します（`_carry_ended_budget`）。再送にはクライアントごとに上限を設けます。`replay_cap_honoured` は OpenAI / Anthropic の SDK はそのまま認め、それ以外のクライアントは `effective_output_cap` を通す場合だけ認めます（ネイティブの Gemini は思考ありのリクエストを 65,535 まで引き上げるので、温め直しません）。`bounded_chat_replay` は、Gemini の長い出力向けの `max_output_tokens` のような `extra_body` の出力上限を取り除きます）。次に**圧縮する**（予算を使い終えていること、段を問わず確認済みまたは宣言済みのウィンドウがあること、コンテキストが `threshold_tokens` の `COMPACT_CONTEXT_FRACTION` 以上であること、そして増加の歯止め。キャッシュが温かいかどうかは確かめません。要約は新しい補助リクエストだからです）。どちらでもなければ**期限切れとして退避する**（アイドル中で、キャッシュが確実に冷えていて、ひと続きの間に 1 回だけ。担当側が `turn_proactive_prune.offload_cold_history` を実行します）。`PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` が、warmer のロックのもとでステップ 2 / 3 を判断して確定させます（`edge_decision(...)` は読み取り専用の `EdgeDecision(action, compact, offload)` です）。担当側はその結果をジョブに引数として渡します。圧縮のあとは、次の利用者メッセージが来るまで何も送りません。予算は、`WARM_BUDGET` 回の延命、外れ、担当側によるエージェントの解放のうち、最も早いもので終わります。`claim_edge(releasing=True)` は解放の瞬間に同じ判定を行い、動いている実行を取り消します。期限を過ぎていれば、解放時には代わりに退避します。ステップ 4（冷えた状態からの復帰）は `agent/turn_proactive_prune.turn_start_cold_prune` です。`prompt_cache_clock.prompt_cache_is_cold`（すべての刈り込みと退避が使う、ただ 1 つの「冷えている」の判定）は `route_changed` のときにも True を返すので、`/model` やフォールバックで切り替えると、新しい経路での最初のリクエストの前に退避します。`turn_proactive_prune.route_change_offload` はリクエストを組み立てるたびにその前に動くので、ターンの途中でフォールバックにより再開した場合も退避します（実行中のターンが短くされることはありません）。採算の条件（`evaluate_economics`）は次のとおりです。読み込みの費用に、再送の実際の出力上限（`replay_output_cap`。GPT-5 / o シリーズでは 16）とリクエストごとの手数料を足したものが、それによって防げる書き直しの費用を下回ること。1 つの予算の合計が書き直し 1 回分以内であること。料金が分かっていること。前半部分が `MIN_CACHEABLE_PREFIX_TOKENS` 以上であること。金額の下限はありません。`write-on-hit` は延命の再送からだけ学習します。人が相手のチャットでの `auto` の段は `prompt_cache_lifecycle/tier.py` が受け持ちます。`adaptive_start_tier` は 1h が選ばれる場合も 5m から始め（`_cache_ttl_adaptive`）、`maybe_upgrade_cache_tier`（ターン開始時、`_user_turn_count += 1` のあと）は、このひと続きの間に引き受けたキャッシュ期限際の圧縮が確定したとき（時計が `compacted` / `session_rotated` を示します）か、時計に保証が残っておらず、最後にキャッシュに触れてから（延命も含みます。まだ返答待ちの延命は、その送信の時点から数えます。`warmer.cache_touch_snapshot` は、返答を時計に取り込む処理が取るのと同じロックのもとで、時計と返答待ちの印を読みます。延命が返答待ちのあいだ、`prompt_cache_is_cold` は False を返します）`UPGRADE_AFTER_SECONDS` より長くたっているときだけ、`_cache_ttl` を 1h に切り替えます（そのため、温かい前半部分の上で目印が変わることはありません。Nous Portal では、温かい 5m のエントリの上に 1h のリクエストを送るとプロンプト全体が 2 倍の料金で書き直され、1h の延命は 5m のエントリを読むだけになります）。引き上げはセッション ID ごとに保持され（圧縮の境界では `carry_cache_tier`）、`requested_ttl` が 1h の保存された時計からも導き直されます。引き上げの前でも、アイドル中の延命は 5m の期間で行われます。
+プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。`__init__` が窓口、`replay.py` が再送の形と上限、`economics.py` が `evaluate_economics`、`warmer.py` が制御役、`edge.py` が `EdgeDecision` と `human_paced`、そして圧縮と退避の判定を受け持ちます）は、エージェントごとに 1 つの制御役（`PromptCacheWarmer`。`get_prompt_cache_warmer` から得ます）で、共有の時計（`agent/prompt_cache_clock.py`。TTL の唯一の出どころ）に従って動きます。時計は API の仕様に従います（`classify_route`、2 種類）。`cache_control` の目印が付いたリクエストは、どの通信方式やゲートウェイを通っても `anthropic_spec` です（5m / 1h は求められたとおりに宣言し、`route_ttl_ceiling` で頭打ちにします）。目印のないリクエストは、プロバイダーのプロファイルが `prompt_cache_spec` で宣言した仕様に従います（`prompt_caching.declared_cache_spec`。外部プロセスのプロバイダーの裏で動く Claude Code のように、実行環境が自分で目印を付けるため、ペイロードからは判別できない場合に使います）。目印のない `anthropic_spec` の経路で段を裏付けるのは、返答に含まれる書き込みの内訳だけです。返答に段が示されていなければ、期間は `unknown` のままです（`runtime_tier_unreported`）。それ以外のキャッシュされるリクエストは、ベンダーやモデルの世代にかかわらずすべて `openai_spec` です（宣言は `30m` で、読み込みがあると `max(existing, read + 30m)` まで延びます）。段から外れるのは期限の見積もりだけです（`_estimated_end`）。`prompt_cache_retention: 24h` を付けて送ったリクエストは、`guaranteed_until` を 30m（温め直しの期限）に保ちつつ、`estimated_until` を `read + 24h` にします。また `is_local_endpoint` のホストは、確度が分かった状態で `estimated_until=None` になります。そのため、どちらも時計の上で冷えたとして刈り込まれることはありませんが、`route_changed` と圧縮による退避は引き続き行われます（chatgpt.com の Codex は保持期間のフィールドを取り除くので、30m のままです）。`prompt_cache_spec` を宣言した経路には、ローカル向けの規則を当てはめません。`process://<name>` のベース URL は、ドメインの付かないローカルのホストに見えますが、その裏にあるキャッシュはホスト型の API のものだからです。宣言のないプロセスの経路は `estimated_until=None` のままです。推測した 30m の更新をもとに冷えたとみなして刈り込むと、まだ温かい 1h の Claude のエントリまで退避してしまったためです（#163323）。`prompt_cache_markers_from_catalog=True` を持つプロバイダーのプロファイル（Nous）では、その `/models` カタログが目印を付けるモデルを選びます（`prompt_caching.catalog_cache_markers`。`cache_write` の料金があれば目印を付けます）。`agent/prompt_cache_routes.py` はセッションをまたぐ層です。`prompt_cache_clock._learn` は時計に取り込んだすべてのレスポンスから `observe` に材料を渡し（間隔 = 送信時刻から直前のイベントの `sent_at` を引いたもので、その段と照らし合わせます）、`PromptCacheWarmer.start` / `_refresh` が `learned_window` を適用し、`prompt_caching.learned_or_catalog_markers` によって、学習した目印の好みがカタログより優先されます。規則が成り立つには、`MIN_SAMPLES` 個の異なるセッションから、一致する標本が `MIN_SAMPLES` 個必要です（`observe(session_id=...)`）。`_learn` は、上流がキャッシュしたときと異なる返答を飛ばします。学習した寿命は `longest_hit`（刈り込まれる `hit_gaps` とは別に保持します）を超えていなければならず、学んだ事実は `EXPIRY_SECONDS` を過ぎると失効します。ファイルは、呼び出しのたびに解決される `get_hermes_home()` の下に置かれます。料金の計算では、1h の書き込みに固定の 2 倍ではなく、カタログの `cache_write_1h`（なければ単一の書き込み料金）を使います。`cache_warming_delay_s`（TTL の 5/6 で、期限の少なくとも 10 秒前）の時点で、一度だけ判断します。まず**温め直す**（直前のリクエストを `replay_output_cap(model)` で再送します。OpenAI の GPT-5 / o シリーズでは 1 か 16 です。アイドル中の延命のための再送（keep-alive）は、利用者のメッセージ 1 件につき最大 `WARM_BUDGET`=3 回までです。`agent._executing_tools` が立っているあいだは、延命はその実行の分として記録されます（`tool_warms` / `tool_spent_usd`）。これは回数に数えず、そのツール待ちの支出に対する `evaluate_economics` の「書き直し 1 回分」の上限だけで抑えます。返答をまだ生成している最中のリクエストにも、同じ記録の仕方を当てはめます。`build_api_request` は `record_attempt_sent` の直後に `start_in_flight` を起動します。これはそのリクエストを再送する実行（`awaiting_reply`）で、その期間は今回の送信の時点から、リクエストが求める段で始まり、`route_ttl_ceiling` で頭打ちにします（`_in_flight_window`。`cache_control` の目印が付いたリクエストは、時計の Anthropic 仕様の規則と同じように自分の段を宣言します。自動のキャッシュでは、まず時計の上に確認済みまたは宣言済みのイベントが必要です）。大きさはペイロードから見積もり（`_request_tokens`）、延命のたびにエージェントの `_prompt_cache_attempt` の送信時刻を先へ進める（`_carry_renewal`）ので、返答は最新の更新の時点を起点に時計へ取り込まれます。返答が届くと `start` がこれに取って代わり、再試行では作り直し、`end_turn` で取り消します。キャッシュに当たらなかった回は `_miss_streak` に数えます。ただし、`prompt_cache_clock.response_upstream`（ゲートウェイの上流のフィールド、なければレスポンス ID の系統。Nous では `chatcmpl` か `gen` か）が、前半部分をキャッシュした返答と異なる場合や、安定したシステムとツールの前半部分の半分をまだ読めていた場合は数えません。本当に当たらなかった回が `REAL_MISSES_TO_STOP`=2 回（または種類を問わず `ANY_MISSES_TO_STOP`=3 回）続くと `_missed_route` が立ち（`_disable_warming`）、`start` はそのセッションのその経路での以降の起動をすべて断ります（`WARMING_DISABLED`。`/context` には `warming_off` と表示されます）。再試行した外れの書き直し分は、金額の上限に計上しません。`_MISSED_ROUTES` はこれをセッション ID ごとに保持し、エージェントを作り直しても残し、圧縮でできた子にも引き継ぎます。これを解除するのは、経路の切り替えか `/new`（`reset_session_state`。予算とラッチも捨てます）だけです。アイドル中の予算は、`_user_turn_count` をキーにした 1 つの `_Budget` オブジェクトで、そのターンのすべての実行が共有します。延命はそれぞれ受け付けの時点（`_admit`）で予算から確保され、`_record` で実際に課金された額と突き合わされるので、途中で差し替えられた実行も数に入ります。外れ、3 回目の延命、金額の上限のいずれかで予算は終わり（`_end_budget`。どの場合もステップ 2 / 3 が判断します）、その後のツールの回の返答が、終わった予算をターンの最後のプロンプトまで持ち越します（`_carry_ended_budget`）。再送にはクライアントごとに上限を設けます。`replay_cap_honoured` は OpenAI / Anthropic の SDK はそのまま認め、それ以外のクライアントは `effective_output_cap` を通す場合だけ認めます（ネイティブの Gemini は思考ありのリクエストを 65,535 まで引き上げるので、温め直しません）。`bounded_chat_replay` は、Gemini の長い出力向けの `max_output_tokens` のような `extra_body` の出力上限を取り除きます）。次に**圧縮する**（予算を使い終えていること、段を問わず確認済みまたは宣言済みのウィンドウがあること、コンテキストが `threshold_tokens` の `COMPACT_CONTEXT_FRACTION` 以上であること、そして増加の歯止め。キャッシュが温かいかどうかは確かめません。要約は新しい補助リクエストだからです）。どちらでもなければ**期限切れとして退避する**（アイドル中で、キャッシュが確実に冷えていて、ひと続きの間に 1 回だけ。担当側が `turn_proactive_prune.offload_cold_history` を実行します）。`PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` が、warmer のロックのもとでステップ 2 / 3 を判断して確定させます（`edge_decision(...)` は読み取り専用の `EdgeDecision(action, compact, offload)` です）。担当側はその結果をジョブに引数として渡します。圧縮のあとは、次の利用者メッセージが来るまで何も送りません。予算は、`WARM_BUDGET` 回の延命、外れ、担当側によるエージェントの解放のうち、最も早いもので終わります。`claim_edge(releasing=True)` は解放の瞬間に同じ判定を行い、動いている実行を取り消します。期限を過ぎていれば、解放時には代わりに退避します。ステップ 4（冷えた状態からの復帰）は `agent/turn_proactive_prune.turn_start_cold_prune` です。`prompt_cache_clock.prompt_cache_is_cold`（すべての刈り込みと退避が使う、ただ 1 つの「冷えている」の判定）は `route_changed` のときにも True を返すので、`/model` やフォールバックで切り替えると、新しい経路での最初のリクエストの前に退避します。`turn_proactive_prune.route_change_offload` はリクエストを組み立てるたびにその前に動くので、ターンの途中でフォールバックにより再開した場合も退避します（実行中のターンが短くされることはありません）。採算の条件（`evaluate_economics`）は次のとおりです。読み込みの費用に、再送の実際の出力上限（`replay_output_cap`。GPT-5 / o シリーズでは 16）とリクエストごとの手数料を足したものが、それによって防げる書き直しの費用を下回ること。1 つの予算の合計が書き直し 1 回分以内であること。料金が分かっていること。前半部分が `MIN_CACHEABLE_PREFIX_TOKENS` 以上であること。金額の下限はありません。`write-on-hit` は延命の再送からだけ学習します。人が相手のチャットでの `auto` の段は `prompt_cache_lifecycle/tier.py` が受け持ちます。`adaptive_start_tier` は 1h が選ばれる場合も 5m から始め（`_cache_ttl_adaptive`）、`maybe_upgrade_cache_tier`（ターン開始時、`_user_turn_count += 1` のあと）は、このひと続きの間に引き受けたキャッシュ期限際の圧縮が確定したとき（時計が `compacted` / `session_rotated` を示します）か、時計に保証が残っておらず、最後にキャッシュに触れてから（延命も含みます。まだ返答待ちの延命は、その送信の時点から数えます。`warmer.cache_touch_snapshot` は、返答を時計に取り込む処理が取るのと同じロックのもとで、時計と返答待ちの印を読みます。延命が返答待ちのあいだ、`prompt_cache_is_cold` は False を返します）`UPGRADE_AFTER_SECONDS` より長くたっているときだけ、`_cache_ttl` を 1h に切り替えます（そのため、温かい前半部分の上で目印が変わることはありません。Nous Portal では、温かい 5m のエントリの上に 1h のリクエストを送るとプロンプト全体が 2 倍の料金で書き直され、1h の延命は 5m のエントリを読むだけになります）。引き上げはセッション ID ごとに保持され（圧縮の境界では `carry_cache_tier`）、`requested_ttl` が 1h の保存された時計からも導き直されます。引き上げの前でも、アイドル中の延命は 5m の期間で行われます。
 
 - 起動: `turn_response_check.check_api_response` は、各レスポンスを時計に取り込んだあとで `start_prompt_cache_warming` を呼びます。`turn_api_request.build_request_payload` はその実行を取り消します（本物のリクエストがエントリを更新するためです）。`conversation_loop.run_conversation` はターンを抜けるたびに `end_turn_prompt_cache_warming` を呼びます。`human_paced` のエージェントは予算を持ち続け、アイドル中に温め直します。サブエージェント、サイドエージェント（`/bg`、`/btw`）、キャッシュをそろえるための分岐（`_skip_prompt_cache_warming`）、`MACHINE_PACED_SOURCES` は止まります。
 - ステップ 2 / 3 の担当: `CHECK_INTERVAL_SECONDS` ごとに `claim_edge()` を確認し、`compress_now(..., trigger="cache_expiry")`（通常の圧縮モデルを使います。きっかけが `force` ではないので、用意済みの `prepare_ahead` の要約があれば再利用します）か、冷えたときの退避を実行します。担当するのは `tui_gateway/session_reaper.py`（定期処理と回収処理が、最大 3 つのデーモンのワーカーにジョブを積みます。`_cache_expiry_submit`。プロファイルの範囲はセッションごとで、判断の結果に応じて圧縮か `_offload_expired_cache` を選びます）と、`GatewaySessionWatchersMixin._compact_idle_sessions_before_cache_expiry`（同じ間隔で動く専用の `_cache_edge_watcher` から呼ばれ、300 秒ごとの定期の後片付けからは呼ばれません。後片付けの処理では、エントリの期限を過ぎてから動いてしまっていたためです。圧縮が確定すると、圧縮後の大きさとキャッシュが冷えたことを、そのセッションを見ている側に知らせます（`session_usage.publish_compacted_context`）。`hermes chat --cli` も受け持ち、その `GatewayAgent` のターンはゲートウェイの中で動きます。期限の来たものを探す処理は `asyncio.to_thread` で動きます。読み込みから確定まで `claim_gate` を保持し、`_profile_scope_for_source` を使い、切り離された Desktop のチャットは `route_entry` で扱い、ジョブはセッションごとに上限を設けます）です。どの担当も、圧縮のあとには何も送りません。解放の担当: `GatewayAgentCacheMixin._sweep_idle_cached_agents` と `_enforce_agent_cache_cap` は、追い出す各エージェントを `GatewaySessionWatchersMixin._compact_then_release` に渡します（解放の確定は `asyncio.to_thread` の中で行います。期限の来たチャットは圧縮か退避のジョブを実行し、そのあとエージェントはちょうど 1 回だけ解放されます。タスクの完了時のコールバックと、終了時の `run_watchers.drain_pending_cache_releases` によるものです）。TUI の回収処理（`_reap_idle_sessions`、`_enforce_session_cap`）は `_compact_then_close` を通ります（圧縮か退避を行い、まだ回収できる状態なら閉じます）。積まれた TUI のジョブのうち、そのあいだにチャットが閉じられたものは `_manual_compress_turn` で断られます（`_closing`）。

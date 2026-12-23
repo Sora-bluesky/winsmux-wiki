@@ -2,7 +2,7 @@
 title: "トラブル対処: エージェントが前より賢くなくなった気がするとき"
 description: "Hermes の調子が以前より落ちて見えたり、セッションの途中で物忘れをしたりするときの診断手順。モデルの切り替わり、コンテキストの逼迫、コンテキスト長の誤検出、固定されたメモリのスナップショットを順に確認します"
 upstream_path: guides/troubleshooting-agent-quality.md
-upstream_blob: 11a57bcfcd08ab1b79ecee4c0aa29b9d9030868a
+upstream_blob: b2b7ab8a73801405e18a47e7d12e501b9c4aea6a
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/troubleshooting-agent-quality
 ---
@@ -114,7 +114,7 @@ Ollama を使っている場合、`num_ctx` を独自に設定しているなら
 - `/tools list` — 使えるツールを見ます。以前 `/tools disable` で無効にしたツールは、そのセッションのあいだ外れたままです。
 - `/context all` — スキルごと・ツールセットごとの消費量の一覧で、実際に何が読み込まれているかの目録も兼ねます。
 
-**意味するところ:** スキルはエージェントにとっての手順の知識で、複数段階の作業の流れやツール固有の指示が入っています。スキルが無かったり、ツールセットが絞られていたり（たとえばプロンプトを軽くするために `hermes chat -t "terminal"` で始めた場合）すると、そのセッションでエージェントが使えるものは本当に少なくなります。`/tools enable` でツールを戻すか、スキルを名前で明示的に呼び出して（`/github-pr-workflow`）読み込まれることを確かめてください。
+**意味するところ:** スキルはエージェントにとっての手順の知識で、複数段階の作業の流れやツール固有の指示が入っています。スキルが無かったり、ツールセットが絞られていたり（たとえばプロンプトを軽くするために `hermes chat -t "terminal"` で始めた場合）すると、そのセッションでエージェントが使えるものは本当に少なくなります。`/tools enable` でツールを戻すか、スキルを名前で明示的に呼び出して（`/github`）読み込まれることを確かめてください。
 
 ## 7. 圧縮の副作用 {#7-compression-side-effects}
 

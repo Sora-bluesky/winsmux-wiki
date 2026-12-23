@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "X（Twitter）の検索"
 description: "xAI に組み込まれた x_search という Responses の道具を使って、エージェントの中から X（Twitter）の投稿やスレッドを検索する。SuperGrok のログインでも XAI_API_KEY でも動く"
 upstream_path: user-guide/features/x-search.md
-upstream_blob: 86318db7d287d2f50b44d97b85cf2f32aab4e758
+upstream_blob: d254c63bde34eb033ee5d34f0a00e94b4b5a63e8
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/x-search
 ---
@@ -56,13 +56,17 @@ hermes tools
 1. **xAI Grok OAuth (SuperGrok / Premium+)** — まだログインしていなければ、ブラウザで `accounts.x.ai` が開きます
 2. **xAI API key** — `XAI_API_KEY` の入力を求められます
 
-どちらでも条件は満たせます。すでに持っているほうを選んでかまいません。この道具の働きはどちらでも同じです。両方を設定した場合、呼び出しのときは OAuth が優先されます。
+どちらを選んでも条件は満たされ、`x_search.provider`（`xai-oauth` または `xai`）が保存されます。`x_search.provider` が未設定で両方の認証情報がある場合、呼び出しのときは `XAI_API_KEY` が優先されます。どちらかを選ぶと、優先したい認証情報に固定されます。
 
 ## 設定 {#configuration}
 
 ```yaml
 # ~/.hermes/config.yaml
 x_search:
+  # Optional credential source preference: "xai-oauth" (SuperGrok/Premium+ OAuth),
+  # "xai" (XAI_API_KEY), or null (auto: prefers XAI_API_KEY when both exist).
+  # provider: xai
+
   # xAI model used for the Responses call.
   # grok-4.5 is the recommended default; any Grok model
   # with x_search tool access works.

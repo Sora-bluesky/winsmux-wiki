@@ -2,12 +2,17 @@
 title: "ミドルウェア"
 description: "LLM 呼び出しとツール呼び出しの挙動を変えるプラグインのミドルウェア。契約、実行順序、例"
 upstream_path: developer-guide/middleware.md
-upstream_blob: b4d4174acafaa82741c19791eed57c2b3466a2a4
+upstream_blob: edbb5ce850146dc465ee1fc4eea3b45241ab31b7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/middleware
 ---
 
 # Hermes のミドルウェア {#hermes-middleware}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.register_middleware` は非推奨です。`@plugin.middleware(...)` を[ミドルウェアのターゲット](/hermes/docs/developer-guide/plugins/sdk/middleware/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+:::
 
 Hermes のミドルウェアは、オブザーバーフックと対になる、挙動を変えるための仕組みです。
 オブザーバーフックは起きたことを報告します。ミドルウェアは、実行前にリクエストを

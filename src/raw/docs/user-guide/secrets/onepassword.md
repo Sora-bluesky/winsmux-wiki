@@ -2,7 +2,7 @@
 title: "1Password"
 description: ""
 upstream_path: user-guide/secrets/onepassword.md
-upstream_blob: c0787407f11f90053ef593c1cba33eae20631c03
+upstream_blob: 6452bb85e29a22986ee63f6ef62c37c15d998c75
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/secrets/onepassword
 ---
@@ -25,7 +25,7 @@ Hermes が代わりに認証することはありませんし、`op` を勝手�
 `op` には、人が付いていなくても使いやすいモードが 2 つあります。Hermes はどちらでも動きます。
 
 - **サービスアカウント**（サーバーや CI におすすめ）: 1Password でサービスアカウントを作り、対象の保管庫への読み取り権限を与えて、そのトークンを `~/.hermes/.env` に `OP_SERVICE_ACCOUNT_TOKEN` として書き出します。トークンそのものが認証情報なので、他のベアラートークンと同じ扱いにしてください。
-- **デスクトップ / 対話的なセッション**（ノート PC など）: `op signin` を実行します（または 1Password アプリで CLI 連携を有効にします）。Hermes は `OP_SESSION_*` の変数を `op` の子プロセスへそのまま渡します。1Password 用のキャッシュのキーにはこれらのセッション変数が含まれるので、別のアカウントでサインインしたときに、前の身元でキャッシュした値が返ることはありません。
+- **デスクトップ / 対話的なセッション**（ノート PC など）: `op signin` を実行します（または 1Password アプリで CLI 連携を有効にします）。Hermes は `OP_SESSION_*` の変数を `op` の子プロセスへそのまま渡します。モデルが実行するコマンド（ターミナル、`execute_code`、MCP サーバー）には引き継がれません。1Password 用のキャッシュのキーにはこれらのセッション変数が含まれるので、別のアカウントでサインインしたときに、前の身元でキャッシュした値が返ることはありません。
 
 ## 最初に必要なトークン {#bootstrap-token}
 

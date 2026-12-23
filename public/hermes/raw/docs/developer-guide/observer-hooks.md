@@ -3,12 +3,17 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "オブザーバーフック"
 description: "プラグイン向けの読み取り専用テレメトリ契約。イベントの系統、相関 ID、ペイロードの安全性"
 upstream_path: developer-guide/observer-hooks.md
-upstream_blob: f140528a54c722b6345dc26f1ba442599c55ee8f
+upstream_blob: c43131b64b592a2b9686ddcccbe3ebbedd345cd5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/observer-hooks
 ---
 
 # Hermes のオブザーバーフック {#hermes-observer-hooks}
+
+:::caution 旧来のネイティブ API
+新しい Python プラグインでは、`ctx.register_hook` は非推奨です。`@plugin.on(...)` を[フックのターゲット](/hermes/docs/developer-guide/plugins/sdk/hooks/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。`llm_http_response` に対応する SDK のターゲットは無いので、これを必要とするプラグインは引き続きこの API を使います。
+:::
 
 Hermes のオブザーバーフックは、実行時の挙動を変えずにエージェントの実行内容を
 再構成したいプラグインのための、読み取り専用のテレメトリ契約です。この契約は、
@@ -113,6 +118,35 @@ telemetry_schema_version = "hermes.observer.v1"
 `on_session_end` はターンや 1 回の実行の単位です。チャットの識別子にとっての最後の
 区切りとは限りません。1 つのセッション識別子につき 1 回だけ行いたい後始末には、
 `on_session_finalize` と `on_session_reset` を使ってください。
+
+`pre_llm_call` が発行された後は、途中での return（ネイティブの Codex ランタイムを含む）や例外で通常の
+終了処理を通らなかった場合でも、`on_session_end` が 1 回届きます。こうした代替の通知は、開始イベントの
+`session_id`、`task_id`、`turn_id` を引き継ぎます。プロバイダーの失敗が続いて終わったターン
+（再試行とフォールバックを使い切った場合）は、`failed: true` を報告し、分類された原因を
+`turn_exit_reason` に入れます（たとえば `server_error`、
+`rate_limit`、`billing`）。より具体的な理由が無い場合、`turn_exit_reason` は `early_return`、`exception`、
+`interrupted` のいずれかになります。
+
+どの `on_session_end` にも、失敗に関する 4 つの項目が付きます。そのためフックは、試行ごとの
+`api_request_error` イベントをつなぎ合わせなくても、最終的な結果に応じて
+動作できます。
+
+| 項目 | プロバイダーのエラーで失敗したターンでの値 | それ以外 |
+|---|---|---|
+| `failure_class` | エラー分類器が示す理由。決まった値の中から選ばれます（`rate_limit`、`billing`、`auth_permanent`、`server_error`、`overloaded`、`timeout`、`context_overflow` など） | `null` |
+| `failure_retryable` | 再試行できるかどうかの、分類器自身の判定（`true`/`false`） | `null` |
+| `failure_resets_at` | プロバイダーが制限の解除時刻を示した場合は Unix エポック秒、それ以外は `null` | `null` |
+| `failure_attempts` | このターンで最後に失敗した経路に送られ、失敗したリクエストの数。修復、クライアントの作り直し、自動回復の待機の後の再試行も含みます。フォールバックへ切り替わると、数え直します。1 つのリクエストの中での再接続（切れたストリームの開き直し、5xx の後の非ストリーミングでの再送）は、その 1 回のリクエストとして数えます | `null` |
+
+再試行の後に回復したターン（429 が 2 回続いた後に回答した場合など）では、4 つとも
+`null` です。再試行の合間の待機中に中断されたターンは `interrupted: true` を報告し、
+失敗の分類は付きません。ローカルの理由（プロセスのシャットダウン、永続化）で失敗したターンでも、
+4 つは `null` のままです。その場合は `turn_exit_reason` を読んでください。失敗に関する 4 つの項目に、
+プロバイダーの応答の文章が入ることは
+ありません。
+
+`pre_llm_call` より前に終了した場合や、永続化を無効にした内部のフォークでは、合成されたターン終了イベントは
+発生しません。プロセスが強制終了した場合、配達は保証されません。
 
 ### ターン単位の LLM フック {#turn-scoped-llm-hooks}
 

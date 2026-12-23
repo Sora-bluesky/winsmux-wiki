@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントの画面"
 description: ""
 upstream_path: user-guide/features/bot-screen.md
-upstream_blob: c397520ac9ff44d41f257fc2aaafbb1b219c0691
+upstream_blob: 16d6f09c5df8221d7a36252c9f12f38607ab8014
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen
 ---
@@ -49,7 +49,7 @@ WebSocket のブリッジは、リースのファイルを読み直すまでの�
   ディスプレイがあるので、このペインは表示されません。
 - ホストに TigerVNC の `Xvnc` と Xfce の中核コンポーネントが入っていること。
   これらが黙って入ることはありません。`hermes update` でも新規インストールでも、
-  どの端末もそのままです。足りないときは Hermes Desktop の Screen ペインに
+  どのマシンもそのままです。足りないときは Hermes Desktop の Screen ペインに
   **Install on host** が出ます。1 クリックでそのマシンのパッケージマネージャーが動き
   （そのホストの sudo パスワードを伏せ字のカードで尋ねます。パスワードはそのホストにだけ送られ、
   保存されません）、ログが流れます。Hermes 自体が root で動いているとき
@@ -90,6 +90,10 @@ WebSocket のブリッジは、リースのファイルを読み直すまでの�
   止められることはありません。だれも使っていない画面は
   `bot_desktop.idle_stop_minutes`（既定は 30）が過ぎると止まり、次に使うときに戻ってきます。
   つまりインスタンスがデスクトップのぶんを負担するのは、そこで何かが動いている間だけです。
+  同じ時間だけ使われなかった `computer_use` のセッションも、自分の cua-driver を閉じます。
+  これは、使われていないと一時停止するターミナルのサンドボックス（Sprites、Modal）に必要な動きです。
+  閉じなければ、ドライバーの開いたままの接続のせいで、セッションが終わるまでサンドボックスが
+  休止できません。
   この時間は画面自身も見ているので、画面を起動したゲートウェイがいなくなったまま
   再起動しない場合も、画面は止まります。人が引き継いだ画面は、その人のビューアーが使い続けている間は
   残ります。ただし、この時間の 4 倍、かつ少なくとも 10 分のあいだ何にも使われなかった場合
@@ -326,7 +330,7 @@ bot_desktop:
   geometry: "1440x900"      # screen size; the viewer scales to fit the pane
   auto_start: false         # set true to start on the first computer_use call or headed browser use
   min_free_memory_mb: 1536  # refuse to start below this much free memory (0 = never check)
-  idle_stop_minutes: 30     # stop a screen nobody used for this long (0 = keep it up)
+  idle_stop_minutes: 30     # stop a screen nobody used for this long, and close an unused computer_use driver (0 = keep both)
   placement: auto           # auto | terminal | gateway — see "Where the screen runs"
 ```
 

@@ -2,12 +2,17 @@
 title: "ターミナル環境プロバイダプラグイン"
 description: ""
 upstream_path: developer-guide/terminal-environment-plugin.md
-upstream_blob: 8e168f134d65ec2e612c6d3ce7e2f0f2544b0156
+upstream_blob: ef7135b4178a4676b72c9c932995800e4274974e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/terminal-environment-plugin
 ---
 
 # ターミナル環境プロバイダプラグイン {#terminal-environment-provider-plugins}
+
+:::caution 旧来のネイティブ API
+`ctx.register_terminal_environment_provider` は、新しい Python プラグインでは非推奨です。[`TerminalEnvironmentProvider`](/hermes/docs/developer-guide/plugins/sdk/terminal/) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、その API を説明します。
+:::
 
 Hermes は、差し替えのきく**ターミナルバックエンド**の集まりを通してシェルコマンドを実行します。
 組み込みのバックエンド（local、Docker、Modal、Daytona、Vercel Sandbox、SSH）は
@@ -44,20 +49,47 @@ Hermes は、差し替えのきく**ターミナルバックエンド**の集ま
 判定箇所を直し忘れた」という昔ながらのバグがまとめて消えます。本体は名前をハードコードした
 一覧ではなく、判定のたびに登録内容を参照するからです。
 
+## シェルの契約を選ぶ {#choose-a-shell-contract}
+
+次の型は `agent.terminal_env_provider` からインポートします。`create_environment()` は
+`TerminalEnvironment` を返します。既存のプロバイダは、今の環境をそのまま使えます。
+
+- ホスト上のサンドボックスには、`HostSandbox.prefix(launch)` を実装します。ホストのコマンドの前に
+  実行する argv の単語を、空でないタプルで返してください。起動を拒否するときは例外を
+  送出します。Hermes はこれを、ログインシェル、コマンド、長く動き続けるサービスに適用します。
+  `launch.cwd` は、ホスト側でプロセスを起動するディレクトリです。`launch.secret_handoff` が
+  true のとき、ランチャーは受け継いだディスクリプタを Bash まで保たなければなりません。
+  そのパイプ、シェルのスナップショット、タイムアウト、プロセスの後始末は Hermes が受け持ちます。
+- 別のファイルシステムで動く Bash には、`ScriptBackend.start(request)` を実装します。
+  `request.script` を書かれたとおりに実行し、`login`、`timeout`、`stdin` に従い、
+  出力をまとめたテキストを持つ `ProcessHandle` を返してください。専用の一時
+  保存場所を用意し、`close()` で片付けます。ローカルの受け渡し用パイプは、
+  リモートの通信経路を越えられません。
+
+ファクトリーからは `backend.open(cwd=cwd, timeout=timeout, scratch=directory)` を
+返します。ホストの一時保存場所は、両側の同じ絶対パスにあらかじめ存在していなければ
+なりません。シェルの状態を読み込んだあとに実行されるコマンド本体を変えるには、`prepare(command, cwd)` を
+使います。`accept_cwd(path)` では、このコマンドについて報告されるディレクトリを変えずに、
+あるディレクトリを次の既定値にすることを拒否できます。`close()` は、
+何度呼んでも安全でなければなりません。どちらのアダプターも、コマンドの承認を回避する許可を与えるものではありません。
+
 ## 最小構成のプロバイダ {#minimal-provider}
 
 ```python title="~/.hermes/plugins/acmebox/__init__.py"
 from agent.terminal_env_provider import TerminalEnvironmentProvider
 
 class AcmeBoxEnvironment:
-    """Must satisfy the BaseEnvironment duck-typed contract."""
+    """A provider with its own command runner."""
 
     def __init__(self, cwd, timeout, task_id):
         self.cwd, self.timeout, self.task_id = cwd, timeout, task_id
 
-    def execute(self, command, timeout=None, **kwargs):
+    def get_temp_dir(self):
+        return "/sandbox/scratch"  # inside the remote sandbox
+
+    def execute(self, command, cwd="", *, timeout=None, **kwargs):
         ...  # run the command in the sandbox
-        return {"output": "...", "exit_code": 0}
+        return {"output": "...", "returncode": 0}
 
     def cleanup(self):
         ...  # tear down / detach
@@ -131,15 +163,15 @@ hermes config set terminal.backend acmebox
 
 ## 環境オブジェクトの約束ごと {#environment-object-contract}
 
-`create_environment()` は、`tools.environments.base.BaseEnvironment` と同じダックタイピングの
-インターフェースを満たすオブジェクトを返します。
+`create_environment()` は、`TerminalEnvironment` インターフェースを備えたセッションを返します。
 
-- `execute(command, timeout=None, ...)` → `{"output": str, "exit_code": int}`
+- `cwd` と `get_temp_dir()` は、環境の中のパスを指します。
+- `execute(command, cwd="", timeout=None, ...)` は `{"output": str, "returncode": int}` を返します。
 - `cleanup()` — 資源を解放します。セッション終了時や、使われないまま放置されたときに呼ばれます
 - 任意 — 組み込みのクラウドバックエンドと同じ形の永続化フック
 
-`BaseEnvironment` を継承すると、ファイル同期やバックグラウンドプロセスまわりの共通処理を
-そのまま使えるのでおすすめですが、必須ではありません。
+`BaseEnvironment` を継承した既存のクラスは、引き続きサポートされます。新しいプロバイダは、
+コアの実装を継承しなくても、上のシェルの契約を使えます。
 
 ## バックグラウンドプロセスと `cleanup()` {#background-processes-and-cleanup}
 
@@ -175,21 +207,21 @@ class AcmeEnvironment(BaseEnvironment):
 ripgrep を実行し、ホスト上のパスを stat し、大きすぎるツール出力をそのまま
 `~/.hermes/cache/spillover` に書き出し、LSP の診断を有効にします。
 
-コマンドを閉じ込めるために `LocalEnvironment` を継承するバックエンド（パスを隠したり、読み取り専用で
-マウントしたり、コマンドに専用の `$TMPDIR` を与えたりする bubblewrap などのホスト用サンドボックス）は
-`True` を受け継ぐので、これを無効にしなければなりません。無効にしないと、ファイルツールが
-サンドボックスを素通りします。
+新しいサンドボックスのバックエンドでは、上の環境の契約を実装し、
+`uses_host_filesystem` は設定しないでください（既定値は `False` です）。そうすれば、ファイルツールは
+コマンドと同じ `execute()` の実装を通して動きます。
 
-```python
-from tools.environments.local import LocalEnvironment
+**既存のプラグイン:** パスを隠したり、読み取り専用でマウントしたり、コマンドに専用の `$TMPDIR` を
+与えたりするために `LocalEnvironment` を継承しているバックエンドでは、そのクラスに
+`uses_host_filesystem = False` を明示してください。設定しないと `True` を受け継ぎ、
+ファイルツールがサンドボックスを素通りします。`terminal_backends.local.LocalEnvironment`
+（以前の `tools.environments.local.LocalEnvironment`）は内部クラスで、
+[公開されているプラグイン API](/hermes/docs/developer-guide/plugins/public-api/) には含まれません。`hermes plugins validate` は、
+これをインポートしていると警告します。このクラスに依存する場合は、`requires_hermes` の範囲を狭く固定してください。
 
-class AcmeJailEnvironment(LocalEnvironment):
-    uses_host_filesystem = False  # file tools run inside the jail, via execute()
-```
-
-`LocalEnvironment` を継承しないバックエンドでは設定しないでください。既定値は
-`False` です。Hermes v0.22.5 以前はこの属性を無視し、`LocalEnvironment` を継承したすべての
-クラスでホスト向けの高速経路を使うので、`requires_hermes` はそれより新しい版に固定してください。
+Hermes v0.22.5 以前はこの属性を無視し、`LocalEnvironment` を継承したすべての
+クラスでホスト向けの高速経路を使うので、`requires_hermes` はそれより新しい版に
+固定してください。
 
 ## イメージ {#images}
 

@@ -1,8 +1,8 @@
 ---
 title: "CLI 画面"
 description: "Hermes Agent のターミナル画面を使いこなす — コマンド、キー操作、人格設定など"
-upstream_path: user-guide/cli.md
-upstream_blob: 8e5761a2b61a21beeab1e75a2a39410ac72e37f0
+upstream_path: user-guide/cli.mdx
+upstream_blob: 6cc7c9e0ff6c1b1b43241d71f3ff00c47567e54b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/cli
 ---
@@ -44,7 +44,7 @@ hermes chat --provider openrouter  # Force OpenRouter
 hermes chat --toolsets "web,terminal,skills"
 
 # Start with one or more skills preloaded (rendered once into the session's prompt)
-hermes chat -s hermes-agent-dev,github-auth
+hermes chat -s codebase-inspection,github
 
 # Resume previous sessions
 hermes --resume <session_id>  # Resume a specific session by ID (-r)
@@ -149,7 +149,7 @@ hermes worktree prune --branches-only  # leave worktrees alone
 
 同じ掃除処理は cron のスケジューラからも走ります（バックグラウンドで、エージェントごとに
 最短でも6時間に1回まで）。対象は、そのエージェントが作業ツリーを作ったことのあるすべての
-リポジトリです。おかげで、誰も何日も `hermes -w` を起動しないゲートウェイ専用の端末でも、
+リポジトリです。おかげで、誰も何日も `hermes -w` を起動しないゲートウェイ専用のマシンでも、
 CLI セッションの合間に一時ツリーが溜まらなくなりました。
 
 `.worktrees/` が10ツリーまたは5GBを超えると、起動時にこれらのコマンドを案内する
@@ -186,6 +186,13 @@ hermes plugins remove <plugin-name>
 対話形式で再開し、状態の分からないターンを確かめ、`/discard <admission_id>` で確認済みにしてから
 続けてください。待ち行列にある入力を送り直さないでください。
 
+単発の実行（端末なしの `hermes chat -q`、`-Q`、`hermes -z`）でゲートウェイも自分で起動する必要がある場合は、
+ダッシュボードと同じく、セッションだけを扱うゲートウェイを起動します。質問は実行しますが、エージェントの
+メッセージングプラットフォームには接続せず、予約したジョブも動かしません。使われなくなると自動で終了します。
+すでに動いているゲートウェイはそのまま使い、サービスとしてインストール済みのゲートウェイは通常の完全なゲートウェイとして起動します。
+あとから完全なゲートウェイ（サービス、`hermes gateway run`、Hermes Desktop、`hermes webapp`）を起動すると、
+セッションだけを扱うゲートウェイと入れ替わります。
+
 ![バナー、会話領域、固定された入力欄からなる Hermes CLI の画面構成を図案化したプレビュー。](https://hermes-agent.nousresearch.com/docs/img/docs/cli-layout.svg)
 *Hermes CLI のバナー、会話の流れ、固定された入力欄を、崩れやすい文字絵ではなく、安定した図としてドキュメント用に描いたものです。*
 
@@ -218,6 +225,8 @@ Added multiply; pytest isn't installed here, so I ran the tests directly: 2 pass
 - 起動時のバナーは、どちらのレイアウトでも同じです。
 
 推論と回答を枠で囲んだパネルと、入力欄の上のステータスバーを使い続けたいときは、`display.cli_layout: classic` を設定してください。
+
+どちらのレイアウトでも、返答の文章はウィンドウの幅に合わせて単語の間で折り返されるので、端で単語が途中で切れることはありません。コードブロック、字下げしたコード、表、リンクは折り返さずに出力するため、マウスでコピーすると元の行がそのまま得られます。折り返された段落をコピーすると改行も含まれますが、`/copy` なら返答を書かれたとおりにコピーできます。（`display.final_response_markdown: render` のときと、クラシックレイアウトでストリーミングを切っているときの枠付きの返答では、Markdown の描画処理が自分で折り返すため、長いリンクが分割されることがあります。）すでに画面に出ている返答は、出力したときの折り返しのままです。ウィンドウを狭くすると、そうした古い行は端末側で改めて区切られます。`display.answer_wrap: terminal` を設定すると、返答の各行を折り返さずに出力し、折り返しを端末に任せます（マウスで行全体をコピーできますが、単語の途中で折り返されることがあります）。
 
 起動時のバナーには、モデル、ターミナルのバックエンド、作業ディレクトリ、使えるツール、
 導入済みのスキルが一目で分かる形で表示されます。
@@ -299,7 +308,10 @@ macOS では、`F6`/`F7` は物理的なファンクションキーのことで�
 | `Ctrl+D` | 終了します（プロンプトが空のとき。文字が入っているときは、カーソル位置の文字を消します）。ゲートウェイがターンを実行している間に押すと、ターンは動いたまま終了します。ゲートウェイがそのターンを最後まで進めてからセッションを終え、返答は `hermes --resume` で見られます。その間に質問を出すターン（承認や確認）は、時間切れになるか再開するまで待ちます。ターンを止めたいときは代わりに `Ctrl+C` を使います。 |
 | `Ctrl+Z` | Hermes をバックグラウンドに退避します（Unix のみ）。シェルで `fg` を実行すると戻ります。 |
 | `Tab` | 入力候補（薄い文字の提案）を確定するか、スラッシュコマンドを補完します。`modern` レイアウトでエージェントが作業している間は、入力したメッセージに `Tab` を押すと次のターンの待ち行列に入ります |
+| 空のプロンプトで `Tab` / `→` | **提案された次のプロンプトを採用します。** ターンが終わると、空のプロンプトに、次のメッセージの予想が薄い文字で表示され、その後ろに `Tab` と出ることがあります。`Tab` か `→` を押すと、予想が編集できる下書きになります（自動で送信されることはなく、空のプロンプトで `Enter` を押しても送信されません）。文字を入力すると予想は消え、最初の `Esc` でも次のターンまで隠れます。予想には、セッションのモデル自身への追加のリクエストを1回使い、そのターンのプロンプトキャッシュを再利用します。キャッシュの読み取りを報告しないプロバイダー、ローカルサーバー（llama.cpp、Ollama、vLLM）のモデル、cron や委任による実行では表示されません。予想が20回続けて使われないと、一度採用するまでは10ターンに1回だけ予想します。OpenAI Responses API 経由の GPT-6 モデルでは、キャッシュを保てる唯一の方法で、低い推論の強さを指定します。ほかのモデルでは、そのターンの推論の強さをそのまま使います。無効にするには `hermes config set display.prompt_suggestions false` を実行します |
 | `!<command>` | **シェルモード** — モデルのターンを消費せずに、自分でシェルコマンドを実行します（例: `!git status`、`!pytest -x`）。下記を参照してください。 |
+
+**プロンプトの準備ができる前の入力。** `hermes chat` を起動したら、すぐに最初のメッセージを入力できます。1行を入力して Enter を1回押しておくと、プロンプトが表示された時点で送信されます。入力し終えたと Hermes が確信できないものは、入力欄に残り、あなたが Enter を押すのを待ちます。対象は、複数行の入力、修正した行や CLI の起動中にまだ入力していた行、`!` で始まるシェルコマンド、起動時の質問の前後や `-q` と一緒に入力した文字、約1,000文字を超える行（端末側で切れることがあるため）です。
 
 **複数行の貼り付けプレビュー。** 複数行のかたまりを貼り付けると、CLI は中身をそのまま
 画面に流し込む代わりに、1行の短いプレビュー（`[pasted: 47 lines, 1,842 chars — press Enter to send]`）
@@ -318,10 +330,10 @@ macOS では、`F6`/`F7` は物理的なファンクションキーのことで�
 - **費用はゼロ。** モデルは一切呼ばれません。API 呼び出しも、トークンも、待ち時間もありません。
 - **会話には何も入りません。** コマンドとその出力は履歴に追加されないので、コンテキストは
   きれいなままで、プロンプトキャッシュにも触れません。
-- **手元の端末で、セッションの作業ディレクトリで動きます。** 既定のローカルのターミナル
+- **利用者のマシンで、セッションの作業ディレクトリで動きます。** 既定のローカルのターミナル
   バックエンドであれば、`!pwd` はエージェントから見えるものと一致します。リモートや隔離された
   `terminal.backend`（`ssh`、`docker` など）は `!` のコマンドには**使われません**。常に Hermes 自身が
-  動いているホスト上で実行されるので、`!hostname` は手元の端末の名前を返し、エージェントの
+  動いているホスト上で実行されるので、`!hostname` は利用者のマシンの名前を返し、エージェントの
   `terminal` ツールはバックエンドの名前を返します。バックエンドの*内側*で何かを実行したいときは、
   エージェントに頼むか、対象のシェルを開いてください。一方、入力欄のパス補完は設定した
   バックエンドに従い、対象側のファイル一覧を表示します。
@@ -382,27 +394,26 @@ CLI でも、メッセージングのプラットフォーム（Telegram、Disco
 ```yaml
 # ~/.hermes/config.yaml
 quick_commands:
-  status:
+  svc:
     type: exec
     command: systemctl status hermes-agent
   gpu:
     type: exec
     command: nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
-  restart:
+  plat:
     type: alias
-    target: /gateway restart
+    target: /platforms list
 ```
 
-あとはどのチャットでも `/status`、`/gpu`、`/restart` と入力するだけです。ほかの例は
-[設定ガイド](/hermes/docs/user-guide/configuration/#quick-commands) を参照してください。
+あとはどのチャットでも `/svc`、`/gpu`、`/plat` と入力するだけです。CLI は、同じ名前のクイックコマンドより組み込みコマンドを先に実行するので、クイックコマンドには `/status` や `/restart` のような組み込みコマンドと重ならない名前を付けてください。ほかの例は [設定ガイド](/hermes/docs/user-guide/configuration/#quick-commands) を参照してください。
 
 ## 起動時にスキルを読み込む {#preloading-skills-at-launch}
 
 そのセッションで使いたいスキルが最初から決まっているなら、起動時に指定できます。
 
 ```bash
-hermes -s hermes-agent-dev,github-auth
-hermes chat -s github-pr-workflow -s github-auth
+hermes -s codebase-inspection,github
+hermes chat -s github -s codebase-inspection
 ```
 
 Hermes は、最初のターンの前に、指定された各スキルをセッションのプロンプトへ読み込みます。
@@ -416,7 +427,7 @@ Hermes は、最初のターンの前に、指定された各スキルをセッ�
 skills:
   auto_load:
     - hermes-agent-dev
-    - github-pr-workflow
+    - github
 ```
 
 各項目はスキル名です。この一覧は、セッションのシステムプロンプトを最初に組み立てるときに一度だけ解決され、組み立てた内容は会話が続くあいだ（モデルの切り替えや圧縮をはさんでも）使い回されるので、プロンプトのキャッシュは崩れません。設定を書き換えた場合は、次のセッションから反映されます。見つからないスキルや無効にしたスキルは、警告をログに出して飛ばします。`-s` で指定した名前が一覧と重なっていても、読み込みは一度だけです。
@@ -431,7 +442,7 @@ skills:
 ```
 /excalidraw sketch the request flow for our API
 /axolotl help me fine-tune Llama 3 on my dataset
-/github-pr-workflow create a PR for the auth refactor
+/github create a PR for the auth refactor
 
 # Just the skill name loads it and lets the agent ask what you need:
 /excalidraw

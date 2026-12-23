@@ -2,7 +2,7 @@
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: a719348155eedb166fa2a1a22406c6457cd78fbe
+upstream_blob: 31924e05bbd8cab324307b228294cb12fa6528c0
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -11,11 +11,15 @@ sources:
 
 このページでは、Hermes の組み込みツールをツールセットごとに説明します。何が使えるかは、動かしている環境、資格情報、有効にしているツールセットによって変わります。
 
-**ざっくりした数（現在の登録内容）:** 約 85 個のツールがあります。内訳は、ブラウザ 4 個（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、ファイル操作 4 個、ターミナル 2 個（`terminal`、`process_manage`）、デスクトップ GUI 用の 11 個（`read_terminal`、`close_terminal`、`desktop_preview`、`drive_preview`、`annotate_preview`、`read_window_below`、`focus_pane`、`react_to_message`、`gui_tour`、`show_tip`、`set_theme` — デスクトップアプリのセッション限定）、ウェブ 2 個、かんばん 14 個（かんばんのディスパッチャーがエージェントを起動したときに登録されます）、プロジェクト 1 個（`desktop_project`。デスクトップ / GUI のセッション向け）、Discord 2 個、動画 3 個（`video_generate`、`xai_video_edit`、`xai_video_extend`）、そして単体のツールがいくつか（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`、`x_search`）です。
+**登録されているツール:** ツールの正確な数は、プラットフォーム、設定、インストール済みのプラグインによって変わります。そのため、このページでは合計を 1 つの数字で示さず、ツールセットごとにまとめています。組み込みのグループには、ブラウザ 4 個（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、ファイル操作 4 個、ターミナル 2 個（`terminal`、`process_manage`）、デスクトップ GUI 用の 11 個（`read_terminal`、`close_terminal`、`desktop_preview`、`drive_preview`、`annotate_preview`、`read_window_below`、`focus_pane`、`react_to_message`、`gui_tour`、`show_tip`、`set_theme`。デスクトップアプリのセッション限定）、ウェブ 2 個、かんばん 15 個（かんばんのディスパッチャーがエージェントを起動したとき、または `kanban` ツールセットが有効なときに登録されます）、プロジェクト 1 個（`desktop_project`。デスクトップ / GUI のセッション向け）、接続とカタログ 2 個（`manage_connections`、`manage_catalog`）、Discord 2 個、動画 3 個（`video_generate`、`xai_video_edit`、`xai_video_extend`）、そして単体のツール（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`、`x_search`）があります。最初からインストールされている Hermes Mobile プラグインは、さらに 16 個の [`mobile_device` のツール](#mobile_device-toolset-hermes-mobile-plugin)を追加します。
 
 :::tip MCP ツール
 Hermes は組み込みツールに加えて、MCP サーバーからツールを動的に読み込めます。MCP のツールは `mcp__<server>__` という接頭辞付きで現れます（たとえば `github` という MCP サーバーなら `mcp__github__create_issue`）。設定方法は [MCP 連携](/hermes/docs/user-guide/features/mcp/) をご覧ください。
 :::
+
+## エージェント間のツール {#agent-to-agent-tools}
+
+ほかのエージェントと連携するには [A2A](/hermes/docs/user-guide/messaging/a2a/) を使います。`a2a_discover` は相手の Agent Card を読み取り、`a2a_list` は既知の相手と会話を表示し、`a2a_history` は保存済みの会話をコンテキスト ID で呼び出します。`a2a_call` は 1 つの相手にメッセージを送り、`a2a_orchestrate` は相手が公開している能力に応じて依頼を振り分けます。送るのは、受け取る側のエージェントに共有してよい内容だけにしてください。
 
 ## `browser` ツールセット {#browser-toolset}
 
@@ -48,18 +52,19 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 ## `connections` ツールセット {#connections-toolset}
 
-外部アプリの 2 種類を、ひとつのツールで扱います。対象になるのは、管理されたコネクター（`"gmail"` や
-`{"name": "gmail"}`。Nous のゲートウェイ経由で認可します）か、手元の MCP サーバー
-（`{"name": "linear", "mcp": true}`。`mcp_servers` に書いた項目）です。
+外部アプリの 2 種類を、ひとつのツールで扱います。対象になるのは、ホスト型コネクターのアカウント（`"gmail"` や
+`{"name": "gmail"}`。Nous のゲートウェイ経由で認可します）か、通常の MCP サーバー
+（`{"name": "linear", "mcp": true}`。`mcp_servers` に書いた項目）です。インストール済みのプラグインが
+提供する MCP サーバーは、通常のサーバーには含まれません。プラグインの側で管理してください。
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `manage_connections` | 管理されたコネクター向けの操作: `display`（デスクトップアプリ専用。ホストされているすべてのコネクターを、よく使われるアプリから順に並べたカードを表示し、アプリをクリックするとそのサインインが始まります。`connectors` に slug を渡すと、それらが「おすすめ」として先頭に固定されます。利用者が Continue を押すか 300 秒たつまで待ち、`connected`、`newly_connected`、`suggested` の slug を返します。締め切りで終わったときは `timed_out: true` が加わります。ほかの画面では `status` の一覧を返し、デスクトップアプリかポータルから接続するよう利用者に伝えます）、`status`（コネクターごとに `accounts` を一覧します。名前、表示名、状態、有効かどうか）、`connect`、`reconnect`（つながっていないものだけ直します。`force: true` なら動いているものも入れ直します）、`rename`。connect や reconnect の対象にはアカウント名を付けられます（`{"name": "gmail", "alias": "work"}`）。新しい名前で connect するとアカウントがもう 1 つ増え、名前を付けて reconnect するとそのアカウントだけを直し、何も消しません。`rename` が受け取る対象は 1 つで、`{"name": "gmail", "alias": "work", "to": "office"}` の形です。`alias` には、名前の無いアカウントのアプリ側の表示名も指定できます。MCP 向けの操作は、すでに `mcp_servers` にある `mcp: true` の対象だけで、無効にしてある設定済みサーバーを `enable`、`authorize`（OAuth）です。新しいサーバーは `hermes mcp add` で追加します。廃止された `install` 操作を呼ぶと、そのことを伝えるエラーが返ります。デスクトップアプリ、ターミナル UI、従来の CLI では、どの操作でもカードが出て、対象がつながるか、飛ばされるか、300 秒の締め切りが来るまで待ちます。結果には対象が `connected`、`skipped`、`not_connected` のいずれかで並び、リンクは付きません。つながった MCP の対象には `tools`（登録された名前）と `tools_listing` が付き、そのツールは同じターンのうちに `tool_describe`/`tool_call` から呼べます。`discovery_error` が付いた対象は認可はできているものの、ツールの一覧を取れなかった状態です。もう一度 `enable` か `authorize` を呼べば、あらためて同意を求めずに一覧の取得だけをやり直せます。カードが出ない画面（メッセージングや台本からの実行）では、管理されたコネクターはアプリごとに `connect_url` を返し、利用者がそれを開きます。MCP の対象はその場で実行され、`authorize` は認可用の URL を返し、`enable` は結果を報告します。アカウントの接続解除、削除、権限の取り消しはできません。これらは利用者が行います。 | — |
+| `manage_connections` | 管理されたコネクター向けの操作: `display`（デスクトップアプリ専用。ホストされているすべてのコネクターを、よく使われるアプリから順に並べたカードを表示し、アプリをクリックするとそのサインインが始まります。`connectors` に slug を渡すと、それらが「おすすめ」として先頭に固定されます。利用者が Continue を押すか 300 秒たつまで待ち、`connected`、`newly_connected`、`suggested` の slug を返します。締め切りで終わったときは `timed_out: true` が加わります。ほかの画面では `status` の一覧を返し、デスクトップアプリかポータルから接続するよう利用者に伝えます）、`status`（コネクターごとに `accounts` を一覧します。名前、表示名、状態、有効かどうか）、`connect`、`reconnect`（つながっていないものだけ直します。`force: true` なら動いているものも入れ直します）、`rename`。connect や reconnect の対象にはアカウント名を付けられます（`{"name": "gmail", "alias": "work"}`）。新しい名前で connect するとアカウントがもう 1 つ増え、名前を付けて reconnect するとそのアカウントだけを直し、何も消しません。`rename` が受け取る対象は 1 つで、`{"name": "gmail", "alias": "work", "to": "office"}` の形です。`alias` には、名前の無いアカウントのアプリ側の表示名も指定できます。通常の MCP 向けの操作（`mcp: true` の対象）: `install` はサーバーを追加または更新します（リモートの HTTP/OAuth サーバーなら `url`、手元の stdio サーバーなら `command` と `args`/`cwd` を渡します。必要に応じて `headers`、`env`、`env_keys`、`auth` も指定できます。秘密の値は `env_keys` に名前を書いて `${VAR}` で参照し、値そのものは決して渡しません）。ほかに `enable`、`disable`、`remove`（保存済みの OAuth トークンも消去します）、`authorize`（OAuth）があります。`status` は、ホスト型コネクターと通常の MCP サーバーの両方を一覧します。サーバーごとに `transport`、`state`（`connected`、`disabled`、`needs_auth`、`error`、`not_connected`）、`tool_count`、次に勧める操作の `next_action` が付き、`kind`、`state`、`query` で絞り込めます。変更を加えるときは、毎回先に利用者へ確認します。cron ジョブなど、承認する人がいない実行で呼べるのは `status` だけです。また、API キーが必要なサーバーは、キーを受け取るカードを出せない画面ではインストールできません。キーをチャットに入力することは決してないためです。デスクトップアプリ、ターミナル UI、従来の CLI では、どの操作でもカードが出て、対象がつながるか、飛ばされるか、300 秒の締め切りが来るまで待ちます。結果には対象が `connected`、`skipped`、`not_connected` のいずれかで並び、リンクは付きません。つながった MCP の対象には `tools`（登録された名前）と `tools_listing` が付き、そのツールは同じターンのうちに `tool_describe`/`tool_call` から呼べます。`discovery_error` が付いた対象は認可はできているものの、ツールの一覧を取れなかった状態です。もう一度 `enable` か `authorize` を呼べば、あらためて同意を求めずに一覧の取得だけをやり直せます。カードが出ない画面（メッセージングや台本からの実行）では、ホスト型コネクターはアプリごとに `connect_url` を返し、利用者がそれを開きます。MCP の変更は、その画面の承認の確認で許可を求めてから実行され、`authorize` は認可用の URL を返し、ほかの操作は結果を報告します。ホスト型コネクターのアカウントの接続解除や権限の取り消しはできません。これらは利用者がデスクトップアプリか Nous Portal で行います。 | — |
 
 1 回の呼び出しの締め切りは 5 分で、呼び出しが始まった時点でバックエンドが決めます。
-チャットを開き直しても、デスクトップを再起動しても延びません。このツールが現れるのは、
-ログイン中のアカウントに対して Nous Portal がコネクターを有効にしている場合（トークンに `managed_tools` の
-クレームがある場合）だけです。それ以外のセッションには出てきません。
+チャットを開き直しても、デスクトップを再起動しても延びません。通常の MCP サーバーの操作は、どの
+インストールでも使えます。ホスト型コネクターの操作には、コネクターが有効になっている Nous Portal のアカウント（トークンに
+`managed_tools` のクレームがあるもの）が必要です。無い場合、`status` はホスト型コネクターを利用不可と報告します。
 
 ## `code_execution` ツールセット {#codeexecution-toolset}
 
@@ -77,14 +82,14 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `delegate_task` | 切り離されたサブエージェントを起動します。それぞれが自分の会話、ターミナルのセッション、ツールセットを持ち、戻ってくるのは最後の要約だけです。`tasks` にはサブエージェントごとに 1 項目ずつ渡します。`action` を使うと、子の一覧表示、軌道修正、停止、続行ができます。 | — |
+| `delegate_task` | 切り離されたサブエージェントを起動します。それぞれが自分の会話、ターミナルのセッション、ツールセットを持ち、戻ってくるのは最後の要約だけです。`tasks` にはサブエージェントごとに 1 項目ずつ渡します。`action` には `spawn`（デフォルト）、`list`、`steer`、`stop`、`continue` のいずれかを選びます。 | — |
 
 ## `file` ツールセット {#file-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
 | `patch` | ファイルの一部を狙って置き換えます。ターミナルの sed や awk の代わりに使ってください。あいまい一致（9 通りの方法）で探すので、空白や字下げの小さな違いでは失敗しません。統一形式の差分を返します。編集後には自動で構文検査を走らせます… | — |
-| `read_file` | テキストファイルを行番号付き・ページ送りで読みます。ターミナルの cat や head、tail の代わりに使ってください。出力の形式は 'LINE_NUM\|CONTENT' です。見つからないときは似た名前のファイルを提案します。大きなファイルには offset と limit を使ってください。約 10 万文字を超える読み取りは行の区切りで打ち切られ、next_offset を返します。Jupyter のノートブック（.ipynb）、Word の文書（.docx）、Excel のブック（.xlsx）も… | — |
+| `read_file` | テキストを行番号付きで読むか、ディレクトリの中身を一覧します。`offset` は 1 から数え、負の値を渡すと末尾から数えます。読む行数は `limit` で絞り、途中で切れた結果の続きは `next_offset` を使って読みます。対応している文書からは、抜き出したテキストを返します。 | — |
 | `search_files` | ファイルの中身を検索したり、名前でファイルを探したりします。ターミナルの grep、rg、find、ls の代わりに使ってください。ripgrep を使っているので、シェルで同じことをするより高速です。中身の検索（target='content'）は、ファイル内を正規表現で探します。出力の形式は、一致した行を… | — |
 | `write_file` | ファイルに内容を書き込み、元の中身をすべて置き換えます。ターミナルの echo や cat のヒアドキュメントの代わりに使ってください。親のディレクトリは自動で作られます。ファイル全体を上書きするので、一部だけ直したいときは 'patch' を使ってください。すでにあるファイルには、先に read_file を呼んでください。そのタスクでファイル全体を読んだ記録も書いた記録も無い場合、あるいは読んだあとにディスク上でファイルが変わった場合、write_file は書き込みを断ります（ファイルはそのままです）。断られたら read_file で読み直し、内容を合わせてからやり直してください。.py / .json / .yaml / .toml など構文検査のある言語では自動で検査を走らせ、その書き込みで新しく生じたエラーだけを知らせます。 | — |
 
@@ -124,6 +129,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 | `kanban_list` | 条件で絞って盤のタスクを一覧にします。とりまとめ役専用で、ディスパッチャーが起動したタスクのワーカーには出てきません。 | `kanban` ツールセットを持つエージェント |
 | `kanban_complete` | 引き継ぎの内容（成果、成果物、残件）を構造化して添え、いまのタスクを完了にします。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_block` | 利用者への質問でいまのタスクを止めます。ディスパッチャーは処理を一時停止して質問を見せ、人が答えたら再開します。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
+| `kanban_schedule` | 時刻や外部の出来事を待つ間、今のタスクを `scheduled` として待機させます。これで今回の実行は終わります。`until` で期限を指定すると（または `reason` に `SCHEDULED_UNTIL=<ISO 8601>` の目印を入れると）、期限を過ぎた時点でディスパッチャーがタスクを再開します。期限が無い場合は、差配側のエージェントが止め解除をする必要があります。読み取れない期限は拒否されます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_request_review` | `summary`、任意の構造化された `metadata`、任意のレビュアー役エージェントを添えて、実装をレビュアーに渡します。同じタスクが `review` へ移るだけで、ブロックではないのでブロック回数の勘定にも影響しません。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_request_changes` | 実際に担当しているレビューに対するレビュアーの判定です。そのレビューを終了し、親タスクによる制御をかけ直したうえで、ブロックを使わずにタスクを元の実装者へ戻します。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_heartbeat` | 長くかかる処理の途中で進行中の合図を送り、ワーカーが生きていることをディスパッチャーに伝えます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
@@ -134,6 +140,37 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 | `kanban_attach` | ファイルの中身をそのまま（base64 で）渡して、タスクに添付します。タスクの添付ディレクトリに実ファイルとして保存され、上限は 25 MB です。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_attach_url` | URL を渡してタスクにファイルを添付します。Hermes がサーバー側でダウンロードし、実ファイルとして保存します（上限 25 MB）。http と https の URL だけ使えます。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
 | `kanban_attachments` | タスクに添付されたファイルを一覧にします。id、ファイル名、content_type、サイズ、追加した人、ディスク上の絶対パスがわかります。 | `HERMES_KANBAN_TASK` または `kanban` ツールセット |
+
+## `mobile_device` ツールセット（Hermes Mobile プラグイン） {#mobile_device-toolset-hermes-mobile-plugin}
+
+これらのツールは、公式の **Hermes Mobile** プラグイン（`hermes-mobile-app-connector`）が提供します。Hermes 0.23.6 以降には最初からインストールされています。Hermes Agent のモバイルアプリとペアリングしたスマートフォンを操作できます。ツールはペアリングの有無にかかわらず登録されますが、どのエージェントも、最初は端末へのアクセス権を持っていません。利用者がスマートフォン側で、機能（カレンダー、リマインダー、ヘルスケア、連絡先、位置情報、アラーム）ごとに、エージェント単位で許可します。許可の範囲を狭めたり取り消したりするのも、いつでもスマートフォン側でできます。ペアリングとプライバシーについては、[Hermes Mobile でスマートフォンにアクセスする](/hermes/docs/user-guide/features/tools/#phone-access-through-hermes-mobile)を参照してください。
+
+| ツール | 必要な許可 | 結果 |
+|------|--------------|--------|
+| `mobile_devices` | — | 今のプロファイルでペアリング済みの端末と、その許可、選択中のカレンダー、共有しているヘルスケアの分類 |
+| `mobile_request_result` | — | 以前の端末への依頼の状態と結果 |
+| `mobile_calendar_events` | カレンダーの読み取り | 共有カレンダーの予定。最大 31 日間の範囲で 50 件まで |
+| `mobile_calendar_create` | カレンダーへの書き込み | 新しい予定 1 件 |
+| `mobile_reminders_list` | リマインダーの読み取り | リマインダー 1 ページ分と、利用者のリスト |
+| `mobile_reminder_create` | リマインダーへの書き込み | リマインダー 1 件 |
+| `mobile_reminder_complete` | リマインダーへの書き込み | リマインダー 1 件の完了 |
+| `mobile_reminder_update` | リマインダーへの書き込み | リマインダー 1 件の変更（ペアリング済みの端末が対応している場合に使えます） |
+| `mobile_health_summary` | ヘルスケアの読み取り | 共有している分類の、最長 2 年分のデータ |
+| `mobile_health_log` | ヘルスケアへの書き込み | 記録用に共有している分類への、1〜20 件の新しいデータ |
+| `mobile_location` | 位置情報の読み取り | 現在地、時刻、精度（アプリが前面にあるときのみ） |
+| `mobile_contacts_search` | 連絡先の読み取り | 検索に一致する人を 10 人まで |
+| `mobile_alarms_list` | アラーム | このエージェントが設定したアラームとタイマー |
+| `mobile_alarm_create` | アラーム | アラーム 1 件（1 回限りまたは毎週） |
+| `mobile_timer_start` | アラーム | カウントダウンタイマー 1 件 |
+| `mobile_alarm_cancel` | アラーム | アラームまたはタイマー 1 件の取り消し |
+
+端末への依頼は非同期で処理されます。ツールはスマートフォンの応答を最長 20 秒（`wait_seconds`）待ち、その後は保留中の状態を返します。エージェントは、あとから `mobile_request_result` で確認できます。依頼は 5 分で期限切れになります。`notify_when_ready`（デフォルトでオン）が有効なら、保留中の依頼の結果が届くか期限が切れたときに、同じプロファイルで続きの返信が 1 回だけ行われます。リマインダーは iOS 専用で、Android ではこれらのツールは `unavailable` を返します。
+
+## `onboarding` ツールセット {#onboarding-toolset}
+
+| ツール | 説明 | 必要な環境 |
+|------|-------------|----------------------|
+| `setup_beat` | 初回起動時の設定カードを表示します。デスクトップアプリの初期設定チャットにだけ現れ、ほかの場所では有効にできません。 | — |
 
 ## `project` ツールセット {#project-toolset}
 
@@ -298,15 +335,21 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 バックエンドは `plugins/video_gen/<name>/` 以下のプラグインとして提供されます。
 
 - **xAI Grok-Imagine** — 文章からの動画生成と画像からの動画生成（SuperGrok の OAuth か `XAI_API_KEY`）。
-- **FAL.ai** — Veo 3.1、Pixverse v6、Kling 3.0 / O3（`FAL_KEY` が必要）。
+- **FAL.ai** — Veo 3.1、Pixverse v6、Kling 3.0 / O3 / 4.5 Preview（Nous のゲートウェイまたは `FAL_KEY`）。Kling 4.5 Preview は 3〜45 秒の動画を作り、料金は 1 秒あたり $0.049（480p）または $0.197（1080p）です。呼び出しで `duration` を指定しないと、Hermes は fal 自身のデフォルトである 10 秒を送ります。対応している `resolution` の指定が無ければ 1080p で生成するため、何も指定しない動画の料金は約 $1.97 になります。Muse Video 2（`muse-video-2`）は、4〜30 秒の音声付き 720p の動画を 1 秒あたり $0.08 で作ります。編集に使う元の動画にも、同じ単価で料金がかかります。
 - **OpenRouter** — OpenRouter の動画 API にある生成モデルすべて（Veo 3.1、Sora 2 Pro、Kling 3、Seedance 2、Wan 3、Hailuo 3、Grok Imagine、FLUX 3 Video など）。文章から、画像から、参考画像からの生成に対応し、カタログとモデルごとの上限はその場で取得します（`OPENROUTER_API_KEY` か、`hermes auth add openrouter` で追加した認証情報が必要で、料金は OpenRouter の残高から引かれます）。
 - **DeepInfra** — OpenAI 互換の videos エンドポイント越しに、`video-gen` のカタログをその場で取得します（`DEEPINFRA_API_KEY` が必要）。
 
-`video_generate` ひとつで両方の作り方をまかないます。静止画を動かすなら `image_url` を渡し、文章だけから作るなら省きます。有効なバックエンドが適切なエンドポイントへ自動で振り分けます。`image_generate` と同じく、モデルは利用者が設定するもので（`video_gen.model`）、エージェントからは選べません。動画系のツールはどれも `model` の引数を取らないのです。ツールの説明文はセッション開始時に組み立て直され、有効なバックエンドが実際にできること（生成の種類、縦横比、解像度、長さの範囲、参考画像の上限、音声の対応）を反映します。バックエンドの作り方は [動画生成プロバイダーのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/) をご覧ください。
+**Nous Subscription** と FAL の直接利用では、選んだモデルによって `video_generate` でできることが決まります。たとえば次のとおりです。
+
+- **物を差し替える:** Seedance 2.5 か 2.6 を選び、元の動画と差し替え用の画像を Hermes に渡します。`model_options.task: editing` を、`reference_video_urls` と `reference_image_urls` と一緒に使うよう頼んでください。参考動画と出力動画の両方に料金がかかります。Muse Video 2 は、task の設定なしで同じ 2 つのリストを受け取り、人物の入れ替えや動画の画風の変更もできます。
+- **動画の続きを作る:** Seedance 2.5 か 2.6 では `model_options.task: extension` を使います。動画専用のエンドポイントがあるモデルでは、`video_url` と `model_options.operation: extend` を渡します。
+- **一連の場面を演出する:** Kling O3 は、繰り返し登場する人物と、時間を指定したショットを受け取れます。FLUX 3 は、時間を指定したキーフレームを受け取れます。Kling 4.5 Preview が受け取るのは最初と最後のフレームで、登場人物のリストは受け取りません。
+
+[モデルごとの制限と呼び出し例](/hermes/docs/developer-guide/video-gen-provider-plugin/#reference-to-video-on-fal)を参照してください。`video_generate` ひとつで、基本となる両方の作り方をまかないます。静止画を動かすなら `image_url` を渡し、文章だけから作るなら省きます。有効なバックエンドが適切なエンドポイントへ自動で振り分けます。元になる素材を受け取るモデルもあります。FAL では、**Grok Imagine 1.5** が `video_url` で渡した動画を編集し（`xai/grok-imagine-video/edit-video`。使われるのは最初の 8 秒です）、**Infinitalk** が `image_url`（顔）と `audio_url`（話し声）から、話すアバターを作ります（`fal-ai/infinitalk`。長さは `duration` で 2〜28 秒に設定します）。どの結果にも `request_id` が付きます（高解像度化した場合は、その処理のものです）。前の結果を編集するには、その `video` を `video_url` に、`request_id` を `source_request_id` に渡します。アバターの結果では、長さが `duration_seconds`（フレーム数 / 25 fps）で返ります。編集では元の動画の長さが保たれ、`duration: 0` と報告されます。Grok の編集で指定できるのは `resolution` の `auto`/`480p`/`720p` だけです。Infinitalk で指定できるのは `resolution`（デフォルトは `480p`）、2〜28 の `duration`、0〜4294967295 の `seed` です。参考の画像・動画・音声、最後のフレーム、カメラの動きは、どちらとも組み合わせられません。制限は次のとおりです。Grok の編集が使うのは、動画の最初の 8 秒だけです。Infinitalk の音声は 600 秒まで渡せますが、動画になるのは `duration` で指定した秒数だけです。Nous 経由では、アップロード経路の音声の上限が適用されます（デフォルトは 100 MiB。話し声は顔より先にアップロードされるので、話し声が拒否されたときに顔だけがアップロードされたまま残ることはありません）。動画と画像のサイズの上限は、アップロード処理側のものです（ローカルファイル 1 つにつき 250 MiB。Nous 経由では、50 MiB を超える画像は縮小されます）。共有する許可を得ている素材を使ってください。Nous 経由では、ローカルファイルは提供元のストレージにアップロードされます。リモートの URL は、提供元から取得できるものでなければなりません。設定中のモデルが受け取れない入力は拒否され、黙って捨てられることはありません。`image_generate` と同じく、モデルは利用者が設定するもので（`video_gen.model`）、エージェントからは選べません。動画系のツールはどれも `model` の引数を取らないのです。ツールの説明文はセッション開始時に組み立て直され、有効なバックエンドが実際にできること（生成の種類、縦横比、解像度、長さの範囲、参考画像の上限、音声の対応）を反映します。バックエンドの作り方は [動画生成プロバイダーのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/) をご覧ください。
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `video_generate` | 利用者が設定した動画生成のバックエンドを使って、文章から動画を作ったり（text-to-video）、静止画を動かしたり（image-to-video）します。画像を動かすなら `image_url` を渡し、文章だけから作るなら省きます。バックエンドは適切なエンドポイントへ自動で振り分けます。結果は `video` の項目に、HTTP の URL か絶対パスのどちらかで返ります。 | 有効な `video_gen` プラグインと、その資格情報（`XAI_API_KEY`、`FAL_KEY` など） |
+| `video_generate` | 利用者が設定した動画生成のバックエンドを使って、文章から動画を作ったり（text-to-video）、静止画を動かしたり（image-to-video）します。画像を動かすなら `image_url` を渡し、文章だけから作るなら省きます。対応しているモデルでは、最後のフレーム（`end_image_url`）、カメラの動き（`camera_motion`）、参考にする画像・動画・音声（`reference_image_urls` / `reference_video_urls` / `reference_audio_urls`。reference-to-video）も渡せます。さらに、`video_url`（動画の編集。必要に応じて `source_request_id` も付けられます）や `audio_url`（`image_url` と話し声から作る、話すアバター）も使えます。動画の編集でも、参考素材を受け取れるものがあります。選んだモデル独自の設定には `model_options` を使います。バックエンドは適切なエンドポイントへ自動で振り分けます。結果は `video` の項目に、HTTP の URL か絶対パスのどちらかで返ります。 | 有効な `video_gen` プラグインと、その資格情報（`XAI_API_KEY`、`FAL_KEY` など） |
 | `xai_video_edit` | xAI Imagine で既存の動画を編集します。この提供元に固有のもので、`video_generate` とは別です。`video_url` には、前回の Imagine の結果として得た公開 HTTPS の MP4 の URL を渡してください。 | xAI Imagine の資格情報（SuperGrok の OAuth か `XAI_API_KEY`） |
 | `xai_video_extend` | xAI Imagine で既存の動画を延長します。この提供元に固有のもので、`video_generate` とは別です。`video_url` には、前回の Imagine の結果として得た公開 HTTPS の MP4 の URL を渡してください。 | xAI Imagine の資格情報（SuperGrok の OAuth か `XAI_API_KEY`） |
 

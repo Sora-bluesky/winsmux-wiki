@@ -3,12 +3,17 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ウェブ検索プロバイダのプラグイン"
 description: "Hermes Agent 向けに、ウェブ検索・本文抽出・巡回のバックエンドとなるプラグインを作る方法"
 upstream_path: developer-guide/web-search-provider-plugin.md
-upstream_blob: 4a94e0f72b9e0c925178f66d57919420dc0e6035
+upstream_blob: 46e14cd4931d75e3e429329821d3b3ed0da55ced
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/web-search-provider-plugin
 ---
 
 # ウェブ検索プロバイダのプラグインを作る {#building-a-web-search-provider-plugin}
+
+:::caution 旧来のネイティブ API
+`ctx.register_web_search_provider` は、新しい Python プラグインでは非推奨です。[`WebSearchProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#web-search-provider) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+既存のプラグインは引き続き読み込まれます。このページでは、その API を説明します。
+:::
 
 ウェブ検索プロバイダのプラグインは、`web_search`、`web_extract`、そして必要なら深い巡回のツール呼び出しを引き受けるバックエンドを登録します。組み込みのプロバイダ（Firecrawl、SearXNG、Tavily、Perplexity、Exa、Parallel、Keenable、Brave Search の無料枠、xAI、DDGS）は、すべて `plugins/web/<name>/` の下のプラグインとして同梱されています。その隣にディレクトリを置くだけで、新しいものを足したり、同梱のものを上書きしたりできます。
 

@@ -2,7 +2,7 @@
 title: "送信プロキシの内部構造"
 description: "iron-proxy の送信ファイアウォールが Hermes とどう結びついているか — モジュール構成、ライフサイクル、セキュリティ上の不変条件、拡張ポイント"
 upstream_path: developer-guide/egress-internals.md
-upstream_blob: b94988b537f3f530f83da21a09b1de11f74fe2b8
+upstream_blob: 23ddb812335fe48dfb2308e9f150bfc8152b2580
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/egress-internals
 ---
@@ -170,7 +170,7 @@ hermes egress stop
 
 `_build_proxy_subprocess_env` では `os.environ.copy()` を使ってはいけません。許可リストは `_PROXY_SUBPROCESS_ENV_ALLOWLIST`（PATH、HOME、ロケールなど）に、`load_mappings()` が参照する環境変数名を足したものです。それ以外はホスト側に残します。
 
-回帰テスト: `test_subprocess_env_strips_unrelated_secrets`, `test_subprocess_env_strips_proxy_recursion_vars`, `test_subprocess_env_keeps_infrastructure_vars`。
+回帰テスト: `test_subprocess_env_strips_unrelated_secrets`（`tests/agent/test_iron_proxy.py`）。
 
 ### 待ち受けの方針 {#bind-policy}
 
@@ -180,21 +180,17 @@ hermes egress stop
 
 **v0.39 のスキーマ上の制約と、待ち受けの役割（実際のバイナリで確認済み）:** バイナリの `config.Proxy` 構造体には単数形の待ち受けフィールドしかありません。複数形の `http_listens` というリストは存在しません。`tunnel_listen` が CONNECT と MITM の待ち受け（`HTTPS_PROXY` の通信が当たる先）で、`http_listen` は絶対形式の平文 HTTP 転送だけを扱います（こちらに CONNECT を送っても通常のリクエストとして上流へ中継され、400 が返ります）。そのため `build_proxy_config` は `tunnel_listen` を `tunnel_port` に、`http_listen` を `tunnel_port + 1` に、どちらもプラットフォームごとの待ち受けホスト上で結び付けます。Docker 側では `HTTPS_PROXY` を `tunnel_port` に、`HTTP_PROXY` を `tunnel_port + 1` に設定します。
 
-生存確認（`start_proxy` のポーリングと `get_status`）は `_read_http_listen_from_config()` で設定上の待ち受けホストを読み、そのホストを叩きます。ここをループバック決め打ちにすると、ブリッジで待ち受けている健全なデーモンを死んでいると報告してしまいます。
+生存確認（`start_proxy` のポーリングと `get_status`）は `_probe_target()` で設定上の待ち受けホストを読み（`proxy.yaml` の `proxy.tunnel_listen` の値で、古い設定では `http_listen` を使います）、そのホストを叩きます。ここをループバック決め打ちにすると、ブリッジで待ち受けている健全なデーモンを死んでいると報告してしまいます。
 
-回帰テスト: `test_default_bind_is_loopback_not_zero_zero`（INADDR_ANY が無いことと、出力された yaml に `http_listens` が入っていないことを検査）, `test_default_bind_uses_docker_bridge_on_linux`, `test_default_bind_falls_back_to_loopback_without_bridge`, `test_default_bind_is_loopback_on_macos`, `test_detect_docker_bridge_ip_rejects_dangerous`（8 通りの攻撃的な入力でパラメータ化）。
+回帰テスト: `test_get_status_probes_configured_bind_host`（`tests/agent/test_iron_proxy.py`）が、待ち受けホストを踏まえた生存確認を検査します。
 
 ### メトリクスのポートの衝突 {#metrics-port-collision}
 
 iron-proxy v0.39 では `metrics.listen` の既定が `:9090` で、Hermes の既定の `tunnel_port: 9090` と同じポートです。そこで `build_proxy_config` は `metrics.listen: 127.0.0.1:0` を明示的に固定しなければなりません。こうするとメトリクスはループバックの空きポートを取るので、運用者が `tunnel_port` に何を選んでもプロキシの待ち受けとぶつかりません。
 
-回帰テスト: `test_metrics_listener_pinned_to_loopback_ephemeral`。
-
 ### 既定で拒否する CIDR {#default-deny-cidrs}
 
 `_DEFAULT_UPSTREAM_DENY_CIDRS` は、ループバック（v4 と v6）、リンクローカル（169.254.169.254 の IMDS と、それを IPv4 射影した v6 形式を含む）、RFC1918、IPv6 の ULA、CGNAT、RFC2544 のベンチマーク用範囲を覆います。`build_proxy_config(..., upstream_deny_cidrs=None)` はこの既定を必ず出力します。外せるのは、明示的に空のリストを渡したときだけです。
-
-回帰テスト: `test_default_deny_cidrs_present_when_unspecified`, `test_default_deny_includes_ipv4_mapped_v6`。
 
 ### 監査ログは黙って失敗させない {#audit-log-fail-loud}
 
@@ -202,7 +198,7 @@ iron-proxy v0.39 では `metrics.listen` の既定が `:9090` で、Hermes の�
 
 **v0.39 のスキーマ上の制約:** `log.audit_path` は iron-proxy v0.39 の `config.Log` 構造体のフィールドではありません。そのため `build_proxy_config` は `audit_log` の引数を受け取りますが、出力する yaml には書き出しません。v0.39 でのリクエスト単位の記録は、デーモン自身のイベントと一緒に `iron-proxy.log` に入ります。それでも `audit.log` は `O_NOFOLLOW` 付きで `0o600` として先に作られます。固定するバージョンが別ストリームに対応したものへ上がったときに、プライバシー上の約束がそのまま成り立つようにするためです。
 
-回帰テスト: `test_ensure_audit_log_raises_on_immutable_parent`, `test_audit_log_kwarg_does_not_inject_audit_path_v039`。
+回帰テスト: `test_audit_log_kwarg_does_not_inject_audit_path_v039`、`test_ensure_audit_log_creates_with_0o600`、`test_ensure_audit_log_tightens_existing_perms`（`tests/agent/test_iron_proxy.py`）。セットアップ時の警告については `test_cmd_setup_audit_log_failure_is_warning_not_abort`（`tests/hermes_cli/test_iron_proxy_cli.py`）です。
 
 ### Bitwarden 利用時は黙って失敗させない {#bitwarden-mode-fail-loud}
 
@@ -213,31 +209,27 @@ iron-proxy v0.39 では `metrics.listen` の既定が `:9090` で、Hermes の�
 
 Bitwarden 利用時にホストの環境変数へ落ちてしまうと、まさに Bitwarden 経路が防ごうとしている「値が古いまま」という不具合を呼び戻すことになります。
 
-回帰テスト: `test_cmd_start_refuses_when_bitwarden_token_missing`（CLI の層）。デーモンの層は `_build_proxy_subprocess_env` の厳格モードの検査で担保します。
+回帰テスト: `test_cmd_start_refuses_when_bitwarden_mode_but_disabled` と `test_cmd_setup_from_bitwarden_refuses_on_empty_vault`（CLI の層、`tests/hermes_cli/test_iron_proxy_cli.py`）。`test_partial_bitwarden_secrets_raise_without_fallback`、`test_partial_bitwarden_secrets_honor_allow_env_fallback`、`test_bitwarden_importerror_raise_without_fallback`（デーモンの層、`tests/agent/test_iron_proxy.py`）。
 
 ### docker_env の衝突検出 {#dockerenv-collision-detection}
 
-`enforce_on_docker: true` のとき、送信を制御する変数（HTTPS_PROXY、SSL_CERT_FILE、NODE_EXTRA_CA_CERTS など）や、対応づけた `real_env_name`（OPENROUTER_API_KEY など）のいずれかを `docker_env` で上書きしていると、コンテナが起動する前に `RuntimeError` になります。
+`enforce_on_docker: true` のとき、送信を制御する変数（HTTPS_PROXY、SSL_CERT_FILE、NODE_EXTRA_CA_CERTS など）や、対応づけた `real_env_name`（OPENROUTER_API_KEY など）のいずれかを `docker_env` で上書きしていると、コンテナが起動する前に `RuntimeError` になります（`terminal_backends/docker_egress.py::check_docker_env_collisions`）。同種の `docker_forward_env` と `docker_extra_args` の検査も、同じ規則を適用します。
 
-回帰テスト: `test_docker_env_collision_with_proxy_raises_when_enforce`。
+回帰テスト: `test_forward_env_non_suffixed_egress_name_refuses_under_egress`、`test_extra_args_proxy_override_refuses_under_egress`、`test_extra_args_joined_shorthand_refuses_under_egress`（`tests/terminal_backends/test_docker_environment.py`）。
 
 ### PID の使い回しへの防御 {#pid-recycling-defense}
 
 `_pid_alive` は、`argv[0]` のファイル名の一致を信じる前に、プロセス内の `_proxy_nonce`（同じプロセスの場合）かディスク上の `iron-proxy.nonce`（CLI をまたぐ場合）のどちらかを必ず確認します。`stop_proxy` は SIGKILL の前に `/proc/<pid>/stat` の起動時刻を必ず取り直し、起動時刻がずれていたらシグナルを送りません。
 
-回帰テスト: `test_stop_proxy_suppresses_sigkill_on_pid_recycle`, `test_pid_proc_starttime_parses_comm_with_parens`, `test_persisted_nonce_roundtrip`。
+回帰テスト: `test_persisted_nonce_roundtrip` と `test_pid_alive_reads_a_proxy_that_exited_after_the_liveness_probe_as_dead`（`tests/agent/test_iron_proxy.py`）。
 
 ### 設定をやり直したときにトークンを保つ {#token-preservation-on-re-setup}
 
 `merge_mappings(existing, discovered, rotate=False)` は、重なるプロバイダについて以前のトークンを必ず返します。`hermes egress setup` をやり直したせいで、動いているサンドボックスが黙って 401 になることがあってはなりません。作り直したいときは `--rotate-tokens` で明示します。
 
-回帰テスト: `test_merge_mappings_preserves_existing_tokens`, `test_merge_mappings_rotate_mints_fresh_tokens`。
-
 ### `credential_source` を保つ {#credentialsource-preservation}
 
 `cmd_setup` は、明示的な `--no-bitwarden` が無いかぎり、やり直しのときに `credential_source: bitwarden` を `env` へ落としてはいけません。フラグを付けずに `hermes egress setup` を走らせた場合は、以前の設定がそのまま保たれます。
-
-CLI のテストにある `cmd_setup` の流れで検証しています（`--from-bitwarden` のあとに素の `setup` をもう一度走らせる経路で、Bitwarden が保たれることを確かめています）。
 
 ## 拡張ポイント {#extension-points}
 

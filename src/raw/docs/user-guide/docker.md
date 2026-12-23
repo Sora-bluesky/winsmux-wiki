@@ -2,7 +2,7 @@
 title: "Hermes の Docker 設定"
 description: "Hermes Agent を Docker で動かす方法と、Docker をターミナルのバックエンドとして使う方法"
 upstream_path: user-guide/docker.md
-upstream_blob: fb0152f099081968dfc5dd48a3e3551e516d9baa
+upstream_blob: 79eca86e6ed74bea1c31cc292f6050aaeb5a186d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/docker
 ---
@@ -26,7 +26,7 @@ Docker と Hermes Agent の関わり方には、はっきり違う 2 つがあ�
 
 ワークフローは amd64 と arm64 のイメージをビルドしてテストします。安定版の公開では、ビルドし直さず、
 テスト済みのイメージのアーカイブをそのまま使います。`stable` と `latest` を進めるのは、リリースの昇格を
-最後まで通したときだけです。main への push では、これらのタグは進みません。
+最後まで通したときだけです。main への push では、これらのタグは進みません。プルリクエストのプレビュー（`vX.Y.Z-prN-<sha7>` または `…-desktop`）でも進みません。プレビューはメンテナー向けにビルドされるもので、リリースではなく、削除されることがあります。
 
 イメージの Python 環境は `pyproject.toml` と `uv.lock` に従います（いまは
 Python 3.14）。厳選した追加分は、ネイティブのデスクトップ版の一式が使う
@@ -111,7 +111,7 @@ docker run -d \
   nousresearch/hermes-agent gateway run
 ```
 
-インターネットに面した端末でポートを開けるのは、それ自体が危険です。危険を分かっていないなら開けないでください。
+インターネットに面したマシンでポートを開けるのは、それ自体が危険です。危険を分かっていないなら開けないでください。
 
 ## Webapp を動かす {#running-the-webapp}
 
@@ -127,24 +127,21 @@ webapp:
 
 コンテナの中では `host: 0.0.0.0` のままにしてください。既定（`127.0.0.1`）はコンテナ自身のループバックで、公開したホストのポートからも、別のコンテナで動くリバースプロキシからも届きません。なお、コンテナの中で `hermes webapp --status` を実行すると、これまでどおり `Serving at http://127.0.0.1:9120` と表示されます。それが名前空間の内側のループバックから見た姿だからです。
 
-`9120` 番のポートを公開し、[Webapp のサインインの提供元](/hermes/docs/user-guide/features/webapp-auth/)を用意してください。`host` がループバック以外のアドレスだと、提供元がなければ起動しません。環境変数は `docker run` で渡せます（たとえば、信頼できる LAN や VPN の中ならユーザー名とパスワード）。
+`host` か `public_url` がループバック以外の場合は、[Webapp のサインインの提供元](/hermes/docs/user-guide/features/webapp-auth/)が必要です。勧めるのは **Nous Portal の OAuth** です。**手前で SSL/TLS を終端するリバースプロキシやトンネルなしに、`9120` 番のポートを公開のインターネットへ直接ポート転送してはいけません。** **Cloudflare Tunnel**（下の [トンネルやリバースプロキシの後ろに置く](#webapp-behind-a-proxy) を参照）か **Tailscale Serve** を優先してください。あるいは、公開するポートをループバックに結び付け（`-p 127.0.0.1:9120:9120`）、ホスト側の TLS リバースプロキシの後ろに置きます。
 
 ```sh
 docker run -d \
   --name hermes \
   --restart unless-stopped \
   -v ~/.hermes:/opt/data \
-  -p 9120:9120 \
-  -e HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin \
-  -e HERMES_DASHBOARD_BASIC_AUTH_PASSWORD="$(openssl rand -hex 16)" \
-  -e HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(openssl rand -base64 32)" \
+  -p 127.0.0.1:9120:9120 \
   nousresearch/hermes-agent gateway run
 ```
 
-動いているコンテナの中で対話的にサインインを設定し、そのあとゲートウェイを再起動することもできます。
+続いて、コンテナの中で **Nous Portal の OAuth** を設定し、ゲートウェイを再起動します。
 
-- **Nous Portal の OAuth（トンネルや公開のホストに勧められます）:** `docker exec hermes hermes webapp register --public-url https://hermes.example.com`
-- **ユーザー名とパスワード（信頼できる LAN や VPN の中だけ）:** `docker exec -i hermes hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`
+- **Nous Portal の OAuth（推奨）:** `docker exec -it hermes hermes auth add nous && docker exec hermes hermes webapp register --public-url https://hermes.example.com`（宣言的にコンテナをデプロイする場合は `HERMES_DASHBOARD_OAUTH_CLIENT_ID` を注入します）。
+- **ユーザー名とパスワード *（非推奨。オフラインや隔離された LAN の中だけで使い、公開のインターネットでは決して使わないでください）*:** `docker exec -i hermes hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`（または環境変数 `HERMES_DASHBOARD_BASIC_AUTH_*`。[Webapp の認証 → ユーザー名とパスワード](/hermes/docs/user-guide/features/webapp-auth/#username-password) を参照）。
 
 `public_url` を設定しないと、コンテナの中で `hermes webapp` が表示するリンクは、公開したホストの URL ではなくコンテナ自身のアドレスを指します。
 
@@ -255,9 +252,11 @@ Traefik や nginx のようなリバースプロキシが別のコンテナで�
 
 ## ダッシュボードのバックエンドをゲートウェイへ移す {#moving-a-dashboard-backend-to-the-gateway}
 
-ダッシュボード（`HERMES_DASHBOARD=1` を付けた `dashboard` の枠、またはリポジトリの Compose ファイルにある `dashboard` サービス）は、ゲートウェイとは別に動く 2 つ目の Hermes です。そこで始めたチャットは、ダッシュボード自身のプロセスで動きます。代わりにゲートウェイの Webapp にダッシュボードのアドレスを配信させれば、すべてのチャットがゲートウェイの中で動くようになります。コンテナでは、`hermes gateway migrate --backends --apply` はこの移行をしません。枠もサイドカーもイメージと Compose ファイルで宣言されていて、このコマンドはそれらを書き換えないため、何も変えずに理由を伝え、終了コード 6 で終わります（何も起動しない `--detach` を付けても同じです）。終了コード 3 は移行を妨げるものがあるという意味で、示されたものを直すまで手順は表示されません。以下がコンテナでの手順です。まずコンテナの中で `hermes gateway migrate --backends --dry-run` を実行し、見つかったバックエンドとそのアドレスを確かめてください。
+ダッシュボード（`HERMES_DASHBOARD=1` を付けた `dashboard` の枠、またはリポジトリの Compose ファイルにある `dashboard` サービス）は、ゲートウェイとは別に動く 2 つ目の Hermes です。そこで始めたチャットは、ダッシュボード自身のプロセスで動きます。代わりにゲートウェイの Webapp にダッシュボードのアドレスを配信させれば、すべてのチャットがゲートウェイの中で動くようになります。コンテナでは、`hermes gateway migrate --backends --apply` はこの移行をしません。枠もサイドカーもイメージと Compose ファイルで宣言されていて、このコマンドはそれらを書き換えないため、何も変えずに理由を伝え、終了コード 6 で終わります。終了コード 3 は移行を妨げるものがあるという意味で、示されたものを直すまで手順は表示されません。以下がコンテナでの手順です。まずコンテナの中で `hermes gateway migrate --backends` を実行し、見つかったバックエンドとそのアドレスを確かめてください。
 
 イメージには Webapp がビルド済みで入っているので、ビルドするものはありません。ダッシュボードが使っていたサインイン用の変数（`HERMES_DASHBOARD_BASIC_AUTH_*`、`HERMES_DASHBOARD_OAUTH_CLIENT_ID`、`HERMES_DASHBOARD_OIDC_*`）や、`config.yaml` の `dashboard.*` の設定はそのまま残してください。Webapp は同じ提供元でサインインし、`webapp.host` がループバック以外なら提供元が 1 つ必要です。[移行後にクライアントから見て変わること](/hermes/docs/user-guide/features/web-dashboard/#after-the-move)を参照してください。
+
+以下の手順では、`config.yaml` の `webapp.host` と `webapp.port` を設定します。イメージの中で監督されているゲートウェイが読むのは、この設定です。コンテナを使わないホストでは、`hermes gateway run --listen HOST:PORT`（または `HERMES_GATEWAY_LISTEN=HOST:PORT`）を使うと、`config.yaml` を変えずに、フォアグラウンドで動かすその 1 回だけ Webapp を指定のアドレスで待ち受けさせられます。設定に書き込む前にアドレスを試すのに便利です。ホストの部分には `webapp.host` と同じ値を指定できます（IPv6 なら `[::1]:9119`）。イメージの中では `gateway run --listen` は拒否されます。s6 が監督するゲートウェイがこの指定を無視してしまうためです。`--no-supervise` も付けて、監督なしでフォアグラウンドで動かす場合は使えます。
 
 プロキシやトンネルを通して専用の `https://` のホスト名で開いていたダッシュボードは、そのアドレスを `HERMES_DASHBOARD_PUBLIC_URL` か `dashboard.public_url` に持っています。Webapp はどちらも読まず、サインインのコールバックを `webapp.public_url` をもとに組み立てます。ですから `webapp.public_url` が未設定なら、ダッシュボードが実際に使っていたアドレスをそこへ写してください。ダッシュボードは、次のうち `http://` か `https://` の URL が設定されている最初のものを使います（空の値や形の崩れた値は飛ばします）。
 
@@ -306,7 +305,7 @@ docker exec hermes hermes config set webapp.public_url https://dashboard.example
 
    ```sh
    docker exec hermes hermes webapp --status
-   docker exec hermes hermes gateway migrate --backends --dry-run
+   docker exec hermes hermes gateway migrate --backends
    ```
 
    起動した直後のゲートウェイは、アドレスを配信し始めるまで数秒かかります。`webapp --status` が "The gateway is not running" と表示したら、5 秒待ってからもう一度実行してください。
@@ -438,7 +437,7 @@ docker exec hermes hermes profile delete coder
 
 外からエージェントのゲートウェイへ届く道は 2 つあり、それぞれ動きが違います。混同しないでください。
 
-**Hermes デスクトップ（と Web ダッシュボード）。** デスクトップアプリの **Remote machine** の接続がしゃべる相手は `hermes dashboard` のバックエンド（既定は **9119 番のポート**、`HERMES_DASHBOARD=1` で有効になります）で、OpenAI の API サーバー*ではありません*。1 つのダッシュボードのバックエンドが、同じ場所にある**すべての**エージェントを引き受けます。アプリのエージェント切り替えが要求ごとに宛先のエージェントを送り、バックエンドがディスク上のそのエージェントの `HERMES_HOME` を開くからです。ですからデスクトップのために、エージェントごとに 2 つ目のポートや 2 つ目の接続を用意する必要は**ありません**。`:9119` の 1 本の接続が、切り替えを通してすべてをまかないます。
+**Hermes Desktop、Hermes Mobile、Webapp。** **Hermes Desktop** アプリ、**Hermes Mobile** アプリ、ブラウザからのリモート接続がやり取りする相手は、ゲートウェイの **Webapp の待ち受け**（既定は **9120 番のポート**、`webapp.enabled: true` / `hermes webapp` で有効になります）で、OpenAI の API サーバー*ではありません*。1 つのゲートウェイの Webapp の待ち受けが、同じ場所にある**すべての**エージェントを引き受けます。エージェント切り替えが要求ごとに宛先のエージェントを送り、ゲートウェイがディスク上のそのエージェントの `HERMES_HOME` を開くからです。ですから、エージェントごとに 2 つ目のポートや 2 つ目の接続を用意する必要は**ありません**。1 本の **Tailscale Serve** の経路、**Cloudflare Tunnel**、または TLS リバースプロキシの後ろに置いた `:9120` の待ち受け 1 つで、すべてをまかなえます。
 
 **OpenAI 互換のクライアント（Open WebUI、LobeChat、`/v1/...`）。** これらがしゃべる相手はエージェントごとの **API サーバー**で、こちらは**どのエージェントでも 8642 番のポート**を掴みます（`API_SERVER_PORT` か `platforms.api_server.extra.port` から決まります。自動の割り当ても、`config.yaml` の `gateway.port` のような項目もありません）。クライアントから*特定の* 2 つ目のエージェントへ届かせたいなら、そのエージェント**自身の** `.env` に別の `API_SERVER_PORT` を与えてください。そうしないと、そのゲートウェイも 8642 を掴もうとして既定のエージェントとぶつかります。
 
@@ -684,7 +683,6 @@ docker run -d \
 
 イメージは Debian 13.4 を使い、次を含みます。
 
-
 - コミット済みの `uv.lock` から揃えた Python 3.14 の環境。そのあと
   Hermes 自身を依存なしの編集可能な形で入れます。
 - 厳選した追加分 `all`、`messaging`、`otlp`、`anthropic`、`bedrock`、
@@ -746,6 +744,7 @@ PID 1 の道では、`/init` は次を行います。
 :::warning 権限の考え方
 イメージの入口を差し替えるなら、`/init`（あるいは同じことですが、stage2 のフックへ渡す従来の `docker/entrypoint.sh` の橋渡し）をコマンドの連なりに残してください。s6-overlay の `/init` は root として動き、初回起動でボリュームの持ち主を変えられるようにします。そのあと、見守られるすべてのサービスと主のプログラムのために `s6-setuidgid` で `hermes` ユーザーへ落ちます。公式のイメージの中で `hermes gateway run` を root として始めることは既定で拒まれます。`/opt/data` に root の持ち物のファイルが残り、あとでダッシュボードやゲートウェイが立ち上がらなくなることがあるからです。その危険を承知のうえで受け入れるときだけ、`HERMES_ALLOW_ROOT_GATEWAY=1` を設定してください。
 :::
+
 :::warning `entrypoint:` を差し替えると、ゾンビを片付ける役もいなくなります
 `/init` は、親を失った孫プロセス（ヘッドレスブラウザー、MCP サーバー、ツールが立ち上げた `git`/`npm` の補助プロセス）を片付ける役を担っています。Compose のサービスで `entrypoint:` を差し替えて `hermes` を直接呼ぶと — たとえばダッシュボードを root 以外のユーザーで動かすため — hermes のプロセス自身が PID 1 になり、その上で `wait()` を呼ぶものが誰もいなくなります。親を失ったプロセスはすべて `<defunct>` のまま永遠に残ります（ある環境では 3 時間足らずで 284 個のゾンビがたまりました）。この構成では、Hermes が起動時に `[hermes] WARNING: this process is PID 1 with no init above it` と表示します。
 
@@ -774,6 +773,12 @@ docker exec -e HERMES_DOCKER_EXEC_AS_ROOT=1 hermes <cmd>
 ```
 
 橋渡しが受け付けるのは `1` / `true` / `yes`（大文字小文字は問いません）です。それ以外は、`=0` のような打ち間違いも含めてすべて落とす動きになるので、気づかないうちに外れることはありません。`s6-setuidgid` が使えない場合（s6-overlay を取り除いた独自のビルドなど）、橋渡しは root として動くことを拒み、代わりに 126 で終了します。壊れた権限の仕組みを黙って通すのではなく、はっきり見せるためです。かつては `docker exec hermes login` が `auth.json` を `root:root` として書き、見守られたゲートウェイの認証がどのチャットのプラットフォームでも壊れる、という落とし穴がありました。
+
+### root と `hermes` ユーザーの `PATH` {#path-for-root-and-for-the-hermes-user}
+
+root で動く場面では、root が所有するディレクトリからだけコマンドを探します。イメージの `PATH`（`/opt/hermes/bin`、`/opt/hermes/.venv/bin`、そのあとにシステムのディレクトリ）が見えるのは、PID 1、cont-init とサービスのスクリプト、root での `docker exec` です。root で動くスクリプトは、さらに自分の `PATH` をシステムのディレクトリに固定します。`hermes` ユーザーの `~/.local/bin`（`/opt/data/.local/bin`。`hermes profile create` が作るプロファイルの別名、`pip --user`、`uv tool` の置き場）は、書き込みできるデータボリュームの上にあります。そのため、これが加わるのは、すでに `hermes` として動いているプロセスだけです。位置はいつもどおり `/opt/hermes/.venv/bin` のすぐ後ろです（システムのディレクトリより前なので、`hermes` ユーザーでは、そこに入れたツールが引き続き優先されます）。当てはまるのは、権限を落としたあとのコンテナの CMD、ダッシュボード、監督されているゲートウェイ、（shim を経由する）`docker exec <c> hermes …`、root 以外のログインシェルです。
+
+したがって、ログインシェルを通さずに直接 `docker exec` を使うと、root で実行しても `--user hermes` を付けても、そこに入れたツールは名前だけでは見つかりません。渡されるイメージの `PATH` に `~/.local/bin` が載っていないからです。次のどれかを使ってください。`hermes` ユーザーのログインシェル（`docker exec -it -u hermes hermes bash -l` のあとに `work chat`、または `docker exec -u hermes hermes bash -lc 'work chat'`）、プロファイルのフラグ（`docker exec hermes hermes -p work chat`）、あるいは `hermes` ユーザーで `/opt/data/.local/bin` の下にあるツールの絶対パスを指定する方法（`docker exec -u hermes hermes /opt/data/.local/bin/<tool>`）です。
 
 ### エージェントごとのゲートウェイ管理 {#per-profile-gateway-supervision}
 

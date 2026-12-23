@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Photon iMessage"
 description: ""
 upstream_path: user-guide/messaging/photon.md
-upstream_blob: 531ff232b084b7f80be0e52a79086b223413e0f0
+upstream_blob: e8cc99338d9f3c7c02ebdd43d3825603946347d9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/photon
 ---
@@ -46,7 +46,7 @@ Photon は Discord や Slack と同じ **接続を張りっぱなしにする** 
 ## 事前に必要なもの {#prerequisites}
 
 - Photon のアカウント。登録は [app.photon.codes][app] から
-- Node.js：Hermes が管理する Node があれば、それを使います。
+- Node.js 24 以降：Hermes が管理する Node があれば、それを使います。
   `hermes pm install node` で固定の版を用意できます。無ければアダプターは PATH の Node を使います。
 - iMessage を受け取れる電話番号（アカウントとの紐づけに使います）
 
@@ -198,7 +198,7 @@ Photon iMessage status
 - **`No iMessage line assigned yet`** — Spectrum は有効ですが、回線が
   まだ用意されていません。`hermes photon setup` をやり直すか、
   [ダッシュボード][app] を確認してください。
-- **サイドカーが起動しない** — `node --version` が 18.17 以降であること、そして
+- **サイドカーが起動しない** — `PHOTON_NODE_BIN` を設定している場合は Node 24 以降を指していること、そして
   `hermes photon install-sidecar` がエラーなく終わっていることを確かめてください。
 
 ## 今の時点での制限 {#limits-today}

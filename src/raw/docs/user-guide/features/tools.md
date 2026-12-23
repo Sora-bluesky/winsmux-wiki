@@ -2,7 +2,7 @@
 title: "ツールとツールセット"
 description: "Hermes Agent のツールの全体像 — 何が使えるか、ツールセットの仕組み、ターミナルの実行先"
 upstream_path: user-guide/features/tools.md
-upstream_blob: 9a45422c82e48be437706acca45139272a3bd8f5
+upstream_blob: c25aa7bf8519d79751a6b4ad95db8f1a890d95a2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tools
 ---
@@ -29,12 +29,14 @@ Hermes には、Web の検索、ブラウザの自動操作、ターミナルで
 |----------|----------|-------------|
 | **Web** | `web_search`、`web_extract` | Web を検索し、ページの中身を取り出します。 |
 | **X の検索** | `x_search` | xAI の組み込みの `x_search` という Responses のツールを通して、X（Twitter）の投稿とスレッドを検索します — xAI の資格情報（SuperGrok の OAuth か `XAI_API_KEY`）が要ります。既定では切れていて、`hermes tools` → 🐦 X (Twitter) Search から入れます。 |
-| **ターミナルとファイル** | `terminal`、`process`、`read_file`、`patch` | コマンドを実行し、ファイルを扱います。 |
+| **ターミナルとファイル** | `terminal`、`process_manage`、`read_file`、`patch` | コマンドを実行し、ファイルを扱います。 |
 | **ブラウザ** | `browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault` | ブラウザの自動操作です。`browser_exec` は CDP を通じて Python で Chromium を動かします（スクリーンショットも撮れます）。Camofox のブラウザは、カタログにある別のプラグインです（`hermes plugins install camofox`）。 |
 | **メディア** | `vision_analyze`、`image_generate`、`text_to_speech` | 複数の形式にまたがる分析と生成です。 |
-| **エージェントの采配** | `todo`、`clarify`、`execute_code`、`delegate_task` | 計画立て、確認、コードの実行、子エージェントへの委任です。 |
+| **エージェントの采配** | `todo_list`、`clarify`、`execute_code`、`delegate_task` | 計画立て、確認、コードの実行、子エージェントへの委任です。 |
 | **記憶と思い出し** | `memory`、`session_search` | ずっと残る記憶と、セッションの検索です。 |
-| **自動化** | `cronjob` | 予定した作業です。作成 / 一覧 / 更新 / 一時停止 / 再開 / 実行 / 削除の操作があります。外へ送り出す部分は cron 自身の配送、`hermes send` の CLI、ゲートウェイの通知役が担っていて、エージェントが呼べるツールではありません。 |
+| **自動化** | `cronjob_manage` | 予定した作業です。作成 / 一覧 / 更新 / 一時停止 / 再開 / 実行 / 削除の操作があります。外へ送り出す部分は cron 自身の配送、`hermes send` の CLI、ゲートウェイの通知役が担っていて、エージェントが呼べるツールではありません。 |
+| **接続** | `manage_connections` | Nous Portal を通してホスト型アプリのアカウントを接続したり、チャットから通常の MCP サーバーを追加、有効化、無効化、削除、認可したりします。変更のたびに、先に確認を求めます。 |
+| **スマートフォン** | `mobile_location`、`mobile_calendar_events`、… | Hermes のモバイルアプリとペアリングしたスマートフォンのカレンダー、リマインダー、ヘルスケア、連絡先、位置情報、アラーム、タイマーを扱います。[Hermes Mobile を通したスマートフォンの利用](#phone-access-through-hermes-mobile)を参照してください。 |
 | **連携** | MCP サーバーのツール、プラグインのツール | MCP やプラグインによる連携です。たとえば Home Assistant（`ha_*`。[カタログの `homeassistant` プラグイン](/hermes/docs/user-guide/messaging/homeassistant/)から提供されます）。 |
 
 コードから起こした正本の登録簿は、[組み込みツール一覧](/hermes/docs/reference/tools-reference/)と[ツールセット一覧](/hermes/docs/reference/toolsets-reference/)を参照してください。
@@ -42,6 +44,16 @@ Hermes には、Web の検索、ブラウザの自動操作、ターミナルで
 :::tip Nous Tool Gateway
 [Nous Portal](https://portal.nousresearch.com) の有料の契約者は、Web の検索、画像の生成、TTS、ブラウザの自動操作を **[Tool Gateway](/hermes/docs/user-guide/features/tool-gateway/)** 経由で使えます — 別に API キーを用意する必要はありません。有効にするには `hermes model` を実行するか、`hermes tools` で個々のツールを設定してください。
 :::
+
+## Hermes Mobile を通したスマートフォンの利用 {#phone-access-through-hermes-mobile}
+
+公式の **Hermes Mobile** プラグイン（`hermes-mobile-app-connector`）は、Hermes 0.23.6 以降に最初から入っています。Hermes Agent のモバイルアプリにプッシュ通知を送り、ペアリングしたスマートフォンに届く 16 個のツールをまとめた `mobile_device` ツールセットを追加します。ツールは `mobile_devices`、`mobile_request_result`、`mobile_calendar_events`、`mobile_calendar_create`、`mobile_reminders_list`、`mobile_reminder_create`、`mobile_reminder_complete`、`mobile_reminder_update`、`mobile_health_summary`、`mobile_health_log`、`mobile_location`、`mobile_contacts_search`、`mobile_alarms_list`、`mobile_alarm_create`、`mobile_timer_start`、`mobile_alarm_cancel` です。それぞれが何を返すかは、[ツール一覧](/hermes/docs/reference/tools-reference/#mobile_device-toolset-hermes-mobile-plugin)に載っています。
+
+- **ペアリング。** モバイルアプリの通知の設定と Device Access の設定からペアリングします。アプリは、すでにサインインしているダッシュボードとの接続を使ってペアリングするので、コンピューター側で入力するものはありません。ペアリングしたスマートフォンがない場合、プラグインは何も知らせずに読み込まれ、ツールには届く相手がいない状態になります。
+- **権限。** どのエージェントも、最初は端末へのアクセス権を持っていません。スマートフォン側で、機能ごとの許可（カレンダーの読み取りや書き込み、リマインダー、ヘルスケアの読み取りや記録、連絡先、位置情報、アラーム）をエージェント別に与え、共有するカレンダーとヘルスケアの項目を選びます。スマートフォン側の設定が常に優先されます。許可を取り消したり範囲を狭めたりすると、待機中のリクエストは取り消され、キャッシュされた結果もすぐに消えます。
+- **非同期の結果。** 各リクエストを実行するのはエージェントではなくスマートフォンです。ツールは最大 20 秒スマートフォンを待ち、そのあとは保留中という状態を返します。エージェントは、あとから `mobile_request_result` で確認できます。リクエストは 5 分で期限切れになります。プッシュ通知を設定してあれば、Hermes がスマートフォンを起こします。また既定では、保留中のままのリクエストについて、結果が届いたときか期限が切れたときに、同じプロファイルで続きの返信が 1 回予定されます。
+- **プライバシー。** カレンダーの予定、健康データ、連絡先、位置情報など、端末から得た結果は会話に入り、ほかのツールの結果と同じようにモデルの提供元へ送られます。リクエストの引数と結果は、24 時間後に Hermes のホストから削除されます。通知のプレビューはエンドツーエンドで暗号化されます。ライブアクティビティのスナップショットに含まれるのは件数、時刻、鍵付きの ID だけで、名前や本文は決して含まれません。
+- **オフにする。** アプリで許可を取り消すかペアリングを解除します。または、コンピューターで `hermes plugins disable hermes-mobile-app-connector` を実行してプラグインを無効にします。
 
 ## ツールセットを使う {#using-toolsets}
 
@@ -56,7 +68,7 @@ hermes tools
 hermes tools
 ```
 
-よく使うツールセットには、`web`、`search`、`terminal`、`file`、`browser`、`vision`、`image_gen`、`skills`、`tts`、`todo`、`memory`、`session_search`、`cronjob`、`code_execution`、`delegation`、`clarify`、`messaging`、`discord`、`discord_admin`、`debugging`、`safe` があります。
+よく使うツールセットには、`web`、`search`、`terminal`、`file`、`browser`、`vision`、`image_gen`、`skills`、`tts`、`todo`、`memory`、`session_search`、`cronjob`、`code_execution`、`delegation`、`clarify`、`connections`、`debugging`、`safe` があります。`discord` と `discord_admin` のツールセットは、自分で切り替えるものではありません。Discord のセッションに自動で追加されます。
 
 `hermes-cli` や `hermes-telegram` といったサービス別のひとまとまりや、`mcp-<server>` のような動的な MCP のツールセットも含めた全体は、[ツールセット一覧](/hermes/docs/reference/toolsets-reference/)を参照してください。
 
@@ -273,10 +285,17 @@ Hermes が安全に見分けられないからです。
 ほかの操作をすると、回数は数え直しになります。
 
 これが効くのは、終了の知らせがエージェントに届く場所です。対話型の CLI（対話型の
-`hermes chat -q` を含む）、TUI とデスクトップアプリ、メッセージアプリのチャットが該当します。対話しない `hermes chat -q`、
-1回きりの `hermes -z`、定時実行のジョブ、Kanban のワーカー、状態を持たない API リクエスト、任された子エージェントは、
-あとから届く終了の知らせを受け取れないので、これまでの動きのままです。`display.background_process_notifications: off`
-にしているエージェントも同じです（そこでは終了の知らせがエージェントのターンを始めることがありません）。終了の知らせがほかの誰かに
+`hermes chat -q` を含む）、TUI とデスクトップアプリ、メッセージアプリのチャット、1回きりの実行（対話しない
+`hermes chat -q`、`hermes -z`）が該当します。1回きりの実行では、実行そのものが終了の知らせを届けます。自分で起動した
+`notify_on_complete` のプロセスがまだ動いているうちにモデルが最終的な答えを出すと、ターンはそのプロセスを待ち
+（上限は `terminal.oneshot_completion_wait_seconds` と `--run-budget` で決まります）、終了コードと出力をモデルに渡して
+続きを進めます。そのため、実行が終わるときに結果が失われることはありません。この待ち時間は
+ターン全体で1つの期限であり、モデルが答えを終えるたびに新しく待ち直すものではありません。また、1回きりの
+実行では `heartbeat_seconds` の途中経過は送られません。定時実行のジョブ、Kanban の
+ワーカー、状態を持たない API リクエスト、任された子エージェントは、あとから届く終了の知らせを受け取れないので、
+これまでの動きのままです。`display.background_process_notifications: off`
+にしているエージェントも同じです（そこでは終了の知らせがエージェントのターンを始めることがありません）。こうした場所では、
+変化のない `poll` が2回続くと、代わりに終了まで待つ `wait` を使うよう促す注記が付きます。終了の知らせがほかの誰かに
 届くプロセス（別のセッションのプロセスや、引き継がれていない子エージェントのプロセス）を確認する場合も、ふつうの問い合わせのままです。
 管理者が決めた設定や `${VAR}` の値も考慮されます。
 どこでもふつうの問い合わせのままにしたい場合は、次のように設定します。

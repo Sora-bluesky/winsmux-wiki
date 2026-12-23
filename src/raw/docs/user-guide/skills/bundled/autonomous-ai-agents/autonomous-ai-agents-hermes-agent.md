@@ -2,7 +2,7 @@
 title: "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 description: "Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md
-upstream_blob: e2ae13fbf6eed28d5ef2f8a3d74a570af4b92636
+upstream_blob: 2ddd627c10d60d7a6b52ecb48f21e612a2463277
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent
 ---
@@ -47,6 +47,8 @@ Hermes ならではの点は次のとおりです。
 **この skill は入口です。** 本文が扱うのは、Hermes とは何か、使い始め方、子プロセスの起動と取りまとめ、そして絶対に破ってはいけない決まりごとです。それ以外は参照ファイルにあります。**答える前に、下の表から該当する参照ファイルを読み込んでください。** 細かい質問に本文だけで答えてはいけません。
 
 **ドキュメント:** https://hermesagent.com/docs/
+
+**設定についての質問には、利用者の言葉で答えます。** 以下のコマンドやパスは、あなた（エージェント）のためのものです。まず、自分に何ができるかと、利用者が次にすることを伝えてください。技術的な詳細は、聞かれたときか必要なときに伝えます。依頼の意味がはっきりしないときは、短い質問を 1 つだけして、そこで止まります。内部の概念のどれかを利用者に選ばせないでください。たとえば、手持ちのボットを移したいと言われたら、最初の返事は次の内容だけで十分です。「まず 1 つから始めましょう。秘密の情報を除いた指示文をここに貼るか、何をするボットか教えてください。作り直すお手伝いをします。」ボットの種類を並べたり、保存のしくみを説明したり、履歴の移行を約束したり、取り込み機能があると決めつけたりしないでください。
 
 ## 扱う範囲と裏取り {#scope-verification}
 
@@ -233,11 +235,11 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 
 ## 入口の一覧（ざっくり把握するために） {#surfaces-quick-orientation}
 
-- **デスクトップアプリ**（`hermes desktop` / `hermes gui`）— macOS / Linux / Windows 向けのネイティブな Electron アプリです。逐次表示されるチャット、セッションの一覧、Cmd+K のパレット、ファイルのドラッグ & ドロップ、OS の通知に対応し、端末単位でゲートウェイを登録しておく一覧（Settings → Gateways → Saved connections）も備えています。リモートのバックエンドを追加するには、その画面で **Add connection → Remote gateway** を選びます（アプリ自身のバックエンドを置き換えたいときは **Primary gateway → Connection mode → Remote gateway** を選び、Remote URL、自動で判定される Sign in またはトークンの欄を設定してから **Save and reconnect** を押します）。Add connection の編集画面で選べるのは **Session token**（既定）か **Sign in**（OAuth の経路）だけです。Sign in の表示は、プロバイダの判定が済むと **Sign in with `<provider>`** に変わります。パスワードだけで守られたバックエンドでは汎用の **Sign in** のままで、押すとダッシュボードの `/login` ページがアプリのウィンドウで開きます — 編集画面そのものにユーザー名やパスワードの欄はありません。SSH の項目では、`user@host:port` という 1 つにまとめた欄で接続先を指定します。対話なしで接続するには `HERMES_DESKTOP_REMOTE_URL` と `HERMES_DESKTOP_REMOTE_TOKEN` の両方が必要です。ゲートウェイを 1 つしか登録していない構成に限り、プロファイルの並ぶ欄（profile rail）から、プロファイルごとに専用のバックエンドを向けることもできます（**Connect to a remote host…**。ゲートウェイが 2 つ以上登録されると表示されなくなります）。UI プラグインで拡張できます — `references/desktop-plugins.md`。
+- **デスクトップアプリ**（`hermes desktop` / `hermes gui`）— macOS / Linux / Windows 向けのネイティブな Electron アプリです。逐次表示されるチャット、セッションの一覧、Cmd+K のパレット、ファイルのドラッグ & ドロップ、OS の通知に対応し、マシン単位の登録一覧（Settings → Machines → Saved connections）も備えています。リモートのバックエンドを追加するには、その画面で **Add connection → Remote machine** を選びます（アプリ自身のバックエンドを置き換えたいときは **Primary machine → Connection mode → Remote machine** を選び、Machine URL、自動で判定される Sign in またはトークンの欄を設定してから **Save and reconnect** を押します）。Add connection の編集画面で選べるのは **Session token**（既定）か **Sign in**（OAuth の経路）だけです。Sign in の表示は、プロバイダの判定が済むと **Sign in with `<provider>`** に変わります。パスワードだけで守られたバックエンドでは汎用の **Sign in** のままで、押すとゲートウェイの Webapp の `/login` ページがアプリのウィンドウで開きます — 編集画面そのものにユーザー名やパスワードの欄はありません。SSH の項目では、`user@host:port` という 1 つにまとめた欄で接続先を指定します。対話なしで接続するには `HERMES_DESKTOP_REMOTE_URL` と `HERMES_DESKTOP_REMOTE_TOKEN` の両方が必要です。マシンを 1 つしか登録していない構成に限り、エージェントの並ぶ欄（agent rail）から、エージェントごとに専用のバックエンドを向けることもできます（**Connect to a remote machine…**。マシンが 2 つ以上登録されると表示されなくなります）。UI プラグインで拡張できます — `references/desktop-plugins.md`。
 - **Webapp**（`hermes webapp`）— 新しくなった Desktop と同じワークスペースを、ゲートウェイがブラウザ向けに配信するものです（Bot Mode も含みます: サイドバーの **Agents** と **Group chats**、**Routines**、**Library**、**Hermes Market**、ファイルツリー、Git のレビュー、プレビュー、ホストのターミナル。単体の Web ダッシュボードとは別物です）。ネイティブでしか使えない機能（グローバルショートカット、HUD や常に最前面に出るオーバーレイ、OS のウィンドウの検査、外部ターミナルの起動、アップデーター）は Electron 版にだけあります。Agent Screen とマイク / クリップボードの機能を使うには、HTTPS か `127.0.0.1`（`localhost`）で開く必要があります。
 - **Web ダッシュボード**（`hermes dashboard`）— 管理画面の全部入りです。メッセージのチャンネル、MCP サーバー、Webhook、記憶、プロファイルの作成、それに `hermes --tui` を埋め込んだチャットが使えます。OAuth かトークンの認証で守られています。
 - **Ink の TUI**（`hermes --tui` または `display.interface: tui`）— ウィジェットを常設できるターミナル UI です — `references/tui-widgets.md`。
-- **OpenAI 互換のプロキシ**（`hermes proxy`）— ログイン中の OAuth プロバイダをそのまま使える、ローカルの OpenAI API です。Codex CLI、Aider、Cline、あるいは自作のスクリプトをここに向ければ、API キーは要りません。
+- **OpenAI 互換のプロキシ**（`hermes proxy`）— ログイン中の OAuth プロバイダをそのまま使える、ローカルの OpenAI API です。Codex CLI、Aider、Cline、あるいは自作のスクリプトをここに向け、`hermes proxy start` が表示する API キー（`$HERMES_HOME/proxy_token` にもあります）を使います。
 
 ## 絶対の決まりごと（何を読み込んでいようと破らないこと） {#hard-invariants-never-violate-regardless-of-what-you-loaded}
 

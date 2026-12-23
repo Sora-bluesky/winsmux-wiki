@@ -3,15 +3,10 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "インストール"
 description: "デスクトップ版パッケージ、ソースからのインストーラー、Docker、Nix、Termux の APT パッケージで Hermes Agent を導入する"
 upstream_path: getting-started/installation.md
-upstream_blob: 89c33fa00e76387098c7bb818bcbe28b1586ed89
+upstream_blob: 2f26d0b3e4b7ba7b309a160525e5ec75133400d2
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/installation
 ---
-
-<head>
-  <title>Hermes Agent のインストール: 公式ガイド | Nous Research</title>
-  <meta property="og:title" content="Hermes Agent のインストール: 公式ガイド | Nous Research" />
-</head>
 
 # インストール {#installation}
 
@@ -64,7 +59,7 @@ canary 版と、`--with linux` を指定したときだけ作られる安定版�
 `Hermes-Setup` というブートストラップ用のインストーラーは別物です。こちらはソースを
 ダウンロードしてインストールし、デスクトップアプリをビルドします。[Hermes Desktop](/hermes/docs/user-guide/desktop/) をご覧ください。
 
-リモート専用のデスクトップ版を別にダウンロードする形はありません。別の端末にある Hermes のバックエンドを
+リモート専用のデスクトップ版を別にダウンロードする形はありません。別のマシンにある Hermes のバックエンドを
 デスクトップ版から使うには、上のパッケージのどれかを入れてから、**Settings → Machines** で接続します。
 [リモートバックエンドへの接続](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) をご覧ください。
 
@@ -128,6 +123,16 @@ musl の Linux）では、Hermes は代わりに `PATH` 上のシステムの `c
 セットアップとゲートウェイの設定も続けて始まります。POSIX の `--non-interactive`、Windows の
 `-NonInteractive` を付けると、入力が必要な段階を飛ばします。任意で付けられる
 `--include-desktop` / `-IncludeDesktop` を指定すると、デスクトップ版をソースからビルドします。
+
+バックグラウンドのゲートウェイサービスを入れるかどうかを先に決めておくには、
+`--install-gateway-service` / `-InstallGatewayService` か、
+`--no-gateway-service` / `-NoGatewayService` を渡します。どちらも
+`--non-interactive` と一緒に使えます。前者は
+`hermes gateway install --if-missing --start-on-login --no-start-now` を実行します。
+ゲートウェイは次のログイン時（または `hermes gateway start` の実行時）に起動するよう設定されますが、
+インストーラーがその場で起動することはありません。サービス管理の仕組みが無いホスト（
+コンテナや Termux）では警告が表示され、インストール自体は成功します。後者は、
+サービスを使わないという選択を記録し、何もインストールしません。
 
 ターミナルで実行すると、スクリプトは手順ごとに 1 行の進行状況を表示し、git・uv・各ビルドの
 出力は Hermes のデータディレクトリ配下の `logs/install.log` に書き出します。
@@ -254,7 +259,7 @@ Nix は **明示的にサポートされるインストール経路ではなく�
 
 4. そのアカウントで `hermes doctor` を実行します。インストールされたラッパーを使い、
    `venv/bin/hermes` のようなパスを直接書いて呼ばないでください。
-5. ログアウトしても止まらない Linux のユーザーサービスにするには、管理者として lingering を有効にします。
+5. ログアウトしても止まらない Linux のユーザーサービスにする場合、`hermes gateway install` がまず、root 以外の権限で `loginctl enable-linger` を自動的に試します。システムが root 以外による lingering を拒否する場合は、管理者として一度だけ有効にします。
 
    ```bash
    sudo loginctl enable-linger SERVICE_USER
