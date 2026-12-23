@@ -141,7 +141,7 @@ docker run -d \
 続いて、コンテナの中で **Nous Portal の OAuth** を設定し、ゲートウェイを再起動します。
 
 - **Nous Portal の OAuth（推奨）:** `docker exec -it hermes hermes auth add nous && docker exec hermes hermes webapp register --public-url https://hermes.example.com`（宣言的にコンテナをデプロイする場合は `HERMES_DASHBOARD_OAUTH_CLIENT_ID` を注入します）。
-- **ユーザー名とパスワード *（非推奨。オフラインや隔離された LAN の中だけで使い、公開のインターネットでは決して使わないでください）*:** `docker exec -i hermes hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`（または環境変数 `HERMES_DASHBOARD_BASIC_AUTH_*`。[Webapp の認証 → ユーザー名とパスワード](/hermes/docs/user-guide/features/webapp-auth/#username-password) を参照）。
+- **ユーザー名とパスワード（非推奨。オフラインや隔離された LAN の中だけで使い、公開のインターネットでは決して使わないでください）:** `docker exec -i hermes hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`（または環境変数 `HERMES_DASHBOARD_BASIC_AUTH_*`。[Webapp の認証 → ユーザー名とパスワード](/hermes/docs/user-guide/features/webapp-auth/#username-password) を参照）。
 
 `public_url` を設定しないと、コンテナの中で `hermes webapp` が表示するリンクは、公開したホストの URL ではなくコンテナ自身のアドレスを指します。
 

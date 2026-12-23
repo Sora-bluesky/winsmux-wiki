@@ -588,16 +588,14 @@ interface**）。メトリクスの ID には `simplified_sidebar` という名�
   Chats サイドバーを表示した、同意済みの `install_id` の数（重複なし）です。
   対象外のインストール（メッセージングが有効でなく、履歴もないもの）は
   何も出さず、分母から除きます。
-- **非表示フィルターの実際の採用（`sidebar_messaging_hidden`）:** **Hide messaging
-  chats** が実際に効いている状態で Chats サイドバーを表示した、対象の `install_id` の数（重複なし）です。
+- **非表示フィルターの実際の採用（`sidebar_messaging_hidden`）:** **Hide messaging chats** が実際に効いている状態で Chats サイドバーを表示した、対象の `install_id` の数（重複なし）です。
   以前に保存した選択を設定から読み込んだ場合も含みます。
   UTC の1日のうちに何度表示しても、`install_id` につき1回と数えます。
 - **プラットフォームのツールチップの到達（`sidebar_messaging_tooltip_shown`）:** ホバーかキーボードのフォーカスで、
   メッセージングプラットフォームのツールチップが実際に開いた、対象の `install_id` の数（重複なし）です
   （`install_id` につき UTC の1日1回でラッチします。ポインターの
   動きで重複したイベントが出ることはありません）。
-- **フィルターの明示的な変更（`ia.messaging_filter.hidden`、
-  `ia.messaging_filter.shown`、`ia.messaging_filter.tooltip_shown`）:**
+- **フィルターの明示的な変更（`ia.messaging_filter.hidden`、`ia.messaging_filter.shown`、`ia.messaging_filter.tooltip_shown`）:**
   利用者が実際に切り替えたときにだけ、`hermes.desktop.action_use` に記録します
   （チェックボックスの切り替え、または **Reset to defaults** で `true → false` に変わったとき。
   ハイドレーションや再描画では記録しません）。個人を特定できる情報は一切含みません。メッセージの内容、チャットのタイトル、

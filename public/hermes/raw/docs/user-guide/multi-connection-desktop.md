@@ -302,8 +302,7 @@ instance itself is not touched — you can add it again any time.」*（イン�
   付きます。眠っている箱も自分のものだからです。同じバックエンドを2回登録していた場合は、
   1つの組にまとまります。全体で四角が13個を超えると、帯はマシンごとに区切られた
   1つのメニューにまとまります。
-- 選んだマシンが終了と再起動をまたいで残るのは、**Settings →
-  Machines → At startup, return to Chats on the last-used machine** がオンのときだけです。
+- 選んだマシンが終了と再起動をまたいで残るのは、**Settings → Machines → At startup, return to Chats on the last-used machine** がオンのときだけです。
   この設定とマシンの id はアプリのユーザーデータの中に保存されるので、
   アプリケーション本体を入れ替えたり更新したりしても消えません。
 - 選択中のマシンにエージェントが13個より多くあるときは、アバターの並びが

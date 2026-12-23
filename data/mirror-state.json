@@ -474,7 +474,7 @@
     "user-guide/docker.md": {
       "blob": "79eca86e6ed74bea1c31cc292f6050aaeb5a186d",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.595Z"
+      "translatedAt": "2026-12-23T07:13:59.046Z"
     },
     "user-guide/egress/index.md": {
       "blob": "90ccbb8a05e663ba816b4ac1e8bef7bca32eed5b",
@@ -924,7 +924,7 @@
     "user-guide/multi-connection-desktop.md": {
       "blob": "216bc0ee4dee94a02ef8b98a3b5e8c80122a35d0",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.768Z"
+      "translatedAt": "2026-12-23T07:13:59.040Z"
     },
     "user-guide/multi-profile-gateways.md": {
       "blob": "5704ca813ed23e7d1c00fe725277edbb2e8cf7a6",
@@ -2208,7 +2208,7 @@
     "developer-guide/relay-shared-metrics.md": {
       "blob": "393362513944e9e60105a0083c1d2899932c88b8",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:04:14.237Z"
+      "translatedAt": "2026-12-23T07:13:59.035Z"
     },
     "developer-guide/state-db-recovery.md": {
       "blob": "959081ca08c9754832e38e899aea508052a96d59",
