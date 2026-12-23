@@ -1,4 +1,4 @@
-import { headingParts, renderMarkdown } from './markdown';
+import { escapeHtml, headingParts, renderMarkdown } from './markdown';
 
 const mirrorFiles = import.meta.glob('../raw/docs/**/*.md', {
   query: '?raw',
@@ -87,7 +87,7 @@ export function extractHeadings(body: string): Heading[] {
     const m = l.match(/^(##|###) (.+)$/);
     if (!m) continue;
     const { text, id } = headingParts(m[2].trim());
-    out.push({ depth: m[1].length as 2 | 3, text: text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, ''), id });
+    out.push({ depth: m[1].length as 2 | 3, text: escapeHtml(text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '')), id: escapeHtml(id) });
   }
   return out;
 }
