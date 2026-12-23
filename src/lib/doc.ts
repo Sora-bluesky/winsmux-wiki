@@ -1,4 +1,4 @@
-import { escapeHtml, headingParts, renderMarkdown } from './markdown';
+import { escapeHtml, headingParts, isFenceClose, renderMarkdown } from './markdown';
 
 const mirrorFiles = import.meta.glob('../raw/docs/**/*.md', {
   query: '?raw',
@@ -77,13 +77,14 @@ export type Heading = { depth: 2 | 3; text: string; id: string };
 
 export function extractHeadings(body: string): Heading[] {
   const out: Heading[] = [];
-  let inFence = false;
+  let fence = '';
   for (const l of body.split('\n')) {
-    if (l.startsWith('```')) {
-      inFence = !inFence;
+    if (fence) {
+      if (isFenceClose(l, fence)) fence = '';
       continue;
     }
-    if (inFence) continue;
+    fence = l.match(/^\s*(`{3,})/)?.[1] ?? '';
+    if (fence) continue;
     const m = l.match(/^(##|###) (.+)$/);
     if (!m) continue;
     const { text, id } = headingParts(m[2].trim());
