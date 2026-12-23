@@ -2,7 +2,7 @@
 title: "プロファイルのサービスとメディア"
 description: "Python プラグイン SDK の、プロファイルのサービスとメディアです。"
 upstream_path: developer-guide/plugins/sdk/services.md
-upstream_blob: 9a6de0d18ed1d16dd01836a4603d1ad7adaeaafa
+upstream_blob: 5730a4e5e5917669843b7e537df8f96d43ea1b9a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/services
 ---
@@ -180,6 +180,9 @@ CronJob(
     next_run_at: str | None,
     last_run_at: str | None,
     last_status: str | None,
+    timezone: str | None = None,
+    output_dir: str = '',
+    paused_reason: str | None = None,
 )
 ```
 
@@ -207,19 +210,79 @@ CronService.list() -> tuple[CronJob, ...]
 
 [`CronJob`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-job) も参照してください。
 
+### CronService.get {#cron-service-get}
+
+このプラグインのジョブ1件を返します。それ以外の ID では `None` を返します。
+
+```python
+CronService.get(job_id: str) -> CronJob | None
+```
+
+[`CronJob`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-job) も参照してください。
+
 ### CronService.create {#cron-service-create}
 
 ジョブを保存して予約します。`schedule` は、`30m`、`every 2h`、cron 式なら繰り返し、ISO 形式の時刻なら1回だけ実行します。
 `deliver` の既定は呼び出し元のチャットで、なければ `local` です。`repeat` は実行回数を制限します。
 
+`paused` を指定すると、ジョブを保存するだけで、`resume` するまで予約しません。`paused_reason` を使うには、この指定が必要です。
+`timezone` は、プロファイルのタイムゾーンの代わりに、予定の解釈に使う IANA タイムゾーンです。
+`enabled_toolsets` は、ジョブのエージェントが使えるツールセットを、挙げたものだけに制限します。`()` なら1つも使えません。プロファイルが無効にしているツールセットを有効にすることはできません。
+有効な MCP サーバーは、ここで MCP サーバーのどれかか `no_mcp` を挙げない限り、自動で加わります。
+
 予約された実行の中でジョブを作るには、`cron.allow_agent_scheduling` が必要です（ない場合は `PermissionError`）。
 ジョブを保存できても外部のスケジューラーに登録できなかった場合は、`RuntimeError` を送出します。ジョブは一覧に残り、`update`、`pause`、`resume` のどれかを呼び出すと登録をやり直します。
 
 ```python
-CronService.create(schedule: str, prompt: str, *, name: str | None = None, deliver: str | None = None, skills: Sequence[str] = (), repeat: int | None = None) -> CronJob
+CronService.create(schedule: str, prompt: str, *, name: str | None = None, deliver: str | None = None, skills: Sequence[str] = (), repeat: int | None = None, paused: bool = False, paused_reason: str | None = None, timezone: str | None = None, enabled_toolsets: Sequence[str] | None = None) -> CronJob
 ```
 
 [`CronJob`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-job) も参照してください。
+
+### CronService.ensure_named {#cron-service-ensure-named}
+
+このプラグインのジョブのうち、名前が `name` と完全に一致するものを返します。なければ、`create` と同じ規則で作成します。
+
+一時停止中や終了したジョブも、Hermes が保持している間は対象になります。既存のジョブは保存されているとおりに返し、ほかの引数を渡しても内容は変わりません。
+Hermes は、終了した1回限りのジョブを、実行から `cron.completed_retention_days` 日（既定は 7 日）たつと削除します。その後に呼び出すと、ジョブをもう一度作成して予約します。1回だけ実行したいプラグインは、実行済みであることを自分で記録しておく必要があります。
+有効なジョブは、スケジューラーに改めて登録します。一致するジョブが複数ある場合は `CronAmbiguousError` を送出します。
+同じ Hermes プロセス内のスレッドが、ジョブを二重に作ることはありません。別々のプロセスが同時に呼び出す可能性がある場合は、プロセス側で独自のロックが必要です。
+
+```python
+CronService.ensure_named(name: str, schedule: str, prompt: str, *, deliver: str | None = None, skills: Sequence[str] = (), repeat: int | None = None, enabled_toolsets: Sequence[str] | None = None) -> CronJob
+```
+
+[`CronJob`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-job) も参照してください。
+
+### CronService.preview_next_run {#cron-service-preview-next-run}
+
+この予約内容で今ジョブを作った場合に、最初に実行される時刻（ISO 8601）を返します。ジョブは保存しません。
+
+すでに過ぎた時刻では `None` を返します。予約の書式やタイムゾーンが不正な場合は `ValueError` を送出します。
+
+```python
+CronService.preview_next_run(schedule: str, *, timezone: str | None = None) -> str | None
+```
+
+### CronService.delivery_platforms {#cron-service-delivery-platforms}
+
+ジョブの出力を受け取るプラットフォームを、小文字の名前で返します。出力を保存するだけの場合は空です。
+
+`job_id` を省くと、この呼び出しを実行している予約された実行について答え、その外では `None` を返します。
+指定すると、作成者を問わず、プロファイルに保存されているそのジョブについて答え、ジョブがなければ `None` を返します。
+返すのはプラットフォームの名前だけで、チャットの情報は決して返しません。
+
+```python
+CronService.delivery_platforms(job_id: str | None = None) -> tuple[str, ...] | None
+```
+
+### CronService.agent_scheduling_allowed {#cron-service-agent-scheduling-allowed}
+
+予約された実行が、ここでジョブを作ってよいかどうかです（`cron.allow_agent_scheduling`）。
+
+```python
+CronService.agent_scheduling_allowed: bool
+```
 
 ### CronService.update {#cron-service-update}
 
@@ -449,7 +512,7 @@ LlmService.astructured(instructions: str, inputs: Sequence[str | Image], *, sche
 MCP ツールの答え1件です。`ok` が False のときは、Hermes またはサーバーが報告したエラーが入ります。
 
 `structured` は、ツールが `structuredContent` を送ってきた場合のその内容です。`truncated` は、
-答えが 64 KB で切り詰められたことを示します。
+テキストの答えが 100,000 文字で切り詰められたことを示します。JSON の答えが切り詰められることはありません。
 
 `from hermes_sdk import McpResult` または `from hermes_sdk.services import McpResult`
 
@@ -1126,6 +1189,17 @@ Services.process_role: ProcessRole
 
 [`ProcessRole`](/hermes/docs/developer-guide/plugins/sdk/services/#process-role) も参照してください。
 
+### Services.cli_prefix {#services-cli-prefix}
+
+処理中のプロファイル向けのコマンドの書き出しです。ユーザーがコピーして使う手順に載せます。
+
+既定のプロファイルなら `hermes`、名前付きのプロファイルなら `hermes -p <name>` です。別のプロファイルがユーザーの
+有効なプロファイルになっている間は、`hermes` だけではそちらが開いてしまうため、`hermes -p default` になります。
+
+```python
+Services.cli_prefix: str
+```
+
 ### Services.skills {#services-skills}
 
 処理中のプロファイルの skill フォルダーにある、読み込み可能なすべての skill です。無効にしたものも含みます。
@@ -1138,7 +1212,7 @@ Services.skills() -> tuple[SkillInfo, ...]
 
 ### Services.inventory {#services-inventory}
 
-このプロファイルに現在登録されているプラグインとツールです。一覧に載っていても、ツールの呼び出しが許可されるわけではありません。
+このプロファイルに現在登録されているプラグイン、ツール、プラットフォームです。一覧に載っていても、ツールの呼び出しが許可されるわけではありません。
 
 ```python
 Services.inventory() -> PluginInventory
@@ -1233,6 +1307,11 @@ SessionInfo(
     started_at: float,
     last_active: float | None,
     message_count: int,
+    tool_call_count: int = 0,
+    transcript_revision: int = 0,
+    parent_session_id: str | None = None,
+    ended_at: float | None = None,
+    preview: str | None = None,
 )
 ```
 
@@ -1248,6 +1327,7 @@ SessionMessage(
     text: str,
     timestamp: float,
     tool_name: str | None = None,
+    message_id: str | None = None,
 )
 ```
 
@@ -1272,8 +1352,9 @@ SessionOrigin(
 
 処理中のプロファイルに保存されている会話です。
 
-一覧と検索では、バックグラウンドの実行元（`tool`、`oneshot`、`kanban`）を読み飛ばします。未知のセッションや
-別のプロファイルに属するセッションは、空として読み取られます。それを理由に、読み取りが例外を送出することはありません。
+一覧と検索では、指定しない限り、バックグラウンドの実行元（`tool`、`oneshot`、`kanban`）を読み飛ばします。
+未知のセッションや別のプロファイルに属するセッションは、空として読み取られます。それを理由に、読み取りが例外を送出することはありません。
+保存領域そのものに障害があるときは、どの呼び出しも `SessionStoreError` を送出します。
 
 `from hermes_sdk import SessionReader` または `from hermes_sdk.services import SessionReader`
 
@@ -1281,22 +1362,66 @@ SessionOrigin(
 class SessionReader(Protocol): ...
 ```
 
+### SessionReader.get {#session-reader-get}
+
+ID が完全に一致するセッション1件を、実行元を問わず返します。未知のセッションなら `None` を返します。
+
+```python
+SessionReader.get(session_id: str) -> SessionInfo | None
+```
+
+[`SessionInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#session-info) も参照してください。
+
+### SessionReader.lineage {#session-reader-lineage}
+
+このセッションを含む、圧縮でつながる系列の ID を古い順に返します。未知のセッションなら空です。
+
+一度も圧縮されていないセッションは、それ自身だけで1つの系列になります。2つの ID が同じ会話かどうかは、
+`lineage(a)[0] == lineage(b)[0]` で判断できます。
+
+```python
+SessionReader.lineage(session_id: str) -> tuple[str, ...]
+```
+
 ### SessionReader.list {#session-reader-list}
 
 セッションを、最後に動きがあった時刻の新しい順に返します。先頭から `offset` 件を飛ばします。`limit` は 1〜100 です。
 
+`sources` を渡すと、`("cron", "webhook")` のように挙げた実行元だけに絞り込み、`exclude_sources` を渡すと、挙げた実行元を除きます。
+`include_internal` は、バックグラウンドの実行元も含めます。`sources` だけでは含まれません。
+圧縮された `tool` の実行は、最初のセッションとして一覧に載ります。残りのセッションは `lineage` で調べられます。
+委任先の子セッションが一覧に載ることはありません。`include_preview` を指定すると、`SessionInfo.preview` に値が入ります。
+
 ```python
-SessionReader.list(*, limit: int = 20, offset: int = 0) -> tuple[SessionInfo, ...]
+SessionReader.list(*, limit: int = 20, offset: int = 0, sources: Sequence[str] | None = None, exclude_sources: Sequence[str] | None = None, include_archived: bool = False, include_hidden: bool = False, include_internal: bool = False, include_preview: bool = False) -> tuple[SessionInfo, ...]
 ```
 
 [`SessionInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#session-info) も参照してください。
 
 ### SessionReader.transcript {#session-reader-transcript}
 
-人に見える行を古い順に返します。`limit` を指定すると、新しいほうからその件数だけを返します。
+セッションの行を古い順に返します。`limit`（1〜100）を指定すると、新しいほうからその件数だけを返します。
+
+`offset` は、先に新しいほうからその件数の行を飛ばします。`limit` の分ずつ増やしていくと、過去へさかのぼって読めます。
 
 ```python
-SessionReader.transcript(session_id: str, *, limit: int | None = None) -> tuple[SessionMessage, ...]
+SessionReader.transcript(session_id: str, *, limit: int | None = None, offset: int = 0, view: TranscriptView = 'display') -> tuple[SessionMessage, ...]
+```
+
+[`TranscriptView`](/hermes/docs/developer-guide/plugins/sdk/services/#transcript-view)、[`SessionMessage`](/hermes/docs/developer-guide/plugins/sdk/services/#session-message) も参照してください。
+
+### SessionReader.last_messages {#session-reader-last-messages}
+
+各セッションについて、チャットに表示される最新のメッセージを返します。1回の呼び出しで最大 100 セッションまで扱えます。
+
+内部のプロンプト、圧縮時の要約、テキストのない返答は読み飛ばします。ターンの途中で送られたメッセージは、ユーザーが書いたとおりに読み取れます。
+圧縮された直後で、セッションにほかのメッセージがない場合は、その前の区間のメッセージを返します。言葉を添えずに送られた画像では、`text` が空になります。
+
+`roles` を渡すと、`("user", "assistant")` のように挙げた役割だけに絞り込みます。`None` の場合は、ツールの行が返ることもあります。
+該当するメッセージがないセッションや、未知のセッションは、結果に含まれません。
+
+```python
+SessionReader.last_messages(session_ids: Sequence[str], *, roles: Sequence[str] | None = None) -> Mapping[str, SessionMessage]
 ```
 
 [`SessionMessage`](/hermes/docs/developer-guide/plugins/sdk/services/#session-message) も参照してください。
@@ -1432,6 +1557,88 @@ SessionService.cron: CronExecution | None
 ```
 
 [`CronExecution`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-execution) も参照してください。
+
+### SessionService.source {#session-service-source}
+
+ローカルのセッションが作られたときに付いたラベルです。`cli`、`tui`、`gui`、`acp`、`tool`、`oneshot` のどれか、
+または Hermes が自分で開始したセッションに付けるラベルです。メッセージングのチャット、cron、セッションの外では空になります。
+
+```python
+SessionService.source: str
+```
+
+### SessionService.platform {#session-service-platform}
+
+セッションが結び付いているプラットフォームです。Hermes のクライアントで開いたゲートウェイのセッションなら `local`、
+それ以外ならメッセージングプラットフォームです。セッションの外では空になります。クライアントの名前を示すのは `surface` のほうです。
+
+```python
+SessionService.platform: str
+```
+
+### SessionService.fork_origin {#session-service-fork-origin}
+
+Hermes が会話からフォークしたエージェントでは、`background_review`、`side_question`、`plugin_fork:<plugin id>` の
+どれかになります。それ以外では空です。
+
+```python
+SessionService.fork_origin: str
+```
+
+### SessionService.turn_origin {#session-service-turn-origin}
+
+このターンを開始した Hermes 内部のきっかけです。`process_notification`、`delegation_result`、
+`kanban_wake` のどれかになります。それ以外のターンではすべて `None` です。今後のリリースで値が増えることがあります。
+
+```python
+SessionService.turn_origin: str | None
+```
+
+### SessionService.turn_client {#session-service-turn-client}
+
+このターンを送ったクライアントです。クライアントが何も名乗らなかった場合や、クライアントが送ったものでない場合は `None` です。
+
+```python
+SessionService.turn_client: ClientInfo | None
+```
+
+[`ClientInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#client-info) も参照してください。
+
+### SessionService.viewers {#session-service-viewers}
+
+このセッションを現在表示しているクライアントです。接続ごとに1件ずつ入ります。委任先の子エージェントでは空です。
+
+```python
+SessionService.viewers: tuple[ClientPresence, ...]
+```
+
+[`ClientPresence`](/hermes/docs/developer-guide/plugins/sdk/services/#client-presence) も参照してください。
+
+### SessionService.webhook_delivery_platforms {#session-service-webhook-delivery-platforms}
+
+webhook によるターンの返答が、すでに届けられることになっている先です。ログに記録するだけの場合は空です。
+webhook が開始したものではないターンでは `None` になります。
+
+```python
+SessionService.webhook_delivery_platforms: tuple[str, ...] | None
+```
+
+### SessionService.in_delegated_child {#session-service-in-delegated-child}
+
+この呼び出しが、`delegate_task` の子エージェントのために実行されているかどうかを返します。`include_subprocesses` を指定すると、
+そうした子エージェントが起動したプロセスの中にいる場合も含めます。
+
+```python
+SessionService.in_delegated_child(*, include_subprocesses: bool = False) -> bool
+```
+
+### SessionService.kanban_task_id {#session-service-kanban-task-id}
+
+このワーカーが担当している Kanban のタスクです。ワーカーの外や、ワーカーの委任先の子エージェントでは `None` になります。
+
+```python
+SessionService.kanban_task_id: str | None
+```
 
 ## SessionUsage {#session-usage}
 
@@ -1601,6 +1808,16 @@ class ToolsService(Protocol): ...
 ToolsService.call(name: str, args: Mapping[str, object]) -> object
 ```
 
+## CURATED_MEMORY_DELIMITER {#curated-memory-delimiter}
+
+`Services.curated_memory` が返すテキストの中で、項目同士を区切る文字列です。
+
+`from hermes_sdk.services import CURATED_MEMORY_DELIMITER`
+
+```python
+CURATED_MEMORY_DELIMITER = '\n§\n'
+```
+
 ## BlueprintSlot {#blueprint-slot}
 
 ブループリントにある、入力できるフィールド1つです。
@@ -1618,6 +1835,43 @@ BlueprintSlot(
     help: str = '',
     strict: bool = True,
 )
+```
+
+## ClientInfo {#client-info}
+
+Hermes のクライアントが自ら名乗った情報です。クライアント自身が付けたラベルにすぎないので、これを根拠に何かを許可しないでください。
+
+`from hermes_sdk.services import ClientInfo`
+
+```python
+ClientInfo(name: str | None = None, version: str | None = None, kind: str | None = None)
+```
+
+## ClientPresence {#client-presence}
+
+呼び出し元のセッションを表示しているクライアントの接続1つです。クライアントからの申告であり、検証はされていません。
+
+`from hermes_sdk.services import ClientPresence`
+
+```python
+ClientPresence(
+    name: str | None = None,
+    kind: str | None = None,
+    idle_seconds: float | None = None,
+    basis: str | None = None,
+    can_alert: bool | None = None,
+    connection_id: str = '',
+)
+```
+
+## CronAmbiguousError {#cron-ambiguous-error}
+
+指定した名前のジョブが、このプラグインに複数あることを示します。ジョブは何も作成されていません。
+
+`from hermes_sdk.services import CronAmbiguousError`
+
+```python
+class CronAmbiguousError(RuntimeError): ...
 ```
 
 ## CronExecution {#cron-execution}
@@ -1646,6 +1900,58 @@ CronExecution(
 
 ```python
 CuratedMemory = Literal['user', 'memory']
+```
+
+## DashboardBackend {#dashboard-backend}
+
+`from hermes_sdk.services import DashboardBackend`
+
+```python
+class DashboardBackend(Protocol): ...
+```
+
+### DashboardBackend.build_router {#dashboard-backend-build-router}
+
+```python
+DashboardBackend.build_router(services: DashboardServices) -> APIRouter
+```
+
+[`DashboardServices`](/hermes/docs/developer-guide/plugins/sdk/services/#dashboard-services) も参照してください。
+
+## DashboardServices {#dashboard-services}
+
+`from hermes_sdk.services import DashboardServices`
+
+```python
+@dataclass(frozen=True, slots=True)
+class DashboardServices:
+    plugin_id: str
+```
+
+### DashboardServices.services {#dashboard-services-services}
+
+現在のリクエストのプロファイルに対応する、このプラグイン自身の `Services` です。
+
+```python
+DashboardServices.services: Services
+```
+
+[`Services`](/hermes/docs/developer-guide/plugins/sdk/services/#services) も参照してください。
+
+### DashboardServices.reconcile_platforms {#dashboard-services-reconcile-platforms}
+
+設定が変わったあとに、このプラグイン自身のゲートウェイプラットフォームを起動、再起動、または停止します。
+
+```python
+DashboardServices.reconcile_platforms() -> None
+```
+
+### DashboardServices.recent_sessions {#dashboard-services-recent-sessions}
+
+表示対象のセッションを一覧にします。対象はリクエストのプロファイルで、ルーターを読み込んだプロファイルではありません。
+
+```python
+DashboardServices.recent_sessions(limit: int = 20) -> tuple[SessionSummary, ...]
 ```
 
 ## EventService {#event-service}
@@ -1734,10 +2040,20 @@ OAuthState = Literal['signed_in', 'signed_out', 'sign_in_needed', 'revoked']
 `from hermes_sdk.services import PluginInventory`
 
 ```python
-PluginInventory(plugins: tuple[RegisteredPlugin, ...], tools: tuple[RegisteredTool, ...])
+PluginInventory(plugins: tuple[RegisteredPlugin, ...], tools: tuple[RegisteredTool, ...], platforms: tuple[RegisteredPlatform, ...] = ())
 ```
 
-[`RegisteredPlugin`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-plugin)、[`RegisteredTool`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-tool) も参照してください。
+[`RegisteredPlugin`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-plugin)、[`RegisteredTool`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-tool)、[`RegisteredPlatform`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-platform) も参照してください。
+
+## RegisteredPlatform {#registered-platform}
+
+ゲートウェイプラットフォーム1つと、それを登録したプラグインです。Hermes 自身のプラットフォームでは、プラグインの名前が空になります。
+
+`from hermes_sdk.services import RegisteredPlatform`
+
+```python
+RegisteredPlatform(name: str, plugin_name: str = '')
+```
 
 ## RegisteredPlugin {#registered-plugin}
 
@@ -1763,6 +2079,16 @@ RegisteredPlugin(
 
 ```python
 RegisteredTool(name: str, toolset: str, description: str)
+```
+
+## SessionStoreError {#session-store-error}
+
+プロファイルのセッションの保存領域を、読み取れなかったか更新できなかったことを示します。メッセージにパスは含まれません。
+
+`from hermes_sdk.services import SessionStoreError`
+
+```python
+class SessionStoreError(RuntimeError): ...
 ```
 
 ## SpeechAudio {#speech-audio}
@@ -1801,6 +2127,33 @@ SpeechSettings(
 
 ```python
 Transcript(text: str, provider: str)
+```
+
+## TranscriptView {#transcript-view}
+
+`display` は、会話の保存済みの行です。圧縮によってアーカイブされた行も含みます。内部のプロンプトや圧縮時の要約など、
+チャットには表示されない行も入っています。`active` は、モデルに今も渡される行です。圧縮で置き換えられた部分は、
+その要約が代わりに入ります。
+
+`from hermes_sdk.services import TranscriptView`
+
+```python
+TranscriptView = Literal['display', 'active']
+```
+
+## configure_sqlite {#configure_sqlite}
+
+プラグイン自身のデータベースを、Hermes が使うジャーナルモードに設定し、そのモードを返します。
+
+安全に使える場所では WAL、それ以外では `delete` になります。Hermes は、データベースを壊すおそれのある SQLite のビルドやファイルシステムでは WAL を避け、
+有効なプロファイルの `database.journal_mode` に従います。すでに WAL になっているデータベースは、そのまま WAL を使います。
+接続した直後、テーブルを作る前に呼び出してください。`label` は、Hermes のログに出るデータベースの名前です。
+モードを設定できないときは `sqlite3.OperationalError` を送出します。この処理はプラグインと同じ場所で動くため、接続がそのプロセスの外に出ることはありません。
+
+`from hermes_sdk.services import configure_sqlite`
+
+```python
+configure_sqlite(conn: sqlite3.Connection, *, label: str = 'plugin.db') -> str
 ```
 
 ## is_default_soul {#is_default_soul}

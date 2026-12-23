@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-23、対象期間 = 2026-12-17 〜 2026-12-23（JST）
+生成日 = 2026-12-24、対象期間 = 2026-12-18 〜 2026-12-24（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -16,6 +16,8 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 変わったページ
 
+- 2026-12-23 [Chronos managed-cron の契約](https://wiki.winsmux.dev/hermes/docs/developer-guide/chronos-managed-cron-contract/)
+- 2026-12-23 [定期実行タスク（cron）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/cron/)
 - 2026-12-23 [ACP の内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/acp-internals/)
 - 2026-12-23 [プラットフォームアダプターを追加する](https://wiki.winsmux.dev/hermes/docs/developer-guide/adding-platform-adapters/)
 - 2026-12-23 [プロバイダーを追加する](https://wiki.winsmux.dev/hermes/docs/developer-guide/adding-providers/)
@@ -24,7 +26,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-23 [課金のライフサイクル（TUI）](https://wiki.winsmux.dev/hermes/docs/developer-guide/billing-lifecycle/)
 - 2026-12-23 [ブラウザプロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-provider-plugin/)
 - 2026-12-23 [ブラウザ保管庫プラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-vault-plugin/)
-- 2026-12-23 [Chronos managed-cron の契約](https://wiki.winsmux.dev/hermes/docs/developer-guide/chronos-managed-cron-contract/)
 - 2026-12-23 [設定バックエンドの境界層](https://wiki.winsmux.dev/hermes/docs/developer-guide/config-backend/)
 - 2026-12-23 [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
 - 2026-12-23 [コンテキストエンジンのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-engine-plugin/)
@@ -143,7 +144,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-23 [コンピュータ操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/computer-use/)
 - 2026-12-23 [認証情報プール](https://wiki.winsmux.dev/hermes/docs/user-guide/features/credential-pools/)
 - 2026-12-23 [パスワードとログイン](https://wiki.winsmux.dev/hermes/docs/user-guide/features/credential-vault/)
-- 2026-12-23 [定期実行タスク（cron）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/cron/)
 - 2026-12-23 [キュレーター](https://wiki.winsmux.dev/hermes/docs/user-guide/features/curator/)
 - 2026-12-23 [サブエージェントへの委任](https://wiki.winsmux.dev/hermes/docs/user-guide/features/delegation/)
 - 2026-12-23 [文書からの本文抽出](https://wiki.winsmux.dev/hermes/docs/user-guide/features/document-extraction/)

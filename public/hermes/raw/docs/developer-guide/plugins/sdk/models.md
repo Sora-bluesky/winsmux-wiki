@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーと CLI ログイン"
 description: "Python プラグイン SDK のモデルプロバイダーと CLI ログインです。"
 upstream_path: developer-guide/plugins/sdk/models.md
-upstream_blob: 31017e18a2f4c70f4357c5cb1478321af2e17082
+upstream_blob: 6073fb7853a17fa019b1d862fc2891f7c82d06c9
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/models
 ---
@@ -34,7 +34,8 @@ POOL_SOURCE = 'manual:loopback_pkce'
 
 プロバイダーの使用量エンドポイントが報告する、アカウントの制限です。認証情報や応答の生データは含みません。
 
-`unavailable_reason` は、サインイン済みのアカウントで制限を読み取れなかった理由を示します。
+`unavailable_reason` は、サインイン済みのアカウントで制限を読み取れなかった理由を示します。`model_shares` は、
+モデルと、これまでの使用量に占めるそのモデルの割合を組にしたものです。1つの利用枠の内訳であり、モデルごとの制限ではありません。
 
 `from hermes_sdk.models import AccountUsage`
 
@@ -47,6 +48,7 @@ AccountUsage(
     windows: tuple[UsageWindow, ...] = (),
     details: tuple[str, ...] = (),
     unavailable_reason: str = '',
+    model_shares: tuple[tuple[str, float], ...] = (),
 )
 ```
 
@@ -336,8 +338,13 @@ class ModelFacts(Protocol): ...
 
 このプロファイルで `hermes model` が選択肢に出すプロバイダーです。
 
+メイン以外の経路を選ぶための画面では、その経路を `current_*` として渡すと、そのエンドポイントと
+モデルも一覧に入ります。空の値を渡すと、プロファイル自身の値がそのまま使われます。ただし、`model.base_url` が
+別のプロバイダーと組み合わされることはありません。URL のない `custom` は、プロファイルに設定されたカスタムエンドポイントがあれば、それを指します。Hermes が
+`current_base_url` を呼び出すことはありません。プロファイルに設定されていないエンドポイントでは、`current_model` だけが一覧に出ます。
+
 ```python
-ModelFacts.providers() -> tuple[ProviderRow, ...]
+ModelFacts.providers(*, current_provider: str = '', current_model: str = '', current_base_url: str = '') -> tuple[ProviderRow, ...]
 ```
 
 [`ProviderRow`](/hermes/docs/developer-guide/plugins/sdk/models/#provider-row) も参照してください。
@@ -346,8 +353,11 @@ ModelFacts.providers() -> tuple[ProviderRow, ...]
 
 Hermes が *provider* について一覧に出すモデルです（カタログのモデル。エンドポイントが一覧を返す場合はそのモデル）。
 
+`current_model` と `current_base_url` は、*provider* 上の、メインではない経路を表します。Hermes が
+`current_base_url` を呼び出すことはありません。
+
 ```python
-ModelFacts.models(provider: str) -> tuple[str, ...]
+ModelFacts.models(provider: str, *, current_model: str = '', current_base_url: str = '') -> tuple[str, ...]
 ```
 
 ### ModelFacts.efforts {#model-facts-efforts}
@@ -381,10 +391,11 @@ ModelFacts.normalize_provider(name: str) -> str
 *provider* 上の *model* が対応している場合に、*tier* が指す速度の段階（`normal`、`fast`、`ultrafast`）を返します。
 
 その経路が対応していなければ None を返し、段階の名前ではない語には `ValueError` を送出します。
-`ultrafast` を利用できないアカウントでは、プロバイダーが拒否することもあります。
+`ultrafast` を利用できないアカウントでは、プロバイダーが拒否することもあります。`base_url` は、独自のエンドポイントを指定する経路で使う、そのエンドポイントです。
+この場合、*provider* は空でもかまいません。
 
 ```python
-ModelFacts.service_tier(provider: str, model: str, tier: str) -> str | None
+ModelFacts.service_tier(provider: str, model: str, tier: str, *, base_url: str | None = None) -> str | None
 ```
 
 ### ModelFacts.route {#model-facts-route}
@@ -413,10 +424,14 @@ ModelFacts.account_usage(provider: str) -> AccountUsage | None
 
 プロファイルの会話で使うプロバイダーとモデルです。現時点の config.yaml の内容を表します。
 
+`base_url` は、そのプロバイダーとモデルのために Hermes が呼び出すエンドポイントです。認証情報、クエリ、フラグメントは含みません。
+Hermes がエンドポイントを確実に特定できない場合は空になります。`auto` の場合、HTTP エンドポイントのないプロバイダーの場合、
+サインインやキーによってエンドポイントが変わるプロバイダーの場合です。空のときに、推測したエンドポイントへキーを送らないでください。
+
 `from hermes_sdk.models import ModelRoute`
 
 ```python
-ModelRoute(provider: str, model: str)
+ModelRoute(provider: str, model: str, base_url: str = '')
 ```
 
 ## OAuthLoginCancelled {#oauth-login-cancelled}
@@ -494,6 +509,9 @@ ProcessClient.close() -> None
 プロファイルが今使えるモデルプロバイダーです。認証情報がそろっている Hermes 自身またはプラグインのプロバイダーか、
 カスタムエンドポイント（`custom` が True で、`base_url` には認証情報、クエリ、フラグメントを含まない値が入ります）を表します。
 
+`sign_in` は、API キーではなくアカウントへのサインイン（OAuth）で利用するプロバイダーの場合に True です。
+`anthropic` はどちらにも対応しており、False になります。`model_count` は、Hermes がそのプロバイダーについて一覧に出すモデルの数です。
+
 `from hermes_sdk.models import ProviderRow`
 
 ```python
@@ -502,6 +520,8 @@ ProviderRow(
     label: str,
     custom: bool = False,
     base_url: str = '',
+    sign_in: bool = False,
+    model_count: int = 0,
 )
 ```
 
@@ -533,6 +553,16 @@ RequestContext(
     auxiliary: bool = False,
     delegated_child: bool = False,
 )
+```
+
+## UnscopedSecretError {#unscoped-secret-error}
+
+マルチプレックスモードで、スコープが設定されていない状態のままシークレットが読み取られたことを示します。
+
+`from hermes_sdk.models import UnscopedSecretError`
+
+```python
+UnscopedSecretError(secret_name: str = '', developer_detail: str = '')
 ```
 
 ## UsageCost {#usage-cost}
@@ -592,6 +622,26 @@ clamp_effort(effort: Optional[str], supported: Optional[Sequence[str]], override
 default_httpx_verify = _default_verify
 ```
 
+## format_cost_label {#format_cost_label}
+
+費用の表示用ラベルです。ゼロなら "$0.00"、1セント未満なら "~$0.0046"（小数点以下4桁。丸めると 0.0000 になる場合は、ラベルがゼロに見えないように "~$&lt;0.0001"）、それ以外は "~$1.23" の形になります。応答ごとのラベルと、インサイトの費用区分で共通して使われます。
+
+`from hermes_sdk.models import format_cost_label`
+
+```python
+format_cost_label(amount: Decimal) -> str
+```
+
+## is_sibling_cache_scope {#is_sibling_cache_scope}
+
+*scope* が、同じ親を持つ子どうしで共有するスコープ（`sibling_cache_scope`）であれば True です。
+
+`from hermes_sdk.models import is_sibling_cache_scope`
+
+```python
+is_sibling_cache_scope(scope: Any) -> bool
+```
+
 ## login {#login}
 
 ブラウザで Authorization-Code + PKCE のフローを実行し、新しい許可に対応するプールのフィールドを返します。
@@ -612,6 +662,34 @@ login(provider: str, cfg: OAuthPKCEConfig, *, open_browser: bool = True, manual_
 
 ```python
 make_user_dir(path: str | Path, mode: int = 511, *, parents: bool = False, exist_ok: bool = False, elevated: bool | None = None) -> Path
+```
+
+## normalize_type_array {#normalize_type_array}
+
+`from hermes_sdk.models import normalize_type_array`
+
+```python
+normalize_type_array = _normalize_type_array
+```
+
+## parse_exact_service_tier {#parse_exact_service_tier}
+
+クライアントが明示的に選んだ値のための、厳格な `parse_service_tier` です。`""` は通常の段階に固定します。知らない語は、黙って通常の段階として扱わずに `ValueError` を送出します。
+
+`from hermes_sdk.models import parse_exact_service_tier`
+
+```python
+parse_exact_service_tier(raw: Any) -> str
+```
+
+## parse_reasoning_effort {#parse_reasoning_effort}
+
+推論レベルを解析して、設定用の辞書にします。
+
+`from hermes_sdk.models import parse_reasoning_effort`
+
+```python
+parse_reasoning_effort(effort) -> dict | None
 ```
 
 ## parse_retry_after_seconds {#parse_retry_after_seconds}
@@ -658,3 +736,13 @@ start_pkce_session(provider: str, cfg: OAuthPKCEConfig, *, force_consent: bool =
 ```
 
 [`OAuthPKCEConfig`](/hermes/docs/developer-guide/plugins/sdk/models/#oauth-pkceconfig) も参照してください。
+
+## strip_nullable_unions {#strip_nullable_unions}
+
+null を許容する `anyOf`/`oneOf` のユニオン（MCP/Pydantic の省略可能なフィールド）を、null ではない唯一の分岐にまとめます。Anthropic は null の分岐を拒否し、省略できるかどうかは親の `required` ですでに表されているためです。まとめるのは、null の分岐が取り除かれ、かつ null ではない分岐がちょうど1つ残る場合だけです。`keep_nullable_hint` は、実行時に `"null"` → `None` の変換ができるように `nullable: true` を設定します。
+
+`from hermes_sdk.models import strip_nullable_unions`
+
+```python
+strip_nullable_unions(schema: Any, *, keep_nullable_hint: bool = True) -> Any
+```

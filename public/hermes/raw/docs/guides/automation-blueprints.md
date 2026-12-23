@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "自動化の型紙"
 description: "そのまま使える自動化の型紙です。予定した実行、GitHub のできごとをきっかけにした実行、API の Webhook、複数のスキルを組み合わせた流れをそろえています。"
 upstream_path: guides/automation-blueprints.md
-upstream_blob: 6290f8f4752ff8f4e0e6c7059976bb786a3f5df6
+upstream_blob: 80c70aa7ab1da8b60d4924587b34d57aaac4271c
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/automation-blueprints
 ---
@@ -592,7 +592,7 @@ Keep the outline to ~300 words. This is a starting point, not a finished post." 
 | `{issue.number}` | issue の番号 |
 | `{repository.full_name}` | `owner/repo` |
 | `{action}` | できごとの種類（opened、closed など） |
-| `{__raw__}` | JSON の中身すべて（4000 文字で切られます） |
+| `{__raw__}` | JSON の中身すべて |
 | `{sender.login}` | できごとを起こした GitHub のユーザー |
 
 ### [SILENT] という書き方 {#the-silent-pattern}

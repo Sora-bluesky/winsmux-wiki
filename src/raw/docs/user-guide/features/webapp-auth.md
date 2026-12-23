@@ -2,7 +2,7 @@
 title: "Webapp の認証"
 description: "Hermes gateway の Webapp とリモート Desktop 接続のリモートサインインを設定します — Nous Portal OAuth、ユーザー名とパスワード、デプロイ用セッショントークン、セルフホスト OIDC"
 upstream_path: user-guide/features/webapp-auth.md
-upstream_blob: fe508ddccf21b12870246ccbd60e868deedc1d57
+upstream_blob: 59a279f4aeac5198d876615d1ced01f0d4cd3a50
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth
 ---
@@ -585,12 +585,13 @@ Hermes がプロバイダーの `name` を読むのは、プロバイダーを�
 - 権限はルートごとに範囲が決まっています。
   - `agents:message` は、`hermes peer` がエージェントの Bot Chat でのみ使う操作をカバーします（ヘルスチェック、機能の取得、Bot Chat の検索・作成・読み取り、通常/ストリーミングのターン、ラン）。ターンはエージェントのツール（ターミナルを含む）で実行されるため、メッセージ用のパスを持つ人はエージェントにタスクの実行を頼めます。ただし、モデル、システムプロンプト、履歴の上書きには `agents:control` が必要です。
   - `agents:control` には、任意のセッションでのメッセージ送信に加えて、ランの承認、clarify/steer/resolve-unknown、セッションの一覧・フォーク・メッセージ・モデル・名前変更・削除、スケジュールされたジョブ（パスの期限が切れても実行され続けます）、モデル/スキル/ツールセット、chat completions/responses が含まれます。`X-Hermes-Session-Key` を設定・受信できるのは `agents:control` だけです。
+  - `agents:files` がカバーするのは `/api/peer/files` だけで、`agents:control` にこの権限は含まれません。パスはエージェントのワークスペースからの相対パスです。`GET files/<path>` はファイルをダウンロードするかディレクトリの一覧を返し、`POST` はファイルを 1 つアップロードします（マルチパートのフィールド `file`、最大 100 MB）。`.env` や `config.yaml` のような認証情報ファイルの名前は拒否されます。アップロードされた内容をエージェントが実行したり、その指示に従ったりする可能性があるため、この権限は、エージェントを任せられるほど信頼できる呼び出し元にだけ与えてください。
 - チャットのターンとランはすべて、リクエスト本文の内容にかかわらず、検証済みのパスの持ち主によるものとして記録されます。
 - 許可リストにないパス（`/api/cron/fire`、プラットフォームのイベント受信、RoomLink の許可、`/health/detailed` など）は決して転送されません。
 - gateway がスリープ中または再起動中の場合は、`Retry-After` 付きで `503` を返します。受信後にリクエストが失われた場合は、再試行のヒントなしで `502 peer_gateway_dropped` を返します。
 - ピアパスは `verify_token` や対話型セッションとは別に検証されます。ピアパスで他のトークン用ルートが認可されたり、Webapp のセッションが開かれたりすることはありません。
-- `GET /api/status` は `peer_access` を公開します（登録済みのプロバイダーがピアパスを受け付ける場合は `1`、それ以外は `0`）。発行する側は、`peer_access >= 1` を報告しているエージェントに対してだけパスを発行してください。
-- control の操作は `logs/dashboard-auth.log` に `peer_control` イベントを記録し、作成されたジョブには `peer_principal` を記録します。
+- `GET /api/status` は `peer_access` を公開します（ピアパスを受け付ける登録済みのプロバイダーがない場合は `0`）。発行する側は、`peer_access >= 1`（`agents:files` の場合は `>= 2`）を報告しているエージェントに対してだけパスを発行してください。
+- control の操作は `peer_control` イベントを、ファイルのリクエストは `peer_file` イベントを `logs/dashboard-auth.log` に記録し、作成されたジョブには `peer_principal` を記録します。
 
 同梱の Nous プロバイダーは、同じ Portal の JWKS とオーディエンスでピアパスを検証し、スコープをはっきり分けています。対話型のサインインには `agent_dashboard:access` が必要で（これを持たない Portal トークンや、`scope` クレームのないトークンでは Webapp のセッションは開けません）、ピアパスが持つのはピア用の権限だけです。
 

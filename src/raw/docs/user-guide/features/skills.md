@@ -2,7 +2,7 @@
 title: "スキルの仕組み"
 description: "必要なときだけ読み込む知識の文書 — 段階的な開示、エージェント管理のスキル、スキルのハブ"
 upstream_path: user-guide/features/skills.md
-upstream_blob: d61cb4a780254be265ee8aafc277269111d1fdc1
+upstream_blob: 81633925cb3bc34cd985fd38b61ad468f93af6a4
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skills
 ---
@@ -26,8 +26,10 @@ Hermes に**外部のスキルのディレクトリ**を教えることもでき
 
 [Hermes Marketplace](https://hermesagent.com/marketplace) のスキルのカードには **Install in Hermes**
 のボタンがあり、押すとこうしたリンクの1つが開きます。Hermes Desktop が受け付けるインストールリンクには、URL エンコードされ提供元を明示したスキルの
-指定が入ります。追加スキルなら `official/...`、ClawHub なら `clawhub/...`、同梱のスキルなら紛らわしい名前だけの指定ではなく
+指定が入ります。追加スキルなら `official/...`、同梱のスキルなら紛らわしい名前だけの指定ではなく
 リポジトリ内のパスをはっきり書いた指定です。
+（`clawhub/...` の指定は受け付けなくなりました。Hermes は ClawHub からの取得を断ります。
+代わりに GitHub の `owner/repo/skill` という識別子を使ってください。）
 `hermes skills install <identifier>` でスキルを入れるときも、同じ指定を使います。
 
 ```text
@@ -705,22 +707,26 @@ patch / delete / write_file / remove_file）は、反映されずに**待たさ�
 
 ## スキルのハブ {#skills-hub}
 
-オンラインの登録所、`skills.sh`、well-known のスキルの窓口、そして公式の追加スキルから、スキルを見て、探して、入れて、管理します。
+オンラインの登録所、well-known のスキルの窓口、そして公式の追加スキルから、スキルを見て、探して、入れて、管理します。
 
-絞り込みなしの検索（CLI、TUI、ダッシュボード）には、外部の登録所をまとめてキャッシュした中央の索引が答えます。その索引は定期的に作り直されるので、問い合わせに一致するものが無いときは、Hermes が `skills.sh`、ClawHub、LobeHub、well-known の窓口にも直接尋ねます。数分前に公開されたスキルでも出てくるわけです。この追加の問い合わせに使えるのは検索の持ち時間のうち最大8秒なので、遅い登録所のせいで「見つからない」が長い待ち時間に変わることはありません。独自の GitHub の tap はこの追加の問い合わせの対象外ですし（`--source github` で探すか、索引が追いつくのを待ってください）、`--source nvidia` のような提供元の絞り込みでもこの動きは起きません（それらの登録所は提供元の情報を持っていません）。
+Hermes は、`skills.sh` のディレクトリと ClawHub からはスキルを取得しません。検索、一覧の表示、インストール、詳細の確認、スナップショットの取り込み、エージェントによる検索、更新の確認は、どれもこの2つの登録所を断り、その旨を知らせます。既定の動作でも、明示的な指定（`--source skills-sh` / `--source clawhub`）でも、`skills-sh/...` / `clawhub/...` という完全な識別子でも同じです。すでにそこから入れたスキルは引き続き使えます。断られるのは新しい取得だけです。
+
+絞り込みなしの検索（CLI、TUI、ダッシュボード）には、Hermes がいまも対応している外部の登録所をまとめてキャッシュした中央の索引が答えます。その索引は定期的に作り直されるので、問い合わせに一致するものが無いときは、Hermes が LobeHub と well-known の窓口にも直接尋ねます。数分前に公開されたスキルでも出てくるわけです。この追加の問い合わせに使えるのは検索の持ち時間のうち最大8秒なので、遅い登録所のせいで「見つからない」が長い待ち時間に変わることはありません。独自の GitHub の tap はこの追加の問い合わせの対象外ですし（`--source github` で探すか、索引が追いつくのを待ってください）、`--source nvidia` のような提供元の絞り込みでもこの動きは起きません（それらの登録所は提供元の情報を持っていません）。
 
 ### よく使うコマンド {#common-commands}
+
+`skills.sh` のディレクトリと ClawHub は対象外です。Hermes は、そこからの検索、一覧の表示、インストール、詳細の確認、更新を断ります。以前そこにあったスキルを入れるには、そのスキルの GitHub リポジトリを探し、代わりに GitHub のふつうの識別子で入れてください（たとえば、skills.sh に載っていた `vercel-labs/agent-skills` のスキルは、`github` の形式の `vercel-labs/agent-skills/<skill>` で入ります）。対象外になる前にこれらの登録所から入れたスキルは引き続き使えます。`list`、`audit`、`uninstall`、`diff` でもこれまでどおり扱えます。断られるのは、新しい取得と、これらの登録所に対する更新の確認だけです。
 
 ```bash
 hermes skills browse                              # Browse all hub skills (official first)
 hermes skills browse --source official            # Browse only official optional skills
-hermes skills search kubernetes                   # Search all sources
-hermes skills search react --source skills-sh     # Search the skills.sh directory
+hermes skills search kubernetes                   # Search default sources
+hermes skills search react                        # Default search (skills.sh and ClawHub are refused)
 hermes skills search https://mintlify.com/docs --source well-known
 hermes skills inspect openai/skills/k8s           # Preview before installing
 hermes skills install openai/skills/k8s           # Install with security scan
 hermes skills install official/security/1password
-hermes skills install skills-sh/vercel-labs/json-render/json-render-react --force
+hermes skills install vercel-labs/json-render/json-render-react --force
 hermes skills install well-known:https://mintlify.com/docs/.well-known/skills/mintlify
 hermes skills install https://sharethis.chat/SKILL.md              # Direct URL (+ referenced support files)
 hermes skills install https://example.com/SKILL.md --name my-skill # Override name when frontmatter has none
@@ -743,11 +749,11 @@ hermes skills tap add myorg/skills-repo           # Add a custom GitHub source
 | 入手元 | 例 | 注記 |
 |--------|---------|-------|
 | `official` | `official/security/1password` | Hermes に同梱されている追加のスキルです。 |
-| `skills-sh` | `skills-sh/vercel-labs/agent-skills/vercel-react-best-practices` | `hermes skills search <query> --source skills-sh` で探せます。skills.sh の slug がリポジトリのフォルダ名と違う場合、Hermes は別名の形のスキルも解決します。 |
+| `skills-sh` | `skills-sh/...` | 対象外です。Hermes は skills.sh のディレクトリからの検索もインストールも断ります。代わりに、元の GitHub リポジトリを `owner/repo/skill` というふつうの識別子で指定してください（例: `vercel-labs/agent-skills/vercel-react-best-practices`）。 |
 | `well-known` | `well-known:https://mintlify.com/docs/.well-known/skills/mintlify` | サイトの `/.well-known/skills/index.json` から直接配られるスキルです。サイトやドキュメントの URL で検索します。 |
 | `url` | `https://sharethis.chat/SKILL.md` | `SKILL.md` と、そこから明示的に参照されている補助のファイルへの、直接の HTTP(S) の URL です。名前の決め方は、frontmatter → URL の slug → 対話での入力 → `--name` の順です。 |
-| `github` | `openai/skills/k8s` | GitHub のリポジトリやパスからの直接のインストールと、独自の tap です。 |
-| `clawhub`、`lobehub`、`browse-sh` | 入手元ごとの識別子 | コミュニティや市場との連携です。 |
+| `github` | `openai/skills/k8s` | GitHub のリポジトリやパスからの直接のインストールと、独自の tap です。使えなくなった skills.sh と ClawHub のスキルの代わりになります。 |
+| `clawhub`、`lobehub`、`browse-sh` | 入手元ごとの識別子 | `clawhub` は対象外です（断られ、その旨が表示されます）。`lobehub` と `browse-sh` はコミュニティや市場との連携です。 |
 
 ### 連携しているハブと登録所 {#integrated-hubs-and-registries}
 
@@ -766,20 +772,16 @@ hermes skills browse --source official
 hermes skills install official/security/1password
 ```
 
-#### 2. skills.sh（`skills-sh`） {#2-skillssh-skills-sh}
+#### 2. skills.sh（`skills-sh`） — 対象外 {#2-skillssh-skills-sh--excluded}
 
-Vercel が公開しているスキルのディレクトリです。Hermes はこれを直接検索し、スキルの詳細ページを見て、別名の形の slug を解決し、元のリポジトリから入れられます。
-
-- ディレクトリ: [skills.sh](https://skills.sh/)
-- CLI とツールのリポジトリ: [vercel-labs/skills](https://github.com/vercel-labs/skills)
-- Vercel の公式スキルのリポジトリ: [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)
-- 例:
+Hermes は、Vercel が公開しているスキルのディレクトリからスキルを取得しなくなりました。検索、一覧の表示、`skills-sh/...` の識別子（完全な `@owner/slug` の形も含みます）でのインストールは断られ、その旨が表示されます。そこに載っているスキルを入れるには、元の GitHub リポジトリを `owner/repo/skill` というふつうの識別子で指定してください。
 
 ```bash
-hermes skills search react --source skills-sh
-hermes skills inspect skills-sh/vercel-labs/json-render/json-render-react
-hermes skills install skills-sh/vercel-labs/json-render/json-render-react --force
+hermes skills search react                        # default sources only
+hermes skills install vercel-labs/json-render/json-render-react --force
 ```
+
+対象外になる前に skills.sh から入れたスキルは、入ったまま引き続き使えます。このディレクトリに対する更新の確認が行われなくなるだけです。
 
 #### 3. well-known のスキルの窓口（`well-known`） {#3-well-known-skill-endpoints-well-known}
 
@@ -833,12 +835,9 @@ hermes skills tap add myorg/skills-repo
 }
 ```
 
-#### 5. ClawHub（`clawhub`） {#5-clawhub-clawhub}
+#### 5. ClawHub（`clawhub`） — 対象外 {#5-clawhub-clawhub--excluded}
 
-コミュニティの入手元として組み込まれた、第三者のスキルの市場です。
-
-- サイト: [clawhub.ai](https://clawhub.ai/)
-- Hermes での入手元 id: `clawhub`
+Hermes は、ClawHub の市場からスキルを取得しなくなりました。検索、一覧の表示、`clawhub/...` の識別子でのインストールは断られ、その旨が表示されます。以前に入れた ClawHub のスキルは、入ったまま引き続き使えます。
 
 #### 6. LobeHub（`lobehub`） {#6-lobehub-lobehub}
 
@@ -901,7 +900,7 @@ hermes skills install https://example.com/SKILL.md --name sharethis-chat
 
 `hermes skills inspect ...` は、分かる範囲で上流の情報も表示するようになりました。
 - リポジトリの URL
-- skills.sh の詳細ページの URL
+- GitHub の詳細ページの URL
 - インストールのコマンド
 - 週あたりのインストール数
 - 上流のセキュリティ監査の状態
@@ -910,7 +909,7 @@ hermes skills install https://example.com/SKILL.md --name sharethis-chat
 第三者のスキルを自分で確認したうえで、dangerous ではない方針上の遮断を越えたいときは `--force` を使います。
 
 ```bash
-hermes skills install skills-sh/anthropics/skills/pdf --force
+hermes skills install anthropics/skills/pdf --force
 ```
 
 大事な動き:
@@ -919,6 +918,44 @@ hermes skills install skills-sh/anthropics/skills/pdf --force
 - `--force` は `dangerous` の判定を越えることは**できません**。
 - 公式の追加スキル（`official/...`）は組み込みの信頼として扱われ、第三者向けの警告の画面は出ません。
 
+### 失効したスキル {#revoked-skills}
+
+Hermes は、インストールも更新も読み込みも断るスキルの一覧を、内容を確認したうえで管理しています。たとえば、マルウェアを
+ばらまく攻撃があったあとに載せられます。一覧の項目は、スキルの元になった GitHub リポジトリ（どの登録所を経由したかは問いません）か、
+スキルの内容そのものと照合されます。名前だけで一致と見なすことは決してないので、同じ名前の無関係なスキルは
+そのまま使えます。
+
+- **一覧に載ったスキルのインストールや更新**は、理由を示して失敗します。`--force` や `--yes` を付けても越えられません。
+- **すでに持っているスキルが一覧に載った場合**は、消されるのではなく無効になります。ファイルを編集していても、
+  エージェントはそれを読み込めません。新しいセッションには、理由と対処を示す知らせが出ます。`hermes skills list`、`check`、
+  `update`、`audit` と、スキルのページにも同じ知らせが出ます。
+- **開いている会話**のプロンプトはそのまま保たれます。それ以降、そのスキルの読み込みは断られます。
+
+失効したスキルは、次のコマンドで取り除きます。
+
+```bash
+hermes skills uninstall <name>
+```
+
+この一覧は Hermes に同梱されるほか、オンラインでも公開されているので、新しい項目は Hermes を更新しなくても届きます。
+インストールと更新の確認では、保存済みの写しが5分以内のものでない限り、先に一覧を取得します。一度でも `hermes skills` を使ったあとは、保存済みの写しが1時間より古くなると、新しいセッションやスキルの読み込みの際にも
+裏側で一覧が取り直されます。その完了を待つことはありません。オフラインのときは、同梱の一覧と
+最後に保存した写し（`~/.hermes/cache/revoked-skills.json`）の両方が効きます。取得に失敗すると、Hermes は1分待ってから
+取得をやり直します。その1分の間のインストールには、保存済みの一覧が使われます。
+
+自分で書いたスキルと Hermes に同梱のスキルには、入手元の記録がありません。そのため、リポジトリを指定した項目が
+これらに一致することはありません。手作業でコピーしたスキルが断られるのは、ファイルが一覧のハッシュと完全に一致するときだけです。
+そのスキルは、自分で消すまでスキルの一覧に残ります。
+ClawHub のスキルには GitHub リポジトリの記録が無いので、一致する可能性があるのは内容のハッシュだけです。
+
+:::warning 失効したスキルは、すでに実行されているかもしれません
+この知らせは警告するだけで、何かを駆除するわけではありません。スキルを取り除いても、そのスキルがしたことは元に戻りません。失効した
+スキルが一度でも動いていたなら、そのコンピューターは侵害されたものとして扱ってください。安全な別の端末からパスワードを変更し、API キーを取り替えます。
+
+知らせが出ないからといって、コンピューターが安全だという証明にはなりません。すでに動いたマルウェアが、この知らせの
+よりどころである Hermes のインストールの記録を消している可能性もあります。
+:::
+
 ### 信頼の段階 {#trust-levels}
 
 | 段階 | 入手元 | 方針 |
@@ -926,7 +963,7 @@ hermes skills install skills-sh/anthropics/skills/pdf --force
 | `builtin` | Hermes に同梱 | 常に信頼されます |
 | `official` | リポジトリの `optional-skills/` | 組み込みの信頼で、第三者向けの警告は出ません |
 | `trusted` | `openai/skills`、`anthropics/skills`、`huggingface/skills`、`NVIDIA/skills`、`wandb/skills`、`qdrant/skills`、`pinecone-io/skills`、`makenotion/skills`、`Airtable/skills`、`Shopify/Shopify-AI-Toolkit` などの信頼された登録所やリポジトリ | コミュニティの入手元より緩やかな方針 |
-| `community` | それ以外すべて（`skills.sh`、well-known の窓口、独自の GitHub のリポジトリ、たいていの市場） | dangerous でない指摘は `--force` で越えられます。`dangerous` の判定は遮断されたままです |
+| `community` | それ以外すべて（well-known の窓口、独自の GitHub のリポジトリ、たいていの市場） | dangerous でない指摘は `--force` で越えられます。`dangerous` の判定は遮断されたままです |
 
 ### 更新の流れ {#update-lifecycle}
 
@@ -1129,9 +1166,9 @@ hermes skills repair-official 1password --restore
 
 ```text
 /skills browse
-/skills search react --source skills-sh
+/skills search react
 /skills search https://mintlify.com/docs --source well-known
-/skills inspect skills-sh/vercel-labs/json-render/json-render-react
+/skills inspect openai/skills/skill-creator
 /skills install openai/skills/skill-creator --force
 /skills check
 /skills update

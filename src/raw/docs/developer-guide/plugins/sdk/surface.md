@@ -2,7 +2,7 @@
 title: "承認、プロンプト、セッションの設定"
 description: "Python プラグイン SDK の承認、プロンプト、セッションの設定です。"
 upstream_path: developer-guide/plugins/sdk/surface.md
-upstream_blob: 6ea0b9b65bc672f7a1c7864378038842ff9766a1
+upstream_blob: c961e9750b5cf3036a7bfffcd8190678f049c884
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/surface
 ---
@@ -175,7 +175,7 @@ Surface: TypeAlias = ApprovalTransport | SystemPromptSection | RedactionPatterns
 `from hermes_sdk.surface import SystemPromptSection`
 
 ```python
-SystemPromptSection(id: str, content: PromptContent, max_chars: int)
+SystemPromptSection(id: str, content: PromptContent, max_chars: int | None)
 ```
 
 [`PromptContent`](/hermes/docs/developer-guide/plugins/sdk/surface/#prompt-content) も参照してください。

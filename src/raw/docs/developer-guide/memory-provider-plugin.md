@@ -2,7 +2,7 @@
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: 00f14fd1639f0bfbce61b9e468e9249bb68ff4eb
+upstream_blob: a5b4dd8869d8b4496fe1950c757495da34eca72f
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -264,7 +264,7 @@ self.versions.mark_examined(examined)                    # after it succeeds
 
 外部プロバイダーの `prefetch()` の結果は、既定では全文がそのまま返され、
 プロバイダーが関連度の順に並べた想起の結果が保たれます。ただし安全のための上限があり、
-`hooks.output_spill.max_chars` の 10 倍（最低でも 100,000 文字）を超えた分は、
+100,000 文字（`hooks.output_spill.max_chars` が設定されていて、その 10 倍のほうが大きい場合はその値）を超えた結果は、
 それでも退避されます。プロバイダー自身の想起の量は、この上限よりかなり小さく抑えてください。
 大きすぎる結果を退避させたいときは、使用中のエージェントで次のように設定します:
 
@@ -273,7 +273,7 @@ memory:
   prefetch_spill_enabled: true  # default: false
 ```
 
-有効にすると、共通の `hooks.output_spill.max_chars` のしきい値（既定では `10,000` 文字）を
+有効にすると、`10,000` 文字（`hooks.output_spill.max_chars` が設定されている場合はその値）を
 超えた結果は専用の退避ファイルに書き出され、設定に沿った先頭と末尾のプレビューと、
 そのファイルのパスに置き換えられます。既定のプレビューに残るのは最初と最後の `500` 文字だけで、
 間の部分を取り戻すにはモデルがファイルを読む必要があります。しきい値以下の結果はそのままです。

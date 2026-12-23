@@ -2,7 +2,7 @@
 title: "コマンドと RPC"
 description: "Python プラグイン SDK のコマンドと RPC です。"
 upstream_path: developer-guide/plugins/sdk/commands.md
-upstream_blob: 525a56b95955c0056d587691c3d39055bc45e132
+upstream_blob: 5391d77c0e702a9c22626e9f7a90337a814994aa
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/commands
 ---
@@ -25,6 +25,9 @@ sources:
 `optional` は位置引数にだけ適用されます。
 `repeat` は、オプションが指定されるたびにその値を集めてタプルにします。
 デフォルトのない繰り返しオプションを省略すると `None` になります。デフォルトがタプルの場合は、指定した値がその後ろに追加されます（`argparse` の `append` と同じ動作です）。
+`aliases` はオプションの別の書き方で、たとえば `("-y",)` を `--yes` の別名にできます。その場合も、ハンドラーは `name` の名前で値を読みます。
+上記の4文字と、`--help`、`--profile`、`--continue`、`--resume` は別名にできません。
+`hidden` を指定すると、そのオプションは `--help` に表示されません。
 
 `from hermes_sdk import CliArgument` または `from hermes_sdk.commands import CliArgument`
 
@@ -39,6 +42,8 @@ CliArgument(
     optional: bool = False,
     repeat: bool = False,
     negatable: bool = False,
+    aliases: tuple[str, ...] = (),
+    hidden: bool = False,
 )
 ```
 
@@ -80,13 +85,26 @@ class CliContext:
 
 [`Services`](/hermes/docs/developer-guide/plugins/sdk/services/#services)、[`CliUI`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-ui) も参照してください。
 
+### CliContext.interactive {#cli-context-interactive}
+
+このターミナルで人が応答できるかどうかを示します。`ui.interactive` と同じ情報です。
+
+```python
+CliContext.interactive: bool
+```
+
 ### CliContext.echo {#cli-context-echo}
 
 ハンドラーが戻る前に、ユーザーのターミナルへ1行をすぐに表示します。
 
+`style` を指定すると、Hermes 自身の `info`、`success`、`warning`、`error`、`header` のいずれかの行として表示します。
+`TestHost` と、`Platform` の `setup` では、スタイル付きの行もプレーンテキストで表示されます。
+
 ```python
-CliContext.echo(text: str) -> None
+CliContext.echo(text: str, *, style: CliStyle | None = None) -> None
 ```
+
+[`CliStyle`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-style) も参照してください。
 
 ### CliContext.wait {#cli-context-wait}
 
@@ -108,13 +126,18 @@ CliResult(text: str = '', status: int = 0)
 
 ## CliUI {#cli-ui}
 
-コマンドに結び付いた、ターミナルの選択画面です。キャンセルすると None を返します。
+コマンドの実行中に使える、ユーザーのターミナルです。選択画面をキャンセルすると None を返します。
+
+`interactive` は、人が応答できるとき、つまり Hermes 自身の標準入力と標準出力がどちらもターミナルであるときに `True` になります。
+`sys.stdin.isatty()` はプラグインホストでは常に `False` になるため、代わりにこの値を読んでください。
+`Platform` の `setup` にはこの情報がまだ渡されないため、値は `False` になります。
 
 `from hermes_sdk import CliUI` または `from hermes_sdk.commands import CliUI`
 
 ```python
 @dataclass(frozen=True, slots=True)
-class CliUI: ...
+class CliUI:
+    interactive: bool = field(default=False, kw_only=True)
 ```
 
 ### CliUI.choose {#cli-ui-choose}
@@ -165,6 +188,32 @@ CliUI.confirm(prompt: str, *, default: bool = False) -> bool
 CliUI.prompt_model(models: Sequence[str], *, current: str = '', title: str = 'Select model:', provider: str | None = None) -> str | None
 ```
 
+### CliUI.read_input {#cli-ui-read-input}
+
+パイプで渡された入力や、キーボードからの入力を最後まで読み取ります。ファイルの終わり、またはターミナルでの Ctrl-D が入力の終わりです。
+
+`raw=True` を指定すると、POSIX のターミナルで長い貼り付けを受け付けます。指定しない場合、各行は約 4 KB（macOS では 1 KB）で切られます。
+貼り付けた内容は表示されません。
+パイプで渡された入力や Windows では、指定しても動作は変わりません。Windows では、Ctrl-Z に続けて Enter を押すと入力が終わります。
+入力が UTF-8 で `max_bytes` を超えると `ValueError` を送出し、途中までの内容を返すことはありません。
+`max_bytes` に指定できる最大値は、デフォルトの 1 MiB です。
+Ctrl-C を押すと空の文字列を返します。ただし Windows では、パイプで渡された入力が先に終わる必要があります。
+
+```python
+CliUI.read_input(*, raw: bool = False, max_bytes: int = 1048576) -> str
+```
+
+### CliUI.open_browser {#cli-ui-open-browser}
+
+`http` または `https` のページを、ユーザーのグラフィカルなブラウザーで開きます。開けたかどうかを返します。
+
+それ以外のアドレスの場合や、ローカルのブラウザーを開けない環境（スクリプト、SSH やクラウド IDE のセッション、ディスプレイのない端末）では、エラーにはならず、必ず `False` を返します。
+アドレスも併せて表示してください。
+
+```python
+CliUI.open_browser(url: str) -> bool
+```
+
 ## CommandContext {#command-context}
 
 スラッシュコマンドが送信された画面とセッションです。
@@ -212,6 +261,16 @@ CommandContext.ask_choice(title: str, choices: Sequence[Choice]) -> str | None
 ```
 
 [`Choice`](/hermes/docs/developer-guide/plugins/sdk/services/#choice) も参照してください。
+
+## CliStyle {#cli-style}
+
+`CliContext.echo` が行をどう表示するかを表します。Hermes 自身の字下げまたは記号が付き、ターミナルが色に対応していればその色も付きます。
+
+`from hermes_sdk.commands import CliStyle`
+
+```python
+CliStyle = Literal['info', 'success', 'warning', 'error', 'header']
+```
 
 ## CliValue {#cli-value}
 

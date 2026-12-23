@@ -2,7 +2,7 @@
 title: "Microsoft Graph webhook リスナー"
 description: "Microsoft Graph の変更通知（会議・予定表・チャットなど）を Hermes で受け取る"
 upstream_path: user-guide/messaging/msgraph-webhook.md
-upstream_blob: 46f98d04474c0f9a6d4b888cc25934f2aee7a869
+upstream_blob: dbc35c5ae84d99a25da41f1a507c367819450a58
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/msgraph-webhook
 ---
@@ -71,6 +71,7 @@ https://ops.example.com/msgraph/webhook
 | `client_state` | — | Graph がすべての通知に含めて返してくる共有シークレット。`hmac.compare_digest` で比較されます。`openssl rand -hex 32` で生成してください。 |
 | `accepted_resources` | `[]`（すべて受理） | Graph のリソースパス/パターンの許可リスト。末尾の `*` は前方一致として働きます。先頭の `/` は付いていても構いません。例: `["communications/onlineMeetings", "chats/*/messages"]`。 |
 | `max_seen_receipts` | `5000` | 通知 ID の重複判定キャッシュの大きさ。上限に達すると古いものから捨てられます。 |
+| `prompt` | 未設定（通知全体を JSON で渡す） | エージェントが受け取るメッセージのテンプレート。`{resource}`、`{change_type}`、`{subscription_id}` と、ドット区切りの `{notification.resourceData}` 形式のプレースホルダーを使えます。通知全体の JSON も、プレースホルダー 1 つ分の JSON も、100,000 文字まではそのまま届きます。それを超えると、省略したことがわかる目印を付けて切り詰められます。 |
 | `allowed_source_cidrs` | `[]` | ループバック以外にバインドする場合は必須。空のままにしてよいのは、リスナーをループバックにバインドし、手元のトンネルやリバースプロキシを前に置いているときだけです。 |
 
 ほとんどの設定には対応する環境変数（`MSGRAPH_WEBHOOK_*`）があり、ゲートウェイの起動時に設定へ取り込まれます（例外は `host` で、これは設定ファイル専用です。上の補足を参照）。詳しくは[環境変数の一覧](/hermes/docs/reference/environment-variables/#microsoft-graph-teams-meetings)を見てください。

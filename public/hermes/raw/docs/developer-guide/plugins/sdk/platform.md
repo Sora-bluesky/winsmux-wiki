@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのプラットフォーム"
 description: "Python プラグイン SDK のゲートウェイのプラットフォームです。"
 upstream_path: developer-guide/plugins/sdk/platform.md
-upstream_blob: ff6fd7b2fb593e2ec1118259a73658a647d43abd
+upstream_blob: 00a78f4921ba925d78873585242a49288c3eda14
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/platform
 ---
@@ -88,7 +88,8 @@ ButtonPress(
 `from hermes_sdk.platform import CardAdapter`
 
 ```python
-class CardAdapter(PluginAdapter): ...
+class CardAdapter(PluginAdapter):
+    opus_voice = False
 ```
 
 [`PluginAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#plugin-adapter) も参照してください。
@@ -206,7 +207,7 @@ CardAdapter.send_clarify(chat_id: str, question: str, choices: list[str] | None,
 `from hermes_sdk.platform import ChatInfo`
 
 ```python
-ChatInfo(name: str, kind: Literal['dm', 'group', 'channel'])
+ChatInfo(name: str, kind: Literal['dm', 'group', 'channel', 'forum'])
 ```
 
 ## ClarifyCard {#clarify-card}
@@ -224,6 +225,64 @@ ClarifyCard(
 )
 ```
 
+## DeleteTransport {#delete-transport}
+
+自分が送信したメッセージを削除します。`EditTransport` の有無は問いません。Hermes は、トランスポートにこのメソッドがあるかどうかを自動で見つけます。
+
+`from hermes_sdk.platform import DeleteTransport`
+
+```python
+class DeleteTransport(PlatformAdapter, Protocol): ...
+```
+
+[`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter) も参照してください。
+
+### DeleteTransport.connect {#delete-transport-connect}
+
+接続を開き、待ち受けを開始します。成功したかどうかを返します。
+
+```python
+DeleteTransport.connect(dispatch: Dispatch, *, report_failure: ReportFailure, is_reconnect: bool) -> bool
+```
+
+[`Dispatch`](/hermes/docs/developer-guide/plugins/sdk/platform/#dispatch)、[`ReportFailure`](/hermes/docs/developer-guide/plugins/sdk/platform/#report-failure) も参照してください。
+
+### DeleteTransport.disconnect {#delete-transport-disconnect}
+
+待ち受けを止め、接続を閉じます。
+
+```python
+DeleteTransport.disconnect() -> None
+```
+
+### DeleteTransport.send {#delete-transport-send}
+
+メッセージを1件届け、その送信結果を返します。
+
+```python
+DeleteTransport.send(message: Outbound) -> Receipt
+```
+
+[`Outbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#outbound)、[`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt) も参照してください。
+
+### DeleteTransport.get_chat_info {#delete-transport-get-chat-info}
+
+チャットの名前と種類を調べます。
+
+```python
+DeleteTransport.get_chat_info(chat_id: str) -> ChatInfo
+```
+
+[`ChatInfo`](/hermes/docs/developer-guide/plugins/sdk/platform/#chat-info) も参照してください。
+
+### DeleteTransport.delete {#delete-transport-delete}
+
+メッセージを削除します。メッセージがなくなったかどうかを返します。
+
+```python
+DeleteTransport.delete(chat_id: str, message_id: str) -> bool
+```
+
 ## Dispatch {#dispatch}
 
 受信したメッセージを1件、ゲートウェイに渡します。接続が閉じたあとは `RuntimeError` を送出します。
@@ -238,7 +297,7 @@ Dispatch = Callable[[Inbound], Awaitable[None]]
 
 ## EditTransport {#edit-transport}
 
-自分が送信したメッセージを変更、削除します。Hermes は、トランスポートにこれらのメソッドがあるかどうかを自動で見つけます。
+自分が送信したメッセージを変更します。Hermes は、トランスポートにこのメソッドがあるかどうかを自動で見つけます。
 
 `from hermes_sdk.platform import EditTransport`
 
@@ -296,14 +355,6 @@ EditTransport.edit(chat_id: str, message_id: str, text: str, *, final: bool) -> 
 
 [`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt) も参照してください。
 
-### EditTransport.delete {#edit-transport-delete}
-
-メッセージを削除します。メッセージがなくなったかどうかを返します。
-
-```python
-EditTransport.delete(chat_id: str, message_id: str) -> bool
-```
-
 ## HomeChat {#home-chat}
 
 Hermes がプラットフォームで自発的なメッセージを送る先のチャットです。
@@ -337,7 +388,7 @@ Inbound(
     text: str,
     message_id: str | None = None,
     thread_id: str | None = None,
-    chat_type: Literal['dm', 'group', 'channel'] = 'dm',
+    chat_type: Literal['dm', 'group', 'channel', 'forum'] = 'dm',
     chat_name: str | None = None,
     user_name: str | None = None,
     is_bot: bool = False,
@@ -351,10 +402,29 @@ Inbound(
     reply_to_text: str | None = None,
     reply_to_author_id: str | None = None,
     is_own_message: bool = False,
+    acl_chat_id: str | None = None,
 )
 ```
 
 [`Attachment`](/hermes/docs/developer-guide/plugins/sdk/platform/#attachment) も参照してください。
+
+## IntakeAllowed {#intake-allowed}
+
+トランスポートがメッセージのファイルをダウンロードする前に、`access_policy` がそのメッセージを通すかどうかを問い合わせます。
+
+`from hermes_sdk.platform import IntakeAllowed`
+
+```python
+class IntakeAllowed(Protocol): ...
+```
+
+### IntakeAllowed.__call__ {#intake-allowed-call}
+
+`chat_id` には、メッセージの `acl_chat_id` に入る値を指定します。その値がなければ、メッセージの `chat_id` を指定します。`access_policy` がない場合は `True`、接続が閉じたあとは `False` です。
+
+```python
+IntakeAllowed.__call__(user_id: str, chat_type: str = 'dm', chat_id: str | None = None) -> bool
+```
 
 ## Media {#media}
 
@@ -387,6 +457,9 @@ Outbound(
     metadata: Mapping[str, object] | None = None,
     origin: str | None = None,
     interim: bool = False,
+    plain_text: bool = False,
+    origin_session_id: str | None = None,
+    delegated: bool = False,
 )
 ```
 
@@ -419,16 +492,33 @@ Outbound(
 破棄します。ユーザーが省略した設定は、`dm_policy_env`、`group_policy_env`、
 `allowed_users_env`、`group_allowed_chats_env` から取得します。ポリシーがない場合は `pairing` とみなします。
 `open` のポリシーには `GATEWAY_ALLOW_ALL_USERS` か `allow_all_env`（デフォルトは
-`<NAME>_ALLOW_ALL_USERS`）が必要です。どちらもなければ、ゲートウェイは起動を拒否します。
+`<NAME>_ALLOW_ALL_USERS`）が必要です。どちらもなければ、ゲートウェイは起動を拒否します。`access_policy_case_insensitive` を
+使うと、これらのリストで ID を探すときに大文字と小文字を区別しません。`access_policy_wildcard` を使うと、
+リストの項目 `*` がすべての ID に一致します。
 `streaming_voice` は、音声の返信を生成しながら再生します。この場合、`create` は
 `VoiceTransport` を返さなければなりません。
 
 `standalone_send` は、接続済みのトランスポートなしでメッセージを1件届けます。たとえば、
 別のプロセスで動くスケジュール済みのジョブから使います。`send_policy` は、これを使う場面を広げます。`parse_target` は、
-ユーザーが入力した宛先をチャット ID とスレッド ID に変換するか、`None` を返します。
+ユーザーが入力した宛先をチャット ID とスレッド ID に変換するか、`None` を返します。宛先の解釈は、この結果で
+最終的に決まります。`target_ref_syntax` も同じ変換をしますが、ヒントとして扱われます。`None` を返した場合でも、Hermes は一般的な ID の
+形式を続けて試し、スケジュール済みのジョブは宛先を書かれたとおりに渡します。
 
 `credential` は、トランスポートがサインインに使うアカウントを返します。Hermes はそのハッシュだけを保持し、
 2つ目のプロファイルが同じアカウントに接続するのを拒否します。
+
+`required_env` には、プラットフォームに必要な変数の名前を指定します。変数はすべて `plugin.yaml` で宣言しておきます。セットアップでは
+これらの値を質問し、Hermes は秘密の値を、エージェントが実行するコマンドには渡しません。マニフェストの `requires_env` には
+プラグインのツール用のキーも並ぶことがあるため、Hermes はその内容をコピーしません。
+`env_enable_credentials` には、そのうちプラットフォームを有効にする変数の名前を指定します。`env_value_rules` は、変数ごとに、
+値の検査と、検査が値を拒否したときにダッシュボードが表示するメッセージを対応付けます。`shared_env_prefixes` には、
+プラグインのツールも使う変数の接頭辞を並べます。これにより、プロファイルを複製しても、プラットフォームが有効でないかぎり
+それらの変数は残ります。`install_hint` は、`available` の確認で足りなかったもののインストール方法をユーザーに伝えます。
+`dashboard` は、ダッシュボードにあるプラットフォームのカードの内容を設定します。
+
+`config_connected` は、ゲートウェイがプラットフォームを接続済みとして数えるかどうかを、設定だけから判断します。
+保存済みのトークンがある場合も同じです。`binds_port` は、一部の設定でだけポートを開く場合に、渡された設定がポートを開くかどうかを
+示します。Hermes が `binds_port` に渡す `PlatformSettings` では、`extra` だけに値が入ります。
 
 `from hermes_sdk.platform import Platform`
 
@@ -441,6 +531,8 @@ class Platform:
     create: Callable[[Services], PlatformAdapter] | Callable[[Services, PlatformSettings], PlatformAdapter]
     cards: bool = False
     access_policy: bool = False
+    access_policy_case_insensitive: bool = False
+    access_policy_wildcard: bool = False
     streaming_voice: bool = False
     configured: Callable[[], bool] | Callable[[Services], bool] | Callable[[Services, PlatformSettings], bool] | None = None
     seed: Callable[[Services], Mapping[str, object]] | None = None
@@ -456,11 +548,20 @@ class Platform:
     standalone_send: Callable[[Services, Outbound], Receipt | Awaitable[Receipt]] | Callable[[Services, Outbound, PlatformSettings], Receipt | Awaitable[Receipt]] | None = None
     send_policy: SendPolicy | None = None
     parse_target: Callable[[str], tuple[str, str | None] | None] | None = None
+    target_ref_syntax: Callable[[str], tuple[str, str | None] | None] | None = None
+    config_connected: Callable[[Services], bool] | Callable[[Services, PlatformSettings], bool] | None = None
+    binds_port: Callable[[PlatformSettings], bool] | None = None
+    required_env: tuple[str, ...] = ()
+    env_enable_credentials: tuple[str, ...] = ()
+    env_value_rules: Mapping[str, tuple[Callable[[str], bool], str]] = field(default_factory=dict, hash=False)
+    shared_env_prefixes: tuple[str, ...] = ()
+    install_hint: str = ''
+    dashboard: PlatformDashboard | None = None
     setup: Callable[[CliContext], None] | None = None
     traits: PlatformTraits = PlatformTraits()
 ```
 
-[`Services`](/hermes/docs/developer-guide/plugins/sdk/services/#services)、[`PlatformSettings`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-settings)、[`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter)、[`Outbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#outbound)、[`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt)、[`SendPolicy`](/hermes/docs/developer-guide/plugins/sdk/platform/#send-policy)、[`CliContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-context)、[`PlatformTraits`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-traits) も参照してください。
+[`Services`](/hermes/docs/developer-guide/plugins/sdk/services/#services)、[`PlatformSettings`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-settings)、[`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter)、[`Outbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#outbound)、[`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt)、[`SendPolicy`](/hermes/docs/developer-guide/plugins/sdk/platform/#send-policy)、[`PlatformDashboard`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-dashboard)、[`CliContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-context)、[`PlatformTraits`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-traits) も参照してください。
 
 ## PlatformAdapter {#platform-adapter}
 
@@ -510,6 +611,22 @@ PlatformAdapter.get_chat_info(chat_id: str) -> ChatInfo
 
 [`ChatInfo`](/hermes/docs/developer-guide/plugins/sdk/platform/#chat-info) も参照してください。
 
+## PlatformDashboard {#platform-dashboard}
+
+ダッシュボードの Channels ページに表示される、プラットフォームのカードです。
+
+`from hermes_sdk.platform import PlatformDashboard`
+
+```python
+PlatformDashboard(
+    *,
+    label: str = '',
+    description: str = '',
+    docs_url: str = '',
+    env_vars: tuple[str, ...] = (),
+)
+```
+
 ## PlatformSettings {#platform-settings}
 
 1つのプラットフォーム専用の `platforms.<name>` セクションに、環境変数の値を反映したものです。読み取り専用です。
@@ -551,6 +668,9 @@ PlatformTraits(
     thread_reply_anchor: bool = False,
     opus_voice: bool = False,
     listen_port: tuple[str, int] | None = None,
+    supports_code_blocks: bool = False,
+    serial_receive_loop: bool = False,
+    serves_profile_prefix: bool = False,
 )
 ```
 
@@ -565,6 +685,12 @@ PluginAdapter(config: PlatformConfig, platform: Platform, transport: PlatformAda
 ```
 
 [`Platform`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform)、[`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter) も参照してください。
+
+### PluginAdapter.opus_voice {#plugin-adapter-opus-voice}
+
+```python
+PluginAdapter.opus_voice = False
+```
 
 ### PluginAdapter.connect {#plugin-adapter-connect}
 
@@ -748,6 +874,8 @@ Receipt(
     never_sent: bool = False,
     link_fallback: bool = False,
     delivered_text: str | None = None,
+    permanent: bool = False,
+    resume_token: str | None = None,
 )
 ```
 
@@ -786,6 +914,66 @@ class ReportStatus(Protocol): ...
 ```python
 ReportStatus.__call__(status: Literal['connected', 'retrying'], reason: str | None = None) -> None
 ```
+
+## ResumeTransport {#resume-transport}
+
+一部しか送信されなかったメッセージの残りを送信します。Hermes は、トランスポートにこのメソッドがあるかどうかを自動で見つけます。
+
+`from hermes_sdk.platform import ResumeTransport`
+
+```python
+class ResumeTransport(PlatformAdapter, Protocol): ...
+```
+
+[`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter) も参照してください。
+
+### ResumeTransport.connect {#resume-transport-connect}
+
+接続を開き、待ち受けを開始します。成功したかどうかを返します。
+
+```python
+ResumeTransport.connect(dispatch: Dispatch, *, report_failure: ReportFailure, is_reconnect: bool) -> bool
+```
+
+[`Dispatch`](/hermes/docs/developer-guide/plugins/sdk/platform/#dispatch)、[`ReportFailure`](/hermes/docs/developer-guide/plugins/sdk/platform/#report-failure) も参照してください。
+
+### ResumeTransport.disconnect {#resume-transport-disconnect}
+
+待ち受けを止め、接続を閉じます。
+
+```python
+ResumeTransport.disconnect() -> None
+```
+
+### ResumeTransport.send {#resume-transport-send}
+
+メッセージを1件届け、その送信結果を返します。
+
+```python
+ResumeTransport.send(message: Outbound) -> Receipt
+```
+
+[`Outbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#outbound)、[`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt) も参照してください。
+
+### ResumeTransport.get_chat_info {#resume-transport-get-chat-info}
+
+チャットの名前と種類を調べます。
+
+```python
+ResumeTransport.get_chat_info(chat_id: str) -> ChatInfo
+```
+
+[`ChatInfo`](/hermes/docs/developer-guide/plugins/sdk/platform/#chat-info) も参照してください。
+
+### ResumeTransport.resume {#resume-transport-resume}
+
+この `resume_token` を持つ、失敗した `Receipt` で送信されずに残った部分を送信します。
+
+```python
+ResumeTransport.resume(chat_id: str, token: str, *, reply_to: str | None) -> Receipt | None
+```
+
+[`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt) も参照してください。
 
 ## RouteHandler {#route-handler}
 
@@ -842,6 +1030,7 @@ SendPolicy(
     all_sends: bool = False,
     while_disabled: bool = False,
     max_length: int = 0,
+    text_direct: bool = False,
 )
 ```
 

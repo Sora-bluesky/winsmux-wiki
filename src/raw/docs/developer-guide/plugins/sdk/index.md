@@ -2,7 +2,7 @@
 title: "Python プラグイン SDK 一覧"
 description: "Hermes プラグイン向けに公開されている Python の宣言です。"
 upstream_path: developer-guide/plugins/sdk/index.md
-upstream_blob: 203f6f9c2c73d27daf11fd6814fd9f00efdd457e
+upstream_blob: 7baee8d45d9aae66ce79e3206d5e34d1cf02c292
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk
 ---
@@ -23,8 +23,8 @@ sources:
 
 [`CliArgument`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-argument), [`CliContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-context),
 [`CliResult`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-result), [`CliUI`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-ui),
-[`CommandContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#command-context), [`CliValue`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-value),
-[`RpcContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#rpc-context)
+[`CommandContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#command-context), [`CliStyle`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-style),
+[`CliValue`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-value), [`RpcContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#rpc-context)
 
 ## [プロファイルのサービスとメディア](/hermes/docs/developer-guide/plugins/sdk/services/) {#profile-services-and-mediahermesdocsdeveloper-guidepluginssdkservices}
 
@@ -50,15 +50,25 @@ sources:
 [`SessionService`](/hermes/docs/developer-guide/plugins/sdk/services/#session-service), [`SessionUsage`](/hermes/docs/developer-guide/plugins/sdk/services/#session-usage),
 [`SettingsService`](/hermes/docs/developer-guide/plugins/sdk/services/#settings-service), [`SetupContext`](/hermes/docs/developer-guide/plugins/sdk/services/#setup-context),
 [`SkillInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#skill-info), [`StateService`](/hermes/docs/developer-guide/plugins/sdk/services/#state-service),
-[`ToolsService`](/hermes/docs/developer-guide/plugins/sdk/services/#tools-service), [`BlueprintSlot`](/hermes/docs/developer-guide/plugins/sdk/services/#blueprint-slot),
+[`ToolsService`](/hermes/docs/developer-guide/plugins/sdk/services/#tools-service),
+[`CURATED_MEMORY_DELIMITER`](/hermes/docs/developer-guide/plugins/sdk/services/#curated-memory-delimiter),
+[`BlueprintSlot`](/hermes/docs/developer-guide/plugins/sdk/services/#blueprint-slot), [`ClientInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#client-info),
+[`ClientPresence`](/hermes/docs/developer-guide/plugins/sdk/services/#client-presence),
+[`CronAmbiguousError`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-ambiguous-error),
 [`CronExecution`](/hermes/docs/developer-guide/plugins/sdk/services/#cron-execution), [`CuratedMemory`](/hermes/docs/developer-guide/plugins/sdk/services/#curated-memory),
+[`DashboardBackend`](/hermes/docs/developer-guide/plugins/sdk/services/#dashboard-backend),
+[`DashboardServices`](/hermes/docs/developer-guide/plugins/sdk/services/#dashboard-services),
 [`EventService`](/hermes/docs/developer-guide/plugins/sdk/services/#event-service), [`IdleTaskRun`](/hermes/docs/developer-guide/plugins/sdk/services/#idle-task-run),
 [`MediaKind`](/hermes/docs/developer-guide/plugins/sdk/services/#media-kind), [`NativeImage`](/hermes/docs/developer-guide/plugins/sdk/services/#native-image),
 [`OAuthFailure`](/hermes/docs/developer-guide/plugins/sdk/services/#oauth-failure), [`OAuthState`](/hermes/docs/developer-guide/plugins/sdk/services/#oauth-state),
 [`PluginInventory`](/hermes/docs/developer-guide/plugins/sdk/services/#plugin-inventory),
+[`RegisteredPlatform`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-platform),
 [`RegisteredPlugin`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-plugin),
-[`RegisteredTool`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-tool), [`SpeechAudio`](/hermes/docs/developer-guide/plugins/sdk/services/#speech-audio),
-[`SpeechSettings`](/hermes/docs/developer-guide/plugins/sdk/services/#speech-settings), [`Transcript`](/hermes/docs/developer-guide/plugins/sdk/services/#transcript),
+[`RegisteredTool`](/hermes/docs/developer-guide/plugins/sdk/services/#registered-tool),
+[`SessionStoreError`](/hermes/docs/developer-guide/plugins/sdk/services/#session-store-error),
+[`SpeechAudio`](/hermes/docs/developer-guide/plugins/sdk/services/#speech-audio), [`SpeechSettings`](/hermes/docs/developer-guide/plugins/sdk/services/#speech-settings),
+[`Transcript`](/hermes/docs/developer-guide/plugins/sdk/services/#transcript), [`TranscriptView`](/hermes/docs/developer-guide/plugins/sdk/services/#transcript-view),
+[`configure_sqlite`](/hermes/docs/developer-guide/plugins/sdk/services/#configure_sqlite),
 [`is_default_soul`](/hermes/docs/developer-guide/plugins/sdk/services/#is_default_soul)
 
 ## [モデルプロバイダーと CLI ログイン](/hermes/docs/developer-guide/plugins/sdk/models/) {#model-providers-and-cli-loginshermesdocsdeveloper-guidepluginssdkmodels}
@@ -75,14 +85,21 @@ sources:
 [`ModelRoute`](/hermes/docs/developer-guide/plugins/sdk/models/#model-route), [`OAuthLoginCancelled`](/hermes/docs/developer-guide/plugins/sdk/models/#oauth-login-cancelled),
 [`OAuthPKCEConfig`](/hermes/docs/developer-guide/plugins/sdk/models/#oauth-pkceconfig), [`ProcessClient`](/hermes/docs/developer-guide/plugins/sdk/models/#process-client),
 [`ProviderRow`](/hermes/docs/developer-guide/plugins/sdk/models/#provider-row), [`ReasoningEffort`](/hermes/docs/developer-guide/plugins/sdk/models/#reasoning-effort),
-[`RequestContext`](/hermes/docs/developer-guide/plugins/sdk/models/#request-context), [`UsageCost`](/hermes/docs/developer-guide/plugins/sdk/models/#usage-cost),
+[`RequestContext`](/hermes/docs/developer-guide/plugins/sdk/models/#request-context),
+[`UnscopedSecretError`](/hermes/docs/developer-guide/plugins/sdk/models/#unscoped-secret-error), [`UsageCost`](/hermes/docs/developer-guide/plugins/sdk/models/#usage-cost),
 [`UsageWindow`](/hermes/docs/developer-guide/plugins/sdk/models/#usage-window), [`clamp_effort`](/hermes/docs/developer-guide/plugins/sdk/models/#clamp_effort),
-[`default_httpx_verify`](/hermes/docs/developer-guide/plugins/sdk/models/#default_httpx_verify), [`login`](/hermes/docs/developer-guide/plugins/sdk/models/#login),
+[`default_httpx_verify`](/hermes/docs/developer-guide/plugins/sdk/models/#default_httpx_verify),
+[`format_cost_label`](/hermes/docs/developer-guide/plugins/sdk/models/#format_cost_label),
+[`is_sibling_cache_scope`](/hermes/docs/developer-guide/plugins/sdk/models/#is_sibling_cache_scope), [`login`](/hermes/docs/developer-guide/plugins/sdk/models/#login),
 [`make_user_dir`](/hermes/docs/developer-guide/plugins/sdk/models/#make_user_dir),
+[`normalize_type_array`](/hermes/docs/developer-guide/plugins/sdk/models/#normalize_type_array),
+[`parse_exact_service_tier`](/hermes/docs/developer-guide/plugins/sdk/models/#parse_exact_service_tier),
+[`parse_reasoning_effort`](/hermes/docs/developer-guide/plugins/sdk/models/#parse_reasoning_effort),
 [`parse_retry_after_seconds`](/hermes/docs/developer-guide/plugins/sdk/models/#parse_retry_after_seconds),
 [`provider_http_client`](/hermes/docs/developer-guide/plugins/sdk/models/#provider_http_client),
 [`read_streaming_error_body`](/hermes/docs/developer-guide/plugins/sdk/models/#read_streaming_error_body),
-[`start_pkce_session`](/hermes/docs/developer-guide/plugins/sdk/models/#start_pkce_session)
+[`start_pkce_session`](/hermes/docs/developer-guide/plugins/sdk/models/#start_pkce_session),
+[`strip_nullable_unions`](/hermes/docs/developer-guide/plugins/sdk/models/#strip_nullable_unions)
 
 ## [Gemini ヘルパー](/hermes/docs/developer-guide/plugins/sdk/gemini/) {#gemini-helpershermesdocsdeveloper-guidepluginssdkgemini}
 
@@ -131,10 +148,16 @@ sources:
 ## [ターミナル環境](/hermes/docs/developer-guide/plugins/sdk/terminal/) {#terminal-environmentshermesdocsdeveloper-guidepluginssdkterminal}
 
 [`TerminalEnvironmentProvider`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment-provider),
+[`DEFAULT_SANDBOX_IMAGE`](/hermes/docs/developer-guide/plugins/sdk/terminal/#default-sandbox-image),
+[`SCRATCH_DIR_MARKER_ENV`](/hermes/docs/developer-guide/plugins/sdk/terminal/#scratch-dir-marker-env),
+[`SCRATCH_TMP_ENV_VARS`](/hermes/docs/developer-guide/plugins/sdk/terminal/#scratch-tmp-env-vars),
+[`EnvironmentConnectionError`](/hermes/docs/developer-guide/plugins/sdk/terminal/#environment-connection-error),
 [`HostLaunch`](/hermes/docs/developer-guide/plugins/sdk/terminal/#host-launch), [`HostSandbox`](/hermes/docs/developer-guide/plugins/sdk/terminal/#host-sandbox),
 [`ProcessHandle`](/hermes/docs/developer-guide/plugins/sdk/terminal/#process-handle), [`ScriptBackend`](/hermes/docs/developer-guide/plugins/sdk/terminal/#script-backend),
-[`ShellPolicy`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-policy), [`ShellScript`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-script),
+[`ShellBackend`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-backend), [`ShellPolicy`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-policy),
+[`ShellScript`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-script),
 [`TerminalEnvironment`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment),
+[`sanitize_task_id_for_path`](/hermes/docs/developer-guide/plugins/sdk/terminal/#sanitize_task_id_for_path),
 [`transform_output`](/hermes/docs/developer-guide/plugins/sdk/terminal/#transform_output)
 
 ## [フックのターゲット](/hermes/docs/developer-guide/plugins/sdk/hooks/) {#hook-targetshermesdocsdeveloper-guidepluginssdkhooks}
@@ -233,18 +256,20 @@ sources:
 [`Authorized`](/hermes/docs/developer-guide/plugins/sdk/platform/#authorized), [`ButtonHandler`](/hermes/docs/developer-guide/plugins/sdk/platform/#button-handler),
 [`ButtonPress`](/hermes/docs/developer-guide/plugins/sdk/platform/#button-press), [`CardAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#card-adapter),
 [`ChatInfo`](/hermes/docs/developer-guide/plugins/sdk/platform/#chat-info), [`ClarifyCard`](/hermes/docs/developer-guide/plugins/sdk/platform/#clarify-card),
-[`Dispatch`](/hermes/docs/developer-guide/plugins/sdk/platform/#dispatch), [`EditTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#edit-transport),
-[`HomeChat`](/hermes/docs/developer-guide/plugins/sdk/platform/#home-chat), [`HttpMethod`](/hermes/docs/developer-guide/plugins/sdk/platform/#http-method),
-[`Inbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#inbound), [`Media`](/hermes/docs/developer-guide/plugins/sdk/platform/#media),
+[`DeleteTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#delete-transport), [`Dispatch`](/hermes/docs/developer-guide/plugins/sdk/platform/#dispatch),
+[`EditTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#edit-transport), [`HomeChat`](/hermes/docs/developer-guide/plugins/sdk/platform/#home-chat),
+[`HttpMethod`](/hermes/docs/developer-guide/plugins/sdk/platform/#http-method), [`Inbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#inbound),
+[`IntakeAllowed`](/hermes/docs/developer-guide/plugins/sdk/platform/#intake-allowed), [`Media`](/hermes/docs/developer-guide/plugins/sdk/platform/#media),
 [`Outbound`](/hermes/docs/developer-guide/plugins/sdk/platform/#outbound), [`Platform`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform),
 [`PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-adapter),
+[`PlatformDashboard`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-dashboard),
 [`PlatformSettings`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-settings),
 [`PlatformTraits`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform-traits), [`PluginAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/#plugin-adapter),
 [`ProcessingTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#processing-transport), [`Receipt`](/hermes/docs/developer-guide/plugins/sdk/platform/#receipt),
 [`ReportFailure`](/hermes/docs/developer-guide/plugins/sdk/platform/#report-failure), [`ReportStatus`](/hermes/docs/developer-guide/plugins/sdk/platform/#report-status),
-[`RouteHandler`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-handler), [`RouteRequest`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-request),
-[`RouteResponse`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-response), [`SendPolicy`](/hermes/docs/developer-guide/plugins/sdk/platform/#send-policy),
-[`TypingTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#typing-transport),
+[`ResumeTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#resume-transport), [`RouteHandler`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-handler),
+[`RouteRequest`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-request), [`RouteResponse`](/hermes/docs/developer-guide/plugins/sdk/platform/#route-response),
+[`SendPolicy`](/hermes/docs/developer-guide/plugins/sdk/platform/#send-policy), [`TypingTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#typing-transport),
 [`VoiceTransport`](/hermes/docs/developer-guide/plugins/sdk/platform/#voice-transport), [`button_data`](/hermes/docs/developer-guide/plugins/sdk/platform/#button_data),
 [`is_silent`](/hermes/docs/developer-guide/plugins/sdk/platform/#is_silent), [`strip_silence_marker`](/hermes/docs/developer-guide/plugins/sdk/platform/#strip_silence_marker)
 

@@ -1,6 +1,23 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-24",
   "entries": [
+    {
+      "date": "2026-12-23",
+      "sha": "4776a28",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/chronos-managed-cron-contract",
+          "title": "Chronos managed-cron の契約",
+          "url": "/hermes/docs/developer-guide/chronos-managed-cron-contract/"
+        },
+        {
+          "id": "user-guide/features/cron",
+          "title": "定期実行タスク（cron）",
+          "url": "/hermes/docs/user-guide/features/cron/"
+        }
+      ]
+    },
     {
       "date": "2026-12-23",
       "sha": "9117b4b",

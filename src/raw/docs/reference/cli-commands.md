@@ -2,7 +2,7 @@
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: b8a4809e3fb2e1fcf5ea83f31962fd5ce67396af
+upstream_blob: 5438a400cfb78398836b84dadae0ad74f21ac357
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -1475,12 +1475,13 @@ hermes skills <subcommand>
 ```bash
 hermes skills browse
 hermes skills browse --source official
-hermes skills search react --source skills-sh
+hermes skills search react
+hermes skills search airbnb --source browse-sh
 hermes skills search https://mintlify.com/docs --source well-known
 hermes skills inspect official/security/1password
-hermes skills inspect skills-sh/vercel-labs/json-render/json-render-react
+hermes skills inspect anthropics/skills/pdf
 hermes skills install official/mcp/fastmcp
-hermes skills install skills-sh/anthropics/skills/pdf --force
+hermes skills install anthropics/skills/pdf --force
 hermes skills install https://sharethis.chat/SKILL.md                     # Direct URL (+ referenced support files)
 hermes skills install https://example.com/SKILL.md --name my-skill        # Override name when frontmatter has none
 hermes skills check
@@ -1497,7 +1498,7 @@ hermes skills opt-in --sync            # undo: remove marker and re-seed now
 - インストール先に Hub が管理していないスキルがあると、`--yes` を付けてもインストールは失敗します。先にそのディレクトリを移動するか、`--force` を使ってディレクトリと中のファイルをすべて置き換えてください。
 - `--force` は、サードパーティ/コミュニティのスキルに対する、危険ではないポリシーブロックを上書きできます。
 - `--force` は `dangerous` のスキャン判定を上書きしません。
-- `--source skills-sh` は公開の `skills.sh` ディレクトリを検索します。
+- `--source skills-sh` と `--source clawhub` は拒否されます。Hermes は、`skills.sh` ディレクトリと ClawHub からのスキルの取得をやめました（検索、一覧表示、インストール、プレビュー、更新のいずれも、お知らせを表示して拒否します）。代わりに、GitHub の `owner/repo/skill` 形式の識別子をそのまま使ってください。これらのレジストリに公開していたものと同じリポジトリを、`github` ソース経由でインストールできます。
 - `--source well-known` は、`/.well-known/skills/index.json` を公開しているサイトを Hermes に指定させます。
 - `--source browse-sh` は、200以上のサイト固有ブラウザ自動化スキルを集めた [browse.sh](https://browse.sh) のカタログを検索します。識別子は `browse-sh/airbnb.com/search-listings-ddgioa` のような形になります。
 - `http(s)://…/*.md` の URL を渡すと、`SKILL.md` に加えて、`references/`、`templates/`、`scripts/`、`assets/`、`examples/` の下で明示的に参照されているファイルもインストールされます。frontmatter に `name:` がなく、URL のスラッグが有効な識別子でない場合、対話的なターミナルでは名前の入力を求められます。非対話的な画面（TUI 内の `/skills install`、ゲートウェイのプラットフォーム）では代わりに `--name <x>` が必須です。

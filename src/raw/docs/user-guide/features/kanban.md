@@ -2,7 +2,7 @@
 title: "カンバン（マルチエージェント盤）"
 description: "複数の Hermes エージェントを連携させる、SQLite に永続化されたタスク盤"
 upstream_path: user-guide/features/kanban.md
-upstream_blob: 18f987d796e745d94c1a0e1c844ac0cae961d592
+upstream_blob: 35d4274e0f26d9f568fd47171ddefd1dca42f0e7
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban
 ---
@@ -589,7 +589,7 @@ summary は人が読む締めくくりで、`metadata` は下流のエージェ�
 
 カンバンのタスクに取り組むエージェントは、すべて自動でワーカーのライフサイクルを受け取ります。起動時にワーカーのシステムプロンプトへ差し込まれるので（`KANBAN_GUIDANCE` のブロック）、**入れるものも設定するものもありません**。CLI のコマンドではなく **ツール呼び出し**で、ライフサイクルの全体をワーカーに教えます。
 
-1. 起動したら `kanban_show()` を呼び、タイトル + 本文 + 親からの受け渡し + 過去の試み + コメントのつながり全体を読みます。
+1. 起動したら `kanban_show()` を呼び、タイトル + 本文 + 親からの受け渡し + 過去の試み + コメントのつながり全体を読みます。その中の `worker_context` は、100,000 文字までは省略なしの全文です。それより大きいタスクでは各項目が短縮され、どの `kanban_show` の呼び出しで全文を取得できるかが示されます。
 2. （端末のツールで）`cd $HERMES_KANBAN_WORKSPACE` して、そこで作業します。
 3. 長い処理の間は数分おきに `kanban_heartbeat(note="...")` を呼びます。**作業が 1 時間を超えそうなら、少なくとも 1 時間に 1 回は `kanban_heartbeat` を呼んでください。** ディスパッチャーは、`kanban.dispatch_stale_timeout_seconds`（既定 4 時間）を超えて実行中で、直近 1 時間に鼓動のないタスクを、ワーカーが片付けをせずに落ちたとみなして回収します。回収そのものは害のない処理ですが（失敗の数え上げなしに `ready` へ戻って再度振り分けられます）、いま進めている実行の成果は失われます。
 4. `kanban_complete(summary="...", metadata={...})` で完了するか、`kanban_request_review(summary="...")` でコードの変更を同じカードのレビューへ渡すか、行き詰まったら `kanban_block(reason="...")` を呼びます。

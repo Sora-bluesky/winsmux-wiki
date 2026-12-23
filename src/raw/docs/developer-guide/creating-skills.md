@@ -2,7 +2,7 @@
 title: "スキルを作る"
 description: "Hermes Agent 向けのスキルの作り方 — SKILL.md の書式、指針、公開まで"
 upstream_path: developer-guide/creating-skills.md
-upstream_blob: 1d7912dd1d3462be88cc704a5d713328cd03a5e5
+upstream_blob: d79ab7afb76ab29f229150f7f9fd032f841c290e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/creating-skills
 ---
@@ -435,7 +435,8 @@ Hub から入れたスキルは、すべて次の点を調べる検査を通り�
 
 Hermes は今では、外部から見つける仕組みをいくつも使って、第三者のスキルを取り込めます。
 - GitHub の識別子を直接指定する（たとえば `openai/skills/k8s`）
-- `skills.sh` の識別子を指定する（たとえば `skills-sh/vercel-labs/json-render/json-render-react`）
 - `/.well-known/skills/index.json` で配られる well-known のエンドポイント
+
+`skills.sh` のディレクトリと ClawHub は対象外です。Hermes は、これらを相手にした検索、一覧の表示、インストール、中身の確認、更新をいずれも拒否します。そのため、skills.sh の識別子（`skills-sh/...`）ではもうインストールできません。代わりに GitHub のリポジトリで公開してください。`owner/repo/skill` という形のふつうの識別子なら、GitHub から見つけて取り込めます。
 
 GitHub 専用の入れ方に頼らずにスキルを見つけてもらいたいなら、リポジトリやマーケットプレイスでの公開に加えて、well-known のエンドポイントから配ることも考えてみてください。

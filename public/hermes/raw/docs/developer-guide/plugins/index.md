@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 4a31a4fa1fc006a8ce2430d3136957ae35536bc2
+upstream_blob: d8c1ceaa4cf08c796da35c3b241661adabfc258a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -217,7 +217,7 @@ Hermes の内部は、2026年9月（PR #102117）に `<stem>_<topic>` という�
 セッションの保存は、ストレージインターフェースの裏側に置かれています。`persistence/` にある型付きの契約と、ただ1つの入口である `persistence_assembly` です。`SessionDB` クラスと `hermes_state_*` モジュールは削除されました。外部のプラグイン向けには、`hermes_state` と `hermes_state_registry` が、上の[廃止方針](#deprecation-policy)に従う一時的な互換モジュールとして残っています。これらは下の表にある名前をストレージインターフェースへ転送するだけで、独自の SQL やデータベース接続は持ちません。
 
 - どちらかのモジュールの名前を初めて使うと、プロセスごとに1回だけ警告が出ます。警告には置き換え先と、削除されるリリースが示されます。
-- これらのモジュールは v0.24、v0.25、v0.26 の間サポートされ、削除されるのは早くても v0.27.0 です。
+- これらのモジュールは v1.0、v1.1、v1.2 の間サポートされ、削除されるのは早くても v1.3.0 です。
 - 表にない名前は引き継がれません。旧クラスの mixin と SQLite バックエンド独自のヘルパーには公開の置き換え先がなく、それらを import していると `hermes plugins validate` が報告します。
 
 | `hermes_state` の名前 | 置き換え先 |
@@ -290,7 +290,7 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 | `hermes_state_common.TITLE_SOURCE_DERIVED`, `TITLE_SOURCE_LLM` | `sessions.title_source` に保存される値 |
 | `hermes_state_wal`（モジュール全体。例: `apply_wal_with_fallback`） | `sqlite_support` |
 
-これらは `hermes_state` と同じ期間に従います。v0.26 までサポートされ、削除されるのは早くても v0.27.0 です。プラグインは、いまのうちに `session_rules.turns` と `sqlite_support` から import するようにしてください。
+これらは `hermes_state` と同じ期間に従います。v1.2 までサポートされ、削除されるのは早くても v1.3.0 です。プラグインは、いまのうちに `session_rules.turns` と `sqlite_support` から import するようにしてください。
 
 #### ピン留めされたカタログのプラグインのために残している移動済みモジュール {#moved-modules-kept-for-pinned-catalog-plugins}
 
@@ -358,7 +358,7 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 | `get_tool_definitions` | `model_tools` | `tools.schemas` |
 | `handle_function_call` | `model_tools` | `tools.calls` |
 
-これらのモジュールは、どちらの名前でも内部向けのものです。どちらも公開プラグイン API には載っておらず、中にある名前はどのリリースでも変わる可能性があります。以前のモジュール名と名前の書き方も同じ期間に従います。v0.26 までサポートされ、削除されるのは早くても v0.27.0 です。移動したほかの名前は引き継がれません。
+これらのモジュールは、どちらの名前でも内部向けのものです。どちらも公開プラグイン API には載っておらず、中にある名前はどのリリースでも変わる可能性があります。以前のモジュール名と名前の書き方も同じ期間に従います。v1.2 までサポートされ、削除されるのは早くても v1.3.0 です。移動したほかの名前は引き継がれません。
 
 #### ピン留めされたカタログのプラグインを壊すコアの PR {#core-prs-that-break-a-pinned-catalog-plugin}
 
@@ -1300,7 +1300,7 @@ skill_view("my-workflow")              # → built-in version (unchanged)
 
 **重要な性質:**
 - プラグインのスキルは**読み取り専用**です — `~/.hermes/skills/` には入らず、`skill_manage` で編集できません。
-- プラグインのスキルはシステムプロンプトの `<available_skills>` インデックスに**掲載されません** — それらはオプトインで明示的に読み込むものです。
+- プラグインのスキルは、プラグインが有効な間、`skills_list` とシステムプロンプトの `<available_skills>` インデックスに掲載されます。`SKILL.md` の `platforms`、`environments`、`requires_apps` フィールドの条件に合わないスキルは、そこに表示されません。`environments` または `requires_apps` によって非表示になったスキルも、`skill_view` で明示的に指定すれば読み込めます。`requires_tools` などの [`metadata.hermes` の下にある条件](/hermes/docs/developer-guide/creating-skills/#conditional-skill-activation)は、スキルをシステムプロンプトからだけ隠します。Hermes がこれらのフィールドを読み取るのは、プラグインの読み込み時です。`description` を渡していない場合は、その値も同じときに読み取ります。
 - 裸のスキル名は影響を受けません — 名前空間が、組み込みスキルとの衝突を防ぎます。
 - エージェントがプラグインのスキルを読み込むと、同じプラグインの兄弟スキルを列挙する bundle context のバナーが先頭に付きます。
 
@@ -1832,16 +1832,16 @@ block が効くのは、コールバックがそれを返したときだけで�
 
 #### 大きすぎるコンテキストの溢れ {#oversized-context-spill}
 
-フックごとのコンテキストは、既定で `10,000` 文字に制限されています。それを超える分は `$HERMES_HOME/hook_outputs/<session_id>/<uuid>.txt` に書き込まれ、先頭/末尾のプレビューと保存先パスに置き換えられます。モデルは本当に全文が必要なら `read_file` や `terminal` で読めます。これにより、暴走したプラグインが以降すべてのターンのプロンプトを肥大化させ、prompt cache のプレフィックスを壊してしまうのを防ぎます。`config.yaml` で調整できます。
+フックのコンテキストは、ツール結果1件分の大きさまでなら、そのまま全文がモデルに届きます。上限は `100,000` 文字で、コンテキストウィンドウが小さいモデルではこれより少なくなります。それを超えるものは `$HERMES_HOME/cache/spillover/<uuid>.txt` に書き込まれ、先頭/末尾のプレビューと保存先パスに置き換えられます。モデルはそのファイルを `read_file` で開けます。ファイルは、それを示すメッセージがある限り保持されます。フックのコンテキストは以降のすべてのターンで再送されるため、短く保つか、`max_chars` を小さめに設定してください。`config.yaml` で調整できます。
 
 ```yaml
 hooks:
   output_spill:
     enabled: true          # default: true
-    max_chars: 10000       # default; set higher to opt out of spilling
+    max_chars: 10000       # default: the tool-result limit (100000, less on small windows)
     preview_head: 500      # chars shown at the top of the preview
     preview_tail: 500      # chars shown at the bottom of the preview
-    # directory: null      # default: $HERMES_HOME/hook_outputs
+    # directory: null      # default: $HERMES_HOME/cache/spillover; your own directory is never cleaned up
 ```
 
 #### 注入の仕組み {#how-injection-works}
@@ -2671,7 +2671,7 @@ def register(ctx):
 
 | メソッド | 動作 | 詳細 |
 |--------|--------------|---------|
-| `ctx.register_system_prompt_section(id, content, *, position="after_memory", max_chars=...)` | 新しいセッションごとに、長さを制限したテキスト（またはそれを生成する呼び出し可能オブジェクト）をシステムプロンプトへ追加します。プロンプトキャッシュが有効なままになるよう、内容はセッションの間固定されます | [キャッシュを壊さないシステムプロンプトのセクション](/hermes/docs/user-guide/features/hooks/#cache-safe-system-prompt-sections) |
+| `ctx.register_system_prompt_section(id, content, *, position="after_memory", max_chars=...)` | 新しいセッションごとに、テキスト（またはそれを生成する呼び出し可能オブジェクト）をシステムプロンプトへ追加します。プロンプトキャッシュが有効なままになるよう、内容はセッションの間固定されます | [キャッシュを壊さないシステムプロンプトのセクション](/hermes/docs/user-guide/features/hooks/#cache-safe-system-prompt-sections) |
 | `ctx.register_approval_transport(name, present_fn)` | `security.approval.transport` で選べる、人による承認の経路を追加します | [承認の経路](/hermes/docs/user-guide/features/plugins/#approval-transports) |
 | `ctx.post_message(text)` / `await ctx.apost_message(text)` | 呼び出し元のセッションに、あとから編集できるライブメッセージを投稿します | [ライブメッセージを投稿する](/hermes/docs/user-guide/features/plugins/#posting-a-live-message) |
 | `ctx.post_card(card, *, session_key=None, origin=None)` / `await ctx.apost_card(...)` | モデルのターンを使わずに、会話へカードを投稿します（`conversation.cards` の capability が必要） | [カードを投稿する](/hermes/docs/user-guide/features/plugins/#posting-a-card) |
