@@ -3,14 +3,14 @@
 ## Hermes Agent documentation
 
 The Japanese translations in this repository are derived from the Hermes Agent documentation
-(https://github.com/NousResearch/hermes-agent, `website/docs/`). They cover:
+(https://github.com/NousResearch/hermes-agent, `apps/docs/content/en/`). They cover:
 
 - `src/raw/docs/` (translated pages)
 - `public/hermes/raw/docs/` (copies of the translated pages)
 - `data/user-stories.ja.json` and `data/blueprints.ja.json` (translated data)
 - `data/blueprints-upstream.json` (copy of the upstream blueprint catalog data), `data/skills-index.json` (skill names and descriptions taken from upstream), and `data/sidebar.json` (built from the upstream sidebar structure)
-- `src/pages/hermes/docs/user-stories/index.astro` (layout and styling ported from upstream `website/src/components/UserStoriesCollage/`)
-- `src/pages/hermes/docs/reference/automation-blueprints-catalog/index.astro` (page text translated from upstream `website/docs/reference/automation-blueprints-catalog.mdx`)
+- `src/pages/hermes/docs/user-stories/index.astro` (layout and styling ported from upstream `apps/docs/src/components/UserStoriesCollage/`)
+- `src/pages/hermes/docs/reference/automation-blueprints-catalog/index.astro` (page text translated from upstream `apps/docs/content/en/reference/automation-blueprints-catalog.mdx`)
 - the pages built from them under https://wiki.winsmux.dev/hermes/docs/
 
 The original documentation and components are copyright Nous Research and licensed under the MIT License below.

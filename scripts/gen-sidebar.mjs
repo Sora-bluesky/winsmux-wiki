@@ -1,35 +1,11 @@
-// Parse upstream website/sidebars.ts into data/sidebar.json.
-// The upstream file is untrusted third-party data: no eval. We convert the
-// restricted object-literal grammar to JSON and let JSON.parse fail loud.
-import { execFileSync } from 'node:child_process';
+// Build data/sidebar.json from the upstream Fumadocs meta.json files.
+// Untrusted third-party data: unknown entry forms fail loud.
 import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REF, UPSTREAM_DOCS, git, readBlobs } from './mirror-lib.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const upstreamDir =
-  process.env.HERMES_UPSTREAM_DIR ?? 'C:/Users/sorab/Documents/Projects/oss/hermes-agent';
-const REF = 'upstream/main';
-
-const src = execFileSync('git', ['-C', upstreamDir, 'show', `${REF}:website/sidebars.ts`], {
-  encoding: 'utf8',
-  maxBuffer: 16 * 1024 * 1024,
-});
-
-const start = src.indexOf('= {');
-const end = src.lastIndexOf('};');
-if (start === -1 || end === -1) throw new Error('sidebars.ts: object literal not found');
-let body = src.slice(start + 2, end + 1);
-
-// Restricted grammar -> JSON. Strings in the file use single quotes and
-// contain no escapes; keys are bare identifiers; trailing commas allowed.
-body = body
-  .replace(/^\s*\/\/[^\n]*/gm, '') // whole-line comments only: '//' inside strings (https://) must survive
-  .replace(/'([^'\\\n]*)'/g, (_, s) => JSON.stringify(s))
-  .replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":')
-  .replace(/,(\s*[}\]])/g, '$1');
-
-const parsed = JSON.parse(body); // fail loud on grammar drift
 
 // Japanese category labels. Unmapped labels keep the upstream text (skill
 // category slugs stay as-is on purpose).
@@ -58,23 +34,50 @@ const LABELS_JA = {
   Extending: '拡張する',
   Plugins: 'プラグイン',
   Internals: '内部のしくみ',
+  'Packaging & Releases': 'パッケージとリリース',
+  'Python plugin SDK reference': 'Python プラグイン SDK',
   Reference: '早見表',
   'Command Reference': 'コマンド早見表',
   'Configuration Reference': '設定の早見表',
   'Tools & Skills Reference': 'ツールと skill の早見表',
 };
 
-function normalize(node) {
-  if (typeof node === 'string') return { id: node };
-  if (node && node.type === 'category') {
-    return { label: LABELS_JA[node.label] ?? node.label, items: (node.items ?? []).map(normalize).filter(Boolean) };
-  }
-  // upstream navbar-hub shortcuts (/skills, /plugins) are not docs pages; our own hubs are linked elsewhere
-  if (node && node.type === 'link') return null;
-  throw new Error(`sidebars.ts: unsupported node ${JSON.stringify(node).slice(0, 80)}`);
+const pages = new Set(); // doc ids
+const metas = new Map(); // folder -> meta.json の blob
+for (const line of git('ls-tree', '-r', REF, UPSTREAM_DOCS).split('\n')) {
+  const m = line.match(/^\d+ blob ([0-9a-f]{40})\t(.+)$/);
+  if (!m) continue;
+  const rel = m[2].slice(UPSTREAM_DOCS.length);
+  if (posix.basename(rel) === 'meta.json') metas.set(posix.dirname(rel), m[1]);
+  else if (/\.mdx?$/.test(rel)) pages.add(rel.replace(/\.mdx?$/, ''));
+}
+const blobs = readBlobs(metas.values());
+
+function folder(dir) {
+  const meta = JSON.parse(blobs.get(metas.get(dir)));
+  if (typeof meta.title !== 'string') throw new Error(`${dir}/meta.json: title missing`);
+  // pages が無いフォルダは、Fumadocs と同じく中身を名前順に全部出す
+  const listed =
+    meta.pages ??
+    [...metas.keys(), ...pages].filter((id) => posix.dirname(id) === dir).map((id) => posix.basename(id)).sort();
+  const entries = meta.pagesIndex ? [meta.pagesIndex, ...listed] : listed;
+  return {
+    label: LABELS_JA[meta.title] ?? meta.title,
+    items: entries.map((e) => entry(dir, e)).filter(Boolean),
+  };
 }
 
-const tree = (parsed.docs ?? []).map(normalize).filter(Boolean);
+function entry(dir, e) {
+  // upstream navbar-hub shortcuts (Marketplace, Compare) are not docs pages; our own hubs are linked elsewhere
+  if (/^external:\[/.test(e)) return null;
+  const link = e.match(/^\[[^\]]*\]\(\/([^)]+)\)$/)?.[1]; // [Label](/reference/x)
+  const id = link ?? posix.join(dir, e); // posix.join also resolves ../x out of a (group) folder
+  if (pages.has(id)) return { id };
+  if (!link && metas.has(id)) return folder(id);
+  throw new Error(`${dir}/meta.json: unsupported entry ${JSON.stringify(e).slice(0, 80)}`);
+}
+
+const tree = folder('.').items;
 
 // Flat order for prev/next inside the mirror.
 const order = [];

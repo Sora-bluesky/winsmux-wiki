@@ -1,7 +1,7 @@
 ---
 // 公式 /docs/user-stories（UserStoriesCollage コンポーネント）の日本語版。
 // データは data/user-stories.ja.json（scripts/mirror-stories.mjs が上流 userStories.json に追随）。
-// レイアウト・配色は上流 website/src/components/UserStoriesCollage/ を移植（React → 静的 + インライン JS）。
+// レイアウト・配色は上流 apps/docs/src/components/UserStoriesCollage/ を移植（React → 静的 + インライン JS）。
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import stories from '../../../../../data/user-stories.ja.json';
 
@@ -156,7 +156,7 @@ const sourceButtons = Object.entries(SOURCE_LABELS).filter(([key]) => sourceCoun
 
     <div class="stories-footer">
       Hermes で何か作りましたか？
-      <a href="https://github.com/NousResearch/hermes-agent/edit/main/website/src/data/userStories.json" target="_blank" rel="noopener noreferrer">userStories.json を編集</a>
+      <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/src/data/userStories.json" target="_blank" rel="noopener noreferrer">userStories.json を編集</a>
       してあなたのストーリーを公式ページに載せるか、
       <a href="https://discord.gg/NousResearch" target="_blank" rel="noopener noreferrer">Nous Research の Discord</a>
       に投稿すれば拾ってもらえます。

@@ -487,7 +487,7 @@ ${changedPages}${digestSection}
 ## 正本
 
 - https://wiki.winsmux.dev/hermes/updates/
-- https://github.com/NousResearch/hermes-agent/commits/main/website/docs
+- https://github.com/NousResearch/hermes-agent/commits/main/apps/docs/content/en
 `;
   await write('updates-weekly.md', weeklyBody);
 }

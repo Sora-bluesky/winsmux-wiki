@@ -2,7 +2,7 @@
 // 公式 /docs/reference/automation-blueprints-catalog の日本語版。
 // カタログデータは data/blueprints.ja.json（scripts/mirror-blueprints.mjs が公式サイトの
 // /docs/api/automation-blueprints-index.json に追随）。
-// 本文の殻は上流 website/docs/reference/automation-blueprints-catalog.mdx の訳
+// 本文の殻は上流 apps/docs/content/en/reference/automation-blueprints-catalog.mdx の訳
 // （upstream blob は data/aux-state.json が監視。変わったら手動で追随する）。
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import blueprints from '../../../../../../data/blueprints.ja.json';
@@ -89,7 +89,7 @@ const list = blueprints as Blueprint[];
     <p>
       プラグインも独自の blueprint を追加できます。追加されたものは組み込みの blueprint と同じカタログに並び、<code>/blueprint</code>、dashboard の
       Blueprints タブ、デスクトップアプリの Cron ページにプラグイン名のラベル付きで表示されます。キーの先頭にはプラグイン名が付く（<code>/blueprint teamtools:standup</code>）ので、プラグインが組み込みの
-      blueprint を置き換えることはありません。プラグインはプロファイルごとに読み込まれるため、プラグインの blueprint は、そのプラグインを有効にしたプロファイルでだけ一覧に出ます。
+      blueprint を置き換えることはありません。プラグインはエージェントごとに読み込まれるため、プラグインの blueprint は、そのプラグインを有効にしたエージェントでだけ一覧に出ます。
     </p>
     <p>
       プラグインの blueprint から作ったジョブは、普通の cron ジョブです。プラグインを無効にするとカタログからは消えますが、作成済みのジョブは動き続けます。

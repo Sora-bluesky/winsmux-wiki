@@ -1,45 +1,43 @@
 // Generate src/raw/skills.md from the upstream hermes-agent clone.
-// Deterministic: reads website/docs/user-guide/skills/ at upstream/main.
+// Deterministic: reads apps/docs/content/en/user-guide/skills/ at upstream/main.
 // Fails loud when the clone or the ref is missing.
-import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REF, UPSTREAM_DOCS, git, readBlobs } from './mirror-lib.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const upstreamDir =
-  process.env.HERMES_UPSTREAM_DIR ?? 'C:/Users/sorab/Documents/Projects/oss/hermes-agent';
-const REF = 'upstream/main';
-const SKILLS_PATH = 'website/docs/user-guide/skills/';
-const SITE = 'https://hermes-agent.nousresearch.com';
-
-function git(...args) {
-  return execFileSync('git', ['-C', upstreamDir, ...args], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-}
+const SKILLS_PATH = `${UPSTREAM_DOCS}user-guide/skills/`;
+const OLD_SKILLS_PATH = 'website/docs/user-guide/skills/'; // 2026-12-08 までの置き場所（更新日の履歴だけに使う）
+const RELOCATION = 'cdf4e2406b9fd7187a0efccb6cbdb306ea936083'; // 全ページの移動。中身の更新日として数えない
 
 const headSha = git('rev-parse', REF).trim();
 const headDate = git('log', '-1', '--format=%cs', REF).trim();
 
-const files = git('ls-tree', '-r', '--name-only', REF, SKILLS_PATH)
+const files = git('ls-tree', '-r', REF, SKILLS_PATH)
   .split('\n')
-  .map((l) => l.trim())
-  .filter((l) => l.endsWith('.md'));
+  .map((l) => l.match(/ blob ([0-9a-f]{40})\t(.+\.mdx?)$/))
+  .filter(Boolean)
+  .map(([, blob, path]) => ({ blob, path }));
+const blobs = readBlobs(files.map((f) => f.blob));
 
 if (files.length < 100) {
-  throw new Error(`suspiciously few skill pages (${files.length}) — check ${upstreamDir} ${REF}`);
+  throw new Error(`suspiciously few skill pages (${files.length}) — check ${REF}:${SKILLS_PATH}`);
 }
 
 // One pass over history: first date seen per file = last modification date.
 const lastDate = new Map();
 {
-  const log = git('log', '--format=@%cs', '--name-only', REF, '--', SKILLS_PATH);
+  const log = git('log', '--format=@%H %cs', '--name-only', REF, '--', SKILLS_PATH, OLD_SKILLS_PATH);
   let cur = '';
   for (const line of log.split('\n')) {
-    if (line.startsWith('@')) cur = line.slice(1).trim();
-    else if (line.trim() && !lastDate.has(line.trim())) lastDate.set(line.trim(), cur);
+    if (line.startsWith('@')) {
+      const [sha, date] = line.slice(1).trim().split(' ');
+      cur = sha === RELOCATION ? '' : date;
+      continue;
+    }
+    const path = line.trim().replace(OLD_SKILLS_PATH, SKILLS_PATH);
+    if (path && cur && !lastDate.has(path)) lastDate.set(path, cur);
   }
 }
 
@@ -55,9 +53,9 @@ function parseFront(src) {
   return out;
 }
 
-const skills = files.map((path) => {
-  const front = parseFront(git('show', `${REF}:${path}`));
-  const rel = path.replace('website/docs/', '').replace(/\.md$/, '');
+const skills = files.map(({ blob, path }) => {
+  const front = parseFront(blobs.get(blob));
+  const rel = path.replace(UPSTREAM_DOCS, '').replace(/\.mdx?$/, '');
   const parts = rel.split('/'); // user-guide/skills/bundled/<category>/<slug>
   const source = parts[2] === 'bundled' ? 'bundled' : parts[2] === 'optional' ? 'optional' : 'other';
   return {
@@ -86,7 +84,7 @@ description: 公式 skill の同期索引。名前、概要、更新日。各行
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
-  - https://github.com/NousResearch/hermes-agent/tree/main/website/docs/user-guide/skills
+  - https://github.com/NousResearch/hermes-agent/tree/main/apps/docs/content/en/user-guide/skills
 hermes_version: "1.0.8"
 confidence: high
 raw: /hermes/raw/skills.md

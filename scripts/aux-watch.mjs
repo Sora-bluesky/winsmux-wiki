@@ -7,12 +7,12 @@ import fs from 'node:fs';
 const UPSTREAM_REPO = 'C:/Users/sorab/Documents/Projects/oss/hermes-agent';
 const STATE_FILE = 'data/aux-state.json';
 const WATCHED = [
-  'website/docs/user-stories.mdx',
-  'website/docs/reference/automation-blueprints-catalog.mdx',
-  'website/src/components/UserStoriesCollage/index.tsx',
-  'website/src/components/UserStoriesCollage/styles.module.css',
-  'website/src/components/AutomationBlueprintsCatalog/index.tsx',
-  'website/src/components/AutomationBlueprintsCatalog/styles.module.css',
+  'apps/docs/content/en/user-stories.mdx',
+  'apps/docs/content/en/reference/automation-blueprints-catalog.mdx',
+  'apps/docs/src/components/UserStoriesCollage/index.tsx',
+  'apps/docs/src/components/UserStoriesCollage/styles.module.css',
+  'apps/docs/src/components/AutomationBlueprintsCatalog/index.tsx',
+  'apps/docs/src/components/AutomationBlueprintsCatalog/styles.module.css',
 ];
 
 function blobOf(p) {

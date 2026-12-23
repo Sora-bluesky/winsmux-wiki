@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const UPSTREAM_REPO = 'C:/Users/sorab/Documents/Projects/oss/hermes-agent';
-const UPSTREAM_PATH = 'website/src/data/userStories.json';
+const UPSTREAM_PATH = 'apps/docs/src/data/userStories.json';
 const STATE_FILE = 'data/stories-state.json';
 const JA_FILE = 'data/user-stories.ja.json';
 const EN_DIR = '.mirror/en/stories';

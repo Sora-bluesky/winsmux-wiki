@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const UPSTREAM_REPO = 'C:/Users/sorab/Documents/Projects/oss/hermes-agent';
-const UPSTREAM_PATH = 'website/src/data/userStories.json';
+const UPSTREAM_PATH = 'apps/docs/src/data/userStories.json';
 const JA_FILE = 'data/user-stories.ja.json';
 const STATE_FILE = 'data/stories-state.json';
 // mirror-lint.mjs と同じ禁止語（wiki はホスト名・URL 内識別子のみ許容だが、訳文中には出ない前提で単純検知）
