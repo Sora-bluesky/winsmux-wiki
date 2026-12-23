@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Box — クラウド上のファイル、共有、検索、メタデータを管理します"
 description: "Box でクラウド上のファイル、共有、検索、メタデータを管理します"
 upstream_path: user-guide/skills/optional/productivity/productivity-box.md
-upstream_blob: c2b8842f41d9001e3cdff1ce9ddb8aca0535931a
+upstream_blob: c2c77d7a53b4f88b16b86b127bda2078fa1d544e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-box
 ---
@@ -23,7 +23,7 @@ Box でクラウド上のファイル、共有、検索、メタデータを管�
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `Box`, `Productivity`, `Cloud Storage`, `Collaboration`, `Metadata`, `Content Extraction`, `CLI`, `SDK` |
-| 関連 skill | [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/) |
+| 関連 skill | [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) |
 
 ## 一覧: SKILL.md の全文 {#reference-full-skillmd}
 

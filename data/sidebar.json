@@ -29,6 +29,12 @@
           "id": "getting-started/learning-path"
         },
         {
+          "id": "getting-started/first-week"
+        },
+        {
+          "id": "getting-started/memory-explained"
+        },
+        {
           "id": "getting-started/official-domains"
         }
       ]
@@ -44,6 +50,9 @@
         },
         {
           "id": "user-guide/desktop"
+        },
+        {
+          "id": "user-guide/mobile"
         },
         {
           "id": "user-guide/features/webapp-auth"
@@ -435,9 +444,6 @@
                   "items": [
                     {
                       "id": "user-guide/skills/bundled/productivity/productivity-document-to-action-items"
-                    },
-                    {
-                      "id": "user-guide/skills/bundled/productivity/productivity-google-workspace"
                     },
                     {
                       "id": "user-guide/skills/bundled/productivity/productivity-maps"
@@ -899,6 +905,9 @@
                       "id": "user-guide/skills/optional/productivity/productivity-decision-questionnaire"
                     },
                     {
+                      "id": "user-guide/skills/optional/productivity/productivity-google-workspace"
+                    },
+                    {
                       "id": "user-guide/skills/optional/productivity/productivity-here-now"
                     },
                     {
@@ -1335,6 +1344,9 @@
           "id": "developer-guide/worktree-ui-dev"
         },
         {
+          "id": "developer-guide/desktop-rig"
+        },
+        {
           "label": "アーキテクチャ",
           "items": [
             {
@@ -1412,7 +1424,72 @@
               "label": "プラグイン",
               "items": [
                 {
+                  "id": "developer-guide/plugins/index"
+                },
+                {
+                  "id": "developer-guide/plugins/sdk-guide"
+                },
+                {
+                  "label": "Python プラグイン SDK",
+                  "items": [
+                    {
+                      "id": "developer-guide/plugins/sdk/index"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/plugin"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/commands"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/services"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/models"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/gemini"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/context"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/memory"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/terminal"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/hooks"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/hook-types"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/middleware"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/platform"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/providers"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/provider-profile"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/surface"
+                    },
+                    {
+                      "id": "developer-guide/plugins/sdk/testing"
+                    }
+                  ]
+                },
+                {
                   "id": "developer-guide/plugin-llm-access"
+                },
+                {
+                  "id": "developer-guide/skill-catalog-provider"
                 },
                 {
                   "id": "developer-guide/observer-hooks"
@@ -1520,7 +1597,7 @@
           ]
         },
         {
-          "label": "Packaging & Releases",
+          "label": "パッケージとリリース",
           "items": [
             {
               "id": "developer-guide/source-update-completion"
@@ -1564,6 +1641,9 @@
         {
           "label": "設定の早見表",
           "items": [
+            {
+              "id": "reference/advanced-settings"
+            },
             {
               "id": "reference/environment-variables"
             },
@@ -1610,10 +1690,13 @@
     "getting-started/nix-setup",
     "getting-started/updating",
     "getting-started/learning-path",
+    "getting-started/first-week",
+    "getting-started/memory-explained",
     "getting-started/official-domains",
     "user-guide/cli",
     "user-guide/tui",
     "user-guide/desktop",
+    "user-guide/mobile",
     "user-guide/features/webapp-auth",
     "user-guide/bot-mode",
     "user-guide/windows-native",
@@ -1718,7 +1801,6 @@
     "user-guide/skills/bundled/media/media-youtube-content",
     "user-guide/skills/bundled/note-taking/note-taking-obsidian",
     "user-guide/skills/bundled/productivity/productivity-document-to-action-items",
-    "user-guide/skills/bundled/productivity/productivity-google-workspace",
     "user-guide/skills/bundled/productivity/productivity-maps",
     "user-guide/skills/bundled/productivity/productivity-meeting-action-items",
     "user-guide/skills/bundled/productivity/productivity-microsoft-office",
@@ -1837,6 +1919,7 @@
     "user-guide/skills/optional/productivity/productivity-box",
     "user-guide/skills/optional/productivity/productivity-canvas",
     "user-guide/skills/optional/productivity/productivity-decision-questionnaire",
+    "user-guide/skills/optional/productivity/productivity-google-workspace",
     "user-guide/skills/optional/productivity/productivity-here-now",
     "user-guide/skills/optional/productivity/productivity-live-dashboard",
     "user-guide/skills/optional/productivity/productivity-memento-flashcards",
@@ -1957,6 +2040,7 @@
     "guides/operate-teams-meeting-pipeline",
     "developer-guide/contributing",
     "developer-guide/worktree-ui-dev",
+    "developer-guide/desktop-rig",
     "developer-guide/architecture",
     "developer-guide/codebase-ownership",
     "developer-guide/agent-loop",
@@ -1979,7 +2063,27 @@
     "developer-guide/adding-tools",
     "developer-guide/adding-providers",
     "developer-guide/adding-platform-adapters",
+    "developer-guide/plugins/index",
+    "developer-guide/plugins/sdk-guide",
+    "developer-guide/plugins/sdk/index",
+    "developer-guide/plugins/sdk/plugin",
+    "developer-guide/plugins/sdk/commands",
+    "developer-guide/plugins/sdk/services",
+    "developer-guide/plugins/sdk/models",
+    "developer-guide/plugins/sdk/gemini",
+    "developer-guide/plugins/sdk/context",
+    "developer-guide/plugins/sdk/memory",
+    "developer-guide/plugins/sdk/terminal",
+    "developer-guide/plugins/sdk/hooks",
+    "developer-guide/plugins/sdk/hook-types",
+    "developer-guide/plugins/sdk/middleware",
+    "developer-guide/plugins/sdk/platform",
+    "developer-guide/plugins/sdk/providers",
+    "developer-guide/plugins/sdk/provider-profile",
+    "developer-guide/plugins/sdk/surface",
+    "developer-guide/plugins/sdk/testing",
     "developer-guide/plugin-llm-access",
+    "developer-guide/skill-catalog-provider",
     "developer-guide/observer-hooks",
     "developer-guide/middleware",
     "developer-guide/subagent-lifecycle-api",
@@ -2021,6 +2125,7 @@
     "reference/package-management",
     "reference/slash-commands",
     "reference/profile-commands",
+    "reference/advanced-settings",
     "reference/environment-variables",
     "reference/mcp-config-reference",
     "reference/model-catalog",

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コードベース所有マップ"
 description: "どのディレクトリがどのサブシステムに属し、それぞれの正しいドキュメント入口はどこにあるか"
 upstream_path: developer-guide/codebase-ownership.md
-upstream_blob: 33e3f1ca68c0a82ca9d8d22adcef9f092d4146e6
+upstream_blob: 0b8acb132f6c75391a079ff090a1a96fb6df30d7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/codebase-ownership
 ---
@@ -29,7 +29,7 @@ Hermes は大きなリポジトリですが、たいていの変更はちょう�
 | ACP（IDE 連携） | `acp_adapter/` | [ACP の内部構造](/hermes/docs/developer-guide/acp-internals/) |
 | デスクトップアプリ | `apps/desktop/` | [デスクトップ用プラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/), [worktree UI の開発](/hermes/docs/developer-guide/worktree-ui-dev/) |
 | TUI | `ui-tui/`, `tui_gateway/` | [worktree UI の開発](/hermes/docs/developer-guide/worktree-ui-dev/) |
-| ドキュメントサイト | `website/` | [開発に参加する](/hermes/docs/developer-guide/contributing/) |
+| ドキュメントサイト | `apps/docs/` | [開発に参加する](/hermes/docs/developer-guide/contributing/) |
 | テスト | `tests/`, `tests-js/` | [開発に参加する → 提出の前に](/hermes/docs/developer-guide/contributing/#before-submitting) |
 
 このマップから自然に導かれる決まりがいくつかあります。

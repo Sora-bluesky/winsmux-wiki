@@ -312,7 +312,6 @@ Hermes Agent 1.0.8
 - [user-guide/skills/bundled/media/media-youtube-content（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/)
 - [user-guide/skills/bundled/note-taking/note-taking-obsidian（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian/)
 - [user-guide/skills/bundled/productivity/productivity-document-to-action-items（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items/)
-- [user-guide/skills/bundled/productivity/productivity-google-workspace（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/)
 - [user-guide/skills/bundled/productivity/productivity-maps（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/)
 - [user-guide/skills/bundled/productivity/productivity-meeting-action-items（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/)
 - [user-guide/skills/bundled/productivity/productivity-microsoft-office（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/)
@@ -432,6 +431,7 @@ Hermes Agent 1.0.8
 - [user-guide/skills/optional/productivity/productivity-box（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-box/)
 - [user-guide/skills/optional/productivity/productivity-canvas（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-canvas/)
 - [user-guide/skills/optional/productivity/productivity-decision-questionnaire（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire/)
+- [user-guide/skills/optional/productivity/productivity-google-workspace（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/)
 - [user-guide/skills/optional/productivity/productivity-here-now（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-here-now/)
 - [user-guide/skills/optional/productivity/productivity-live-dashboard（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/)
 - [user-guide/skills/optional/productivity/productivity-memento-flashcards（日本語版）](https://wiki.winsmux.dev/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/)
@@ -769,7 +769,6 @@ Hermes Agent 1.0.8
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/media/media-youtube-content.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items.md
-- https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/productivity/productivity-google-workspace.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/productivity/productivity-maps.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office.md
@@ -889,6 +888,7 @@ Hermes Agent 1.0.8
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-box.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-canvas.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire.md
+- https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-google-workspace.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-here-now.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-live-dashboard.md
 - https://wiki.winsmux.dev/hermes/raw/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards.md

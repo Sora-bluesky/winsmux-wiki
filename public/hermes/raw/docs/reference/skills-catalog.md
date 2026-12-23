@@ -82,7 +82,7 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 
 | [`document-to-action-items`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items/) | 文書から、出典付きで義務・期限・作業を取り出します。 | `productivity/document-to-action-items` |
 
-| [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/) | gws CLI か Python で Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートを扱います。 | `productivity/google-workspace` |
+| [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | gws CLI か Python で Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートを扱います。 | `productivity/google-workspace` |
 | [`maps`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/) | OpenStreetMap／OSRM で住所変換、地点検索、経路、タイムゾーンを調べます。 | `productivity/maps` |
 | [`meeting-action-items`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/) | 議事メモを、出典付きの決定事項・担当者・チケットに変えます。 | `productivity/meeting-action-items` |
 | [`microsoft-office`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Word、PowerPoint、Excel のファイルを作成・閲覧・編集します。 | `productivity/microsoft-office` |

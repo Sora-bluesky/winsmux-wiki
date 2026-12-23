@@ -22,7 +22,7 @@ sources:
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `Email`, `Inbox`, `Triage`, `Replies`, `Productivity` |
-| 関連 skill | [`himalaya`](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/), [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/) |
+| 関連 skill | [`himalaya`](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/), [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 

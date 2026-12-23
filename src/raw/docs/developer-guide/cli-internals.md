@@ -2,7 +2,7 @@
 title: "CLI の内部構造"
 description: "hermes_cli の成り立ち — スラッシュコマンドの振り分け、設定の読み込み、スキンエンジン、トランザクション方式の更新パイプライン、プロセス同定のルール"
 upstream_path: developer-guide/cli-internals.md
-upstream_blob: c87164f3ad86cc306ede8728517564cf3c67a24b
+upstream_blob: 472373b64ac0c37d0294531d2410d0397a07cc11
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/cli-internals
 ---
@@ -78,7 +78,7 @@ sources:
   この担当を共有します。古いインタープリターのまま続けるためにモジュールを再読み込みしたり消したりしないでください。親はロックを保持したまま待ち、
   対応付けの取れた最終結果だけを受け入れます。`cmd_update` は今でも、
   早い段階の失敗や、子プロセスが見つからない・強制終了された場合の後始末をします。PM が拒否したときの情報は引き継ぎのあとも失われません。
-  `website/docs/developer-guide/source-update-completion.md` も参照してください。書き始めたのに書き終えていないレシートはバグです。
+  `apps/docs/content/en/developer-guide/source-update-completion.md` も参照してください。書き始めたのに書き終えていないレシートはバグです。
 - **取り込んだコードを、取り込む前のインタープリターで動かすことはありません。** このツリーは更新の仕上げを
   `update_completion.run_completion` / `_update_takeover.py` で行います。
   `hermes_cli/update_handoff.py` と `hermes_cli/update_serve_obligations.py` は、
@@ -92,7 +92,7 @@ sources:
 ゲートウェイが持つ制御ソケットへ置き換えが進んでいます（#92091）。走査は古いプロセスやクラッシュしたプロセスのための予備の層です。
 走査のルールを足す前に #92091 を読んでください。プロセス同定のルール（argv の部分文字列に頼らない、決められた
 判定関数を使う、フラグの一覧はパーサーから導く、ゲートウェイの祖先を一律に除外しない、#87594）は、リポジトリ直下の
-`AGENTS.md` と `website/docs/developer-guide/cli-internals.md` にあります。
+`AGENTS.md` と `apps/docs/content/en/developer-guide/cli-internals.md` にあります。
 
 systemd で力ずくの再起動に切り替えたときは、そのユニットの `TimeoutStopUSec` と
 `TimeoutStartUSec` を足した時間に、クライアント側の余裕として 15 秒を加えた分だけ待ちます。

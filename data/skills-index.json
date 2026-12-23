@@ -1,6 +1,6 @@
 {
-  "sha": "0fb1308",
-  "date": "2026-12-08",
+  "sha": "c080d34",
+  "date": "2026-12-22",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -53,9 +53,9 @@
     {
       "slug": "autonomous-ai-agents-computer-use",
       "name": "Computer Use",
-      "description": "Drive the desktop background-first; escalate on signal",
+      "description": "Drive desktop apps using screenshots and UI controls",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/",
-      "date": "2026-10-23",
+      "date": "2026-12-20",
       "source": "bundled"
     },
     {
@@ -63,7 +63,7 @@
       "name": "Hermes Agent",
       "description": "Use, configure, theme, extend, and orchestrate Hermes Agent",
       "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/",
-      "date": "2026-12-08",
+      "date": "2026-12-16",
       "source": "bundled"
     },
     {
@@ -151,7 +151,7 @@
       "name": "Email Inbox Triage",
       "description": "Triage an inbox: prioritize threads, draft replies safely",
       "url": "/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/",
-      "date": "2026-09-20",
+      "date": "2026-12-11",
       "source": "bundled"
     },
     {
@@ -187,14 +187,6 @@
       "source": "bundled"
     },
     {
-      "slug": "productivity-google-workspace",
-      "name": "Google Workspace",
-      "description": "Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python",
-      "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/",
-      "date": "2026-09-21",
-      "source": "bundled"
-    },
-    {
       "slug": "productivity-maps",
       "name": "Maps",
       "description": "Geocode, POIs, routes, timezones via OpenStreetMap/OSRM",
@@ -207,7 +199,7 @@
       "name": "Meeting Action Items",
       "description": "Turn meeting notes into cited decisions, owners, tickets",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/",
-      "date": "2026-11-03",
+      "date": "2026-12-11",
       "source": "bundled"
     },
     {
@@ -215,7 +207,7 @@
       "name": "Microsoft Office",
       "description": "Create, read, and edit Word, PowerPoint, and Excel files",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/",
-      "date": "2026-11-03",
+      "date": "2026-12-18",
       "source": "bundled"
     },
     {
@@ -223,7 +215,7 @@
       "name": "Pdf",
       "description": "PDF files: create, read, merge, fill, OCR, edit text",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/",
-      "date": "2026-11-03",
+      "date": "2026-12-18",
       "source": "bundled"
     },
     {
@@ -247,7 +239,7 @@
       "name": "Weekly Review Planning",
       "description": "Weekly reset: commitments, stalled work, next-week plan",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/",
-      "date": "2026-11-03",
+      "date": "2026-12-11",
       "source": "bundled"
     },
     {
@@ -255,7 +247,7 @@
       "name": "Arxiv",
       "description": "Search arXiv papers by keyword, author, category, or ID",
       "url": "/hermes/docs/user-guide/skills/bundled/research/research-arxiv/",
-      "date": "2026-09-20",
+      "date": "2026-12-13",
       "source": "bundled"
     },
     {
@@ -271,7 +263,7 @@
       "name": "Grounded Citations",
       "description": "Ground answers and documents in cited, verifiable sources",
       "url": "/hermes/docs/user-guide/skills/bundled/research/research-grounded-citations/",
-      "date": "2026-10-23",
+      "date": "2026-12-14",
       "source": "bundled"
     },
     {
@@ -359,7 +351,7 @@
       "name": "Google Workspace",
       "description": "Send email, manage calendar events, search Drive, read/write Sheets, and access Docs — all through OAuth2-authenticated Google APIs",
       "url": "/hermes/docs/user-guide/skills/google-workspace/",
-      "date": "2026-05-29",
+      "date": "2026-12-11",
       "source": "other"
     },
     {
@@ -727,7 +719,7 @@
       "name": "Hermes S6 Container Supervision",
       "description": "Modify or debug s6 services in the Hermes Docker image",
       "url": "/hermes/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision/",
-      "date": "2026-11-04",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -807,7 +799,7 @@
       "name": "Excel Author",
       "description": "Build auditable financial workbooks headless via openpyxl",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/",
-      "date": "2026-11-03",
+      "date": "2026-12-18",
       "source": "optional"
     },
     {
@@ -839,7 +831,7 @@
       "name": "Pptx Author",
       "description": "Build PowerPoint decks headless with python-pptx",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/",
-      "date": "2026-11-03",
+      "date": "2026-12-18",
       "source": "optional"
     },
     {
@@ -895,7 +887,7 @@
       "name": "Mcp Oauth Remote Gateway",
       "description": "Manual OAuth for remote MCP servers on headless gateways",
       "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/",
-      "date": "2026-11-30",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {
@@ -1127,7 +1119,7 @@
       "name": "Box",
       "description": "Box manages cloud files, sharing, search, and metadata",
       "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-box/",
-      "date": "2026-11-14",
+      "date": "2026-12-11",
       "source": "optional"
     },
     {
@@ -1147,6 +1139,14 @@
       "source": "optional"
     },
     {
+      "slug": "productivity-google-workspace",
+      "name": "Google Workspace",
+      "description": "Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python",
+      "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/",
+      "date": "2026-12-11",
+      "source": "optional"
+    },
+    {
       "slug": "productivity-here-now",
       "name": "Here Now",
       "description": "Publish sites to {slug}.here.now and store files in Drives",
@@ -1159,7 +1159,7 @@
       "name": "Live Dashboard",
       "description": "Build self-updating dashboards from live sources",
       "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/",
-      "date": "2026-10-23",
+      "date": "2026-12-11",
       "source": "optional"
     },
     {
@@ -1199,7 +1199,7 @@
       "name": "Telephony",
       "description": "Provision Twilio numbers, SMS/MMS, and AI outbound calls",
       "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-telephony/",
-      "date": "2026-09-20",
+      "date": "2026-12-11",
       "source": "optional"
     },
     {
@@ -1247,7 +1247,7 @@
       "name": "Gitnexus Explorer",
       "description": "Serve an interactive codebase knowledge graph web UI",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/",
-      "date": "2026-12-08",
+      "date": "2026-12-10",
       "source": "optional"
     },
     {
@@ -1271,7 +1271,7 @@
       "name": "Parallel Cli",
       "description": "Agent-native web search, deep research, and enrichment",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/",
-      "date": "2026-11-03",
+      "date": "2026-12-14",
       "source": "optional"
     },
     {
@@ -1311,7 +1311,7 @@
       "name": "1Password",
       "description": "Set up op CLI, sign in, and read or inject secrets",
       "url": "/hermes/docs/user-guide/skills/optional/security/security-1password/",
-      "date": "2026-11-13",
+      "date": "2026-12-10",
       "source": "optional"
     },
     {
@@ -1343,7 +1343,7 @@
       "name": "Unbroker",
       "description": "Remove your info from data-broker sites, by name or phone",
       "url": "/hermes/docs/user-guide/skills/optional/security/security-unbroker/",
-      "date": "2026-10-27",
+      "date": "2026-12-11",
       "source": "optional"
     },
     {
@@ -1399,7 +1399,7 @@
       "name": "Hermes Agent Skill Authoring",
       "description": "Author in-repo SKILL.md files: frontmatter and structure",
       "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring/",
-      "date": "2026-10-28",
+      "date": "2026-12-08",
       "source": "optional"
     },
     {

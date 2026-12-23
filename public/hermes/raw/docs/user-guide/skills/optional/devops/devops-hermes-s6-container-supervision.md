@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes S6 Container Supervision — Hermes の Docker イメージで s6 サービスを直したり調べたりする"
 description: "Hermes の Docker イメージで s6 サービスを直したり調べたりする"
 upstream_path: user-guide/skills/optional/devops/devops-hermes-s6-container-supervision.md
-upstream_blob: 3143a03ea7715ccbb1b05793e62948d465c7f9ee
+upstream_blob: befdd9c8af4ce4a3db4158b206f1c951e7a7975e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision
 ---
@@ -42,7 +42,7 @@ Hermes の Docker イメージで s6 サービスを直したり調べたりし�
 - `cont-init.d` の起動スクリプト（UID の付け替え、ボリュームへの初期配置、プロファイルの復元）を書き換える
 - プロファイルごとの gateway 用に生成される run スクリプトを変更する（フェーズ 4）
 
-Hermes Agent をただ動かしたくて Docker を使いたいだけなら、代わりに `website/docs/user-guide/docker.md` を見てください。
+Hermes Agent をただ動かしたくて Docker を使いたいだけなら、代わりに `apps/docs/content/en/user-guide/docker.md` を見てください。
 
 ## 全体像 {#architecture-at-a-glance}
 

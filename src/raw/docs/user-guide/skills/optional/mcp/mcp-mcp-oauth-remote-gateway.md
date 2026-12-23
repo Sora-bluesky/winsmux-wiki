@@ -2,7 +2,7 @@
 title: "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 description: "画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 upstream_path: user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-upstream_blob: 7886d6ec9b1f2e842f75718681510d97e08c1664
+upstream_blob: fcaaecfe7924bcb9165db562acbd27dfb165a941
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway
 ---
@@ -343,7 +343,7 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 
 1. **「画面がない = OAuth は無理」と決めつけないでください。** 手元の CLI なら組み込みの流れで問題なく動きます。問題になるのは、利用者のブラウザと Hermes のプロセスが別の端末にあるリモートの構成だけです。OAuth は使えないと言い切る前に、動いている環境を確かめてください。
 
-2. **skill の説明だけでなく、ソースを読んでください。** `tools/mcp/oauth.py` と `website/docs/` にある MCP の設定資料が拠りどころです。「その機能はありません」と伝える前に、`search_files` でソースツリーを検索してください。
+2. **skill の説明だけでなく、ソースを読んでください。** `tools/mcp/oauth.py` と `apps/docs/content/en/` にある MCP の設定資料が拠りどころです。「その機能はありません」と伝える前に、`search_files` でソースツリーを検索してください。
 
 3. **Cloudflare がユーザーエージェントで弾きます。** MCP や OAuth の提供元の多くは Cloudflare を前に置いていて、公開されているはずの情報用エンドポイントでも `python-urllib/*` のユーザーエージェントを 403 で弾きます。この流れのすべてのリクエストに `User-Agent: python-httpx/0.27`（かブラウザらしい文字列）を付けてください。Hermes 自体は httpx を使うので、実際の接続では問題になりません。
 

@@ -2,7 +2,7 @@
 title: "Live Dashboard — 生の情報源から、自動で更新されるダッシュボードを作る"
 description: "生の情報源から、自動で更新されるダッシュボードを作る"
 upstream_path: user-guide/skills/optional/productivity/productivity-live-dashboard.md
-upstream_blob: 03a381f7820b5d4d4ef425b3672f2e1acd2461c9
+upstream_blob: ca72504efabbc256e7e18b35ae1f326aef9ba260
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard
 ---
@@ -22,7 +22,7 @@ sources:
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `dashboards`, `monitoring`, `status`, `automation`, `reporting` |
-| 関連 skill | [`product-price-monitor`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/), [`competitor-news-monitor`](/hermes/docs/user-guide/skills/bundled/research/research-competitor-news-monitor/), [`email-inbox-triage`](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/), [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/) |
+| 関連 skill | [`product-price-monitor`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/), [`competitor-news-monitor`](/hermes/docs/user-guide/skills/bundled/research/research-competitor-news-monitor/), [`email-inbox-triage`](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/), [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 

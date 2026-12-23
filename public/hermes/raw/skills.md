@@ -4,7 +4,7 @@ description: 公式 skill の同期索引。名前、概要、更新日。各行
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
-  - https://github.com/NousResearch/hermes-agent/tree/main/website/docs/user-guide/skills
+  - https://github.com/NousResearch/hermes-agent/tree/main/apps/docs/content/en/user-guide/skills
 hermes_version: "1.0.8"
 confidence: high
 raw: /hermes/raw/skills.md
@@ -14,9 +14,9 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `0fb1308`（2026-12-08）時点。この一覧は上流の docs から機械生成しています。
+上流 `c080d34`（2026-12-22）時点。この一覧は上流の docs から機械生成しています。
 
-## 最初から入っている（44）
+## 最初から入っている（43）
 
 - 何もしなくても使えます。
 
@@ -28,8 +28,8 @@ raw: /hermes/raw/skills.md
 | [Imessage](/hermes/docs/user-guide/skills/bundled/apple/apple-imessage/) | Send and receive iMessages/SMS via the imsg CLI on macOS | 2026-09-20 |
 | [Claude Code](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/) | Delegate coding to Claude Code CLI (features, PRs) | 2026-12-08 |
 | [Codex](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/) | Delegate coding to OpenAI Codex CLI (features, PRs) | 2026-12-08 |
-| [Computer Use](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | Drive the desktop background-first; escalate on signal | 2026-10-23 |
-| [Hermes Agent](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Use, configure, theme, extend, and orchestrate Hermes Agent | 2026-12-08 |
+| [Computer Use](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | Drive desktop apps using screenshots and UI controls | 2026-12-20 |
+| [Hermes Agent](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Use, configure, theme, extend, and orchestrate Hermes Agent | 2026-12-16 |
 | [Architecture Diagram](/hermes/docs/user-guide/skills/bundled/creative/creative-architecture-diagram/) | Dark-themed SVG architecture/cloud/infra diagrams as HTML | 2026-09-20 |
 | [Ascii Video](/hermes/docs/user-guide/skills/bundled/creative/creative-ascii-video/) | ASCII video: convert video/audio to colored ASCII MP4/GIF | 2026-09-20 |
 | [Baoyu Infographic](/hermes/docs/user-guide/skills/bundled/creative/creative-baoyu-infographic/) | Infographics: 21 layouts x 21 styles (信息图, 可视化) | 2026-09-29 |
@@ -40,22 +40,21 @@ raw: /hermes/raw/skills.md
 | [Popular Web Designs](/hermes/docs/user-guide/skills/bundled/creative/creative-popular-web-designs/) | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS | 2026-10-28 |
 | [Songwriting And Ai Music](/hermes/docs/user-guide/skills/bundled/creative/creative-songwriting-and-ai-music/) | Songwriting craft and Suno AI music prompts | 2026-09-20 |
 | [Sdlc Review](/hermes/docs/user-guide/skills/bundled/devops/devops-sdlc-review/) | Review Kanban handoffs and route verified outcomes | 2026-09-20 |
-| [Email Inbox Triage](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/) | Triage an inbox: prioritize threads, draft replies safely | 2026-09-20 |
+| [Email Inbox Triage](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/) | Triage an inbox: prioritize threads, draft replies safely | 2026-12-11 |
 | [Himalaya](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/) | Himalaya CLI: IMAP/SMTP email from terminal | 2026-09-20 |
 | [Youtube Content](/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/) | YouTube transcripts to summaries, threads, blogs | 2026-12-08 |
 | [Obsidian](/hermes/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian/) | Read, search, create, and edit notes in the Obsidian vault | 2026-09-20 |
 | [Document To Action Items](/hermes/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items/) | Extract cited obligations, deadlines, tasks from documents | 2026-11-03 |
-| [Google Workspace](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python | 2026-09-21 |
 | [Maps](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM | 2026-09-20 |
-| [Meeting Action Items](/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/) | Turn meeting notes into cited decisions, owners, tickets | 2026-11-03 |
-| [Microsoft Office](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Create, read, and edit Word, PowerPoint, and Excel files | 2026-11-03 |
-| [Pdf](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF files: create, read, merge, fill, OCR, edit text | 2026-11-03 |
+| [Meeting Action Items](/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/) | Turn meeting notes into cited decisions, owners, tickets | 2026-12-11 |
+| [Microsoft Office](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Create, read, and edit Word, PowerPoint, and Excel files | 2026-12-18 |
+| [Pdf](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF files: create, read, merge, fill, OCR, edit text | 2026-12-18 |
 | [Product Price Monitor](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/) | Watch product, flight, or listing prices; alert on target | 2026-10-23 |
 | [Teams Meeting Pipeline](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) | Teams meeting summaries, job replay, Graph subscriptions | 2026-11-28 |
-| [Weekly Review Planning](/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/) | Weekly reset: commitments, stalled work, next-week plan | 2026-11-03 |
-| [Arxiv](/hermes/docs/user-guide/skills/bundled/research/research-arxiv/) | Search arXiv papers by keyword, author, category, or ID | 2026-09-20 |
+| [Weekly Review Planning](/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/) | Weekly reset: commitments, stalled work, next-week plan | 2026-12-11 |
+| [Arxiv](/hermes/docs/user-guide/skills/bundled/research/research-arxiv/) | Search arXiv papers by keyword, author, category, or ID | 2026-12-13 |
 | [Competitor News Monitor](/hermes/docs/user-guide/skills/bundled/research/research-competitor-news-monitor/) | Watch named companies for material news; cited digests | 2026-09-18 |
-| [Grounded Citations](/hermes/docs/user-guide/skills/bundled/research/research-grounded-citations/) | Ground answers and documents in cited, verifiable sources | 2026-10-23 |
+| [Grounded Citations](/hermes/docs/user-guide/skills/bundled/research/research-grounded-citations/) | Ground answers and documents in cited, verifiable sources | 2026-12-14 |
 | [Xurl](/hermes/docs/user-guide/skills/bundled/social-media/social-media-xurl/) | X/Twitter via xurl CLI: raw post search, posting, DM, media | 2026-09-20 |
 | [Codebase Inspection](/hermes/docs/user-guide/skills/bundled/software-development/software-development-codebase-inspection/) | Inspect codebases w/ pygount: LOC, languages, ratios | 2026-09-20 |
 | [Dogfood](/hermes/docs/user-guide/skills/bundled/software-development/software-development-dogfood/) | Exploratory QA of web apps: find bugs, evidence, reports | 2026-10-23 |
@@ -67,7 +66,7 @@ raw: /hermes/raw/skills.md
 | [Test Driven Development](/hermes/docs/user-guide/skills/bundled/software-development/software-development-test-driven-development/) | TDD: enforce RED-GREEN-REFACTOR, tests before code | 2026-09-20 |
 | [Blocked Page Recovery](/hermes/docs/user-guide/skills/bundled/web/web-blocked-page-recovery/) | Use when a fetch fails: 403/429, paywall, WAF, bot wall | 2026-09-20 |
 
-## あとから入れる（141）
+## あとから入れる（142）
 
 - 入れると使えるようになります。入れ方は [Work with Skills](/hermes/docs/guides/work-with-skills/) にあります。
 
@@ -118,7 +117,7 @@ raw: /hermes/raw/skills.md
 | [Jupyter Notebook](/hermes/docs/user-guide/skills/optional/data-science/data-science-jupyter-notebook/) | Iterative Python via live Jupyter kernel (hamelnb) | 2026-09-20 |
 | [Actual Setup](/hermes/docs/user-guide/skills/optional/devops/devops-actual-setup/) | Set up Actual Computer (actual.inc) inference in Hermes | 2026-09-20 |
 | [Docker Management](/hermes/docs/user-guide/skills/optional/devops/devops-docker-management/) | Manage Docker containers, images, volumes, and Compose | 2026-09-20 |
-| [Hermes S6 Container Supervision](/hermes/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision/) | Modify or debug s6 services in the Hermes Docker image | 2026-11-04 |
+| [Hermes S6 Container Supervision](/hermes/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision/) | Modify or debug s6 services in the Hermes Docker image | 2026-12-08 |
 | [Inference Sh Cli](/hermes/docs/user-guide/skills/optional/devops/devops-inference-sh-cli/) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI | 2026-09-20 |
 | [Pinggy Tunnel](/hermes/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel/) | Zero-install localhost tunnels over SSH via Pinggy | 2026-11-18 |
 | [Setup Wizard Generator](/hermes/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator/) | Generate a bash wizard guiding a human through manual setup | 2026-09-20 |
@@ -128,18 +127,18 @@ raw: /hermes/raw/skills.md
 | [3 Statement Model](/hermes/docs/user-guide/skills/optional/finance/finance-3-statement-model/) | Build integrated IS/BS/CF financial workbooks in Excel | 2026-10-23 |
 | [Comps Analysis](/hermes/docs/user-guide/skills/optional/finance/finance-comps-analysis/) | Build comparable-company valuation workbooks in Excel | 2026-10-23 |
 | [Dcf Model](/hermes/docs/user-guide/skills/optional/finance/finance-dcf-model/) | Build discounted cash flow valuation workbooks in Excel | 2026-10-28 |
-| [Excel Author](/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/) | Build auditable financial workbooks headless via openpyxl | 2026-11-03 |
+| [Excel Author](/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/) | Build auditable financial workbooks headless via openpyxl | 2026-12-18 |
 | [Lbo Model](/hermes/docs/user-guide/skills/optional/finance/finance-lbo-model/) | Build leveraged buyout workbooks with IRR/MOIC in Excel | 2026-10-23 |
 | [Merger Model](/hermes/docs/user-guide/skills/optional/finance/finance-merger-model/) | Build M&A accretion/dilution workbooks in Excel | 2026-10-23 |
 | [Polymarket](/hermes/docs/user-guide/skills/optional/finance/finance-polymarket/) | Query Polymarket: markets, prices, orderbooks, history | 2026-09-20 |
-| [Pptx Author](/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/) | Build PowerPoint decks headless with python-pptx | 2026-11-03 |
+| [Pptx Author](/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/) | Build PowerPoint decks headless with python-pptx | 2026-12-18 |
 | [Stocks](/hermes/docs/user-guide/skills/optional/finance/finance-stocks/) | Stock quotes, history, search, compare, crypto via Yahoo | 2026-09-20 |
 | [Minecraft Modpack Server](/hermes/docs/user-guide/skills/optional/gaming/gaming-minecraft-modpack-server/) | Host modded Minecraft servers (CurseForge, Modrinth) | 2026-11-18 |
 | [Pokemon Player](/hermes/docs/user-guide/skills/optional/gaming/gaming-pokemon-player/) | Play Pokemon via headless emulator + RAM reads | 2026-11-18 |
 | [Fitness Nutrition](/hermes/docs/user-guide/skills/optional/health/health-fitness-nutrition/) | Workout planning, macros, and body metrics via wger/USDA | 2026-09-20 |
 | [Neuroskill Bci](/hermes/docs/user-guide/skills/optional/health/health-neuroskill-bci/) | Use live BCI cognitive and mood state from NeuroSkill | 2026-09-20 |
 | [Fastmcp](/hermes/docs/user-guide/skills/optional/mcp/mcp-fastmcp/) | Build, test, and deploy Python MCP servers | 2026-09-20 |
-| [Mcp Oauth Remote Gateway](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/) | Manual OAuth for remote MCP servers on headless gateways | 2026-11-30 |
+| [Mcp Oauth Remote Gateway](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/) | Manual OAuth for remote MCP servers on headless gateways | 2026-12-08 |
 | [Mcporter](/hermes/docs/user-guide/skills/optional/mcp/mcp-mcporter/) | List, auth, and call MCP servers/tools from the terminal | 2026-09-20 |
 | [Gif Search](/hermes/docs/user-guide/skills/optional/media/media-gif-search/) | Search/download GIFs from Tenor via curl + jq | 2026-10-28 |
 | [Songsee](/hermes/docs/user-guide/skills/optional/media/media-songsee/) | Audio spectrograms/features (mel, chroma, MFCC) via CLI | 2026-10-28 |
@@ -168,41 +167,42 @@ raw: /hermes/raw/skills.md
 | [Unsloth](/hermes/docs/user-guide/skills/optional/mlops/mlops-training-unsloth/) | Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM | 2026-09-20 |
 | [Stripe Link Cli](/hermes/docs/user-guide/skills/optional/payments/payments-stripe-link-cli/) | Agent payments via Stripe Link — cards, SPT, approvals | 2026-11-03 |
 | [Stripe Projects](/hermes/docs/user-guide/skills/optional/payments/payments-stripe-projects/) | Provision SaaS services + sync creds via Stripe Projects | 2026-11-03 |
-| [Box](/hermes/docs/user-guide/skills/optional/productivity/productivity-box/) | Box manages cloud files, sharing, search, and metadata | 2026-11-14 |
+| [Box](/hermes/docs/user-guide/skills/optional/productivity/productivity-box/) | Box manages cloud files, sharing, search, and metadata | 2026-12-11 |
 | [Canvas](/hermes/docs/user-guide/skills/optional/productivity/productivity-canvas/) | Fetch Canvas LMS courses and assignments via API token | 2026-09-20 |
 | [Decision Questionnaire](/hermes/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire/) | Turn an unanswerable decision into a questionnaire doc | 2026-09-20 |
+| [Google Workspace](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python | 2026-12-11 |
 | [Here Now](/hermes/docs/user-guide/skills/optional/productivity/productivity-here-now/) | Publish sites to {slug}.here.now and store files in Drives | 2026-09-20 |
-| [Live Dashboard](/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/) | Build self-updating dashboards from live sources | 2026-10-23 |
+| [Live Dashboard](/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/) | Build self-updating dashboards from live sources | 2026-12-11 |
 | [Memento Flashcards](/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/) | Spaced-repetition flashcards: create, review, quiz, export | 2026-12-08 |
 | [Property Listings](/hermes/docs/user-guide/skills/optional/productivity/productivity-property-listings/) | Present property and rental listings as desktop cards | 2026-09-08 |
 | [Shop](/hermes/docs/user-guide/skills/optional/productivity/productivity-shop/) | Shop catalog search, checkout, order tracking, returns | 2026-11-03 |
 | [Siyuan](/hermes/docs/user-guide/skills/optional/productivity/productivity-siyuan/) | Query and edit a SiYuan knowledge base via its API | 2026-11-03 |
-| [Telephony](/hermes/docs/user-guide/skills/optional/productivity/productivity-telephony/) | Provision Twilio numbers, SMS/MMS, and AI outbound calls | 2026-09-20 |
+| [Telephony](/hermes/docs/user-guide/skills/optional/productivity/productivity-telephony/) | Provision Twilio numbers, SMS/MMS, and AI outbound calls | 2026-12-11 |
 | [Bioinformatics](/hermes/docs/user-guide/skills/optional/research/research-bioinformatics/) | Gateway to 400+ genomics and computational biology skills | 2026-11-18 |
 | [Blogwatcher](/hermes/docs/user-guide/skills/optional/research/research-blogwatcher/) | Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool | 2026-09-05 |
 | [Darwinian Evolver](/hermes/docs/user-guide/skills/optional/research/research-darwinian-evolver/) | Evolve prompts/regex/SQL/code with Imbue's evolution loop | 2026-09-20 |
 | [Domain Intel](/hermes/docs/user-guide/skills/optional/research/research-domain-intel/) | Passive recon of subdomains, SSL certs, WHOIS, and DNS | 2026-09-20 |
 | [Drug Discovery](/hermes/docs/user-guide/skills/optional/research/research-drug-discovery/) | Drug discovery: ChEMBL search, drug-likeness, interactions | 2026-09-20 |
-| [Gitnexus Explorer](/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/) | Serve an interactive codebase knowledge graph web UI | 2026-12-08 |
+| [Gitnexus Explorer](/hermes/docs/user-guide/skills/optional/research/research-gitnexus-explorer/) | Serve an interactive codebase knowledge graph web UI | 2026-12-10 |
 | [Llm Wiki](/hermes/docs/user-guide/skills/optional/research/research-llm-wiki/) | Karpathy's LLM Wiki: build/query interlinked markdown KB | 2026-11-28 |
 | [Osint Investigation](/hermes/docs/user-guide/skills/optional/research/research-osint-investigation/) | Follow the money via public records and sanctions data | 2026-11-18 |
-| [Parallel Cli](/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/) | Agent-native web search, deep research, and enrichment | 2026-11-03 |
+| [Parallel Cli](/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/) | Agent-native web search, deep research, and enrichment | 2026-12-14 |
 | [Qmd](/hermes/docs/user-guide/skills/optional/research/research-qmd/) | Hybrid local search over notes, docs, and transcripts | 2026-11-18 |
 | [Research Paper Writing](/hermes/docs/user-guide/skills/optional/research/research-research-paper-writing/) | Write ML papers for NeurIPS/ICML/ICLR: design→submit | 2026-11-18 |
 | [Rss Feeds](/hermes/docs/user-guide/skills/optional/research/research-rss-feeds/) | Read RSS, Atom, JSON feeds; discover feeds behind a page | 2026-09-20 |
 | [Scrapling](/hermes/docs/user-guide/skills/optional/research/research-scrapling/) | Scrape sites with stealth browsing and Cloudflare bypass | 2026-11-03 |
-| [1Password](/hermes/docs/user-guide/skills/optional/security/security-1password/) | Set up op CLI, sign in, and read or inject secrets | 2026-11-13 |
+| [1Password](/hermes/docs/user-guide/skills/optional/security/security-1password/) | Set up op CLI, sign in, and read or inject secrets | 2026-12-10 |
 | [Godmode](/hermes/docs/user-guide/skills/optional/security/security-godmode/) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN | 2026-11-11 |
 | [Oss Forensics](/hermes/docs/user-guide/skills/optional/security/security-oss-forensics/) | GitHub supply-chain forensics: recovery, IOCs, reporting | 2026-11-14 |
 | [Sherlock](/hermes/docs/user-guide/skills/optional/security/security-sherlock/) | Find accounts for a username across 400+ platforms | 2026-09-20 |
-| [Unbroker](/hermes/docs/user-guide/skills/optional/security/security-unbroker/) | Remove your info from data-broker sites, by name or phone | 2026-10-27 |
+| [Unbroker](/hermes/docs/user-guide/skills/optional/security/security-unbroker/) | Remove your info from data-broker sites, by name or phone | 2026-12-11 |
 | [Web Pentest](/hermes/docs/user-guide/skills/optional/security/security-web-pentest/) | Authorized web pentest: recon, proof-based exploits, report | 2026-10-23 |
 | [Openhue](/hermes/docs/user-guide/skills/optional/smart-home/smart-home-openhue/) | Control Philips Hue lights, scenes, rooms via OpenHue CLI | 2026-09-20 |
 | [Reddit Reading](/hermes/docs/user-guide/skills/optional/social-media/social-media-reddit-reading/) | Read Reddit: subreddits, search, threads, users | 2026-10-23 |
 | [Ast Grep](/hermes/docs/user-guide/skills/optional/software-development/software-development-ast-grep/) | AST-aware structural code search and rewrite via ast-grep | 2026-11-18 |
 | [Code Wiki](/hermes/docs/user-guide/skills/optional/software-development/software-development-code-wiki/) | Generate wiki docs + Mermaid diagrams for any codebase | 2026-11-18 |
 | [Grill Me](/hermes/docs/user-guide/skills/optional/software-development/software-development-grill-me/) | Adversarial plan interview before implementation | 2026-09-20 |
-| [Hermes Agent Skill Authoring](/hermes/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring/) | Author in-repo SKILL.md files: frontmatter and structure | 2026-10-28 |
+| [Hermes Agent Skill Authoring](/hermes/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring/) | Author in-repo SKILL.md files: frontmatter and structure | 2026-12-08 |
 | [Inspecting Hermes Desktop Dom](/hermes/docs/user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom/) | Read the live Hermes desktop DOM/CSS over CDP | 2026-11-06 |
 | [Node Inspect Debugger](/hermes/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger/) | Debug Node.js via --inspect + Chrome DevTools Protocol CLI | 2026-11-06 |
 | [Pr Lens](/hermes/docs/user-guide/skills/optional/software-development/software-development-pr-lens/) | Draw code changes as animated architecture/data-flow SVGs | 2026-09-19 |
@@ -219,6 +219,6 @@ raw: /hermes/raw/skills.md
 
 | skill | 概要 | 更新日 |
 |---|---|---|
-| [Google Workspace](/hermes/docs/user-guide/skills/google-workspace/) | Send email, manage calendar events, search Drive, read/write Sheets, and access Docs — all through OAuth2-authenticated Google APIs | 2026-05-29 |
+| [Google Workspace](/hermes/docs/user-guide/skills/google-workspace/) | Send email, manage calendar events, search Drive, read/write Sheets, and access Docs — all through OAuth2-authenticated Google APIs | 2026-12-11 |
 
 skill の仕組みは [Skills System](/hermes/docs/user-guide/features/skills/)、自作は [Creating Skills](/hermes/docs/developer-guide/creating-skills/) にあります。

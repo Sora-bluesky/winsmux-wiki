@@ -1,10 +1,11 @@
 ---
+license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
 title: "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 description: "gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
-upstream_path: user-guide/skills/bundled/productivity/productivity-google-workspace.md
+upstream_path: user-guide/skills/optional/productivity/productivity-google-workspace.md
 upstream_blob: fe22fd0ab114fb6635ed583445252ec97c41a3b1
 sources:
-  - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-google-workspace
+  - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace
 ---
 
 # Google Workspace {#google-workspace}

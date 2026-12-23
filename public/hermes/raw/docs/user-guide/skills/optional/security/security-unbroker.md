@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Unbroker — データブローカーサイトから自分の情報を削除する（氏名または電話番号から）"
 description: "データブローカーサイトから自分の情報を削除する（氏名または電話番号から）"
 upstream_path: user-guide/skills/optional/security/security-unbroker.md
-upstream_blob: 48d457e673ccf7ecd1ee9a4a4cae1043f109cab9
+upstream_blob: 8304cce9954ce94195a2ec310e8c6aa01baff5e0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/security/security-unbroker
 ---
@@ -23,7 +23,7 @@ sources:
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `privacy`, `data-broker`, `opt-out`, `ccpa`, `gdpr`, `security`, `doxxing` |
-| 関連 skill | [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/), [`agentmail`](/hermes/docs/user-guide/skills/optional/email/email-agentmail/), [`himalaya`](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/), [`scrapling`](/hermes/docs/user-guide/skills/optional/research/research-scrapling/), [`osint-investigation`](/hermes/docs/user-guide/skills/optional/research/research-osint-investigation/) |
+| 関連 skill | [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/), [`agentmail`](/hermes/docs/user-guide/skills/optional/email/email-agentmail/), [`himalaya`](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/), [`scrapling`](/hermes/docs/user-guide/skills/optional/research/research-scrapling/), [`osint-investigation`](/hermes/docs/user-guide/skills/optional/research/research-osint-investigation/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 

@@ -1,8 +1,8 @@
 {
-  "website/docs/user-stories.mdx": "6dc721dde819b7b1675f1a6f848b34d9857b1a01",
-  "website/docs/reference/automation-blueprints-catalog.mdx": "89a880ed87411330eae640709d65f8fa16435f54",
-  "website/src/components/UserStoriesCollage/index.tsx": "6dd09aa47203c5f292a943270ff334ea0317e678",
-  "website/src/components/UserStoriesCollage/styles.module.css": "aa9266cf675e4af667553be559d2d720c6137ff8",
-  "website/src/components/AutomationBlueprintsCatalog/index.tsx": "f77eaf1bc51f2ff657ee8eab84bdeeb865d86eec",
-  "website/src/components/AutomationBlueprintsCatalog/styles.module.css": "1da29d5b06d28beaa0192c8f9aa20ac33d3904f9"
+  "apps/docs/content/en/user-stories.mdx": "676f20da0678f9640bfe9f1032a91ad20457e3a8",
+  "apps/docs/content/en/reference/automation-blueprints-catalog.mdx": "77cfd122eb7ec09826901dd6cdcdfd492220adc8",
+  "apps/docs/src/components/UserStoriesCollage/index.tsx": "44529d6af3c894f3948878febe6d602a65119f22",
+  "apps/docs/src/components/UserStoriesCollage/styles.module.css": "42747f631cb74a190ae5a861e758b9df359aef81",
+  "apps/docs/src/components/AutomationBlueprintsCatalog/index.tsx": "1f996ade2e4790b9a7c24f09a3f1c5646427cd35",
+  "apps/docs/src/components/AutomationBlueprintsCatalog/styles.module.css": "d8e6a3bd712616a701767157fd718b90fc569266"
 }

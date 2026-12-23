@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Telephony — Twilio の電話番号の取得、SMS / MMS、AI による発信"
 description: "Twilio の電話番号の取得、SMS / MMS、AI による発信"
 upstream_path: user-guide/skills/optional/productivity/productivity-telephony.md
-upstream_blob: b0b2116092e8c89154ed2f2ae3b012903e62a04f
+upstream_blob: af7540f00ff44f73731649216bbae061d8709f7a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-telephony
 ---
@@ -23,7 +23,7 @@ Twilio の電話番号の取得、SMS / MMS、AI による発信をあつかい�
 | ライセンス | MIT |
 | 対応プラットフォーム | linux, macos, windows |
 | タグ | `telephony`, `phone`, `sms`, `mms`, `voice`, `twilio`, `bland.ai`, `vapi`, `calling`, `texting` |
-| 関連 skill | [`maps`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/), [`google-workspace`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-google-workspace/), [`agentmail`](/hermes/docs/user-guide/skills/optional/email/email-agentmail/) |
+| 関連 skill | [`maps`](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/), [`google-workspace`](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/), [`agentmail`](/hermes/docs/user-guide/skills/optional/email/email-agentmail/) |
 
 ## 参考: SKILL.md 全文 {#reference-full-skillmd}
 
