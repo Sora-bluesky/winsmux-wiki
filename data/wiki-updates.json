@@ -3,8 +3,8 @@
   "entries": [
     {
       "date": "2026-12-23",
-      "sha": null,
-      "upstream": "c080d34",
+      "sha": "9117b4b",
+      "upstream": null,
       "pages": [
         {
           "id": "developer-guide/acp-internals",

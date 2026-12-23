@@ -2,7 +2,7 @@
 title: "Chronos managed-cron の契約"
 description: "Chronos cron プロバイダーにおけるエージェントと NAS の間の通信契約"
 upstream_path: developer-guide/chronos-managed-cron-contract.md
-upstream_blob: 94da0ccd34a69c9c003f3c0ef1f575e8d418bef3
+upstream_blob: 0ff32a0e73c331f1b10b4584edaf718300c8d941
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract
 ---
@@ -210,6 +210,13 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 突き合わせでは、仕掛けていないジョブや時刻が変わったジョブを仕掛け、持ち主のいないものを取り消します。
 provision に失敗しても（NAS の一時的なエラー）、次の突き合わせで自然に直ります。眠っているエージェントを
 **定期的に起こすことはありません**。それをするとゼロまで縮小する意味がなくなるからです。
+
+エージェントは、NAS が何を保持しているかを記録していません。仕掛けてあるものの全一覧を NAS に求めるのは、
+プロバイダーがまだ何も把握していない状態（コールド）のときに、その突き合わせが何かを仕掛ける前だけです。
+プロバイダー自身が持つ対応表も、プロセスごとのものです。そのため `GET /api/cron/jobs` は、外部のスケジューラーを
+使う設定のジョブに印（`external_scheduler: true`）をつけるだけです。印をつけるのも、プロファイルが 1 つだけで、
+組み込みの刻み処理が最近動いていないホストに限られます。このとき、プロバイダーは読み込まず、NAS への呼び出しも
+行いません。
 
 ## 設定（エージェント側） {#config-agent-side}
 
