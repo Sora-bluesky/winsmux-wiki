@@ -28,7 +28,7 @@ hermes dashboard             # opens http://127.0.0.1:9119 in your browser
 
 ## ボードをひと目で {#the-board-at-a-glance}
 
-![かんばんのボードの全体像](https://hermes-agent.nousresearch.com/img/kanban-tutorial/01-board-overview.png)
+![かんばんのボードの全体像](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/01-board-overview.png)
 
 列は左から右へ六つあります。
 
@@ -45,7 +45,7 @@ hermes dashboard             # opens http://127.0.0.1:9119 in your browser
 
 エージェントごとのまとまりがうるさく感じたら「Lanes by profile」を切ってください。In Progress の列が、取られた時刻の順に並ぶひとつの平らな一覧になります。
 
-![プロファイルごとのまとまりを切ったボード](https://hermes-agent.nousresearch.com/img/kanban-tutorial/02-board-flat.png)
+![プロファイルごとのまとまりを切ったボード](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/02-board-flat.png)
 
 ## 物語 1 — ひとりで機能を仕上げる {#story-1--solo-dev-shipping-a-feature}
 
@@ -100,7 +100,7 @@ kanban_complete(
 
 ボードで終わったスキーマの作業をクリックすると、引き出しにすべてが出ます。
 
-![ひとりで進める例 — 終わったスキーマの作業の引き出し](https://hermes-agent.nousresearch.com/img/kanban-tutorial/03-drawer-schema-task.png)
+![ひとりで進める例 — 終わったスキーマの作業の引き出し](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/03-drawer-schema-task.png)
 
 いちばん下の Run History の欄が肝心なところです。試行は一回、結果は `completed`、作業役は `@backend-dev`、所要時間、時刻、そして引き渡しの要約が丸ごと載っています。メタデータの塊（`changed_files`、`decisions`）も実行に紐づいて保存され、この親を読む下流の作業役に見えます。
 
@@ -145,7 +145,7 @@ hermes gateway start
 
 ここでボードを `content-ops` で絞り込むと（あるいは「Transcribe」で検索すると）、こう見えます。
 
-![書き起こしの作業で絞り込んだ全体の眺め](https://hermes-agent.nousresearch.com/img/kanban-tutorial/07-fleet-transcribes.png)
+![書き起こしの作業で絞り込んだ全体の眺め](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/07-fleet-transcribes.png)
 
 書き起こしは二つが終わり、一つが動いていて、二つが次の周期を待っています。In Progress の列はエージェントごとにまとまっているので（「Lanes by profile」の既定です）、混ざった一覧を目で追わなくても、それぞれの作業役がいま何をしているかが分かります。いま動いているものが終わり次第、割り振り役が次の待機中の作業を動かします。三つの常駐が三つの担当の山を並行して片づけるので、内容の待ち行列は人の手を借りずに空になっていきます。
 
@@ -157,7 +157,7 @@ hermes gateway start
 
 ダッシュボードを `auth-project` で絞り込んだ眺めです。
 
-![複数の役割にまたがる機能の流れの眺め](https://hermes-agent.nousresearch.com/img/kanban-tutorial/08-pipeline-auth.png)
+![複数の役割にまたがる機能の流れの眺め](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/08-pipeline-auth.png)
 
 この画面は、**下流のカードをあらかじめ作っておく**やり方を使っています。実装のカードに、レビュー用の子カードが付いています。このやり方では、レビューの子カードが `todo` を出られるように、技術者は実装ができた時点で `kanban_complete` を呼ぶ必要があります。レビューを頼みたいというだけの理由で、実装の親を止めてはいけません。
 
@@ -210,7 +210,7 @@ kanban_complete(summary="review passed; acceptance criteria verified")
 
 画面のように下流のカードを分けるやり方をあえて選んだ場合、レビュー役は実装の親が終わってから `Review password reset PR` を開きます。
 
-![レビュー役から見た流れの引き出し](https://hermes-agent.nousresearch.com/img/kanban-tutorial/09-drawer-pipeline-review.png)
+![レビュー役から見た流れの引き出し](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/09-drawer-pipeline-review.png)
 
 レビュー役のカードの `worker_context` には、終わった実装の引き渡しが入っています。これはカードを分ける進め方なので、同じカードでの `kanban_request_review` と混ぜないでください。レビューの流れが二重になります。
 
@@ -232,7 +232,7 @@ hermes kanban create "Deploy to staging (missing creds)" \
 
 止まった作業をクリックします。
 
-![繰り返しの遮断 — spawn_failed が 2 回と gave_up が 1 回](https://hermes-agent.nousresearch.com/img/kanban-tutorial/11-drawer-gave-up.png)
+![繰り返しの遮断 — spawn_failed が 2 回と gave_up が 1 回](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/11-drawer-gave-up.png)
 
 実行は三つ、いずれも `error` の欄に同じエラーが入っています。最初の二つは `spawn_failed`（やり直せるもの）で、三つ目は `gave_up`（これで終わり）です。上のイベントの記録には、`created → claimed → spawn_failed → claimed → spawn_failed → claimed → gave_up` という流れが丸ごと出ています。
 
@@ -265,7 +265,7 @@ Telegram や Discord や Slack をつないであれば、`gave_up` のイベン
 
 引き出しには、二回ぶんの履歴が丸ごと出ます。
 
-![落ちたあとの立て直し — crashed が 1 回と completed が 1 回](https://hermes-agent.nousresearch.com/img/kanban-tutorial/06-drawer-crash-recovery.png)
+![落ちたあとの立て直し — crashed が 1 回と completed が 1 回](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/06-drawer-crash-recovery.png)
 
 一回目は `crashed` で、エラーは `OOM kill at row 2.3M (process 99999 gone)`。二回目は `completed` で、メタデータに `"strategy": "chunked with LIMIT + WHERE id > last_id"` が入っています。やり直した作業役は一回目が落ちたことを文脈で見て、より安全なやり方を選びました。メタデータのおかげで、あとから見る人（あるいは振り返りを書く人）にも何を変えたのかがはっきり分かります。
 
@@ -308,7 +308,7 @@ Acceptance: tests/test_retry.py green on 3.11 and 3.12."
 
 念のため、まだ進行中の作業の引き出しも見ておきます（物語 1 の API の実装で、`backend-dev` が取ったもののまだ終わっていません）。
 
-![取られて進行中の作業](https://hermes-agent.nousresearch.com/img/kanban-tutorial/10-drawer-in-flight.png)
+![取られて進行中の作業](https://hermes-agent.nousresearch.com/docs/img/kanban-tutorial/10-drawer-in-flight.png)
 
 状態は `Running` です。動いている実行は Run History の欄に出ていて、結果は `active`、`ended_at` はまだありません。この作業役が死んだり時間切れになったりすると、割り振り役はこの実行をそれに応じた結果で閉じ、次に取られたときに新しい実行を開きます。試行の行が消えることはありません。
 

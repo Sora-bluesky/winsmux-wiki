@@ -278,7 +278,7 @@ Hermes Cloud が動かしているエージェント（ポータルが `HERMES_H
 
 `config.yaml` をフォームで編集する画面です。150 を超える設定の項目はすべて `DEFAULT_CONFIG` から自動で拾われ、タブに分けて並びます。
 
-![設定の管理ページ — 左に区分の絞り込み、右に自動で拾われた項目](https://hermes-agent.nousresearch.com/img/dashboard/admin-config.png)
+![設定の管理ページ — 左に区分の絞り込み、右に自動で拾われた項目](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-config.png)
 
 - **model** — 既定のモデル、提供元、ベース URL、推論の設定
 - **terminal** — 実行の土台（local / docker / ssh / modal）、待ち時間の上限、シェルの好み
@@ -334,7 +334,7 @@ API キーや資格情報を収めている `.env` を扱います。キーは�
 - **古いものの片づけ** — 見出しにある「古いセッションを片づける」で、終わってから N 日を過ぎたセッションを消せます。
 - **削除** — ごみ箱の印で、セッションとそのメッセージの履歴を消せます。
 
-![セッションの管理ページ — 数字の帯、片づけ、行ごとの名前の変更 / 書き出し / 削除](https://hermes-agent.nousresearch.com/img/dashboard/admin-sessions.png)
+![セッションの管理ページ — 数字の帯、片づけ、行ごとの名前の変更 / 書き出し / 削除](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-sessions.png)
 
 ### ログ {#logs}
 
@@ -388,7 +388,7 @@ API キーや資格情報を収めている `.env` を扱います。キーは�
 - **ツールの束** — 別の見方では、組み込みのツールの束（ファイル操作、ウェブの閲覧など）が、動いているかどうか、準備に何が要るか、どのツールを含むかとともに出ます
 - **ハブを見て回る** — 3つ目の見方では、すべての出どころを横断してスキルのハブを探せます（`hermes skills search` と同じです）。見つかったものは識別子を指定して入れられ、その場で導入のログが流れます。入っているスキルをまとめて新しくする「すべて更新」のボタンもあります。
 
-![スキルの管理ページ — ハブを見て回る画面。検索、導入、更新](https://hermes-agent.nousresearch.com/img/dashboard/admin-skills-hub.png)
+![スキルの管理ページ — ハブを見て回る画面。検索、導入、更新](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-skills-hub.png)
 
 ### MCP {#mcp}
 
@@ -414,7 +414,7 @@ CLI を使わずに [MCP](/hermes/docs/user-guide/features/mcp/) のサーバー
 - **一覧** — 受け口ごとに、URL、拾う出来事、届け先が出ます
 - **削除** — 受け口を取り除きます
 
-![Webhook の管理ページ — 受け口と有効・無効の切り替え](https://hermes-agent.nousresearch.com/img/dashboard/admin-webhooks.png)
+![Webhook の管理ページ — 受け口と有効・無効の切り替え](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-webhooks.png)
 
 ### 紐付け {#pairing}
 
@@ -426,7 +426,7 @@ CLI を使わずに、メッセージ連携の利用者を認めたり取り消�
 - **認めた利用者** — それぞれにプラットフォームと利用者が出て、取り消しのボタンが付きます
 - **待ちを空にする** — 残っている紐付けの合言葉をすべて捨てます
 
-![紐付けの管理ページ](https://hermes-agent.nousresearch.com/img/dashboard/admin-pairing.png)
+![紐付けの管理ページ](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-pairing.png)
 
 ### 経路 {#channels}
 
@@ -441,7 +441,7 @@ API サーバーと Webhook の受け口）が、今つながっているかど�
 - **試す** — その経路が設定されていて、有効になっていて、ゲートウェイから見て生きているかを確かめます。
 - **ゲートウェイの再起動** — 資格情報は `~/.hermes/.env` に、有効かどうかの印は `config.yaml` に書かれます。ゲートウェイは次に再起動したときに、有効な経路それぞれにつなぎます。その再起動はこのページから直接かけられます。システム全体に入れた場合（`hermes gateway install --system`）は、管理画面が `sudo -n` で再起動をかけるので、管理画面を動かしている利用者にはパスワードなしの sudo が必要です。それがないと、再起動したと報告したあとで CLI に断られるのではなく、その場で要求が失敗します。
 
-![経路の管理ページ — すべてのメッセージ連携のプラットフォームと、状態、有効の切り替え、プラットフォームごとの設定の面](https://hermes-agent.nousresearch.com/img/dashboard/admin-channels.png)
+![経路の管理ページ — すべてのメッセージ連携のプラットフォームと、状態、有効の切り替え、プラットフォームごとの設定の面](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-channels.png)
 
 ### システム {#system}
 
@@ -458,15 +458,15 @@ API サーバーと Webhook の受け口）が、今つながっているかど�
 - **シェルのフック** — 設定されたフックを、同意の有無と実行できるかどうかとともに並べ、フックを**作り**（出来事、コマンド、条件、待ち時間の上限、そして同意を与えるかどうか）、外します。フックは任意のコマンドを走らせるので、作成の面には安全上の警告が付き、同意を与えるまでフックは動きません。
 - **Move to a single Hermes** — 古い Hermes のサーバー（`hermes dashboard` か `hermes serve`）が、選んでいるエージェントの置き場をまだ受け持っているとき、または前回の移行に報告すべきことがあるときだけ出ます。[管理画面のバックエンドをゲートウェイへ移す](#moving-a-dashboard-backend-to-the-gateway)を参照してください。
 
-![システムの管理ページ — 端末の様子と Nous Portal の状態](https://hermes-agent.nousresearch.com/img/dashboard/admin-system-top.png)
+![システムの管理ページ — 端末の様子と Nous Portal の状態](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-system-top.png)
 
-![システムの管理ページ — スキルの世話役、ゲートウェイ、記憶、認証情報の束](https://hermes-agent.nousresearch.com/img/dashboard/admin-system-curator.png)
+![システムの管理ページ — スキルの世話役、ゲートウェイ、記憶、認証情報の束](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-system-curator.png)
 
-![システムの管理ページ — 操作、通過点、シェルのフック](https://hermes-agent.nousresearch.com/img/dashboard/admin-system-ops.png)
+![システムの管理ページ — 操作、通過点、シェルのフック](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-system-ops.png)
 
 シェルのフックを作るところ（同意の確認欄と、任意のコマンドが走るという警告に注目してください）。
 
-![新しいシェルのフックの小窓](https://hermes-agent.nousresearch.com/img/dashboard/admin-hook-create.png)
+![新しいシェルのフックの小窓](https://hermes-agent.nousresearch.com/docs/img/dashboard/admin-hook-create.png)
 
 :::warning セキュリティ
 管理画面は、API キーや秘密の入った `.env` を読み書きします。既定では `127.0.0.1` に割り当てられ、手元のマシンからしか触れず、ログインも要りません。loopback 以外のアドレス（`0.0.0.0` を含みます）に割り当てると[サインインの関門](/hermes/docs/user-guide/features/webapp-auth/)が働き、認証のしくみ（Nous Portal の OAuth、利用者名とパスワード、または OIDC）を設定するまでサーバーは起動しません。

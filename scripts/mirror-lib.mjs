@@ -36,6 +36,9 @@ export function readBlobs(shas) {
 
 export const docId = (rel) => rel.replace(/\.mdx?$/, '');
 
+// the docs site serves apps/docs/public/ under /docs; some pages write /img/..., others /docs/img/...
+const siteUrl = (path) => `${OFFICIAL}${path.replace(/^\/img\//, '/docs/img/')}`;
+
 // same slug as upstream (github-slugger): keep `_`, one hyphen per space, so `A — B` becomes `a--b`
 function anchorSlug(text) {
   return text
@@ -93,7 +96,7 @@ export function transform(rel, src) {
 
   // videos -> plain link line (site-relative media resolves to the official host)
   s = s.replace(/<video[^>]*?src="([^"]+)"[\s\S]*?<\/video>/g, (_, url) => {
-    const abs = url.startsWith('/') ? `${OFFICIAL}${url}` : url;
+    const abs = url.startsWith('/') ? siteUrl(url) : url;
     return `[動画: ${abs}](${abs})`;
   });
   // <img ...> (JSX or HTML, any attribute order) -> markdown image
@@ -102,7 +105,7 @@ export function transform(rel, src) {
       tag.match(/useBaseUrl\('([^']+)'\)/)?.[1] ?? tag.match(/src="([^"]+)"/)?.[1] ?? null;
     if (!src) return tag; // leave for the fail-loud scan
     const alt = tag.match(/alt="([^"]*)"/)?.[1] ?? '';
-    const abs = src.startsWith('/') ? `${OFFICIAL}${src}` : src;
+    const abs = src.startsWith('/') ? siteUrl(src) : src;
     return `![${alt}](${abs})`;
   });
   // alert divs -> admonitions
@@ -152,20 +155,19 @@ ${body.trim()}
   s = s.replace(/\\([<>])/g, '$1');
 
   // images: /img/... -> official absolute
-  s = s.replace(/(!\[[^\]]*\]\()\/img\//g, `$1${OFFICIAL}/img/`);
-  s = s.replace(/src="\/img\//g, `src="${OFFICIAL}/img/`);
+  s = s.replace(/src="\/img\//g, `src="${OFFICIAL}/docs/img/`);
 
   // links: resolve relative + root-relative doc links to /hermes/docs/...
   const dir = posix.dirname(rel);
   s = s.replace(/\]\(([^)\s]+)\)/g, (whole, url) => {
     if (/^(https?:|mailto:|#)/.test(url)) return whole;
-    if (url.startsWith('/img/')) return whole;
+    if (/^\/(docs\/)?img\//.test(url)) return `](${siteUrl(url)})`;
     let [path, frag] = url.split('#');
     frag = frag ? `#${frag}` : '';
     if (path.startsWith('/docs/')) path = path.slice('/docs/'.length);
     else if (/^\/(getting-started|user-guide|guides|integrations|developer-guide|reference)\//.test(path))
       path = path.slice(1); // docusaurus root-relative doc link
-    else if (path.startsWith('/')) return `](${OFFICIAL}${url})`;
+    else if (path.startsWith('/')) return `](${siteUrl(url)})`;
     else path = posix.normalize(posix.join(dir, path));
     path = path.replace(/\.mdx?$/, '').replace(/\/$/, '').replace(/\/index$/, '');
     if (!path || path === '.') return whole;

@@ -33,7 +33,7 @@ Hermes には、モデルを割り当てる枠が 2 種類あります。
 1. **Model Settings** — 上のパネルで、ここで各枠にモデルを割り当てます。
 2. **Usage analytics** — 選んだ期間にセッションを動かしたモデルを順位付きのカードで並べ、トークン数・費用・対応機能のバッジを表示します。
 
-![モデルページの全体像](https://hermes-agent.nousresearch.com/img/docs/dashboard-models/overview.png)
+![モデルページの全体像](https://hermes-agent.nousresearch.com/docs/img/docs/dashboard-models/overview.png)
 
 いちばん上のカードが **Model Settings** のパネルです。メインの行には、新しいセッションでエージェントが立ち上げるモデルが常に表示されます。**Change** をクリックすると選択画面が開きます。
 
@@ -41,7 +41,7 @@ Hermes には、モデルを割り当てる枠が 2 種類あります。
 
 Main model の行で **Change** をクリックします。
 
-![モデル選択ダイアログ](https://hermes-agent.nousresearch.com/img/docs/dashboard-models/picker-dialog.png)
+![モデル選択ダイアログ](https://hermes-agent.nousresearch.com/docs/img/docs/dashboard-models/picker-dialog.png)
 
 選択画面は 2 列になっています。
 
@@ -99,7 +99,7 @@ hermes config set security.allow_data_training_tiers_noninteractive true
 
 **Show auxiliary** をクリックすると、補助の仕事ごとに 1 行ずつ枠が現れます（プラグインが枠を追加することもあります）。
 
-![補助モデルのパネルを開いたところ](https://hermes-agent.nousresearch.com/img/docs/dashboard-models/auxiliary-expanded.png)
+![補助モデルのパネルを開いたところ](https://hermes-agent.nousresearch.com/docs/img/docs/dashboard-models/auxiliary-expanded.png)
 
 補助の仕事はどれも既定が `auto` で、Hermes はその仕事にもメインモデルを使おうとします。その経路が使えない場合や、容量に類する失敗が起きた場合、`auto` はまず仕事ごとの `auxiliary.<task>.fallback_chain` をたどり、次にメインの `fallback_providers` / `fallback_model` の連鎖をたどります。設定していないプロバイダを推測で使うことはありません。メインのプロバイダを選んでいて切り替え先を宣言していない場合、その脇の仕事は、たまたまログインしている別のアカウントに課金されるのではなく、警告を出したうえで飛ばされます（Hermes 組み込みの探索の連鎖が動くのは、メインのプロバイダがまったく選ばれていないときだけです）。脇の仕事に安いモデルや速いモデルを使いたいときは、その仕事だけ上書きしてください。
 
@@ -133,7 +133,7 @@ hermes config set security.allow_data_training_tiers_noninteractive true
 
 このページのモデルカードには、どれにも **Use as** のドロップダウンが付いています。これがいちばん速い道で、利用状況の欄で見かけたモデルを選び、**Use as** をクリックすれば、メインの枠か特定の補助の仕事にワンクリックで割り当てられます。
 
-![「Use as」ドロップダウン](https://hermes-agent.nousresearch.com/img/docs/dashboard-models/use-as-dropdown.png)
+![「Use as」ドロップダウン](https://hermes-agent.nousresearch.com/docs/img/docs/dashboard-models/use-as-dropdown.png)
 
 ドロップダウンの中身は次のとおりです。
 

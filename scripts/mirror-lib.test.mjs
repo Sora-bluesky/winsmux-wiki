@@ -71,6 +71,15 @@ test('見出しの ID は上流のリンクと同じ形になる', () => {
   assert.match(body, /\{#sessions--profiles\}/);
 });
 
+test('画像は /img/ でも /docs/img/ でも公式サイトの /docs/img/ を指す', () => {
+  const { body } = english(
+    '# T\n\n![a](/img/x/a.png)\n\n![b](/docs/img/x/b.png)\n\n<img src="/img/x/c.png" alt="c" />\n\n<img src="/docs/img/x/d.svg" alt="d" />\n\n<video src="/img/x/e.mp4"></video>\n\n[f](/img/x/f.png)\n',
+  );
+  const base = 'https://hermes-agent.nousresearch.com/docs/img/x/';
+  for (const name of ['a.png', 'b.png', 'c.png', 'd.svg', 'e.mp4', 'f.png']) assert.ok(body.includes(`(${base}${name})`), name);
+  assert.doesNotMatch(body, /\.com\/img\/|docs\/docs/);
+});
+
 const state = (n) =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}.md`, { blob: 'old', status: 'translated' }]));
 const upstreamOf = (files) => new Map(Object.entries(files).map(([rel, f]) => [rel, f.blob]));
