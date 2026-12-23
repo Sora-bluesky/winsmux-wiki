@@ -542,9 +542,9 @@
       "translatedAt": "2026-12-23T07:03:14.615Z"
     },
     "user-guide/features/cron.md": {
-      "blob": "49a24ce04481b719612054f00683aed939ed90dd",
+      "blob": "0cb36c75651f062e4a4bb3e34a369c4301271856",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.623Z"
+      "translatedAt": "2026-12-23T08:33:09.391Z"
     },
     "user-guide/features/curator.md": {
       "blob": "ed3d4d04a75d1892cfda1eeffca2f1df58450c66",
@@ -2166,9 +2166,9 @@
       "translatedAt": "2026-12-23T07:03:14.831Z"
     },
     "developer-guide/chronos-managed-cron-contract.md": {
-      "blob": "94da0ccd34a69c9c003f3c0ef1f575e8d418bef3",
+      "blob": "0ff32a0e73c331f1b10b4584edaf718300c8d941",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.833Z"
+      "translatedAt": "2026-12-23T08:33:09.397Z"
     },
     "developer-guide/gateway-monitoring.md": {
       "blob": "42505ca0edd48e9ffdfbedae49aa2a69c5992346",
@@ -2671,5 +2671,5 @@
       "translatedAt": "2026-12-23T07:03:15.007Z"
     }
   },
-  "snapshotCommit": "c080d3496615cbee89c848b52b0157eb52354ed4"
+  "snapshotCommit": "371dcf26d10f7a2f391fade2454ee00705f4344f"
 }
