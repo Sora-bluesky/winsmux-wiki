@@ -2,7 +2,7 @@
 title: "Darwinian Evolver — Imbue の進化ループでプロンプト・正規表現・SQL・コードを進化させる"
 description: "Imbue の進化ループでプロンプト・正規表現・SQL・コードを進化させる"
 upstream_path: user-guide/skills/optional/research/research-darwinian-evolver.md
-upstream_blob: f11ed932971f80af10a11380c392a7d37af42e7f
+upstream_blob: e364d2cc9e37d73091a57d7d5e7828dee0293cbb
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-darwinian-evolver
 ---
@@ -42,7 +42,7 @@ CLI か小さな自作 Python ドライバでループを回します。
 
 **ライセンス:** 上流ツールは **AGPL-3.0** です。この skill は上流の CLI か
 `subprocess`/`uv run` 呼び出し経由でしか起動しません（単なる集約にとどめるため）。
-次のことはしないでください
+上流のクラスを Hermes 本体に import しないでください。
 
 ## 使いどころ {#when-to-use}
 

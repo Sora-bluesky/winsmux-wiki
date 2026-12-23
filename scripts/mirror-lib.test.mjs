@@ -51,6 +51,19 @@ test('コードの中の記法には触らない', () => {
   assert.match(body, /Use `<!-- x -->` here/);
 });
 
+test('MDX の import 文だけを消し、import で始まる地の文は残す', () => {
+  const prose = ['import path as before. Set `x` from the config.', "import only the vendor SDK you've installed."];
+  const mdx = [
+    "import Tabs from '@theme/Tabs';",
+    'import { A, B } from "../components";',
+    "import * as C from './c'",
+    "import './style.css';",
+  ];
+  const { body } = english(`# T\n\n${mdx.join('\n')}\n\nKeep the old\n${prose.join('\n')}\n`);
+  for (const line of prose) assert.ok(body.includes(line), line);
+  for (const line of mdx) assert.ok(!body.includes(line), line);
+});
+
 const state = (n) =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}.md`, { blob: 'old', status: 'translated' }]));
 const upstreamOf = (files) => new Map(Object.entries(files).map(([rel, f]) => [rel, f.blob]));

@@ -69,7 +69,8 @@ export function transform(rel, src) {
     fences.push(block);
     return `\u0000FENCE${fences.length - 1}\u0000`;
   });
-  s = s.replace(/^import .*$/gm, ''); // MDX import lines (outside code fences only)
+  // MDX import statements only (outside code fences); prose that wraps onto a line starting with "import" stays
+  s = s.replace(/^import\s+(?:[\w*{][^'"\n]*\sfrom\s+)?(['"])[^'"\n]+\1[ \t]*;?[ \t]*$/gm, '');
 
   // Fumadocs 記法（2026-12-08 に上流が移行）を、訳文と lint が使う従来の形へ戻す。
   // 旧記法の本文はそのまま通るので、同じ関数で新旧を比べられる。

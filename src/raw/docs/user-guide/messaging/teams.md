@@ -33,7 +33,7 @@ Teams は @メンションを `<at>BotName</at>` タグ付きの通常メッセ�
 
 ---
 
-ソースから入れる場合やローカルにインストールする場合は、同梱のアダプターを使えるように Teams の extra を入れてください。
+ソースから入れる場合やローカルにインストールする場合は、同梱のアダプターが Microsoft Teams SDK を読み込めるように、Teams の extra を入れてください。
 
 ```bash
 python -c "import pm; pm.sync_venv(['teams'], explicit=True)"

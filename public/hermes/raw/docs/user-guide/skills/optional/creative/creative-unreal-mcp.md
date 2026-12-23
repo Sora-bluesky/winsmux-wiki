@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Unreal Mcp — Unreal Engine のエディタでシーン・アクター・レンダリングを自動化する"
 description: "Unreal Engine のエディタでシーン・アクター・レンダリングを自動化する"
 upstream_path: user-guide/skills/optional/creative/creative-unreal-mcp.md
-upstream_blob: 12f5b61676440ef08d2b08ecbee95f30caeb6066
+upstream_blob: 04c8a71dc5f9915629e3369742e9f9ceb5b8578f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-unreal-mcp
 ---
@@ -45,14 +45,13 @@ Unreal Editor のプロセスの中で動き、エディタの機能を型の付
 Unreal Engine で何かをしたいと言われたときに使います。レベルを作る・飾る、アクターを
 配置・移動・削除する、ライティングと空気感を整える、マテリアルインスタンスを作る・調整する、
 カメラの画角を決める、スクリーンショットやレンダリングを取る、
-
-エディタ。「太陽をゴールデンアワーの色に」といった単発の作業でも、「たき火のある薄暗い森の
+アセットを取り込む、シーンや UI を調べる、自動テストを走らせる、エディタをスクリプトで操作する、
+といった作業です。「太陽をゴールデンアワーの色に」といった単発の作業でも、「たき火のある薄暗い森の
 広場を作って、そのショットをレンダリングして」といった複数工程のプロジェクトでも使えます。
 
 向かないもの: DCC ツールでやるようなメッシュのモデリングや彫り込み（Blender でモデリング
-して
-
-コードの作業。ターミナルを使ってください。この skill は動いているエディタについてのものです。
+して、できたものを取り込んでください）、Unreal の C++ プロジェクトのソースの編集（これは普通の
+コードの作業なので、ターミナルを使ってください）。この skill は動いているエディタについてのものです。
 
 ## 前提条件 {#prerequisites}
 
