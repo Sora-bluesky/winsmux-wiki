@@ -656,7 +656,7 @@ hermes gateway restart
 grep -E "Using custom Telegram base_url|Using Telegram local_mode" ~/.hermes/logs/gateway.log | tail
 ```
 
-### 手順 5: `local_mode` — ディスク上のファイルへのアクセス {#step-5-localmode-file-access-on-disk}
+### 手順 5: `local_mode` — ディスク上のファイルへのアクセス {#step-5-local_mode--file-access-on-disk}
 
 ローカルのサーバーがファイルを渡す方法は**2 つ**あります。
 
@@ -832,7 +832,7 @@ telegram:
 この例では、ふつうの直接の起動に加えて、`@mention` を使わなくても `chompy` で始まるメッセージが通ります。
 Telegram のトピック `31` と `42` のメッセージは、メンションと自由応答の判定より前に必ず無視されます。
 
-### `mention_patterns` についての補足 {#notes-on-mentionpatterns}
+### `mention_patterns` についての補足 {#notes-on-mention_patterns}
 
 - パターンには Python の正規表現を使います
 - 大文字と小文字は区別しません
@@ -1328,7 +1328,7 @@ TELEGRAM_GROUP_ALLOWED_USERS="-1001234567890"
 TELEGRAM_GROUP_ALLOWED_CHATS="-1001234567890"
 ```
 
-### 客人の @mention による通し（`guest_mode`） {#guest-mention-bypass-guestmode}
+### 客人の @mention による通し（`guest_mode`） {#guest-mention-bypass-guest_mode}
 
 ふつうの構成では、`group_allowed_chats` は固い関門です。一覧にないグループからのメッセージは、メンバーが明示的にボットを @mention しても黙って捨てられます。サポートやチームのボットには、それが正しい既定です。
 

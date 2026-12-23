@@ -19,7 +19,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 表示は穏やかに縮退します。クラッシュしたり拒否を黙って捨てたりせず、`default` 分岐に入り、
 サーバーのペイロードから取り出した汎用ながら実のあるメッセージを表示します（空のトーストにはなりません）。
 
-## 1. `billing.state` の形 → 表示 {#1-billingstate-shapes-render}
+## 1. `billing.state` の形 → 表示 {#1-billingstate-shapes--render}
 
 出典: `ui-tui/src/components/billingOverlay.tsx`（`OverviewScreen`、
 `BuyScreen`、`AutoReloadScreen`）、`ui-tui/src/app/slash/commands/topup.ts`（`/billing topup` の実行）。
@@ -68,7 +68,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 | `stripe_unavailable` | `🟡 Stripe is having trouble right now — try again shortly{ (try again in ~N min)}.` | あれば | **あり**（同じ式） |
 | *default（未知・その他）* | `🔴 {message \|\| error \|\| 'Billing request failed.'}`。サーバーが返した内容をそのまま表示し、空のトーストにはしません。 | あれば | — |
 
-## 3. 請求の確定結果（`pollCharge` / `renderChargeFailed`） {#3-charge-settlement-outcomes-pollcharge-renderchargefailed}
+## 3. 請求の確定結果（`pollCharge` / `renderChargeFailed`） {#3-charge-settlement-outcomes-pollcharge--renderchargefailed}
 
 出典: `pollCharge`（`ui-tui/src/app/slash/commands/topup.ts:170-258`）と
 `renderChargeFailed`（`:260-290`）。ポーリング間隔は2秒、上限は5分
@@ -90,7 +90,7 @@ NAS の課金状態も型付きの拒否も、汎用のトースト通知に流�
 | それ以外の `!ok` な状態確認エラー | `🔴 Could not check the charge: {message \|\| error \|\| 'error'}` | |
 | 通信の途絶（ポーリングの RPC が例外を投げる・reject される） | `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.` | ポーリング中の取り消しと同じく「未確認なので残高を確認」という伝え方です。接続が切れたことを「失敗」と読むことは決してありません。 |
 
-## 4. サブスクリプションのプレビュー・保留中の変更・アップグレードの結果 {#4-subscription-preview-pending-change-upgrade-outcomes}
+## 4. サブスクリプションのプレビュー・保留中の変更・アップグレードの結果 {#4-subscription-preview--pending-change--upgrade-outcomes}
 
 出典: `ui-tui/src/components/subscriptionOverlay.tsx` の `previewAndRoute`、`applyPendingAndRoute`、`upgradeResult`、
 `stepUpDenialResult`。

@@ -50,7 +50,7 @@ FindMy 用の CLI を出していないため、この skill は AppleScript で
 - デバイス（iPhone、iPad、Mac、AirPods）の場所を確かめるとき
 - ペットや持ち物の動きを時間をかけて見守るとき（AirTag の巡回ルート）
 
-## 方法 1: AppleScript + スクリーンショット（基本） {#method-1-applescript-screenshot-basic}
+## 方法 1: AppleScript + スクリーンショット（基本） {#method-1-applescript--screenshot-basic}
 
 ### FindMy を開いて操作する {#open-findmy-and-navigate}
 

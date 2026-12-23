@@ -77,7 +77,7 @@ process(action="submit", session_id="<id>", data="yes")
 process(action="kill", session_id="<id>")
 ```
 
-## 途中保存と再開 {#checkpoints-resume}
+## 途中保存と再開 {#checkpoints--resume}
 
 Blackbox CLI には、作業を止めて再開するための途中保存の仕組みがあります。
 

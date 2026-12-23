@@ -277,7 +277,7 @@ OpenAI Responses API の形式です。`previous_response_id` によるサーバ
 
 アップロードしたファイル（`input_file` / `file_id`）と、画像以外の `data:` の URL は `400 unsupported_content_type` を返します。
 
-#### previous_response_id で何往復もする {#multi-turn-with-previousresponseid}
+#### previous_response_id で何往復もする {#multi-turn-with-previous_response_id}
 
 レスポンスを数珠つなぎにすれば、ツールの呼び出しも含めた文脈を往復のあいだ保てます。
 
@@ -506,7 +506,7 @@ API サーバーが他人の記録の上で、生きている持ち主と並行�
 ほかの入り口の会話で作業したいときは、OpenAI 互換の経路ではなく、ゲートウェイの WebSocket
 （共有セッションへの `prompt.submit`）からつないでください。
 
-#### 使用中のセッション: `if_busy` {#busy-sessions-ifbusy}
+#### 使用中のセッション: `if_busy` {#busy-sessions-if_busy}
 
 ターンがまだ動いている `session_id` に向けた実行は、そのセッションの待ち行列に並び、
 ターンが終わると始まります。そうする代わりにどうするかを、その要求 1 回に限って選ぶには `if_busy` を送ります。
@@ -544,14 +544,14 @@ steer が動いているターンに渡すのは本文だけです。そのた�
 `display.busy_input_mode` の設定が効くのはチャットの画面だけで、`/v1/runs` の動きは変わりません。
 対応しているかどうかは、`GET /v1/capabilities` の `features.run_if_busy` で判定してください。
 
-### POST /v1/runs/\{run_id\}/cancel {#post-v1runsrunidcancel}
+### POST /v1/runs/\{run_id\}/cancel {#post-v1runsrun_idcancel}
 
 セッションで動いているターンの後ろに `queued` のまま並んでいる実行を取り下げます。`200` と
 実行の状態（`"status": "cancelled"`、`"reason": "withdrawn"`）を返し、その実行が動くことはありません。
 すでに始まった実行、決着した実行、steer で合流した実行には `409 run_not_cancellable` を返します（動いている実行に割り込むには
 `POST /v1/runs/{run_id}/stop` を使います）。対応していることは `features.run_cancel` で知らせます。
 
-### GET /v1/runs/\{run_id\} {#get-v1runsrunid}
+### GET /v1/runs/\{run_id\} {#get-v1runsrun_id}
 
 いまの実行の状態を問い合わせます。SSE の接続をつなぎっぱなしにせずに状態だけ知りたいダッシュボードや、画面の移動のあとでつなぎ直す画面に向いています。
 
@@ -574,7 +574,7 @@ steer が動いているターンに渡すのは本文だけです。そのた�
 
 ゲートウェイがまだ後片付けの最中のとき（ターンが動いている状態での `hermes gateway stop` / `restart`、または SIGTERM）は、終わっていない実行のすべてに、新しいターンの受け付けをやめた時点から `shutdown_requested_at`（Unix 秒）が付きます。ターンはまだ処理されているので `status` は `running` のままですが、この項目が見えた側は、プロセスが終わりに向かっていて、遅くとも後片付けに使える時間が尽きた時点でその実行が `interrupted` で終わることが分かります。終わりの状態になった実行に、この項目が後から付くことはありません。
 
-### GET /v1/runs/\{run_id\}/events {#get-v1runsrunidevents}
+### GET /v1/runs/\{run_id\}/events {#get-v1runsrun_idevents}
 
 その実行のツールの進み具合、トークンの差分、節目のできごとを Server-Sent Events で流します。状態を失わずにつないだり離れたりしたい、ダッシュボードや作り込んだクライアントのためのものです。
 
@@ -633,7 +633,7 @@ ID を JSON でも逐次送りでもそのまま返すので、圧縮のあと�
 実行は、実際にその仕事が終わるまで、状態の問い合わせ・承認・停止の操作・同時実行の
 数え上げから見え続けます。つながっている SSE の購読者は、これまでどおり受け取り続けます。
 
-### POST /v1/runs/\{run_id\}/resolve-unknown {#post-v1runsrunidresolve-unknown}
+### POST /v1/runs/\{run_id\}/resolve-unknown {#post-v1runsrun_idresolve-unknown}
 
 権限を持つ持ち主が再起動したあと、すでに引き受けられていたターンは実行の結果が分からなくなり、
 `GET /v1/runs/{run_id}` はそれを
@@ -678,7 +678,7 @@ bearer の資格情報でも、モデルへの入力でも、API の応答の項
 やり直しの台帳と正規の受け付けは別々のデータベースのトランザクションなので、
 この回復の操作は、全体として厳密に一度だけ実行されることを約束するものではありません。
 
-### POST /v1/runs/\{run_id\}/stop {#post-v1runsrunidstop}
+### POST /v1/runs/\{run_id\}/stop {#post-v1runsrun_idstop}
 
 走っているエージェントの往復に割り込みます。この経路はすぐに `{"status": "stopping"}` を返し、その裏で Hermes が、いま動いているエージェントに次の安全な切れ目で止まるよう頼みます。
 実行は、その仕事が実際に終わるまで `stopping` として追われ、そのあと
@@ -687,7 +687,7 @@ bearer の資格情報でも、モデルへの入力でも、API の応答の項
 `stopping` ではなく、その実行のいまの状態を返します（答えを保存している間は
 `running`、そのあとは `completed`）。
 
-### POST /v1/runs/\{run_id\}/approval {#post-v1runsrunidapproval}
+### POST /v1/runs/\{run_id\}/approval {#post-v1runsrun_idapproval}
 
 人の判断を待っている実行について、保留中の承認に答えます（たとえば、承認の方針でせき止められたツールの呼び出しです）。本文には承認の判断を入れます。判断が記録されると、実行が再開します。この経路は `/v1/capabilities` で `run_approval` という機能として公開されているので、外部の画面は承認の問いかけを出す前に対応しているかを調べられます。
 
@@ -703,7 +703,7 @@ bearer の資格情報でも、モデルへの入力でも、API の応答の項
 ほかの prompt の ID、すでに決着した実行には HTTP 409 が返ります。既存の実行の認証と、
 ホスト型ルームでの承認の制限は、これまでどおり適用されます。
 
-### POST /v1/runs/\{run_id\}/clarify {#post-v1runsrunidclarify}
+### POST /v1/runs/\{run_id\}/clarify {#post-v1runsrun_idclarify}
 
 正規の確認の問いには、`request_id`、`execution_generation`、
 `answer`（文字列）で答えます。この認証付きのエンドポイントと WebSocket の `clarify.respond` は、
@@ -722,27 +722,27 @@ MCP の信頼ゲートでの同意（`trust: untrusted` と設定したサーバ
 
 新しい予定の仕事を作ります。本文は `hermes cron` と同じ形、つまり指示文、予定、スキル、提供元の上書き、届け先を受け付けます。
 
-### GET /api/jobs/\{job_id\} {#get-apijobsjobid}
+### GET /api/jobs/\{job_id\} {#get-apijobsjob_id}
 
 仕事ひとつの定義と、最後に走ったときの状態を取り出します。
 
-### PATCH /api/jobs/\{job_id\} {#patch-apijobsjobid}
+### PATCH /api/jobs/\{job_id\} {#patch-apijobsjob_id}
 
 すでにある仕事の項目（指示文、予定など）を更新します。一部だけの更新は、混ぜ合わされます。
 
-### DELETE /api/jobs/\{job_id\} {#delete-apijobsjobid}
+### DELETE /api/jobs/\{job_id\} {#delete-apijobsjob_id}
 
 仕事を消します。走っている途中の実行も取り消されます。
 
-### POST /api/jobs/\{job_id\}/pause {#post-apijobsjobidpause}
+### POST /api/jobs/\{job_id\}/pause {#post-apijobsjob_idpause}
 
 仕事を消さずに止めます。次に走る予定の時刻は、再開するまで宙に浮いた状態になります。
 
-### POST /api/jobs/\{job_id\}/resume {#post-apijobsjobidresume}
+### POST /api/jobs/\{job_id\}/resume {#post-apijobsjob_idresume}
 
 止めてあった仕事を再開します。
 
-### POST /api/jobs/\{job_id\}/run {#post-apijobsjobidrun}
+### POST /api/jobs/\{job_id\}/run {#post-apijobsjob_idrun}
 
 予定を待たずに、その場で仕事を走らせます。
 
@@ -891,7 +891,7 @@ gateway:
 
 API サーバーは、実行をその場で始めるエンドポイント、つまり OpenAI 互換のエンドポイント、Runs のエンドポイント、そしてセッションのチャット（`POST /api/sessions/{id}/chat` と、その `/stream` 版。マシンをまたいだエージェント同士のやり取りはここを通ります）を合わせて、エージェントの実行が同時にいくつまで走れるかを制限します。cron から始まる実行（`POST /api/jobs/{id}/run`、`POST /api/cron/fire`）は cron のスケジューラを通るため、この上限ではなく cron 側の制限に従います。上限は `gateway.api_server.max_concurrent_runs` から読まれます（既定は **10**、`0` で制限なし、負の値は 0 に丸められます）。上限に達すると、新しく実行を始めようとするリクエストは **HTTP 429** の `Too many concurrent runs (max N)` ではじかれます。クライアント側は間を置いてやり直してください。
 
-### `previous_response_id` でつなぐときの履歴の大きさ {#stored-history-size-for-previousresponseid-chaining}
+### `previous_response_id` でつなぐときの履歴の大きさ {#stored-history-size-for-previous_response_id-chaining}
 
 保存される `/v1/responses` のひとつひとつには、そこまでの会話の履歴がまるごと入っています（`previous_response_id` や `conversation` でつないだときに再生されるのがこれです）。ツールの出力も一字一句そのまま入ります。そのため、大きなツールの出力がいくつかある会話では、`response_store.db` への 1 回の書き込みが数百 KB になることもあります。`gateway.api_server.history_tool_output_max_chars`（既定は **0** で、そのまま保存します）を指定すると、**保存される**履歴のなかのツールの出力ひとつずつと、文字列で渡されたツールの引数ひとつずつを、その文字数で頭打ちにできます。それより長いものは先頭だけを残し、`...[N more chars]` という印を付けて切ります。利用者とアシスタントの文章には手を付けません。`response.completed` の中身や、順次届く SSE のできごとにも影響しません。保存された履歴は、次につないだ往復でモデルが見るものでもあります。つまりこの上限を使うと、モデルに再生される内容も短くなります。往復をまたいでツールの出力がまるごと必要な進め方なら、0 のままにしてください。
 

@@ -31,7 +31,7 @@ sources:
 
 ---
 
-## 1. SessionSource — メッセージの出どころを表す記述子 {#1-sessionsource-message-origin-descriptor}
+## 1. SessionSource — メッセージの出どころを表す記述子 {#1-sessionsource--message-origin-descriptor}
 
 `SessionSource`（`gateway/session.py`）は、*メッセージがどこから来たか*を記録したレコードです。受信するすべての
 `MessageEvent` に付与され、ルーティング、分離、コンテキストの注入に使われます。
@@ -64,7 +64,7 @@ sources:
 
 ---
 
-## 2. SessionEntry — 有効なセッションの記録 {#2-sessionentry-active-session-record}
+## 2. SessionEntry — 有効なセッションの記録 {#2-sessionentry--active-session-record}
 
 `SessionEntry` はセッションごとのメタデータの記録で、メモリ上に置かれ、
 `{sessions_dir}/sessions.json` に保存されます。各エントリーは `session_key` を、そのときの `session_id` に対応づけます。
@@ -107,7 +107,7 @@ SessionEntry にはいくつかの真偽値フラグがあり、次にアクセ�
 | `resume_reason` | `Optional[str]` | `None` | 再開の印を付けた理由: `"restart_timeout"`、`"shutdown_timeout"`、`"restart_interrupted"`。 |
 | `last_resume_marked_at` | `Optional[datetime]` | `None` | 最後に再開待ちの印を付けた日時。 |
 
-### 状態遷移のロジック（get_or_create_session） {#state-transition-logic-getorcreatesession}
+### 状態遷移のロジック（get_or_create_session） {#state-transition-logic-get_or_create_session}
 
 ```
                     ┌──────────┐
@@ -151,7 +151,7 @@ SessionEntry にはいくつかの真偽値フラグがあり、次にアクセ�
 
 ---
 
-## 3. SessionStore — 保存と操作 {#3-sessionstore-storage-and-operations}
+## 3. SessionStore — 保存と操作 {#3-sessionstore--storage-and-operations}
 
 `SessionStore` はメインの保存層です。メモリ上の辞書（`_entries`）を持って
 `sessions.json` に保存し、セッションのメタデータとメッセージのトランスクリプトについては
@@ -270,7 +270,7 @@ WhatsApp の電話番号は `canonical_whatsapp_identifier()` を通り、
 マルチユーザーの分離は、同じチャットにいる複数のユーザーが1つの会話を共有するか、
 それぞれが自分専用のセッションを持つかを決めるものです。
 
-### 判定ロジック（`is_shared_multi_user_session`） {#decision-logic-issharedmultiusersession}
+### 判定ロジック（`is_shared_multi_user_session`） {#decision-logic-is_shared_multi_user_session}
 
 ```python
 def is_shared_multi_user_session(source, *, group_sessions_per_user, thread_sessions_per_user):
@@ -357,7 +357,7 @@ Gateway starts
 └───────────────────────────────┘
 ```
 
-### クラッシュからの復旧（`_recover_unclean_sessions`） {#crash-recovery-recoveruncleansessions}
+### クラッシュからの復旧（`_recover_unclean_sessions`） {#crash-recovery-_recover_unclean_sessions}
 
 `.clean_shutdown` マーカーがない（クラッシュや予期しない終了があった）とき、ゲートウェイの
 起動時に呼ばれます。判断の材料にするのは、永続化された実行中ターンの印だけで、最近動いたかどうかは
@@ -387,7 +387,7 @@ Gateway starts
 すでに台帳に載っているターンは台帳の一掃が届け直し、その一掃はそのセッションの `resume_pending` も
 外します。そのため、届けたうえでさらに返事をし直すことはありません。
 
-### 止まらないループの検出（`_suspend_stuck_loop_sessions`） {#stuck-loop-detection-suspendstuckloopsessions}
+### 止まらないループの検出（`_suspend_stuck_loop_sessions`） {#stuck-loop-detection-_suspend_stuck_loop_sessions}
 
 連続した再起動の回数を JSON ファイル（`{HERMES_HOME}/restart_counts.json`）で数えます。
 あるセッションが3回以上連続した再起動をまたいで動いていた場合、自動的に一時停止され、ユーザーは
@@ -439,7 +439,7 @@ Gateway starts
    次の再起動で再試行されます。最終的なエスカレーションは、止まらないループのカウンターが担います
    （3回の再試行 → 一時停止）。
 
-### 正常終了のマーカー（`.clean_shutdown`） {#clean-shutdown-marker-cleanshutdown}
+### 正常終了のマーカー（`.clean_shutdown`） {#clean-shutdown-marker-clean_shutdown}
 
 正常なシャットダウンの最後に書き込まれます。次の起動時の動きは次のとおりです。
 
@@ -473,7 +473,7 @@ SessionState.conversation.queued_events: List[MessageEvent]  (one per session_ke
         slot is occupied. Promoted one-at-a-time after each drain.
 ```
 
-### キューへの追加（`_enqueue_fifo`） {#enqueue-enqueuefifo}
+### キューへの追加（`_enqueue_fifo`） {#enqueue-_enqueue_fifo}
 
 ```
 _enqueue_fifo(session_key, event, adapter)
@@ -488,7 +488,7 @@ _enqueue_fifo(session_key, event, adapter)
 Append to the session's queued_events (overflow tail)
 ```
 
-### キューからの取り出し／繰り上げ（`_promote_queued_event`） {#dequeue-promotion-promotequeuedevent}
+### キューからの取り出し／繰り上げ（`_promote_queued_event`） {#dequeue--promotion-_promote_queued_event}
 
 枠が消費された後、ドレインの箇所で呼ばれます。あふれた分の項目がある場合の動きです。
 
@@ -545,7 +545,7 @@ interrupt_for_session` を、ルーティングキーと、起動した側の永
 - 定期タスクの出力をどこへ届けられるか
 - これが共有のマルチユーザーセッションかどうか
 
-### 組み立て（`build_session_context`） {#construction-buildsessioncontext}
+### 組み立て（`build_session_context`） {#construction-build_session_context}
 
 ```python
 def build_session_context(source, config, session_entry=None) -> SessionContext
@@ -556,7 +556,7 @@ def build_session_context(source, config, session_entry=None) -> SessionContext
 3. `is_shared_multi_user_session()` で `shared_multi_user_session` を判定します。
 4. `session_entry` が渡されていれば、セッションのメタデータ（キー、ID、日時）を付けます。
 
-### 個人情報の伏せ字化（`build_session_context_prompt`） {#pii-redaction-buildsessioncontextprompt}
+### 個人情報の伏せ字化（`build_session_context_prompt`） {#pii-redaction-build_session_context_prompt}
 
 システムプロンプトの動的な部分（`## Current Session Context`）では、LLM に送る前に
 個人を特定できる情報を伏せることができます（任意）。

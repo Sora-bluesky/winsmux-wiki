@@ -344,7 +344,7 @@ Codex の利用はサブスクリプションに含まれたままで、API の�
 [移行ガイド](https://developers.openai.com/api/docs/guides/latest-model)、
 [Codex カタログ](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json)。
 
-### xAI（Grok）— Responses API + プロンプトキャッシュ {#xai-grok-responses-api-prompt-caching}
+### xAI（Grok）— Responses API + プロンプトキャッシュ {#xai-grok--responses-api--prompt-caching}
 
 xAI は Responses API（`codex_responses` トランスポート）経由でつながっており、Grok 4 系のモデルでは推論が自動で有効になります。`reasoning_effort` パラメータは不要で、サーバー側が既定で推論します。`~/.hermes/.env` に `XAI_API_KEY` を設定して `hermes model` で xAI を選ぶか、`/model grok-4.6` のように `grok` を近道として指定してください。
 
@@ -388,7 +388,7 @@ model:
 
 API キーは [novita.ai/settings/key-management](https://novita.ai/settings/key-management) で取得できます。ベース URL は `NOVITA_BASE_URL` で上書きできます。
 
-### Ollama Cloud — マネージドな Ollama モデル、API キー {#ollama-cloud-managed-ollama-models-api-key}
+### Ollama Cloud — マネージドな Ollama モデル、API キー {#ollama-cloud--managed-ollama-models-api-key}
 
 [Ollama Cloud](https://ollama.com/cloud) は、ローカルの Ollama と同じオープンウェイトのカタログを、GPU を用意せずに使えるようにしたものです。`hermes model` で **Ollama Cloud** を選び、[ollama.com/settings/keys](https://ollama.com/settings/keys) の API キーを貼り付ければ、使えるモデルは Hermes が自動で見つけてくれます。
 
@@ -698,7 +698,7 @@ model:
 
 ベース URL は `HF_BASE_URL` で上書きできます。
 
-## カスタム / 自前ホストの LLM プロバイダ {#custom-self-hosted-llm-providers}
+## カスタム / 自前ホストの LLM プロバイダ {#custom--self-hosted-llm-providers}
 
 Hermes Agent は **OpenAI 互換の API エンドポイントなら何でも**扱えます。サーバーが `/v1/chat/completions` を実装していれば、Hermes をそこへ向けられます。つまり、ローカルのモデル、GPU の推論サーバー、複数プロバイダをまとめるルーター、あるいは任意のサードパーティ API が使えます。
 
@@ -765,7 +765,7 @@ model:
 
 ---
 
-### Ollama — ローカルのモデルを設定なしで {#ollama-local-models-zero-config}
+### Ollama — ローカルのモデルを設定なしで {#ollama--local-models-zero-config}
 
 [Ollama](https://ollama.com/) は、オープンウェイトのモデルをコマンド 1 つでローカルに動かします。向いている用途は、手早いローカルでの試行、プライバシーに配慮したい作業、オフラインでの利用です。OpenAI 互換 API 経由のツール呼び出しにも対応しています。
 
@@ -838,7 +838,7 @@ ollama ps
 
 ---
 
-### vLLM — GPU での高性能な推論 {#vllm-high-performance-gpu-inference}
+### vLLM — GPU での高性能な推論 {#vllm--high-performance-gpu-inference}
 
 [vLLM](https://docs.vllm.ai/) は、本番での LLM 提供の定番です。向いている用途は、GPU の性能を出し切るスループット、大きなモデルの提供、連続バッチ処理です。
 
@@ -881,7 +881,7 @@ vLLM は人が読みやすいサイズ表記に対応しています。`--max-mo
 
 ---
 
-### SGLang — RadixAttention による高速な提供 {#sglang-fast-serving-with-radixattention}
+### SGLang — RadixAttention による高速な提供 {#sglang--fast-serving-with-radixattention}
 
 [SGLang](https://github.com/sgl-project/sglang) は vLLM の代わりになる選択肢で、KV キャッシュを再利用する RadixAttention を備えています。向いている用途は、複数ターンの会話（接頭辞キャッシュ）、制約付きデコード、構造化された出力です。
 
@@ -914,7 +914,7 @@ hermes model
 
 ---
 
-### llama.cpp / llama-server — CPU と Metal での推論 {#llamacpp-llama-server-cpu-metal-inference}
+### llama.cpp / llama-server — CPU と Metal での推論 {#llamacpp--llama-server--cpu--metal-inference}
 
 [llama.cpp](https://github.com/ggml-org/llama.cpp) は、量子化したモデルを CPU、Apple Silicon（Metal）、コンシューマ向け GPU で動かします。向いている用途は、データセンター級の GPU が無い環境での実行、Mac ユーザー、エッジでの運用です。
 
@@ -957,7 +957,7 @@ GGUF のモデルは [Hugging Face](https://huggingface.co/models?library=gguf) 
 
 ---
 
-### LM Studio — ローカルのモデルを動かすデスクトップアプリ {#lm-studio-desktop-app-with-local-models}
+### LM Studio — ローカルのモデルを動かすデスクトップアプリ {#lm-studio--desktop-app-with-local-models}
 
 [LM Studio](https://lmstudio.ai/) は、ローカルのモデルを GUI で動かすデスクトップアプリです。向いているのは、視覚的なインターフェースを好む人、モデルを手早く試したい場合、macOS / Windows / Linux の開発者です。
 
@@ -1045,7 +1045,7 @@ Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -D
 ```
 :::
 
-#### 方法 2: Windows ホストの IP を使う（Windows 10 / 古いビルド） {#option-2-use-the-windows-host-ip-windows-10-older-builds}
+#### 方法 2: Windows ホストの IP を使う（Windows 10 / 古いビルド） {#option-2-use-the-windows-host-ip-windows-10--older-builds}
 
 ミラーモードが使えない場合は、WSL2 の中から Windows ホストの IP を調べて、`localhost` の代わりにそれを使います。
 
@@ -1185,7 +1185,7 @@ model:
 
 ---
 
-### LiteLLM プロキシ — 複数プロバイダのゲートウェイ {#litellm-proxy-multi-provider-gateway}
+### LiteLLM プロキシ — 複数プロバイダのゲートウェイ {#litellm-proxy--multi-provider-gateway}
 
 [LiteLLM](https://docs.litellm.ai/) は、100 以上の LLM プロバイダを 1 つの API の背後にまとめる OpenAI 互換のプロキシです。向いている用途は、設定を変えずにプロバイダを切り替えること、負荷分散、フォールバックの連鎖、予算の管理です。
 
@@ -1217,7 +1217,7 @@ router_settings:
 
 ---
 
-### ClawRouter — コスト最適化のルーティング {#clawrouter-cost-optimized-routing}
+### ClawRouter — コスト最適化のルーティング {#clawrouter--cost-optimized-routing}
 
 BlockRunAI による [ClawRouter](https://github.com/BlockRunAI/ClawRouter) は、問い合わせの難しさに応じてモデルを自動で選ぶローカルのルーティングプロキシです。リクエストを 14 の軸で分類し、そのタスクをこなせるいちばん安いモデルへ振り分けます。支払いは USDC の暗号資産で行い、API キーは使いません。
 
@@ -1375,7 +1375,7 @@ providers:
 以前のリリースでは、キーのない `providers.deepseek` エントリに対して、アドレスがどこであっても組み込みプロバイダの環境変数のキー（たとえば `DEEPSEEK_API_KEY`）を送っていました。現在は、このキーは組み込みプロバイダ自身のホストにしか送られません。こうしたエントリが `401` を返すようになった場合は、そのエントリに `key_env: DEEPSEEK_API_KEY`（変数名はお使いのプロバイダのものに置き換えてください）を追加してください。この状況になると、Hermes はエントリごとに 1 回、対処法を示す警告をログに出します。アドレスが記録されるようになる前に（`hermes auth add` やダッシュボードで）組み込みプロバイダのプールへ追加したキーは、組み込みプロバイダ自身のアドレス用として扱われます。そのキーをエントリのホストで使うには、エントリを設定した状態で `hermes auth add <name>` を実行し、キーを追加し直してください。
 :::
 
-#### コマンドで発行する認証情報（`key_cmd`） {#command-minted-credentials-keycmd}
+#### コマンドで発行する認証情報（`key_cmd`） {#command-minted-credentials-key_cmd}
 
 画像認識、思考、ネイティブのローカルモデルの機能確認では、認証ヘッダーを組み立てる前に、
 チャットで使うのと同じ呼び出し可能な認証情報を用意します。チャット側の呼び出しを差し替えることなく、

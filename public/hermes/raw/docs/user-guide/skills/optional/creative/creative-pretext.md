@@ -99,7 +99,7 @@ import {
 
 ほとんどの場合、次の 2 つの形のどちらかに収まります。両方とも覚えてください。
 
-### 使い方 1 — 測って、描画は CSS / DOM に任せる {#use-case-1-measure-then-render-with-cssdom}
+### 使い方 1 — 測って、描画は CSS / DOM に任せる {#use-case-1--measure-then-render-with-cssdom}
 
 ```js
 const prepared = prepare(text, "16px Inter");
@@ -115,7 +115,7 @@ const { height, lineCount } = layout(prepared, 320, 20);
 
 **`font` と `letterSpacing` は CSS とぴったり合わせてください。** canvas の `ctx.font` の書き方（たとえば `"16px Inter"`、`"500 17px 'JetBrains Mono'"`）が実際の CSS と一致していないと、計測結果がずれていきます。
 
-### 使い方 2 — 測って、描画も自分でやる {#use-case-2-measure-and-render-yourself}
+### 使い方 2 — 測って、描画も自分でやる {#use-case-2--measure-and-render-yourself}
 
 ```js
 const prepared = prepareWithSegments(text, FONT);

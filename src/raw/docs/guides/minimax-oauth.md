@@ -65,7 +65,7 @@ hermes auth add minimax-oauth
 echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.hermes/.env
 ```
 
-### リモート／画面のない環境 {#remote-headless-sessions}
+### リモート／画面のない環境 {#remote--headless-sessions}
 
 ブラウザが使えないサーバーやコンテナでは、次のようにします。
 
@@ -177,7 +177,7 @@ hermes chat --provider minimax-oauth
 
 ## 困ったときは {#troubleshooting}
 
-### トークンが切れたのに再ログインが自動で走らない {#token-expired-not-re-logging-in-automatically}
+### トークンが切れたのに再ログインが自動で走らない {#token-expired--not-re-logging-in-automatically}
 
 Hermes は、有効期限まで 60 秒を切っていればセッションを始めるたびにトークンを更新します。すでにアクセストークンが切れている場合（長くオフラインだったときなど）は、次のリクエストのタイミングで自動的に更新されます。更新が `refresh_token_reused` や `invalid_grant` で失敗した場合、Hermes はそのセッションを再ログインが必要な状態として扱います。
 

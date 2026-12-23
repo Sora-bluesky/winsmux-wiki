@@ -30,7 +30,7 @@ Twilio の電話番号の取得、SMS / MMS、AI による発信をあつかい�
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Telephony — 中核のツールを変えずに電話番号・通話・SMS を使う {#telephony-numbers-calls-and-texts-without-core-tool-changes}
+# Telephony — 中核のツールを変えずに電話番号・通話・SMS を使う {#telephony--numbers-calls-and-texts-without-core-tool-changes}
 
 この追加 skill は、電話まわりを中核のツール一覧に入れないまま、Hermes に実用的な電話の機能を持たせます。
 
@@ -56,7 +56,7 @@ Twilio の電話番号の取得、SMS / MMS、AI による発信をあつかい�
 
 Hermes をリアルタイムの着信ゲートウェイに変えるものではありません。受信 SMS は Twilio の REST API を定期的に見に行くことで扱います。webhook の仕組みを中核に足さなくても、通知やワンタイムコードの受け取りなど、多くの用途にはこれで足ります。
 
-## 安全のための決まり — 必ず守ってください {#safety-rules-mandatory}
+## 安全のための決まり — 必ず守ってください {#safety-rules--mandatory}
 
 1. 発信や SMS の送信の前には、必ず相手に確認を取ってください。
 2. 緊急通報の番号にはかけないでください。
@@ -67,7 +67,7 @@ Hermes をリアルタイムの着信ゲートウェイに変えるものでは�
 5. **エージェントが持っている Twilio の番号** は残してかまいません。利用者の設定の一部だからです。
 6. VoIP の番号は、第三者の 2 要素認証に必ず使えるとは限りません。慎重に使い、できることとできないことを相手にはっきり伝えてください。
 
-## どのサービスを使うかの見分け方 {#decision-tree-which-service-to-use}
+## どのサービスを使うかの見分け方 {#decision-tree--which-service-to-use}
 
 サービスを決め打ちにせず、次の考え方で選んでください。
 
@@ -122,7 +122,7 @@ Hermes をリアルタイムの着信ゲートウェイに変えるものでは�
 
 この skill は電話まわりの情報を 2 か所に残します。
 
-### `${HERMES_HOME:-~/.hermes}/.env` {#hermeshome-hermesenv}
+### `${HERMES_HOME:-~/.hermes}/.env` {#hermes_home-hermesenv}
 長く使う認証情報と、自分の番号の ID を置きます。たとえば次のものです。
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
@@ -133,7 +133,7 @@ Hermes をリアルタイムの着信ゲートウェイに変えるものでは�
 - `VAPI_PHONE_NUMBER_ID`
 - `PHONE_PROVIDER`（AI に発信させるときのサービス。bland か vapi です）
 
-### `~/.hermes/telephony_state.json` {#hermestelephonystatejson}
+### `~/.hermes/telephony_state.json` {#hermestelephony_statejson}
 この skill だけが使う、セッションをまたいで残したい情報を置きます。たとえば次のものです。
 - 既定として覚えている Twilio の番号 / SID
 - 覚えている Vapi の電話番号 ID
@@ -164,7 +164,7 @@ hermes skills install official/productivity/telephony
 
 ## 各サービスの準備 {#provider-setup}
 
-### Twilio — 自分の番号、SMS / MMS、直接の発信、受信 SMS の取得 {#twilio-owned-number-smsmms-direct-calls-inbound-sms-polling}
+### Twilio — 自分の番号、SMS / MMS、直接の発信、受信 SMS の取得 {#twilio--owned-number-smsmms-direct-calls-inbound-sms-polling}
 
 登録はこちらです。
 - https://www.twilio.com/try-twilio
@@ -201,7 +201,7 @@ python "$SCRIPT" twilio-set-default "+17025551234" --save-env
 python "$SCRIPT" twilio-set-default PNXXXXXXXXXXXXXXXXXXXXXXXXXXXX --save-env
 ```
 
-### Bland.ai — AI に発信させるいちばん簡単な方法 {#blandai-easiest-outbound-ai-calling}
+### Bland.ai — AI に発信させるいちばん簡単な方法 {#blandai--easiest-outbound-ai-calling}
 
 登録はこちらです。
 - https://app.bland.ai
@@ -212,7 +212,7 @@ python "$SCRIPT" twilio-set-default PNXXXXXXXXXXXXXXXXXXXXXXXXXXXX --save-env
 python "$SCRIPT" save-bland your_bland_api_key --voice mason
 ```
 
-### Vapi — 対話の音声品質が高い方法 {#vapi-better-conversational-voice-quality}
+### Vapi — 対話の音声品質が高い方法 {#vapi--better-conversational-voice-quality}
 
 登録はこちらです。
 - https://dashboard.vapi.ai
@@ -304,7 +304,7 @@ python "$SCRIPT" twilio-inbox --since-last --mark-seen
 python "$SCRIPT" twilio-call "+15551230000" --message "Hello! This is Hermes calling with your status update." --voice Polly.Joanna
 ```
 
-### E. 録音済みの音声で発信する {#e-call-with-a-prerecorded-custom-voice-message}
+### E. 録音済みの音声で発信する {#e-call-with-a-prerecorded--custom-voice-message}
 
 Hermes に元からある `text_to_speech` を使い回すなら、これが本筋です。
 
@@ -340,7 +340,7 @@ MP3 の置き場所としては、次が向いています。
 - **その場でやり取りする AI の通話** には Bland / Vapi のほうが向いています。リアルタイムの音声のやり取りを自前で受け持ってくれるからです
 - ここでは、Hermes の音声認識・読み上げだけで双方向の通話をまかなうことは考えていません。それには、この skill が持ち込もうとしているよりずっと重い、ストリーミングや webhook の作り込みが要ります
 
-### F. Twilio の直接発信で自動音声（IVR）をたどる {#f-navigate-a-phone-tree-ivr-with-twilio-direct-calling}
+### F. Twilio の直接発信で自動音声（IVR）をたどる {#f-navigate-a-phone-tree--ivr-with-twilio-direct-calling}
 
 つながった後に番号を押す必要があるなら、`--send-digits` を使います。
 Twilio では `w` が短い待ち時間になります。

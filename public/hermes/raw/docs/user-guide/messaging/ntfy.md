@@ -56,7 +56,7 @@ NTFY_HOME_CHANNEL=hermes-myname-2026
 | `NTFY_HOME_CHANNEL` | 任意 | cron や通知の配信先となる既定のトピック |
 | `NTFY_HOME_CHANNEL_NAME` | 任意 | ホームチャンネルに付ける人間向けの表示名 |
 
-## 本人確認の考え方 — 運用を始める前に読んでください {#identity-model-read-this-before-deploying}
+## 本人確認の考え方 — 運用を始める前に読んでください {#identity-model--read-this-before-deploying}
 
 ntfy には、認証された利用者の識別情報という仕組みがありません。投稿されたメッセージの `title` フィールドは**送信者が自由に決められる**もので、中身は何とでも書けます。Hermes のアダプターは `title` を認可の判断に使いません。使ってしまうと、トピック名を知っている人が誰でも許可済みの利用者になりすませてしまうからです。
 
@@ -70,7 +70,7 @@ ntfy には、認証された利用者の識別情報という仕組みがあり
 
 いずれの場合も、トピック側でアクセス制御をしていないなら、機微なデータを ntfy に流さないでください。
 
-## クイックスタート — スマートフォンからエージェントに話しかける {#quick-start-talk-to-your-agent-from-your-phone}
+## クイックスタート — スマートフォンからエージェントに話しかける {#quick-start--talk-to-your-agent-from-your-phone}
 
 1. トピック名を決めます: `hermes-myname-2026`
 2. スマートフォンで [ntfy アプリ](https://ntfy.sh/docs/subscribe/phone/)を入れ、**+** をタップして `hermes-myname-2026` を入力します

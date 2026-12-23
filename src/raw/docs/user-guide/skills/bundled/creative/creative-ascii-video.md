@@ -182,7 +182,7 @@ Python ファイル 1 本にまとめます。構成要素と参照先は次の�
 
 ## 実装上の重要な注意 {#critical-implementation-notes}
 
-### 明るさ — 線形の倍率ではなく `tonemap()` を使う {#brightness-use-tonemap-not-linear-multipliers}
+### 明るさ — 線形の倍率ではなく `tonemap()` を使う {#brightness--use-tonemap-not-linear-multipliers}
 
 これが視覚面での一番の問題です。黒地の ASCII はもともと暗くなります。**`canvas * N` の倍率は使わないでください** — 明部が白飛びします。代わりに適応的なトーンマップを使います。
 

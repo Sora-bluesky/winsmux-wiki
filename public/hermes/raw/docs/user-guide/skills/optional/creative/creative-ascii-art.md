@@ -35,7 +35,7 @@ sources:
 
 用途ごとに複数の道具を使い分けます。どれもローカルの CLI か無料の REST API なので、API キーは要りません。
 
-## 道具 1: 文字のバナー（pyfiglet — ローカル） {#tool-1-text-banners-pyfiglet-local}
+## 道具 1: 文字のバナー（pyfiglet — ローカル） {#tool-1-text-banners-pyfiglet--local}
 
 文字を大きなアスキーアートのバナーとして描きます。フォントは 571 種類が最初から入っています。
 
@@ -72,7 +72,7 @@ python -m pyfiglet --list_fonts             # List all 571 fonts
 - 短い文字（1〜8 文字）は `doom` や `block` のような描き込みの多いフォントが映えます
 - 長い文字は `small` や `mini` のような小さくまとまるフォントのほうが読めます
 
-## 道具 2: 文字のバナー（asciified API — 通信、導入不要） {#tool-2-text-banners-asciified-api-remote-no-install}
+## 道具 2: 文字のバナー（asciified API — 通信、導入不要） {#tool-2-text-banners-asciified-api--remote-no-install}
 
 文字をアスキーアートに変換する無料の REST API です。FIGlet のフォントが 250 種類以上あります。ただの文字列がそのまま返るので、解析の手間もありません。pyfiglet が入っていないときや、手軽に済ませたいときに使ってください。
 

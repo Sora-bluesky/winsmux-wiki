@@ -87,7 +87,7 @@ provider_routing:
     - "amazon-bedrock"
 ```
 
-### `require_parameters` {#requireparameters}
+### `require_parameters` {#require_parameters}
 
 `true` にすると、OpenRouter は要求に含まれるパラメータ（`temperature`、`top_p`、`tools` など）を**すべて**扱える提供元にだけ渡します。パラメータが黙って落とされるのを防げます。
 
@@ -96,7 +96,7 @@ provider_routing:
   require_parameters: true
 ```
 
-### `data_collection` {#datacollection}
+### `data_collection` {#data_collection}
 
 自分のプロンプトを提供元が学習に使ってよいかを決めます。値は `"allow"` か `"deny"` です。
 

@@ -28,7 +28,7 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# 作詞作曲と AI 音楽生成 {#songwriting-ai-music-generation}
+# 作詞作曲と AI 音楽生成 {#songwriting--ai-music-generation}
 
 ここに書いてあるものはすべて目安であって、規則ではありません。
 芸術は意図して規則を破ります。曲のためになるものを使い、ならないものは無視してください。
@@ -304,7 +304,7 @@ Extend するとスタイルがずれることがあるので、そのつどジ�
 
 ---
 
-## 10. ローカル／オープンソースでの音楽生成 {#10-local-open-source-music-generation}
+## 10. ローカル／オープンソースでの音楽生成 {#10-local--open-source-music-generation}
 
 Suno の代わりに手元の GPU で生成したい場合は、任意で導入できる skill が
 2 つあります（依存関係が重いので、最初からは入っていません）。

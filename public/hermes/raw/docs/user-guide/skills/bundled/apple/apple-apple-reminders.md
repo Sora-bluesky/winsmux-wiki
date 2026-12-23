@@ -86,7 +86,7 @@ remindctl add --title "Call mom" --list Personal --due tomorrow
 remindctl add --title "Meeting prep" --due "2026-02-15 09:00"
 ```
 
-### 期限とアラーム（早めの通知）の違い {#due-time-vs-alarm-early-nudge}
+### 期限とアラーム（早めの通知）の違い {#due-time-vs-alarm--early-nudge}
 
 `--due` と `--alarm` は別のフィールドです。
 
@@ -118,7 +118,7 @@ remindctl today --json
 
 Apple が公開している `EKReminder` のドキュメントには、リマインダー固有のプロパティしか載っていません。アラームは継承元の `EKCalendarItem` の挙動によるもので、remindctl の `--alarm` フラグがそれを表に出しています。
 
-### 完了 / 削除 {#complete-delete}
+### 完了 / 削除 {#complete--delete}
 
 ```bash
 remindctl complete 1 2 3          # Complete by ID

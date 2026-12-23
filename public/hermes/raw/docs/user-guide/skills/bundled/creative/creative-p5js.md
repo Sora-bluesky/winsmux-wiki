@@ -278,7 +278,7 @@ function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 - **クラスで実体を表す**: パーティクル、エージェント、図形は `update()` と `display()` を持つクラスにします
 - **画面外バッファ**: 層を重ねた構成、軌跡、マスクには `createGraphics()` を使います
 
-### ステップ 4: 確認して手を入れる {#step-4-preview-iterate}
+### ステップ 4: 確認して手を入れる {#step-4-preview--iterate}
 
 - HTML ファイルをブラウザーで直接開きます。単純なスケッチならサーバーは要りません
 - ローカルのファイルを `loadImage()` や `loadFont()` で読むときは、`scripts/serve.sh` か `python -m http.server --bind 127.0.0.1` を使います
@@ -307,7 +307,7 @@ function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 
 ## 実装上の重要な注意 {#critical-implementation-notes}
 
-### 性能 — まず FES を切る {#performance-disable-fes-first}
+### 性能 — まず FES を切る {#performance--disable-fes-first}
 
 Friendly Error System（FES）は最大で 10 倍の負荷を足します。本番のスケッチでは必ず切ってください。
 
@@ -332,7 +332,7 @@ let m = Math.min(a, b);       // not min(a, b)
 
 `draw()` の中で `console.log()` を呼んではいけません。`draw()` の中で DOM を触ってもいけません。`references/troubleshooting.md` の § Performance を参照してください。
 
-### シードを固定した乱数 — 必ず {#seeded-randomness-always}
+### シードを固定した乱数 — 必ず {#seeded-randomness--always}
 
 ジェネラティブなスケッチは、いつでも同じ結果を再現できなければいけません。同じシードなら、同じ出力です。
 
@@ -346,7 +346,7 @@ function setup() {
 
 生成される内容に `Math.random()` を使ってはいけません。使ってよいのは、見た目に関わらない性能重視の処理だけです。見えるものには必ず `random()` を使います。ランダムなシードが要るときは `CONFIG.seed = floor(random(99999))` とします。
 
-### ジェネラティブアートのプラットフォーム対応（fxhash / Art Blocks） {#generative-art-platform-support-fxhash-art-blocks}
+### ジェネラティブアートのプラットフォーム対応（fxhash / Art Blocks） {#generative-art-platform-support-fxhash--art-blocks}
 
 ジェネラティブアートのプラットフォームでは、p5 の擬似乱数をプラットフォーム側の決定的な乱数に置き換えます。
 
@@ -366,7 +366,7 @@ let x = rng() * width;  // instead of random(width)
 
 `references/export-pipeline.md` の § Platform Export を参照してください。
 
-### カラーモード — HSB を使う {#color-mode-use-hsb}
+### カラーモード — HSB を使う {#color-mode--use-hsb}
 
 ジェネラティブアートでは、HSB（色相・彩度・明度）のほうが RGB より圧倒的に扱いやすくなります。
 
@@ -380,7 +380,7 @@ colorMode(HSB, 360, 100, 100, 100);
 
 生の RGB 値を直接書かないでください。パレットのオブジェクトを定義し、そこから手続き的に派生させます。`references/color-systems.md` を参照してください。
 
-### ノイズ — 生のままではなく多オクターブで {#noise-multi-octave-not-raw}
+### ノイズ — 生のままではなく多オクターブで {#noise--multi-octave-not-raw}
 
 生の `noise(x, y)` は、なめらかな塊のように見えます。自然な質感にするには、オクターブを重ねます。
 
@@ -399,7 +399,7 @@ function fbm(x, y, octaves = 4) {
 
 流れるような有機的な形には、**ドメインワープ**を使います。ノイズの出力を、ノイズの入力座標として戻してやる手法です。`references/visual-effects.md` を参照してください。
 
-### 層のための createGraphics() — 省略できません {#creategraphics-for-layers-not-optional}
+### 層のための createGraphics() — 省略できません {#creategraphics-for-layers--not-optional}
 
 一度きりの平坦な描画は、平坦に見えます。構成には画面外バッファを使ってください。
 
@@ -421,7 +421,7 @@ function draw() {
 }
 ```
 
-### 性能 — まとめて描けるところはまとめる {#performance-vectorize-where-possible}
+### 性能 — まとめて描けるところはまとめる {#performance--vectorize-where-possible}
 
 p5.js の描画呼び出しは高くつきます。パーティクルが数千個ある場合は次のようにします。
 
@@ -477,7 +477,7 @@ new p5(sketch, 'canvas-container');
 - `texture()` は `rect()` や `plane()` の**前**に呼びます。あとではありません
 - 独自シェーダーは `createShader(vert, frag)` で作ります。複数のブラウザーで試してください
 
-### 書き出し — キー割り当ての決まり {#export-key-bindings-convention}
+### 書き出し — キー割り当ての決まり {#export--key-bindings-convention}
 
 どのスケッチにも、`keyPressed()` に次を入れておきます。
 
@@ -490,7 +490,7 @@ function keyPressed() {
 }
 ```
 
-### ヘッドレスの動画書き出し — noLoop() を使う {#headless-video-export-use-noloop}
+### ヘッドレスの動画書き出し — noLoop() を使う {#headless-video-export--use-noloop}
 
 Puppeteer でヘッドレスに描画するとき、スケッチは setup の中で **必ず** `noLoop()` を呼ぶ必要があります。呼ばないと、スクリーンショットの取得が遅いあいだにも p5 の描画ループが走り続け、スケッチだけが先へ進んでしまい、フレームが飛んだり重複したりします。
 

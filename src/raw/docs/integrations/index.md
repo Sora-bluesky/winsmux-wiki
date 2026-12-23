@@ -15,7 +15,7 @@ Hermes Agent は、AI 推論、ツールサーバー、エディタでの作業�
 どれか 1 つだけ設定する時間しかないなら、[Nous Portal](/hermes/docs/integrations/nous-portal/) を選んでください。OAuth のログイン 1 回で 300 以上のモデルと、Tool Gateway の 4 つのツール（Web 検索、画像生成、音声合成、ブラウザ操作）がまとめて使えます。
 :::
 
-## AI プロバイダーと経路制御 {#ai-providers-routing}
+## AI プロバイダーと経路制御 {#ai-providers--routing}
 
 Hermes は複数の AI 推論プロバイダーに最初から対応しています。`hermes model` を使えば対話形式で設定でき、`config.yaml` に直接書くこともできます。
 
@@ -63,7 +63,7 @@ Hermes にはブラウザを操作する機能が一式そろっていて、`bro
 
 設定と使い方は [ブラウザ操作](/hermes/docs/user-guide/features/browser/) を見てください。
 
-## 音声と読み上げのプロバイダー {#voice-tts-providers}
+## 音声と読み上げのプロバイダー {#voice--tts-providers}
 
 読み上げ（TTS）と文字起こし（STT）は、すべてのメッセージングサービスで使えます。
 
@@ -78,7 +78,7 @@ Hermes にはブラウザを操作する機能が一式そろっていて、`bro
 
 文字起こしは 8 つのプロバイダーに対応しています。手元で動く faster-whisper（無料・端末内で処理）、任意のコマンドを呼び出す方式、Groq、OpenAI Whisper API、Mistral、xAI、ElevenLabs Scribe、DeepInfra です。音声メッセージの文字起こしは Telegram、Discord、WhatsApp などのメッセージングサービスで使えます。詳しくは [音声と読み上げ](/hermes/docs/user-guide/features/tts/) と [音声モード](/hermes/docs/user-guide/features/voice-mode/) を見てください。
 
-## エディタとの連携 {#ide-editor-integration}
+## エディタとの連携 {#ide--editor-integration}
 
 - **[エディタ連携（ACP）](/hermes/docs/user-guide/features/acp/)** — VS Code、Zed、JetBrains など ACP に対応したエディタの中で Hermes Agent を使えます。Hermes が ACP サーバーとして動き、会話のやりとり、ツールの実行状況、ファイルの差分、ターミナルのコマンドをエディタ内に表示します。
 
@@ -86,7 +86,7 @@ Hermes にはブラウザを操作する機能が一式そろっていて、`bro
 
 - **[API サーバー](/hermes/docs/user-guide/features/api-server/)** — Hermes を OpenAI 互換の HTTP エンドポイントとして公開します。OpenAI の形式を扱えるフロントエンド（Open WebUI、LobeChat、LibreChat、NextChat、ChatBox）なら、そのまま接続して Hermes を全ツール付きのバックエンドとして使えます。
 
-## 記憶と個人向けの調整 {#memory-personalization}
+## 記憶と個人向けの調整 {#memory--personalization}
 
 - **[組み込みのメモリ](/hermes/docs/user-guide/features/memory/)** — `MEMORY.md` と `USER.md` に、選び抜いた内容を残していく仕組みです。エージェントが個人的なメモと利用者の情報を上限付きで管理し、セッションをまたいで持ち越します。
 - **[メモリのプロバイダー](/hermes/docs/user-guide/features/memory-providers/)** — 外部の記憶サービスをつないで、より深く個人に合わせられます。Honcho（対話的な推論）、Hindsight（知識グラフ）、Supermemory（意味による想起）、Mem0（クラウドでの抽出）、OpenViking（段階的な検索）、Holographic（手元の SQLite）は、プラグインカタログから `hermes plugins install <name>` で入れられます。ByteRover（コマンド方式）と RetainDB（ハイブリッド検索）も同じように入れられますが、この 2 つは現在、サポート対象外の Hermes Labs プラグインです。
@@ -130,6 +130,6 @@ Hermes は 27 以上のメッセージングサービスでボットとして動
 
 - **[NeMo Relay](/hermes/docs/integrations/nemo-relay/)** — モデルやツールの呼び出し内容を確認したり、ATOF や ATIF の形式でデータを書き出したり、OpenTelemetry のトレースを送ったりできます。Relay のプラグインの設定もここで行います。
 
-## 学習と評価 {#training-evaluation}
+## 学習と評価 {#training--evaluation}
 
 - **[一括処理](/hermes/docs/user-guide/features/batch-processing/)** — 何百件ものプロンプトに対してエージェントを並列で走らせ、ShareGPT 形式の実行記録を作ります。学習データの生成や評価に使えます。

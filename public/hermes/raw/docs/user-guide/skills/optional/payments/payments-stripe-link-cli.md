@@ -80,7 +80,7 @@ npm install -g @stripe/link-cli
 
 ## 手順 {#procedure}
 
-### 1. 認証を確認する / 済ませる {#1-check-establish-auth}
+### 1. 認証を確認する / 済ませる {#1-check--establish-auth}
 
 ```
 link-cli auth status
@@ -114,7 +114,7 @@ link-cli mpp decode --challenge '<full WWW-Authenticate header>'
 
 これでチャレンジの妥当性が確認され、ネットワーク ID と解読済みのリクエスト本文が取り出せます。
 
-### 3. 支払い方法と配送先を一覧する {#3-list-payment-methods-shipping}
+### 3. 支払い方法と配送先を一覧する {#3-list-payment-methods--shipping}
 
 ```
 link-cli payment-methods list
@@ -143,7 +143,7 @@ MPP の販売側には `--credential-type shared_payment_token` を足してく�
 
 `--request-approval` を付けると利用者の Link アプリに通知が届き、承認か拒否があるまで状態を確認し続けます。拒否や時間切れの場合、CLI は 0 以外の終了コードで終わります。
 
-### 5. 認証情報を取り出す — 安全に {#5-retrieve-the-credential-securely}
+### 5. 認証情報を取り出す — 安全に {#5-retrieve-the-credential--securely}
 
 **カードの詳細を標準出力に表示しないでください。** `--output-file` を使い、カード番号がエージェントの記録やログに残らないようにします:
 

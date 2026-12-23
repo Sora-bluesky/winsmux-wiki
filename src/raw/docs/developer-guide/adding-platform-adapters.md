@@ -111,7 +111,7 @@ optional_env:
     password: false
 ```
 
-#### 外へ送るクライアント用のツール: `provides_tools` {#outbound-client-tools-providestools}
+#### 外へ送るクライアント用のツール: `provides_tools` {#outbound-client-tools-provides_tools}
 
 `kind: platform` のプラグインは**あとまわしで読み込まれます**。アダプターのモジュール（とその SDK の
 import）が読み込まれるのは、ゲートウェイ・cron・`send_message` のどれかが、そのプラットフォームを
@@ -278,7 +278,7 @@ gateway:
 | 表示の既定値 | `display_tier` で、ツールの進み具合やストリーミングの見せ方を組み込みの段階から選ぶ |
 | エージェントを複製するときの認証情報の削除 | `shared_env_prefixes` があると、アダプターを使っていないエージェントではツールと共有しているキーが残る |
 
-### サービス向けのアダプター: `trusted_inbound`、`display_tier`、`shared_env_prefixes`、`credential_exclusive` {#service-adapters-trustedinbound-displaytier-sharedenvprefixes-credentialexclusive}
+### サービス向けのアダプター: `trusted_inbound`、`display_tier`、`shared_env_prefixes`、`credential_exclusive` {#service-adapters-trusted_inbound-display_tier-shared_env_prefixes-credential_exclusive}
 
 チャットのネットワークではなく、何かのサービスとの橋渡しをするアダプターのために、`ctx.register_platform(...)` と `PlatformEntry` には次の省略できる項目があります。
 [Home Assistant のプラグイン](https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant)が、これを使う代表例です。
@@ -725,7 +725,7 @@ optional_env:
 
 これらは実際の制約で、基底の `BasePlatformAdapter` には先読みできません。プラグインの口は、引数を増やすことなく、アダプターが基底の入力中の表示の上にそのプラットフォームらしい見せ方を重ねられるよう、あえて余地を残してあります。
 
-### 型: `_keep_typing` を上書きして、待っている間の見せ方を重ねる {#pattern-subclass-keeptyping-to-layer-mid-flight-ux}
+### 型: `_keep_typing` を上書きして、待っている間の見せ方を重ねる {#pattern-subclass-_keep_typing-to-layer-mid-flight-ux}
 
 `BasePlatformAdapter._keep_typing` は、入力中の表示を保つ心拍です。LLM が生成している間、裏のタスクとして走り、応答が届いた時点で打ち切られます。ある時間を過ぎたところで独自の振る舞いを重ねたいとき（たとえば 45 秒で「まだ考えています」の吹き出しを出したいとき）は、アダプターで `_keep_typing` を上書きし、`super()._keep_typing()` と並べて自分のタスクを走らせ、`finally` で片付けます。
 
@@ -891,7 +891,7 @@ await self.handle_message(event)
 2. **`load_gateway_config()`** — トークンの環境変数の対応を足す: `Platform.NEWPLAT: "NEWPLAT_TOKEN"`
 3. **`_apply_env_overrides()`** — `NEWPLAT_*` の環境変数をすべて設定に対応づける
 
-### 4. ゲートウェイの実行役（`gateway/run.py` と隣の `gateway/run_*.py`） {#4-gateway-runner-gatewayrunpy-gatewayrunpy-siblings}
+### 4. ゲートウェイの実行役（`gateway/run.py` と隣の `gateway/run_*.py`） {#4-gateway-runner-gatewayrunpy--gatewayrun_py-siblings}
 
 手を入れる箇所は 6 つです。
 

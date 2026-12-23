@@ -102,7 +102,7 @@ cron:
   wrap_response: false
 ```
 
-### 確認 5: 中継越しのプラットフォーム（Hermes Cloud / Team Gateway） {#check-5-relay-fronted-platforms-hermes-cloud-team-gateway}
+### 確認 5: 中継越しのプラットフォーム（Hermes Cloud / Team Gateway） {#check-5-relay-fronted-platforms-hermes-cloud--team-gateway}
 
 プラットフォームの認証情報が手元の `.env` ではなく中継コネクタ側にある場合（たとえば Team Gateway 越しの Slack や Discord）、**送信できるのは動いているゲートウェイの中継アダプタだけ**です。単体で配信する道はありません。
 

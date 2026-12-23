@@ -825,7 +825,7 @@ doctor がジョブや状態を書き換えることはありません。報告�
 
 `all` は明示的な宛先と組み合わせられます。`origin,all` は、作成元のチャット*に加えて*つながっているほかのすべてのホームチャンネルへ届け、`(platform, chat_id, thread_id)` で重複を取り除きます。
 
-### Telegram の cron トピック（`TELEGRAM_CRON_THREAD_ID`） {#telegram-cron-topic-telegramcronthreadid}
+### Telegram の cron トピック（`TELEGRAM_CRON_THREAD_ID`） {#telegram-cron-topic-telegram_cron_thread_id}
 
 Telegram のトピックモードを有効にしていると、DM のルートはシステムのロビーとして取っておかれます。そこへ送った返信はロビーの案内で押し返され、`reply_to_message_id` は落とされるので、メインのチャットに届いた cron のメッセージには返信できません。
 
@@ -1165,7 +1165,7 @@ cronjob_manage(action="create", schedule="every 5m",
 
 作った例は[スクリプトだけの cron ジョブのガイド](/hermes/docs/guides/cron-script-only/)を参照してください。
 
-## `context_from` でジョブをつなぐ {#chaining-jobs-with-contextfrom}
+## `context_from` でジョブをつなぐ {#chaining-jobs-with-context_from}
 
 cron のジョブは、前の実行を覚えていない独立したセッションで動きます。とはいえ、あるジョブの出力が、次のジョブに必要なものそのもの、ということもあります。`context_from` のパラメーターは、そのつながりを自動で配線します。ジョブ B のプロンプトの先頭に、実行時にジョブ A の直近の出力が文脈として付きます。
 
@@ -1252,7 +1252,7 @@ CLI からは `hermes cron create "every 6h" "Scan for news" --continuity`、既
 
 つまり、同じプロバイダーの別の認証情報があれば、キーひとつがレート制限に掛かっても実行は失敗しません。また、連鎖を設定していれば、固定していないジョブはプロバイダーの障害が起きても動き続けます。
 
-## 実行の失敗（`last_error`） {#run-failures-lasterror}
+## 実行の失敗（`last_error`） {#run-failures-last_error}
 
 エージェントの実行が失敗すると、短い `last_error` が記録され、ジョブの一覧や `/cron list` で見られます。
 認証情報のパターンと、URL に埋め込まれた認証情報は伏せられます（以前に保存されたエラーも同じです）。
@@ -1266,7 +1266,7 @@ CLI からは `hermes cron create "every 6h" "Scan for news" --continuity`、既
 ではなく短いエラーが残ります。共有する前に中身を確かめてください。伏せ字は、アプリケーションの
 任意のデータが機微でないことを保証するものではありません。
 
-## 予約した発火の取りこぼし（`last_fire_error`） {#missed-scheduled-fires-lastfireerror}
+## 予約した発火の取りこぼし（`last_fire_error`） {#missed-scheduled-fires-last_fire_error}
 
 ホスト型（マネージド cron）の構成では、予約された発火はプラットフォームのスケジューラーからダッシュボードを経て、ゲートウェイの内部 API サーバーへ届きます。その最後の受け渡しが失敗すると — ゲートウェイのプロセスが落ちている、あるいは API サーバーの待ち受けがそもそも始まっていない — 実行は始まらないので、実行の記録も、確かめられる `last_status` もありません。見分け方は、手で発火させれば毎回動くのに、自動では一度も発火しない、という形です。
 
@@ -1571,7 +1571,7 @@ Hermes 自身の `~/.hermes/state.db` は内部のスキーマで、リリース
 
 謝辞: このレシピ集は、@iankar8 さんが [#2654](https://github.com/NousResearch/hermes-agent/pull/2654) で試した探索がきっかけです。そこでは sql / file / command のトリガーを別の仕組みとして足すことが提案されていました。`script` と `wakeAgent` の関門が 3 つとも 0 円でまかなえていたので、この作業はドキュメントとして着地しました。
 
-### ジョブをつなぐ: `context_from` {#chaining-jobs-contextfrom}
+### ジョブをつなぐ: `context_from` {#chaining-jobs-context_from}
 
 cron のジョブは、ほかの 1 つ以上のジョブの直近の成功した出力を、`context_from` に名前（または ID）を並べることで取り込めます。
 

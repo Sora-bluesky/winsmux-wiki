@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/feishu
 ---
 
-# Feishu / Lark {#feishu-lark}
+# Feishu / Lark {#feishu--lark}
 
 [Feishu / Lark](https://open.feishu.cn/) のゲートウェイ機能と、ドキュメントのコメントを扱うツール（`feishu_doc_read`、`feishu_drive_list_comments`、`feishu_drive_list_comment_replies`、`feishu_drive_reply_comment`、`feishu_drive_add_comment`）は、Hermes 本体には含まれなくなりました。現在は [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu) にある公式の `feishu` プラグインとして提供されています。WebSocket モードと webhook モード、QR コードを使った初期設定、グループのポリシー、ドキュメントのコメント、会議の招待など、設定手順の詳細はすべてそちらにまとまっています。
 

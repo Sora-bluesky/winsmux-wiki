@@ -37,7 +37,7 @@ webhook のペイロードには、攻撃者が自由に書ける内容が入っ
 
 ---
 
-## ステップ 1 — webhook の受け口を有効にする {#step-1-enable-the-webhook-platform}
+## ステップ 1 — webhook の受け口を有効にする {#step-1--enable-the-webhook-platform}
 
 `~/.hermes/config.yaml` に、次を足します。
 
@@ -97,7 +97,7 @@ GitHub の webhook のペイロードには PR のメタ情報（タイトル、
 
 ---
 
-## ステップ 2 — ゲートウェイを起動する {#step-2-start-the-gateway}
+## ステップ 2 — ゲートウェイを起動する {#step-2--start-the-gateway}
 
 ```bash
 hermes gateway
@@ -118,7 +118,7 @@ curl http://localhost:8644/health
 
 ---
 
-## ステップ 3 — GitHub に webhook を登録する {#step-3-register-the-webhook-on-github}
+## ステップ 3 — GitHub に webhook を登録する {#step-3--register-the-webhook-on-github}
 
 1. 対象のリポジトリで **Settings** → **Webhooks** → **Add webhook** と進みます
 2. 次を入力します:
@@ -132,7 +132,7 @@ GitHub は接続の確認のため、すぐに `ping` のイベントを送っ�
 
 ---
 
-## ステップ 4 — 試しに PR を開く {#step-4-open-a-test-pr}
+## ステップ 4 — 試しに PR を開く {#step-4--open-a-test-pr}
 
 ブランチを作り、変更を push して、PR を開いてください。30〜90 秒ほど（PR の大きさとモデルによります）で、Hermes がレビューのコメントを書き込むはずです。
 

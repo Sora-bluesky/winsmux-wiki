@@ -330,7 +330,7 @@ credential_pool_strategies:
 
 外部から借りてくる実行時の秘密情報（環境変数、Bitwarden / Vault / keyring / systemd への参照、独自設定の値など）は、`auth.json` の側では参照だけを持ちます。Hermes はその実行の間だけ解決した値をメモリ上で使い、ディスクに残すのは取得元の参照、ラベル、状態、リクエストの回数、元に戻せない指紋といった情報だけです。手で追加した項目と、Hermes 自身が持つ OAuth・デバイスコードの状態については、更新に必要なトークンをそのまま保持します。
 
-## 委譲とサブエージェントでの共有 {#delegation-subagent-sharing}
+## 委譲とサブエージェントでの共有 {#delegation--subagent-sharing}
 
 エージェントが `delegate_task` でサブエージェントを起動すると、親の認証情報プールが子へ自動的に共有されます。
 

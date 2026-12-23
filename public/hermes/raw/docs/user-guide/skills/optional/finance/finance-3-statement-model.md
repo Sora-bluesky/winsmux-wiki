@@ -41,7 +41,7 @@ Excel で IS/BS/CF が連動する財務ブックを作ります。
 
 損益計算書・貸借対照表・キャッシュフロー計算書が正しくつながった状態で、財務モデルのテンプレートを埋めて完成させます。
 
-## ⚠️ 重要な原則 — テンプレートを埋める前に読んでください {#critical-principles-read-before-populating-any-template}
+## ⚠️ 重要な原則 — テンプレートを埋める前に読んでください {#critical-principles--read-before-populating-any-template}
 
 **べた書きではなく数式で（ここは譲れません）:**
 - 予測値のセル、繰越計算、他表とのリンク、小計は、すべて Excel の数式にします。計算済みの値を置いてはいけません
@@ -58,7 +58,7 @@ Excel で IS/BS/CF が連動する財務ブックを作ります。
 5. **CF を組んだら** → 現金の突合（CF の期末現金 = BS の現金）を見せ、確認をとってから仕上げます
 6. **モデルを最後まで一気に埋めて完成品として出すのはやめてください** — 各表で区切り、途中経過を見せ、誤りを早い段階で拾います
 
-## 書式 — 青とグレーの落ち着いた配色（テンプレートや利用者の指定がなければこれを既定にします） {#formatting-professional-bluegrey-palette-default-unless-templateuser-specifies-otherwise}
+## 書式 — 青とグレーの落ち着いた配色（テンプレートや利用者の指定がなければこれを既定にします） {#formatting--professional-bluegrey-palette-default-unless-templateuser-specifies-otherwise}
 
 **色は最小限に。** セルの塗りは青とグレーだけにします。緑・黄・オレンジや複数のアクセント色は入れません。整ったモデルほど色を抑えています。
 
@@ -180,7 +180,7 @@ Excel で IS/BS/CF が連動する財務ブックを作ります。
 
 借入のコベナンツがわかっている場合は、実際の指標とコベナンツの基準値を比べる遵守チェックを明示的に追加します。
 
-## シナリオ分析（標準 / 強気 / 弱気） {#scenario-analysis-base-upside-downside}
+## シナリオ分析（標準 / 強気 / 弱気） {#scenario-analysis-base--upside--downside}
 
 Assumptions タブにシナリオ切替（ドロップダウン）を置き、CHOOSE か INDEX/MATCH の数式で切り替えます。
 
@@ -435,7 +435,7 @@ Excel で反復計算を有効にします: ファイル → オプション →
 4. 根本の原因を直します
 5. Checks タブに戻り、解消したか確かめます
 
-## データの取得先 — まず MCP、なければ Web {#data-sources-mcp-first-web-fallback}
+## データの取得先 — まず MCP、なければ Web {#data-sources--mcp-first-web-fallback}
 
 以下の記述には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」という箇所が多く出てきます。これらは元の Cowork プラグインの文脈にあった商用の金融データ MCP です。Hermes では次のように扱ってください。
 

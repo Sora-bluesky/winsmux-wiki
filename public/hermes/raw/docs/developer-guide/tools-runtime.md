@@ -49,7 +49,7 @@ registry.register(
 
 モデルに対する説明として正となるのは `schema["description"]` です。引数の `description=` が埋めるのは `ToolEntry.description` のほうで、`get_definitions()` は `entry.schema` から OpenAI 形式の関数定義を組み立て、`description` を持たないスキーマに `entry.description` を写すことはしません。したがって `description=` を書いただけではモデルへの説明にはならず、両者が食い違えばモデルが見るのはスキーマ側の値です。登録簿の利用者があえて別のメタデータを必要とする場合を除き、説明はスキーマに一度だけ書くのが安全です。
 
-### 探索: `discover_builtin_tools()` {#discovery-discoverbuiltintools}
+### 探索: `discover_builtin_tools()` {#discovery-discover_builtin_tools}
 
 `tools/schemas.py` が読み込まれると、`tools/registry.py` の `discover_builtin_tools()` が呼ばれます。この関数は、組み込みツールのモジュールを並べた一覧 `_TOOL_MODULES` に名前のあるモジュールを、順番にすべて読み込みます。
 
@@ -71,7 +71,7 @@ def discover_builtin_tools():
 1. **MCP のツール** — `tools.mcp.manager.discover_mcp_tools()` が MCP サーバーの設定を読み、外部サーバーのツールを登録します。
 2. **プラグインのツール** — `hermes_cli.plugins.discover_plugins()` が利用者・プロジェクト・pip のプラグインを読み込み、その中にツールを登録するものがあれば加わります。
 
-## ツールが使えるかの判定（`check_fn`） {#tool-availability-checking-checkfn}
+## ツールが使えるかの判定（`check_fn`） {#tool-availability-checking-check_fn}
 
 各ツールは任意で `check_fn` を持てます。使えるときに `True`、そうでなければ `False` を返す呼び出し可能なものです。よくある判定は次のとおりです。
 
@@ -106,7 +106,7 @@ if entry.check_fn:
 - 動的な MCP のツールセット
 - `hermes-acp` のような、用途を絞って選び抜かれた束
 
-### `get_tool_definitions()` による絞り込み {#how-gettooldefinitions-filters-tools}
+### `get_tool_definitions()` による絞り込み {#how-get_tool_definitions-filters-tools}
 
 入口となるのは `tools.schemas.get_tool_definitions(enabled_toolsets, disabled_toolsets, quiet_mode)` です。
 
@@ -128,7 +128,7 @@ if entry.check_fn:
 
 実行時、ツールは中央の登録簿を通して振り分けられます。ただし、メモリ・todo・セッション検索の処理のように、エージェントの階層で扱うツールは例外です。
 
-### 振り分けの流れ: モデルの tool_call からハンドラの実行まで {#dispatch-flow-model-toolcall-handler-execution}
+### 振り分けの流れ: モデルの tool_call からハンドラの実行まで {#dispatch-flow-model-tool_call--handler-execution}
 
 モデルが `tool_call` を返したとき、流れは次のようになります。
 
@@ -184,7 +184,7 @@ Return result string (or JSON error)
 - **ゲートウェイの経路（ループが動いている）** — 使い捨てのスレッドを立てて `asyncio.run()` を実行します
 - **ワーカースレッド（ツールの並列実行）** — スレッドごとの常設ループをスレッドローカルに持たせます
 
-## DANGEROUS_PATTERNS による承認の流れ {#the-dangerouspatterns-approval-flow}
+## DANGEROUS_PATTERNS による承認の流れ {#the-dangerous_patterns-approval-flow}
 
 ターミナルのツールには、`approval/gate.py` で定義された危険なコマンドの承認の仕組みが組み込まれています。
 

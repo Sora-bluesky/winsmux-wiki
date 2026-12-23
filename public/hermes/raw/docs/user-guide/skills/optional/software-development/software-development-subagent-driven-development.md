@@ -221,7 +221,7 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 - 「JWT トークンの発行を足す」
 - 「登録の端点を作る」
 
-## 危ない兆候 — やってはいけないこと {#red-flags-never-do-these}
+## 危ない兆候 — やってはいけないこと {#red-flags--never-do-these}
 
 - 計画がないまま実装を始める
 - レビューを飛ばす（仕様の確認も、品質の確認も）

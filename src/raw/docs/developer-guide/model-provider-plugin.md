@@ -80,7 +80,7 @@ cli.register()
 参照を含まないアカウントのメタデータを返します。`sign_out()` は行をローテーションから外し、
 `reinstate()` は再び対象に戻します。プロファイルが変わったら、ハンドルを開き直してください。
 
-## 最小の例 — API キーだけの単純なプロバイダー {#minimal-example-a-simple-api-key-provider}
+## 最小の例 — API キーだけの単純なプロバイダー {#minimal-example--a-simple-api-key-provider}
 
 ```python
 # plugins/model-providers/acme-inference/__init__.py
@@ -400,7 +400,7 @@ class AcmeProfile(ProviderProfile):
 | `base_url_env_var` | `env_vars` に無い場合に、登録簿の行の `base_url` を上書きする環境変数です | `""` |
 | `registry_after` | 優先順の走査で、この行の直前に来る登録簿の ID です | `""`（末尾に追加） |
 
-### `model_setup_flow` 向けの公開ヘルパー {#public-helpers-for-a-modelsetupflow}
+### `model_setup_flow` 向けの公開ヘルパー {#public-helpers-for-a-model_setup_flow}
 
 プロバイダー独自の `hermes model` の手順では、中核の設定の規則を自分で実装し直す代わりに、次のヘルパーを呼んでください。
 
@@ -474,7 +474,7 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
 
 `create_client` が返すクライアントは、`client_kwargs` で `command` と `args` を受け取ります。そのクライアントがすでに完成していて非同期でも安全なら、クラス属性として `HERMES_SKIP_TRANSPORT_WRAP = True` / `HERMES_SKIP_ASYNC_WRAP = True` を宣言してください。補助クライアントが HTTP の通信アダプターを通して呼び直さなくなります。
 
-#### 公開の ACP クライアント: `agent.acp_client.ACPClient` {#the-public-acp-client-agentacpclientacpclient}
+#### 公開の ACP クライアント: `agent.acp_client.ACPClient` {#the-public-acp-client-agentacp_clientacpclient}
 
 標準入出力で [Agent Client Protocol](https://agentclientprotocol.com) を話すエージェント CLI には、自前の中継を書く代わりに、`create_client` から `ACPClient`（またはそのサブクラス）を返してください。これは OpenAI クライアントと同じ使い方ができる窓口（`client.chat.completions.create(...)`、ストリーミングも含む）です。リクエストごとに短命な ACP セッションを 1 つ開始し、要求されたモデルを ACP 越しに適用し（`session/set_config_option`、使えなければ `session/set_model`）、Hermes のツールをプロンプトの層での橋渡しとして転送し、セッションの cwd の中での `fs/read_text_file` / `fs/write_text_file` に Hermes のファイル安全の規則に従って応え、権限の要求は取り消し、`list_models(timeout_seconds=...)` でセッションのモデルを一覧にします。`HERMES_SKIP_*` の 2 つの属性はすでに宣言されています。
 
@@ -562,7 +562,7 @@ models.dev が知らない一覧のために、`model_aliases`（`{"sonnet": "cl
 | `plugins/model-providers/custom/` | Ollama の `num_ctx` と `think: false` の癖 |
 | `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`、`fetch_models` が None を返す（REST のエンドポイントが無いため） |
 
-## 利用者による上書き — リポジトリを編集せずに組み込みを置き換える {#user-overrides-replace-a-built-in-without-editing-the-repo}
+## 利用者による上書き — リポジトリを編集せずに組み込みを置き換える {#user-overrides--replace-a-built-in-without-editing-the-repo}
 
 試験のために `gmi` を自分の非公開のステージング環境に向けたいとします。`~/.hermes/plugins/model-providers/gmi/__init__.py` を作ってください。
 
@@ -592,7 +592,7 @@ register_provider(ProviderProfile(
 
 これが起きるのは**利用者の**プラグイン（`$HERMES_HOME/plugins/model-providers/` か、インストールされた `kind: model-provider` のプラグイン）のときだけです。同梱のプロファイルが組み込みの行を書き換えることはありませんし、`kimi-coding`、`kimi-coding-cn`、`zai` は独自の資格情報の解決を保ちます。プロファイルが空のままにしたフィールドは、組み込みの値が残ります。`*_BASE_URL` の環境変数は、それでもどちらより優先されます。
 
-## api_mode の選び方 {#apimode-selection}
+## api_mode の選び方 {#api_mode-selection}
 
 組み込みの値は 4 つ認識されます（`chat_completions`、`codex_responses`、`anthropic_messages`、`bedrock_converse`）。これに加えて、プラグインが自分で登録したモードも使えます。Hermes は次の順で決めます。
 
@@ -640,7 +640,7 @@ register_provider(ProviderProfile(name="myprovider", api_mode="mydialect", ...))
 プロファイルに `auth_handler` が無い場合、`hermes auth add <name>` は黙って何もするのではなく、
 「auth_handler が無い」とはっきり分かるエラーで失敗します。
 
-## プロバイダー自身が持つ認証（`auth_handler`、`refresh_credential`） {#provider-owned-auth-authhandler-refreshcredential}
+## プロバイダー自身が持つ認証（`auth_handler`、`refresh_credential`） {#provider-owned-auth-auth_handler-refresh_credential}
 
 `auth_type` は、そのプロバイダーが*どんな種類の*資格情報を必要とするかを表します。`auth_handler` は、
 プラグインがそれをどうやって**手に入れる**かです。既存の `hermes auth` コマンド群の中で、独自の

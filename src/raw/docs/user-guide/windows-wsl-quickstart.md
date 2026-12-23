@@ -109,7 +109,7 @@ hermes
 
 インストーラは WSL2 をただの Linux として扱うので、WSL 向けの特別な作業は要りません。全体の構成は [インストール](/hermes/docs/getting-started/installation/)を参照してください。
 
-## ファイルシステム: Windows と WSL2 の境界をまたぐ {#filesystem-crossing-the-windows-wsl2-boundary}
+## ファイルシステム: Windows と WSL2 の境界をまたぐ {#filesystem-crossing-the-windows--wsl2-boundary}
 
 ここが一番つまずく人の多いところです。ファイルシステムは**2 つ**あり、ファイルをどちらに置くかで、速さも正しさも、どのツールから見えるかも変わります。
 
@@ -192,13 +192,13 @@ WSL の中です。特別な理由がないかぎり、いつでもそうして�
 
 例外が 1 つあります。**Windows のバイナリを起動する MCP のブリッジ**です。`cmd.exe` を通して `chrome-devtools-mcp` を使っている場合（[MCP ガイド: WSL から Windows の Chrome へ](/hermes/docs/guides/use-mcp-with-hermes/#wsl2-bridge-hermes-in-wsl-to-windows-chrome)を参照）、Hermes の作業ディレクトリが `~` だと Windows が `UNC` の警告を出すことがあります。その場合は、Windows のプロセスにドライブレターの作業ディレクトリを持たせるために、`/mnt/c/` の下のどこかから Hermes を起動してください。
 
-## ネットワーク: WSL と Windows {#networking-wsl-windows}
+## ネットワーク: WSL と Windows {#networking-wsl--windows}
 
 WSL2 は軽量な仮想マシンの中で、自分専用のネットワークを持って動きます。つまり、WSL の中の `localhost` は Windows の `localhost` と**同じではありません**。ネットワークから見れば、2 つは別々のホストです。サービスごとに、通信がどちらの向きに流れるのかを決めて、それに合う橋渡しを選ぶ必要があります。
 
 よく出てくるのは 2 つの場合です。
 
-### 場合 1 — WSL の中の Hermes が、Windows のサービスと話す {#case-1-hermes-in-wsl-talks-to-a-service-on-windows}
+### 場合 1 — WSL の中の Hermes が、Windows のサービスと話す {#case-1--hermes-in-wsl-talks-to-a-service-on-windows}
 
 いちばん多いのは、**Windows で Ollama、LM Studio、llama-server を動かして**いて、WSL の中の Hermes からそこにつなぎたい、という場合です。
 
@@ -211,7 +211,7 @@ WSL2 は軽量な仮想マシンの中で、自分専用のネットワークを
 
 Ollama / LM Studio / vLLM / SGLang の待ち受けアドレス、ファイアウォールの規則を作る 1 行、IP が変わるときの補助スクリプト、Hyper-V のファイアウォールの回避策といった全体の表は、上のリンク先を参照してください。ここでは重複させません。
 
-### 場合 2 — Windows（または LAN）の何かが、WSL の中の Hermes と話す {#case-2-something-on-windows-or-your-lan-talks-to-hermes-in-wsl}
+### 場合 2 — Windows（または LAN）の何かが、WSL の中の Hermes と話す {#case-2--something-on-windows-or-your-lan-talks-to-hermes-in-wsl}
 
 こちらは逆向きで、他ではあまり説明されていませんが、次のようなときに必要になります。
 

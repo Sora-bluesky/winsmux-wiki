@@ -50,7 +50,7 @@ iex (irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/script
 現在のスクリプトは `-NoVenv` と `-Tag` を受け付けません。`-SkipSetup` は、古いインストール用のラッパーがそのまま動くように、`-NonInteractive` の非推奨の別名として今も受け付けます。
 Windows のパスが思いがけず短い形になる原因を調べるときは、まず `-ShowResolvedPaths` を使ってください。
 
-### MSIX / アプリ インストーラーと Microsoft Store {#msix-app-installer-and-microsoft-store}
+### MSIX / アプリ インストーラーと Microsoft Store {#msix--app-installer-and-microsoft-store}
 
 同梱版のデスクトップアプリは、ソースから入れるスクリプトとは別物です。Microsoft Store のパッケージにも、
 サイドロード用の `.appinstaller` の MSIX バンドル（x64 と ARM64）にも、
@@ -336,7 +336,7 @@ Windows の ARM64 では、版を固定した Chromium は x64 ビルドで、Wi
 x64 エミュレーションで動きます。これは ARM64 ネイティブの Python の実行環境とは異なります。
 ブラウザの入手元については [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) を参照してください。
 
-## Windows で Hermes を動かすときの実務的なメモ {#running-hermes-on-windows-practical-notes}
+## Windows で Hermes を動かすときの実務的なメモ {#running-hermes-on-windows--practical-notes}
 
 ### インストール後の PATH {#path-after-install}
 

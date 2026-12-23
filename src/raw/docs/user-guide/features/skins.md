@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skins
 ---
 
-# スキンとテーマ {#skins-themes}
+# スキンとテーマ {#skins--themes}
 
 スキンは Hermes CLI の **見た目** を決めます。バナーの色、スピナーの顔と動詞、応答ボックスのラベル、ブランドの文字、ツールの実行中に付く記号などです。
 
@@ -242,7 +242,7 @@ customCSS: |
 
 この項目の上限は 32 KiB で、効くのは GUI の画面だけです。CLI と TUI は無視します。`~/.hermes/skins/` の下にあるスキンの YAML に書くものなので、アプリを更新しても消えません（`app.asar` を書き換える必要はもうありません）。
 
-## Hermes Mod — 目で見て編集できるスキンエディタ {#hermes-mod-visual-skin-editor}
+## Hermes Mod — 目で見て編集できるスキンエディタ {#hermes-mod--visual-skin-editor}
 
 [Hermes Mod](https://github.com/cocktailpeanut/hermes-mod) は、スキンを画面上で作って管理できる、コミュニティ製のウェブ UI です。YAML を手で書く代わりに、クリック操作とその場のプレビューで編集できます。
 

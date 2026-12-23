@@ -166,7 +166,7 @@ hermes gateway start
 
 割り当てられた番号に iMessage を送れば、Hermes が返事をします。
 
-## 状態の確認と困ったとき {#status-troubleshooting}
+## 状態の確認と困ったとき {#status--troubleshooting}
 
 ```bash
 hermes photon status

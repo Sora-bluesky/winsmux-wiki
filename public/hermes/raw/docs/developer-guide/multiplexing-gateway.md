@@ -215,7 +215,7 @@ B のターンに漏れ、`env=dict(os.environ)` で起動されるあらゆる�
 `/pair` の許可のミラー）は、プロセスの環境変数ではなく、組み込まれたスコープの対応表を
 更新します（`#88441`）。
 
-## HERMES_HOME の上書き {#the-hermeshome-override}
+## HERMES_HOME の上書き {#the-hermes_home-override}
 
 `hermes_constants.py` は、コンテキストローカルな上書きを持っていて、
 `get_hermes_home()` は `HERMES_HOME` 環境変数より先にそれを見ます。これを通してパスを

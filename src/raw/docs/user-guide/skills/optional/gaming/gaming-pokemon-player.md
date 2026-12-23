@@ -93,7 +93,7 @@ GET /saves で保存済みの状態がすべて返ります。
 
 ## プレイのループ {#the-gameplay-loop}
 
-### ステップ 1: 見る — 状態の確認とスクリーンショットの両方 {#step-1-observe-check-state-and-take-a-screenshot}
+### ステップ 1: 見る — 状態の確認とスクリーンショットの両方 {#step-1-observe--check-state-and-take-a-screenshot}
 GET /state で位置、HP、戦闘中かどうか、会話中かどうかを取ります。
 GET /screenshot で画像を取り、~/.hermes/cache/scratch/pokemon.png に保存してから vision_analyze にかけます。
 必ず両方やってください。RAM の状態は数値を、画像は周囲の様子を教えてくれます。
@@ -107,10 +107,10 @@ GET /screenshot で画像を取り、~/.hermes/cache/scratch/pokemon.png に保�
 ### ステップ 3: 決める {#step-3-decide}
 優先順位: 会話 > 戦闘 > 回復 > ストーリー上の目標 > 育成 > 探索
 
-### ステップ 4: 動かす — 一度に 2〜4 歩まで、そのつど確認 {#step-4-act-move-2-4-steps-max-then-re-check}
+### ステップ 4: 動かす — 一度に 2〜4 歩まで、そのつど確認 {#step-4-act--move-2-4-steps-max-then-re-check}
 POST /action には短い行動リストを渡します（10〜15 個ではなく 2〜4 個）。
 
-### ステップ 5: 確かめる — 移動のたびにスクリーンショット {#step-5-verify-screenshot-after-every-move-sequence}
+### ステップ 5: 確かめる — 移動のたびにスクリーンショット {#step-5-verify--screenshot-after-every-move-sequence}
 スクリーンショットを撮り、vision_analyze で狙いどおりの場所に動けたか確かめます。
 ここがいちばん大事な手順です。画像を見ないと必ず迷子になります。
 

@@ -50,7 +50,7 @@ sources:
 **この skill と github の違い:** この skill は、コミット前に自分の変更を検証します。
 `github` は、GitHub 上で他の人の PR にコメントを付けながらレビューするものです。
 
-## ステップ 1 — 差分を取る {#step-1-get-the-diff}
+## ステップ 1 — 差分を取る {#step-1--get-the-diff}
 
 ```bash
 git diff --cached
@@ -67,7 +67,7 @@ git diff --name-only
 git diff HEAD -- specific_file.py
 ```
 
-## ステップ 2 — 静的なセキュリティ検査 {#step-2-static-security-scan}
+## ステップ 2 — 静的なセキュリティ検査 {#step-2--static-security-scan}
 
 追加された行だけを検査します。引っかかったものはセキュリティ上の懸念として、ステップ 5 に渡します。
 
@@ -88,7 +88,7 @@ git diff --cached | grep "^+" | grep -E "pickle\.loads?\("
 git diff --cached | grep "^+" | grep -E "execute\(f\"|\.format\(.*SELECT|\.format\(.*INSERT"
 ```
 
-## ステップ 3 — 変更前の状態でのテストと lint {#step-3-baseline-tests-and-linting}
+## ステップ 3 — 変更前の状態でのテストと lint {#step-3--baseline-tests-and-linting}
 
 プロジェクトの言語を見分けて、それに合う道具を動かします。変更を加える前の失敗件数を
 **baseline_failures** として控えておきます（変更を stash して実行し、あとで pop します）。
@@ -129,7 +129,7 @@ which go && go vet ./... 2>&1 | tail -10
 **変更前との比べ方:** 変更前がきれいだったのに、今回の変更で失敗が出たなら、それは後退です。
 変更前からすでに失敗があったなら、新しく増えた分だけを数えます。
 
-## ステップ 4 — 自分での確認リスト {#step-4-self-review-checklist}
+## ステップ 4 — 自分での確認リスト {#step-4--self-review-checklist}
 
 レビュー役を立てる前に、さっと見ておきます。
 
@@ -142,7 +142,7 @@ which go && go vet ./... 2>&1 | tail -10
 - [ ] コメントアウトしたコードが残っていない
 - [ ] 新しいコードにテストがある（テスト一式がある場合）
 
-## ステップ 5 — 独立したレビュー役のサブエージェント {#step-5-independent-reviewer-subagent}
+## ステップ 5 — 独立したレビュー役のサブエージェント {#step-5--independent-reviewer-subagent}
 
 **対話セッションのときだけです。** 一度きりの実行（`hermes chat -q`、`--oneshot`、ベンチマーク用の仕組み）では、判定を受け取る相手がいないうえ、新しいサブエージェントを立てるとシステムプロンプト全体とリポジトリの読み直しをもう一度払うことになります。この場合はステップ 5 と 7 を飛ばし、ステップ 4 の確認項目を自分で差分に当てはめ、テストを走らせてから、ステップ 8 へ進んでください。
 
@@ -195,7 +195,7 @@ Return ONLY this JSON:
 )
 ```
 
-## ステップ 6 — 結果を判断する {#step-6-evaluate-results}
+## ステップ 6 — 結果を判断する {#step-6--evaluate-results}
 
 ステップ 2、3、5 の結果を突き合わせます。
 
@@ -213,7 +213,7 @@ New lint errors: [details]
 Suggestions (non-blocking): [list]
 ```
 
-## ステップ 7 — 自動修正のくり返し {#step-7-auto-fix-loop}
+## ステップ 7 — 自動修正のくり返し {#step-7--auto-fix-loop}
 
 **修正と再検証は、最大 2 巡までです。対話セッションのときだけです（ステップ 5 を参照）。**
 
@@ -247,7 +247,7 @@ Fix each issue precisely. Describe what you changed and why.""",
 - 2 回試して落ちた: 残った問題を添えて利用者に判断を仰ぎ、`git stash` か `git reset` で
   取り消すことをすすめます
 
-## ステップ 8 — コミット {#step-8-commit}
+## ステップ 8 — コミット {#step-8--commit}
 
 検証が通ったら、こうします。
 

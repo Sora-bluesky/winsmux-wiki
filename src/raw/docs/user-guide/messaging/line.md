@@ -149,7 +149,7 @@ display:
 
 ---
 
-## cron と通知の送り先 {#cron-notification-delivery}
+## cron と通知の送り先 {#cron--notification-delivery}
 
 ```env
 LINE_HOME_CHANNEL=Uxxxxxxxxxxxxxxxxxxxx     # default delivery target

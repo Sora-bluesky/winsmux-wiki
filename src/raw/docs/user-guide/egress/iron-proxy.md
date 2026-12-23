@@ -383,7 +383,7 @@ PM の遅延インストールの方針に従います。明示的にインス�
 
 これは v1 の既知の制限です。上流での解決については [github.com/ironsh/iron-proxy/issues](https://github.com/ironsh/iron-proxy/issues) を追ってください。それまでは、外向き通信の切り離しを頼りにしているサンドボックスの中で、生のソケットを開くような信頼できない Node のコードを走らせないでください。
 
-### docker\_env とのぶつかり {#dockerenv-collisions}
+### docker\_env とのぶつかり {#docker_env-collisions}
 
 `docker_env:` の設定ブロックで、プロキシの動きを左右する環境変数を自分で設定している場合（まれですが起こり得ます）、`enforce_on_docker: true` のとき Hermes はサンドボックスの起動を断ります。対象は次の両方です。
 
@@ -455,7 +455,7 @@ opt out of egress isolation.
 
 ## 困ったときは {#troubleshooting}
 
-### 「Refusing to start: BWS_ACCESS_TOKEN is not set」 {#refusing-to-start-bwsaccesstoken-is-not-set}
+### 「Refusing to start: BWS_ACCESS_TOKEN is not set」 {#refusing-to-start-bws_access_token-is-not-set}
 
 `credential_source: bitwarden` を有効にしたのに、アクセストークンの環境変数がシェルにありません。次のどちらかを行ってください。
 

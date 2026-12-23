@@ -29,7 +29,7 @@ wger / USDA を使って、トレーニング計画・マクロ栄養素・身�
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Fitness & Nutrition {#fitness-nutrition}
+# Fitness & Nutrition {#fitness--nutrition}
 
 フィットネスコーチとスポーツ栄養士の役割をこなす skill です。2 つのデータ提供元と
 オフライン計算をまとめてあり、ジムに通う人が必要とするものはひととおり揃います。

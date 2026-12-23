@@ -119,7 +119,7 @@ research-bot setup                    # configure model, API keys
 research-bot chat                     # dogfood until it feels right
 ```
 
-### 手順2 — `distribution.yaml` を追加する {#step-2-add-a-distributionyaml}
+### 手順2 — `distribution.yaml` を追加する {#step-2--add-a-distributionyaml}
 
 `~/.hermes/profiles/research-bot/distribution.yaml` を作ります。
 
@@ -146,7 +146,7 @@ env_requires:
 
 マニフェストはこれで全部です。`name` 以外の項目にはすべて妥当な既定値があります。
 
-### 手順3 — 最初のコミットの前に `.gitignore` を作る {#step-3-create-a-gitignore-before-the-first-commit}
+### 手順3 — 最初のコミットの前に `.gitignore` を作る {#step-3--create-a-gitignore-before-the-first-commit}
 
 :::warning
 これは `git init` や `git add` を実行する **前に** 済ませてください。すでにそのエージェントとチャットしたり、setup を走らせたり、何かしら使っていたりすると、ディレクトリには絶対に配ってはいけないファイルが入っています。`.env`、`auth.json`、`memories/`、`sessions/`、`state.db*`、`logs/` などです。
@@ -221,7 +221,7 @@ cron については `cron/jobs.json` だけをコミットします。Hermes �
 
 配布に入れるジョブは、それぞれ独自の `timezone` に固定できます（たとえば、導入した全員に同じ瞬間に届く `America/New_York` の 09:00 の市況レポートなど）。固定していないジョブは、利用者それぞれのタイムゾーンに従って動きます。詳しくは [配布するエージェントでの、時刻を固定したジョブと現地時刻で動くジョブ](/hermes/docs/user-guide/features/cron/#pinned-and-local-time-jobs-in-a-shipped-profile) を参照してください。
 
-### 手順4 — git リポジトリへ push する {#step-4-push-to-a-git-repo}
+### 手順4 — git リポジトリへ push する {#step-4--push-to-a-git-repo}
 
 ```bash
 cd ~/.hermes/profiles/research-bot
@@ -239,7 +239,7 @@ git push -u origin main --tags
 作者がうっかり同梱してしまった場合でも、installer は [完全に除外されるパス](#whats-not-in-a-distribution-ever) をさらに取り除きます。ただしそれが守るのは導入する側であって、作者自身ではありません。
 :::
 
-### 手順5 — 版にタグを付けて出す {#step-5-tag-versioned-releases}
+### 手順5 — 版にタグを付けて出す {#step-5--tag-versioned-releases}
 
 エージェントが安定した区切りに達するたびに、版を上げてタグを打ちます。
 

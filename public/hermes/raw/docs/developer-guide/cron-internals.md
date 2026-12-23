@@ -90,7 +90,7 @@ cron のサブシステムは、決まった時刻にタスクを実行する仕
 }
 ```
 
-### `last_status` に入る値 {#laststatus-literals}
+### `last_status` に入る値 {#last_status-literals}
 
 `last_status` は、実行が終わったときに `cron.jobs.mark_job_run` が書き込み、配信が待ち行列に
 入った場合は、後述の配信結果の書き戻しによって 1 回だけ書き換えられます。表示する側

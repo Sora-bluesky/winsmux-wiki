@@ -181,7 +181,7 @@ model = get_peft_model(model, lora_config)
 | 32 | 約 2,700 万 | 多め | 高い | 複雑なタスク |
 | 64 | 約 5,400 万 | 多い | 最も高い | 分野への適応、70B のモデル |
 
-### アルファ（lora_alpha） — 倍率 {#alpha-loraalpha---scaling-factor}
+### アルファ（lora_alpha） — 倍率 {#alpha-lora_alpha---scaling-factor}
 
 ```python
 # Rule of thumb: alpha = 2 * rank

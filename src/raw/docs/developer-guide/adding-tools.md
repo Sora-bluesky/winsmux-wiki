@@ -172,7 +172,7 @@ registry.register(
 
 同期と非同期の橋渡しはレジストリ側が引き受けます。自分で `asyncio.run()` を呼ぶ場面はありません。
 
-## task_id が必要なハンドラー {#handlers-that-need-taskid}
+## task_id が必要なハンドラー {#handlers-that-need-task_id}
 
 セッションごとの状態を扱うツールには、`task_id` が `**kwargs` 経由で渡ってきます。
 

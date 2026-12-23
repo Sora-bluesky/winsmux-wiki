@@ -45,7 +45,7 @@ sources:
 
 向かない場面: 一度きりの企業調査（`web_search` や `web_extract` をそのまま使ってください）や、フィードをただ読むだけの用事（`blogwatcher` の担当です）。
 
-## 手順 — 準備（対話の中で一度だけ） {#procedure-setup-foreground-once}
+## 手順 — 準備（対話の中で一度だけ） {#procedure--setup-foreground-once}
 
 ### 1. 見張る対象を確定する {#1-freeze-the-watchlist}
 
@@ -73,7 +73,7 @@ cronjob(action="create",
 
 頼まれた出来事の種類それぞれに、一次情報の当てが少なくとも一つあるか、無いなら「無い」と書き残せていて、なおかつ定時実行ができていれば完了です。
 
-## 手順 — 定時実行（毎回の巡回） {#procedure-tick-each-scheduled-run}
+## 手順 — 定時実行（毎回の巡回） {#procedure--tick-each-scheduled-run}
 
 ### 3. 前回の続きから集める {#3-collect-incrementally}
 

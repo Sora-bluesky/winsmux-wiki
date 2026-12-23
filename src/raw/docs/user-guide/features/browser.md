@@ -34,7 +34,7 @@ sources:
 ちょっとした情報を取ってくるだけなら、`web_search` か `web_extract` のほうが向いています。速くて安く済みます。ブラウザは、エージェントがページを**操作する**必要があるとき（ボタンを押す、フォームを埋める、動きのある中身を扱う）に使ってください。
 :::
 
-## `browser_exec` の仕組み {#how-browserexec-works}
+## `browser_exec` の仕組み {#how-browser_exec-works}
 
 呼び出しのたびに Python のかたまり（`code`）が送られ、ブラウザ用の手助け関数を
 読み込み済みの状態で動きます。コードが print したものが、そのまま結果として返ります。
@@ -523,7 +523,7 @@ google-chrome \
 
 つないでいるあいだ、`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault` はどれも、自前のブラウザを立ち上げる代わりに、動いているこちらのブラウザを操ります。接続先は、`config.yaml` の `browser.cdp_url` か、環境変数 `BROWSER_CDP_URL` で常に使うよう設定することもできます。
 
-### WSL2 と Windows の Chrome: `/browser connect` より MCP を選ぶ {#wsl2-windows-chrome-prefer-mcp-over-browser-connect}
+### WSL2 と Windows の Chrome: `/browser connect` より MCP を選ぶ {#wsl2--windows-chrome-prefer-mcp-over-browser-connect}
 
 Hermes が WSL2 の中で動いていて、操りたい Chrome の窓が Windows のホスト側で動いているとき、`/browser connect` はたいてい最良の道ではありません。
 
@@ -555,7 +555,7 @@ Hermes が WSL2 の中で動いていて、操りたい Chrome の窓が Windows
 （`/browser connect`、`BROWSER_CDP_URL`、`browser.cdp_url`）。働く相手はそのブラウザで、
 立ち上げた手元のセッションやクラウドのセッションには付いてきません。
 
-### `browser_cdp` {#browsercdp}
+### `browser_cdp` {#browser_cdp}
 
 Chrome DevTools Protocol をそのまま通す道で、1回限りの操作のための逃げ道です。
 その場のダイアログの処理、iframe に閉じた評価、Cookie や通信の
@@ -588,7 +588,7 @@ browser_cdp(method="Network.getAllCookies")
 
 **オリジンをまたぐ iframe:** 別プロセスで動く（オリジンをまたぐ）iframe の `frame_id` を渡すと、その iframe に対する CDP の監督役の生きたセッションを通して呼び出しが回されます。Browserbase でオリジンをまたぐ iframe の中の `Runtime.evaluate` が動くのはこの仕組みのおかげで、状態を持たない CDP の接続では署名付き URL の期限切れに当たってしまいます。同じオリジンの iframe に `frame_id` は要りません。代わりに、いちばん上での `Runtime.evaluate` から `document.querySelector('iframe').contentDocument` を使ってください。
 
-### `browser_dialog` {#browserdialog}
+### `browser_dialog` {#browser_dialog}
 
 その場の JS のダイアログ（`alert` ／ `confirm` ／ `prompt` ／ `beforeunload`）に応えます。開いているダイアログはページの JavaScript の流れを止めるので、そのページでのブラウザの作業は、ダイアログに応えるまで止まったままになります。
 
@@ -604,7 +604,7 @@ browser_cdp(method="Network.getAllCookies")
 | `auto_dismiss` | 捕まえて、すぐ閉じます。エージェントは何もしなくてかまいません。 |
 | `auto_accept` | 捕まえて、すぐ受け入れます。しつこい `beforeunload` の確認が出るページを渡り歩くときに便利です。 |
 
-### `browser_vault` {#browservault}
+### `browser_vault` {#browser_vault}
 
 保存したログイン、パスワード、カード、住所、ワンタイムコードを、
 秘密を会話に一度も出さずに今のページで使います。エージェントは

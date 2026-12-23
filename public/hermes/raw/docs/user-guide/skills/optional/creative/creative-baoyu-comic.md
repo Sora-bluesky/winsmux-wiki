@@ -93,7 +93,7 @@ references:
 
 詳しくはこちら: [references/partial-workflows.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-comic/references/partial-workflows.md)
 
-### 絵柄・雰囲気・まとめ指定の一覧 {#art-tone-preset-catalogue}
+### 絵柄・雰囲気・まとめ指定の一覧 {#art-tone--preset-catalogue}
 
 - **絵柄**（6 種類）: `ligne-claire`, `manga`, `realistic`, `ink-brush`, `chalk`, `minimalist`。詳しい定義は `references/art-styles/<style>.md` にあります。
 - **雰囲気**（7 種類）: `neutral`, `warm`, `dramatic`, `romantic`, `energetic`, `vintage`, `action`。詳しい定義は `references/tones/<tone>.md` にあります。

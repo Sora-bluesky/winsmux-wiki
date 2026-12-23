@@ -105,7 +105,7 @@ Python のオブジェクトを `result.parsed` に入れて返します。モ�
 どちらも `register(ctx)` 関数ひとつに収まっていて、外部の設定をまったくしなくても、
 ユーザーが有効にしているモデルに対して動きます。
 
-### チャット補完 — `/tldr` {#chat-completion-tldr}
+### チャット補完 — `/tldr` {#chat-completion--tldr}
 
 ```python
 def register(ctx):
@@ -136,7 +136,7 @@ def _tldr(ctx, raw_args: str) -> str:
 `result.text` がモデルの応答です。`result.usage` にトークン数が入り、
 `result.provider` と `result.model` に、どこの何を使ったかが入ります。
 
-### 構造化された抽出 — `/paste-to-tasks` {#structured-extraction-paste-to-tasks}
+### 構造化された抽出 — `/paste-to-tasks` {#structured-extraction--paste-to-tasks}
 
 ```python
 def register(ctx):
@@ -242,7 +242,7 @@ OpenAI の SDK とまったく同じように書けます。
 プロバイダーごと切り替わります。運用側の許可がないまま、どちらかの引数を渡すと
 `PluginLlmTrustError` が出ます。
 
-### `complete_structured()` {#completestructured}
+### `complete_structured()` {#complete_structured}
 
 ```python
 result = ctx.llm.complete_structured(
@@ -610,7 +610,7 @@ plugins:
   ゲートウェイのメッセージひとつひとつに `complete()` をループで回すときは、
   トークンの消費をよく考えてください。
 
-## セッション自身のエージェントに聞く（`ctx.side_question`） {#asking-the-sessions-own-agent-ctxsidequestion}
+## セッション自身のエージェントに聞く（`ctx.side_question`） {#asking-the-sessions-own-agent-ctxside_question}
 
 `ctx.llm` は、プラグインが渡した内容しか知らない新しい呼び出しを実行します。
 これに対して `ctx.side_question` は、セッション*自身*のエージェントに聞きます。
@@ -695,7 +695,7 @@ capabilities:
 発火します。ターン単位の `pre_api_request` /
 `post_api_request` は、この呼び出しでは発火しません。
 
-## セッション自身のエージェントを分岐させる（`ctx.fork_session`） {#forking-the-sessions-own-agent-ctxforksession}
+## セッション自身のエージェントを分岐させる（`ctx.fork_session`） {#forking-the-sessions-own-agent-ctxfork_session}
 
 :::caution 実験的な機能
 `ctx.fork_session` と [`ctx.register_idle_task`](#idle-tasks-ctxregister_idle_task) は
@@ -846,7 +846,7 @@ input_budget=None, task=None, timeout=None, on_tool=None)` はハンドルを返
   `handle.edit`、Desktop のペインなら `ctx.emit_to_session`）。この関数が出した例外はログに残るだけで、
   分岐には届きません。拒否された呼び出しでは、この関数は呼ばれません。
 
-### ひとつのプラグインの分岐にコアのツールを許可する（`fork_tools`） {#granting-core-tools-to-one-plugins-forks-forktools}
+### ひとつのプラグインの分岐にコアのツールを許可する（`fork_tools`） {#granting-core-tools-to-one-plugins-forks-fork_tools}
 
 既定では、「分岐しても安全」なコアのツールはひとつもありません。`terminal` のようなハンドラーはプロセスを
 起動しますし、`read_file` はワークスペースにあるものを何でも読み取ります。それでもユーザーは、
@@ -980,7 +980,7 @@ Desktop では、同じプラグインが横道のチャットを会話の横に
 `post_auxiliary_call` が `aux_task="plugin_fork"` と `plugin_id` を付けて発火します。
 ターン単位の `pre_api_request` / `post_api_request` が発火することはありません。
 
-## アイドル時のタスク（`ctx.register_idle_task`） {#idle-tasks-ctxregisteridletask}
+## アイドル時のタスク（`ctx.register_idle_task`） {#idle-tasks-ctxregister_idle_task}
 
 `fork_session` と同じく実験的な機能です（[上](#forking-the-sessions-own-agent-ctxfork_session)の注意書きを見てください）。
 `ctx.register_idle_task(name, fn, *, interval_hours, min_idle_hours=2, first_run="defer")` は、

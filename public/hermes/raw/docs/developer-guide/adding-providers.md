@@ -49,7 +49,7 @@ Hermes は会話の履歴を、内部では OpenAI の chat-completions の形�
 
 ## まず実装の道筋を決める {#choose-the-implementation-path-first}
 
-### 道筋 A — OpenAI 互換のプロバイダー {#path-a-openai-compatible-provider}
+### 道筋 A — OpenAI 互換のプロバイダー {#path-a--openai-compatible-provider}
 
 プロバイダーが標準的な chat-completions 形式のリクエストを受け付けるなら、こちらです。
 
@@ -64,7 +64,7 @@ Hermes は会話の履歴を、内部では OpenAI の chat-completions の形�
 
 新しいアダプターや新しい `api_mode` は、たいてい要りません。
 
-### 道筋 B — 独自形式のプロバイダー {#path-b-native-provider}
+### 道筋 B — 独自形式のプロバイダー {#path-b--native-provider}
 
 プロバイダーの振る舞いが OpenAI の chat completions と違うなら、こちらです。
 
@@ -96,7 +96,7 @@ Hermes は会話の履歴を、内部では OpenAI の chat-completions の形�
 `hermes_cli/setup.py` に手を入れる必要は**ありません**。セットアップウィザードは、プロバイダーとモデルの選択を `main.py` の `select_provider_and_model()` に任せています。そこに追加したプロバイダーは、`hermes setup` でも自動的に使えるようになります。
 :::
 
-### 独自形式（OpenAI 系でない）プロバイダーに追加で必要なもの {#additional-for-native-non-openai-providers}
+### 独自形式（OpenAI 系でない）プロバイダーに追加で必要なもの {#additional-for-native--non-openai-providers}
 
 10. `agent/<provider>_adapter.py`
 11. `run_agent.py`
@@ -164,7 +164,7 @@ Hermes は会話の履歴を、内部では OpenAI の chat-completions の形�
 
 これらのファイルで ID が食い違うと、プロバイダーは中途半端につながった状態になります。認証は通るのに、`/model`、セットアップ、実行時の解決だけが黙って取りこぼす、という形です。
 
-## ステップ 2: `hermes_cli/auth.py` に認証のメタデータを足す {#step-2-add-auth-metadata-in-hermescliauthpy}
+## ステップ 2: `hermes_cli/auth.py` に認証のメタデータを足す {#step-2-add-auth-metadata-in-hermes_cliauthpy}
 
 API キーを使うプロバイダーなら、`PROVIDER_REGISTRY` に `ProviderConfig` の項目を足します。中身は次のとおりです。
 
@@ -193,7 +193,7 @@ API キーを使うプロバイダーなら、`PROVIDER_REGISTRY` に `ProviderC
 
 「API キーを探す」以上のことが必要なら、関係のない枝にロジックを押し込まず、専用の資格情報の解決役を足してください。
 
-## ステップ 3: `hermes_cli/models.py` にモデルの一覧と別名を足す {#step-3-add-model-catalog-and-aliases-in-hermesclimodelspy}
+## ステップ 3: `hermes_cli/models.py` にモデルの一覧と別名を足す {#step-3-add-model-catalog-and-aliases-in-hermes_climodelspy}
 
 メニューと `provider:model` の書き方で使えるように、プロバイダーの一覧を更新します。
 
@@ -216,7 +216,7 @@ kimi:model-name
 
 ここに別名がないと、認証はうまくいくのに `/model` の読み取りで失敗する、ということが起こります。
 
-## ステップ 4: `hermes_cli/runtime_provider.py` で実行時のデータを解決する {#step-4-resolve-runtime-data-in-hermescliruntimeproviderpy}
+## ステップ 4: `hermes_cli/runtime_provider.py` で実行時のデータを解決する {#step-4-resolve-runtime-data-in-hermes_cliruntime_providerpy}
 
 `resolve_runtime_provider()` は、CLI、ゲートウェイ、cron、ACP、補助のクライアントが共通で通る道です。
 
@@ -237,7 +237,7 @@ kimi:model-name
 
 API キーの優先順位には気をつけてください。Hermes には、OpenRouter のキーが関係のないエンドポイントへ漏れないようにする仕組みがすでに入っています。新しいプロバイダーでも、どのキーをどのベース URL に渡すのかを同じくらいはっきりさせてください。
 
-## ステップ 5: `hermes_cli/main.py` で CLI につなぐ {#step-5-wire-the-cli-in-hermesclimainpy}
+## ステップ 5: `hermes_cli/main.py` で CLI につなぐ {#step-5-wire-the-cli-in-hermes_climainpy}
 
 対話的な `hermes model` の流れに出てくるまで、そのプロバイダーは見つけてもらえません。
 
@@ -258,7 +258,7 @@ API キーの優先順位には気をつけてください。Hermes には、Ope
 
 ここで関わるのは 2 つのファイルです。
 
-### `agent/auxiliary_client.py` {#agentauxiliaryclientpy}
+### `agent/auxiliary_client.py` {#agentauxiliary_clientpy}
 
 API キーを直接使うプロバイダーなら、そのプロバイダーの `ProviderProfile` にある `default_aux_model` に、安くて速いモデルを設定します（[モデルプロバイダープラグインの手引き](/hermes/docs/developer-guide/model-provider-plugin/)を参照してください）。新しいプロバイダーを、古い仕組みの `_API_KEY_PROVIDER_AUX_MODELS_FALLBACK` の表に足すことはしないでください。
 
@@ -270,11 +270,11 @@ API キーを直接使うプロバイダーなら、そのプロバイダーの 
 
 そのプロバイダーに手頃な補助の既定値がないと、脇の処理がよくない形で切り替わったり、思いがけず高価な主モデルを使ってしまったりします。
 
-### `agent/model_metadata.py` {#agentmodelmetadatapy}
+### `agent/model_metadata.py` {#agentmodel_metadatapy}
 
 トークンの残り勘定、圧縮の始まる目安、上限が正しく働くように、そのプロバイダーのモデルのコンテキスト長を足します。
 
-## ステップ 7: 独自形式なら、アダプターと `run_agent.py` の対応を足す {#step-7-if-the-provider-is-native-add-an-adapter-and-runagentpy-support}
+## ステップ 7: 独自形式なら、アダプターと `run_agent.py` の対応を足す {#step-7-if-the-provider-is-native-add-an-adapter-and-run_agentpy-support}
 
 素の chat completions ではないプロバイダーなら、そのプロバイダー独自の処理は `agent/<provider>_adapter.py` に閉じ込めます。
 
@@ -293,7 +293,7 @@ API キーを直接使うプロバイダーなら、そのプロバイダーの 
 - プロバイダーの応答を、`run_agent.py` が期待する形に戻す
 - 使用量と終了理由のデータを取り出す
 
-### `run_agent.py` {#runagentpy}
+### `run_agent.py` {#run_agentpy}
 
 `api_mode` を検索して、分岐しているところをすべて点検します。少なくとも次を確かめてください。
 
@@ -435,7 +435,7 @@ python hermes setup
 
 補助側の振り分けを更新し忘れると、ふだんの会話は動くのに、まとめ、メモリの書き出し、画像の処理だけが失敗する、ということが起こります。
 
-### 5. 独自形式の枝が `run_agent.py` に隠れている {#5-native-provider-branches-hiding-in-runagentpy}
+### 5. 独自形式の枝が `run_agent.py` に隠れている {#5-native-provider-branches-hiding-in-run_agentpy}
 
 `api_mode` と `self.client.` で検索してください。目につくリクエストの経路だけが唯一だと思い込まないことです。
 

@@ -288,7 +288,7 @@ Create a square portrait of a wise old owl — use the typography model
 Make me a futuristic cityscape, landscape orientation
 ```
 
-## 画像から画像へ / 編集 {#image-to-image-editing}
+## 画像から画像へ / 編集 {#image-to-image--editing}
 
 同じ `image_generate` の道具は、使っているモデルが対応していれば
 **すでにある画像を編集**もします。元になる画像を渡せば、裏側で編集用の

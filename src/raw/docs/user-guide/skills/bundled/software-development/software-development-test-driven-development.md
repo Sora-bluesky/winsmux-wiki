@@ -76,7 +76,7 @@ NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
 
 ## RED-GREEN-REFACTOR の周回 {#red-green-refactor-cycle}
 
-### RED — 失敗するテストを書く {#red-write-failing-test}
+### RED — 失敗するテストを書く {#red--write-failing-test}
 
 何が起きてほしいのかを示す、最小のテストを 1 本書きます。
 
@@ -119,7 +119,7 @@ def test_retry_works():
 - モックではなく実際のコードを使う（どうしても避けられない場合を除く）
 - 名前は実装ではなくふるまいを表す
 
-### RED を確かめる — 失敗するのを見届ける {#verify-red-watch-it-fail}
+### RED を確かめる — 失敗するのを見届ける {#verify-red--watch-it-fail}
 
 **必須です。絶対に飛ばさないでください。**
 
@@ -138,7 +138,7 @@ pytest tests/test_feature.py::test_specific_behavior -v
 
 **エラーになりましたか。** エラーを直し、正しく失敗するまで走らせ直します。
 
-### GREEN — 最小限のコード {#green-minimal-code}
+### GREEN — 最小限のコード {#green--minimal-code}
 
 テストを通すいちばん単純なコードを書きます。それ以上は書きません。
 
@@ -169,7 +169,7 @@ def add(a, b):
 
 REFACTOR で直します。
 
-### GREEN を確かめる — 通るのを見届ける {#verify-green-watch-it-pass}
+### GREEN を確かめる — 通るのを見届ける {#verify-green--watch-it-pass}
 
 **必須です。**
 
@@ -191,7 +191,7 @@ pytest tests/ -q
 
 **他のテストが落ちましたか。** その場で直します。
 
-### REFACTOR — 整える {#refactor-clean-up}
+### REFACTOR — 整える {#refactor--clean-up}
 
 緑になってからだけ、次を行います。
 
@@ -293,7 +293,7 @@ TDD こそ現実的です。
 | 「手で確かめるほうが速い」 | 手作業では端のケースを証明できません。変更のたびに確かめ直すことになります。 |
 | 「今あるコードにはテストがない」 | あなたはそれをよくしているところです。触ったコードの分だけテストを足します。 |
 
-## 危険なサイン — 止まってやり直す {#red-flags-stop-and-start-over}
+## 危険なサイン — 止まってやり直す {#red-flags--stop-and-start-over}
 
 次のどれかをしていることに気づいたら、コードを消して TDD でやり直します。
 
@@ -353,7 +353,7 @@ terminal("pytest tests/test_feature.py::test_name -v")
 terminal("pytest tests/ -q")
 ```
 
-### delegate_task と組み合わせる {#with-delegatetask}
+### delegate_task と組み合わせる {#with-delegate_task}
 
 実装をサブエージェントに任せるときは、依頼内容の中で TDD を守らせます。
 

@@ -31,7 +31,7 @@ sources:
 以下は、この skill が動き出したときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# QMD — Query Markup Documents {#qmd-query-markup-documents}
+# QMD — Query Markup Documents {#qmd--query-markup-documents}
 
 個人の知識をためた場所を、その端末の中だけで検索する仕組みです。markdown のメモ、
 打ち合わせの書き起こし、ドキュメント、そのほか文字で書かれたファイルを索引にして、
@@ -51,7 +51,7 @@ sources:
 
 ## 前提となるもの {#prerequisites}
 
-### Node.js 22 以上（必須） {#nodejs-22-required}
+### Node.js 22 以上（必須） {#nodejs--22-required}
 
 ```bash
 # Check version

@@ -252,7 +252,7 @@ platforms: [macos, linux]     # macOS and Linux
 
 音声についてはさらに、`[[audio_as_voice]]` という指示を書くと、対応しているプラットフォーム（Telegram、WhatsApp）で音声ファイルがそのままボイスメッセージの吹き出しになります。
 
-### ファイルとして届けさせる: `[[as_document]]` {#forcing-document-style-delivery-asdocument}
+### ファイルとして届けさせる: `[[as_document]]` {#forcing-document-style-delivery-as_document}
 
 その場で表示するのとは**逆**をやりたいこともあります。つまり、再圧縮された画像の吹き出しではなく、ダウンロードできる添付として届けたい場合です。よくある例が高解像度のスクリーンショットやグラフです。Telegram の `sendPhoto` はそれを 1280 px・およそ 200 KB まで再圧縮するので、読めなくなってしまいます。1〜2 MB の PNG を `sendDocument` で送れば、元のバイト列がそのまま残ります。
 
@@ -442,7 +442,7 @@ skills:
 
 この4つのスキルがすべて、自分のスキルの索引に現れます。手元に `my-custom-workflow` という名前のスキルを新しく作ると、外部の版が隠れます。
 
-## スキルの作成先を変える（`skills.create_dir`） {#redirecting-skill-creation-skillscreatedir}
+## スキルの作成先を変える（`skills.create_dir`） {#redirecting-skill-creation-skillscreate_dir}
 
 既定では、エージェントは新しいスキルをエージェントごとの `~/.hermes/skills/` に書きます。エージェントが作るスキルを別の場所 — 共有の「頭脳」のディレクトリ、git で管理するリポジトリ、全端末で共有するスキルの置き場 — に置きたいときは、`skills` の節に `create_dir` を設定します。
 
@@ -599,7 +599,7 @@ hermes bundles reload
 
 まとめはただの YAML の別名で、スキルを入れてくれるわけではありません。スキル自体はすでに手元にある必要があります（`~/.hermes/skills/` か、外部のスキルのディレクトリに）。無ければ、まとめを呼んだときにそれが飛ばされるだけです。
 
-## エージェントが管理するスキル（skill_manage ツール） {#agent-managed-skills-skillmanage-tool}
+## エージェントが管理するスキル（skill_manage ツール） {#agent-managed-skills-skill_manage-tool}
 
 エージェントは `skill_manage` ツールを使って、自分のスキルを作り、更新し、消せます。これはエージェントの**手続きの記憶**です。ひととおり工夫の要る進め方を見つけたら、その手順をスキルとして保存し、次から再利用します。
 
@@ -660,7 +660,7 @@ write_file）。別の操作の場所を持った指示 — たとえば `create
 更新には、狙いを定めた `patch` のほうが向いています。変わった文章だけがツールの呼び出しに現れるので、全文の書き換えよりトークンを節約できます。
 :::
 
-### エージェントのスキルの書き込みに関門を置く（`skills.write_approval`） {#gating-agent-skill-writes-skillswriteapproval}
+### エージェントのスキルの書き込みに関門を置く（`skills.write_approval`） {#gating-agent-skill-writes-skillswrite_approval}
 
 既定では、エージェントは自由にスキルを書きます。ターンのあとに走る[バックグラウンドの
 自己改善のレビュー](/hermes/docs/user-guide/features/memory/#controlling-memory-writes-write_approval)

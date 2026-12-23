@@ -485,7 +485,7 @@ hermes sessions export --format trace --session-id 20250305_091523_a1b2c3d4 --up
 
 トレースの書き出しは、既定で秘密の値を伏せます（マシンの外へ出ていく前提のものだからです）。自分で中身を確かめたうえで `--no-redact` を付ければ、伏せずに出せます。`--upload` は `--public` を付けない限り非公開です。絞り込みを付けてまとめて書き出すと、セッションごとに `<id>.trace.jsonl` が作られます。
 
-#### Markdown / QMD {#markdown-qmd}
+#### Markdown / QMD {#markdown--qmd}
 
 古いセッションを隠したり消したりする前に、読める形でファイルに残しておきたいときは `--format md` か `--format qmd` を使います。Markdown / QMD の書き出しは、セッションごとに 1 ファイルをディレクトリ（既定は `~/.hermes/session-exports`）へ書きます。
 

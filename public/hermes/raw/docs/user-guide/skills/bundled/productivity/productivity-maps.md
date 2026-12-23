@@ -65,7 +65,7 @@ Python 3.8 以上（標準ライブラリだけで動くので、pip でのイ�
 MAPS=~/.hermes/skills/maps/scripts/maps_client.py
 ```
 
-### search — 地名から座標を調べる {#search-geocode-a-place-name}
+### search — 地名から座標を調べる {#search--geocode-a-place-name}
 
 ```bash
 python $MAPS search "Eiffel Tower"
@@ -74,7 +74,7 @@ python $MAPS search "1600 Pennsylvania Ave, Washington DC"
 
 返ってくるもの: 緯度、経度、表示用の名前、種別、範囲を表す四角形、重要度のスコア。
 
-### reverse — 座標から住所を調べる {#reverse-coordinates-to-address}
+### reverse — 座標から住所を調べる {#reverse--coordinates-to-address}
 
 ```bash
 python $MAPS reverse 48.8584 2.2945
@@ -82,7 +82,7 @@ python $MAPS reverse 48.8584 2.2945
 
 返ってくるもの: 住所の内訳一式（通り、市、州、国、郵便番号）。
 
-### nearby — 分類から近くの場所を探す {#nearby-find-places-by-category}
+### nearby — 分類から近くの場所を探す {#nearby--find-places-by-category}
 
 ```bash
 # By coordinates (from a Telegram location pin, for example)
@@ -110,7 +110,7 @@ stadium, nightclub。
 地点からの Google マップの経路）が入ります。データがあれば、`cuisine`、
 `hours`（opening_hours）、`phone`、`website` も一緒に返ります。
 
-### distance — 移動の距離と時間 {#distance-travel-distance-and-time}
+### distance — 移動の距離と時間 {#distance--travel-distance-and-time}
 
 ```bash
 python $MAPS distance "Paris" --to "Lyon"
@@ -121,7 +121,7 @@ python $MAPS distance "Big Ben" --to "Tower Bridge" --mode walking
 移動手段は driving（既定）、walking、cycling です。道路をたどった距離と所要時間に
 加えて、比較用に直線距離も返ります。
 
-### directions — 曲がり角ごとの案内 {#directions-turn-by-turn-navigation}
+### directions — 曲がり角ごとの案内 {#directions--turn-by-turn-navigation}
 
 ```bash
 python $MAPS directions "Eiffel Tower" --to "Louvre Museum" --mode walking
@@ -131,7 +131,7 @@ python $MAPS directions "JFK Airport" --to "Times Square" --mode driving
 番号の付いた手順が返ります。各手順には案内文、距離、所要時間、道路名、動作の
 種類（曲がる、出発、到着など）が入ります。
 
-### timezone — 座標のタイムゾーン {#timezone-timezone-for-coordinates}
+### timezone — 座標のタイムゾーン {#timezone--timezone-for-coordinates}
 
 ```bash
 python $MAPS timezone 48.8584 2.2945
@@ -140,7 +140,7 @@ python $MAPS timezone 35.6762 139.6503
 
 タイムゾーン名、UTC からのずれ、その場所の現在時刻が返ります。
 
-### area — 場所の範囲と面積 {#area-bounding-box-and-area-for-a-place}
+### area — 場所の範囲と面積 {#area--bounding-box-and-area-for-a-place}
 
 ```bash
 python $MAPS area "Manhattan, New York"
@@ -150,7 +150,7 @@ python $MAPS area "London"
 範囲を表す四角形の座標、幅と高さ（km）、おおよその面積が返ります。bbox コマンドの
 入力として使えます。
 
-### bbox — 四角い範囲の中を探す {#bbox-search-within-a-bounding-box}
+### bbox — 四角い範囲の中を探す {#bbox--search-within-a-bounding-box}
 
 ```bash
 python $MAPS bbox 40.75 -74.00 40.77 -73.98 restaurant --limit 20

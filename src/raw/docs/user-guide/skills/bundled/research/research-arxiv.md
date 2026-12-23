@@ -220,7 +220,7 @@ python scripts/search_arxiv.py --id 2402.03300,2401.12345
 
 arXiv は引用のデータやおすすめを出してくれません。そこは **Semantic Scholar の API** を使ってください。無料で、ふつうに使う分にはキーも要らず（1 秒に 1 回まで）、JSON を返します。
 
-### 論文の情報と引用数を取る {#get-paper-details-citations}
+### 論文の情報と引用数を取る {#get-paper-details--citations}
 
 ```bash
 # By arXiv ID

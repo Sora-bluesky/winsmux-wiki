@@ -45,7 +45,7 @@ sources:
 
 こういうときには使いません: 「今いくら?」と一度だけ調べる用途（`web_search`/`web_extract` を直接使ってください）。
 
-## 手順 — 準備（その場で一度だけ） {#procedure-setup-foreground-once}
+## 手順 — 準備（その場で一度だけ） {#procedure--setup-foreground-once}
 
 ### 1. 品物を正確に決める {#1-define-the-exact-item}
 
@@ -68,7 +68,7 @@ cronjob(action="create",
 
 間隔は、アクセス制限とサイトの利用条件を守れるものにしてください。基準にした値が品物の取り決めと一致し、ジョブができたら、この手順は完了です。
 
-## 手順 — 定期の確認（実行のたび） {#procedure-tick-each-scheduled-run}
+## 手順 — 定期の確認（実行のたび） {#procedure--tick-each-scheduled-run}
 
 ### 4. 取得してそろえる {#4-fetch-and-normalize}
 

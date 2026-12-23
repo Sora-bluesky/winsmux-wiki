@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tools
 ---
 
-# ツールとツールセット {#tools-toolsets}
+# ツールとツールセット {#tools--toolsets}
 
 このページの Python の依存関係のコマンドは、
 [PM で準備したソースのチェックアウト](/hermes/docs/reference/package-management/#developer-workflow)で実行する前提です。

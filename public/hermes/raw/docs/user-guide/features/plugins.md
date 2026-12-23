@@ -369,7 +369,7 @@ Hermes のプラグインは4種類です。
 
 メモリのプロバイダーとコンテキストエンジンは**プロバイダー型のプラグイン**で、それぞれ同時に有効にできるのは1つだけです。モデルのプロバイダーもプラグインですが、多数が同時に読み込まれ、利用者が `--provider` か `config.yaml` でそのつど1つ選びます。一般のプラグインは、どんな組み合わせでも有効にできます。
 
-## 差し替えられる仕組み — それぞれの行き先 {#pluggable-interfaces-where-to-go-for-each}
+## 差し替えられる仕組み — それぞれの行き先 {#pluggable-interfaces--where-to-go-for-each}
 
 上の表はプラグインの4分類を示していますが、「一般のプラグイン」の中でも `PluginContext` はいくつも別々の拡張の口を出していますし、Hermes は Python のプラグインの仕組みの外にある拡張（設定で動くバックエンド、シェルのフックで動くコマンド、外部のサーバーなど）も受け入れます。作りたいものに合ったドキュメントは、この表から探してください。
 
@@ -719,7 +719,7 @@ v1 で対応しているプラットフォームは Telegram と Discord です�
 専用の権限（`gateway.raw_events`）と別の設計が要り、まだ出ていません。
 :::
 
-### プラグインを見つける — Hermes のプラグインカタログ {#discovering-plugins-the-hermes-plugin-catalog}
+### プラグインを見つける — Hermes のプラグインカタログ {#discovering-plugins--the-hermes-plugin-catalog}
 
 `hermes plugins search <term>` は、**Hermes のプラグインカタログ** — hermes-agent リポジトリで
 保守されている、SHA で固定された審査済みのカタログ（`plugin-catalog/`）を検索します。

@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns
 ---
 
-# 委任と並行作業 {#delegation-parallel-work}
+# 委任と並行作業 {#delegation--parallel-work}
 
 Hermes は、独立した子のエージェントを立ち上げて、作業を同時に進められます。サブエージェントはそれぞれ自分の会話、端末のセッション、ツール群を持ちます。戻ってくるのは最後のまとめだけで、途中のツール呼び出しが手元の文脈に入ってくることはありません。
 

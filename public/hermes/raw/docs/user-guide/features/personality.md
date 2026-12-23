@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/personality
 ---
 
-# 人格と SOUL.md {#personality-soulmd}
+# 人格と SOUL.md {#personality--soulmd}
 
 Hermes Agent の人格は、思いどおりに変えられます。`SOUL.md` は **エージェントの中心にある人格** で、システムプロンプトの一番先頭に置かれ、エージェントが何者かを決めます。
 

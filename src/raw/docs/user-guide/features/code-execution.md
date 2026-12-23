@@ -267,7 +267,7 @@ terminal:
 
 詳しくは[安全の手引き](/hermes/docs/user-guide/security/#environment-variable-passthrough)を参照してください。
 
-### 子プロセスの中の `HERMES_*` 変数 {#hermes-variables-in-the-child}
+### 子プロセスの中の `HERMES_*` 変数 {#hermes_-variables-in-the-child}
 
 子プロセスが受け取る運用向けの `HERMES_*`
 変数は、名前を正確に指定した小さな決まった組だけです。
@@ -321,7 +321,7 @@ terminal:
 
 Hermes は台本と、自動で作られる `hermes_tools.py` の RPC の受け口を、必ず一時の置き場へ書き出し、実行が終わったら片づけます。`strict` では台本もそこで*走ります*。`project` ではセッションの作業ディレクトリで走ります（一時の置き場は `PYTHONPATH` に残るので、取り込みはそのまま解決できます）。子プロセスは自分専用のプロセスグループで走るので、時間切れや割り込みのときにきれいに止められます。
 
-## execute_code と terminal {#executecode-vs-terminal}
+## execute_code と terminal {#execute_code-vs-terminal}
 
 | 使いどころ | execute_code | terminal |
 |----------|-------------|----------|

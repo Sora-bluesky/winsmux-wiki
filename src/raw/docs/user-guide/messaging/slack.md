@@ -401,7 +401,7 @@ hermes slack manifest --slashes-only > ~/.hermes/cache/scratch/slashes.json
 
 手順 8 で入れた必須の環境変数のほかに、`~/.hermes/config.yaml` で Slack ボットのふるまいを細かく決められます。
 
-### スレッドと返信のしかた {#thread-reply-behavior}
+### スレッドと返信のしかた {#thread--reply-behavior}
 
 ```yaml
 platforms:
@@ -620,7 +620,7 @@ group_sessions_per_user: true
 
 チャンネル全体で一つの会話を共有したいときは `false` にします。その場合、文脈の伸びもトークンの費用も皆で分け合うことになり、誰か一人の `/reset` で全員のセッションが消えます。
 
-### 呼びかけと反応のしかた {#mention-trigger-behavior}
+### 呼びかけと反応のしかた {#mention--trigger-behavior}
 
 ```yaml
 slack:
@@ -725,7 +725,7 @@ Slack ではどちらのやり方も使えます。既定では会話を始め�
 
 目安はこうです。`strict_mention` がいちばん大きな手当てで、`thread_require_mention` は通常のメッセージの扱いを変えずに賑やかなスレッドだけを静かにします。`require_mention_channels` は、ふだんは自由に応じるボットの中で特定のチャンネルだけ引き締めます。`ignore_other_user_mentions` が飛ばすのは、ほかの人にはっきり向けられたメッセージだけです。1 対 1 の DM はいつも応じ、これらの設定の影響を受けません。
 
-### ほかのボットからのメッセージを受け付ける（`allow_bots`） {#accepting-messages-from-other-bots-allowbots}
+### ほかのボットからのメッセージを受け付ける（`allow_bots`） {#accepting-messages-from-other-bots-allow_bots}
 
 既定では、Hermes はほかの Slack ボットやアプリが書いたメッセージをすべて無視します（Workflow Builder の投稿も含みます）。エージェントが何体もいるワークスペース、たとえば複数の Hermes や相手のボットが一つのチャンネルで組む場合は、`allow_bots` で受け付けるようにします。
 
@@ -752,7 +752,7 @@ platforms:
 
 複数のボットを厳しく運用するなら、`require_mention: true` と `strict_mention: true` を組み合わせてください。下の点検用の設定を参照してください。
 
-### 自作アプリの利用者トークンによる投稿を人として扱う（`api_human_users`） {#treating-your-own-apps-user-token-posts-as-human-apihumanusers}
+### 自作アプリの利用者トークンによる投稿を人として扱う（`api_human_users`） {#treating-your-own-apps-user-token-posts-as-human-api_human_users}
 
 **利用者トークン**（`xoxp-`）を使って Web API から投稿されたメッセージは、
 実際には人が書いたものですが、投稿元の `app_id` が付き `client_msg_id` が付きません。
@@ -782,7 +782,7 @@ platforms:
 - そのあとの流れは変わりません。呼びかけの決まり、`allowed_channels`、
   `SLACK_ALLOWED_USERS` は、（人として扱われるようになった）差出人にもそのまま効きます。
 
-### 絵文字の反応で動かす（`reaction_triggers`） {#reaction-triggers-reactiontriggers}
+### 絵文字の反応で動かす（`reaction_triggers`） {#reaction-triggers-reaction_triggers}
 
 既定では、絵文字の反応は受け取ったうえで捨てられます。ボットのメッセージに 👍 を付けても
 何も起きません。反応をエージェントへ渡したいときは `slack.reaction_triggers` を設定します
@@ -851,7 +851,7 @@ scripts/run_tests.sh tests/gateway/test_slack_peer_agent_smoke.py -q
 
 これが通るのに実際のワークスペースでメッセージの行き先がおかしいなら、振り分けの仕組みそのものではなく、Slack のトークンやワークスペースへの接続、配備の状態を調べてください。
 
-### チャンネルの許可リスト（`allowed_channels`） {#channel-allowlist-allowedchannels}
+### チャンネルの許可リスト（`allowed_channels`） {#channel-allowlist-allowed_channels}
 
 ボットが応じるチャンネルを決まった範囲に絞ります。たくさんのチャンネルに招かれているけれど、応じてほしいのは一部だけ、という場合に役立ちます。設定すると、この一覧にないチャンネルからのメッセージは、たとえ `@mentioned` されていても**黙って無視されます**。
 
@@ -956,7 +956,7 @@ cron ジョブ（[cron の案内](/hermes/docs/user-guide/features/cron/#deliver
 
 cron の処理がゲートウェイと同じ場所で動いていなくても届きます。Hermes は `SLACK_BOT_TOKEN` を使う単独の Web API の送り手に切り替えます。cron の出力に `MEDIA:` の添付があれば、同じ届け先に Slack 本来のファイルとして上がります。
 
-### メッセージとファイルを送る（`send_message`） {#sending-messages-and-media-sendmessage}
+### メッセージとファイルを送る（`send_message`） {#sending-messages-and-media-send_message}
 
 エージェントの `send_message` という道具も、同じ形の届け先を受け付けます。チャンネル ID（`C…` / `G…`）、DM の会話（`D…`）、利用者 ID だけ（`U…` / `W…`）のいずれかです。最後のものは、文字・ファイル・確認の問いかけのどの送り方でも、その人の DM に解決されます。`MEDIA:<path>` の添付（画像・PDF・書類）は Slack 本来のファイルとして上がります。添付が一つで、短い文が添えられているときは、別のメッセージにせずファイルの説明文として一緒に届きます。見つからないファイルは、送信全体を失敗させずに、そのファイルごとの注意として知らされます。
 

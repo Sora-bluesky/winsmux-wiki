@@ -88,7 +88,7 @@ cd ~/.hermes/cache/darwinian-evolver/darwinian_evolver \
   && uv run darwinian_evolver --help | head -5
 ```
 
-## クイックスタート — 付属の parrot 例 {#quick-start-the-built-in-parrot-example}
+## クイックスタート — 付属の parrot 例 {#quick-start--the-built-in-parrot-example}
 
 ごく小さな動作確認です（`ANTHROPIC_API_KEY` が必要です）。
 
@@ -108,7 +108,7 @@ uv run darwinian_evolver parrot \
 `~/.hermes/cache/darwinian-evolver/darwinian_evolver/darwinian_evolver/lineage_visualizer.html`
 をブラウザで開き、JSON ログを読み込ませると進化の系統樹が見られます。
 
-## クイックスタート — OpenRouter ドライバ（Anthropic のキーなし） {#quick-start-openrouter-driver-no-anthropic-key}
+## クイックスタート — OpenRouter ドライバ（Anthropic のキーなし） {#quick-start--openrouter-driver-no-anthropic-key}
 
 この skill には `scripts/parrot_openrouter.py` が付属します。parrot と同じ問題ですが、
 LLM 呼び出しが OpenRouter を通るので、どのプロバイダでも動きます。

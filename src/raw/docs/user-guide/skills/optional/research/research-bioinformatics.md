@@ -75,13 +75,13 @@ bioSkills:
 ClawBio:
   seq-wrangler — 配列の品質確認、アライメント、BAM の処理（FastQC・BWA・SAMtools を包んだもの）
 
-### リードの品質確認とアライメント {#read-qc-alignment}
+### リードの品質確認とアライメント {#read-qc--alignment}
 bioSkills:
   read-qc/ — quality-reports, fastp-workflow, adapter-trimming, quality-filtering, umi-processing, contamination-screening, rnaseq-qc
   read-alignment/ — bwa-alignment, star-alignment, hisat2-alignment, bowtie2-alignment
   alignment-files/ — sam-bam-basics, alignment-sorting, alignment-filtering, bam-statistics, duplicate-handling, pileup-generation
 
-### バリアントコールと注釈付け {#variant-calling-annotation}
+### バリアントコールと注釈付け {#variant-calling--annotation}
 bioSkills:
   variant-calling/ — gatk-variant-calling, deepvariant, variant-calling (bcftools), joint-calling, structural-variant-calling, filtering-best-practices, variant-annotation, variant-normalization, vcf-basics, vcf-manipulation, vcf-statistics, consensus-sequences, clinical-interpretation
 ClawBio:
@@ -117,7 +117,7 @@ bioSkills:
 ClawBio:
   methylation-clock — メチル化から生物学的な年齢を見積もるもの
 
-### 薬理ゲノミクスと臨床 {#pharmacogenomics-clinical}
+### 薬理ゲノミクスと臨床 {#pharmacogenomics--clinical}
 bioSkills:
   clinical-databases/ — clinvar-lookup, gnomad-frequencies, dbsnp-queries, pharmacogenomics, polygenic-risk, hla-typing, variant-prioritization, somatic-signatures, tumor-mutational-burden, myvariant-queries
 ClawBio:
@@ -128,7 +128,7 @@ ClawBio:
   gwas-prs — 一般向け遺伝子検査のデータからポリジェニックリスクスコアを出すもの
   nutrigx_advisor — 一般向け遺伝子検査のデータから、その人向けの栄養の提案を出すもの
 
-### 集団遺伝学と GWAS {#population-genetics-gwas}
+### 集団遺伝学と GWAS {#population-genetics--gwas}
 bioSkills:
   population-genetics/ — association-testing (PLINK GWAS), plink-basics, population-structure, linkage-disequilibrium, scikit-allel-analysis, selection-statistics
   causal-genomics/ — mendelian-randomization, fine-mapping, colocalization-analysis, mediation-analysis, pleiotropy-detection
@@ -136,20 +136,20 @@ bioSkills:
 ClawBio:
   claw-ancestry-pca — SGDP の参照パネルに対する祖先集団の主成分分析
 
-### メタゲノミクスとマイクロバイオーム {#metagenomics-microbiome}
+### メタゲノミクスとマイクロバイオーム {#metagenomics--microbiome}
 bioSkills:
   metagenomics/ — kraken-classification, metaphlan-profiling, abundance-estimation, functional-profiling, amr-detection, strain-tracking, metagenome-visualization
   microbiome/ — amplicon-processing, diversity-analysis, differential-abundance, taxonomy-assignment, functional-prediction, qiime2-workflow
 ClawBio:
   claw-metagenomics — ショットガン法によるメタゲノム解析（分類群、薬剤耐性、機能経路）
 
-### ゲノムの構築と注釈付け {#genome-assembly-annotation}
+### ゲノムの構築と注釈付け {#genome-assembly--annotation}
 bioSkills:
   genome-assembly/ — hifi-assembly, long-read-assembly, short-read-assembly, metagenome-assembly, assembly-polishing, assembly-qc, scaffolding, contamination-detection
   genome-annotation/ — eukaryotic-gene-prediction, prokaryotic-annotation, functional-annotation, ncrna-annotation, repeat-annotation, annotation-transfer
   long-read-sequencing/ — basecalling, long-read-alignment, long-read-qc, clair3-variants, structural-variants, medaka-polishing, nanopore-methylation, isoseq-analysis
 
-### 構造生物学とケモインフォマティクス {#structural-biology-chemoinformatics}
+### 構造生物学とケモインフォマティクス {#structural-biology--chemoinformatics}
 bioSkills:
   structural-biology/ — alphafold-predictions, modern-structure-prediction, structure-io, structure-navigation, structure-modification, geometric-analysis
   chemoinformatics/ — molecular-io, molecular-descriptors, similarity-searching, substructure-search, virtual-screening, admet-prediction, reaction-enumeration
@@ -162,7 +162,7 @@ bioSkills:
 ClawBio:
   proteomics-de — プロテオミクスの発現変動解析
 
-### パスウェイ解析と遺伝子ネットワーク {#pathway-analysis-gene-networks}
+### パスウェイ解析と遺伝子ネットワーク {#pathway-analysis--gene-networks}
 bioSkills:
   pathway-analysis/ — go-enrichment, gsea, kegg-pathways, reactome-pathways, wikipathways, enrichment-visualization
   gene-regulatory-networks/ — scenic-regulons, coexpression-networks, differential-networks, multiomics-grn, perturbation-simulation
@@ -172,7 +172,7 @@ bioSkills:
   immunoinformatics/ — mhc-binding-prediction, epitope-prediction, neoantigen-prediction, immunogenicity-scoring, tcr-epitope-binding
   tcr-bcr-analysis/ — mixcr-analysis, scirpy-analysis, immcantation-analysis, repertoire-visualization, vdjtools-analysis
 
-### CRISPR とゲノム編集 {#crispr-genome-engineering}
+### CRISPR とゲノム編集 {#crispr--genome-engineering}
 bioSkills:
   crispr-screens/ — mageck-analysis, jacks-analysis, hit-calling, screen-qc, library-design, crispresso-editing, base-editing-analysis, batch-correction
   genome-engineering/ — grna-design, off-target-prediction, hdr-template-design, base-editing-design, prime-editing-design
@@ -196,7 +196,7 @@ bioSkills:
   systems-biology/ — flux-balance-analysis, metabolic-reconstruction, gene-essentiality, context-specific-models, model-curation
   rna-structure/ — secondary-structure-prediction, ncrna-search, structure-probing
 
-### データの可視化と報告 {#data-visualization-reporting}
+### データの可視化と報告 {#data-visualization--reporting}
 bioSkills:
   data-visualization/ — ggplot2-fundamentals, heatmaps-clustering, volcano-customization, circos-plots, genome-browser-tracks, interactive-visualization, multipanel-figures, network-visualization, upset-plots, color-palettes, specialized-omics-plots, genome-tracks
   reporting/ — rmarkdown-reports, quarto-reports, jupyter-reports, automated-qc-reports, figure-export

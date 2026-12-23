@@ -177,7 +177,7 @@ slug はテーマから 2〜4 語をケバブケースにしたものです。�
 
 書式の詳細は `references/analysis-framework.md` を参照してください。
 
-### ステップ 2: 構造化した内容を作る → `structured-content.md` {#step-2-generate-structured-content-structured-contentmd}
+### ステップ 2: 構造化した内容を作る → `structured-content.md` {#step-2-generate-structured-content--structured-contentmd}
 
 内容をインフォグラフィックの構造に変換します。
 1. タイトルと学習の目標
@@ -209,7 +209,7 @@ slug はテーマから 2〜4 語をケバブケースにしたものです。�
 
 **Q3 — 言語**（元の言語とユーザーの言語が違うときだけ）: 文字をどの言語にするか聞きます。
 
-### ステップ 5: プロンプトを作る → `prompts/infographic.md` {#step-5-generate-prompt-promptsinfographicmd}
+### ステップ 5: プロンプトを作る → `prompts/infographic.md` {#step-5-generate-prompt--promptsinfographicmd}
 
 **バックアップの決まり**: `prompts/infographic.md` があるときは `prompts/infographic-backup-YYYYMMDD-HHMMSS.md` に改名します。
 

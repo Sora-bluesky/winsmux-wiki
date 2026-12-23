@@ -230,7 +230,7 @@ hermes gateway start
 
 ## うまくいかないとき {#troubleshooting}
 
-### 「No API key found」「No AWS credentials」と出る {#no-api-key-found-no-aws-credentials}
+### 「No API key found」「No AWS credentials」と出る {#no-api-key-found--no-aws-credentials}
 
 Hermes は次の順に認証情報を探します。
 
@@ -243,7 +243,7 @@ Hermes は次の順に認証情報を探します。
 
 どれも見つからない場合は、`aws configure` を実行するか、実行中のインスタンスに IAM ロールをアタッチしてください。
 
-### 「Invocation of model ID ... with on-demand throughput isn't supported」と出る {#invocation-of-model-id-with-on-demand-throughput-isnt-supported}
+### 「Invocation of model ID ... with on-demand throughput isn't supported」と出る {#invocation-of-model-id--with-on-demand-throughput-isnt-supported}
 
 素の基盤モデル ID ではなく、**推論プロファイル ID**（`us.` または `global.` で始まるもの）を使ってください。たとえば次のようになります。
 

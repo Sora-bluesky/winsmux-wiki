@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/reference/faq
 ---
 
-# よくある質問とトラブル対処 {#faq-troubleshooting}
+# よくある質問とトラブル対処 {#faq--troubleshooting}
 
 このページにある Python の依存パッケージのコマンドは、
 [PM で準備したソースのチェックアウト](/hermes/docs/reference/package-management/#developer-workflow)を前提にしています。
@@ -61,7 +61,7 @@ Hermes 本体のブラウザ通信を WSL2 と Windows の境界をまたいで�
 
 API リクエストは **自分で設定したプロバイダーだけ** に送られます（OpenRouter や、手元で動かしている Ollama など）。Hermes Agent 側が利用状況や解析データを集めることはありません。会話・記憶・スキルはすべて手元の `~/.hermes/` に保存されます。
 
-### オフラインやローカルモデルでも使えますか {#can-i-use-it-offline-with-local-models}
+### オフラインやローカルモデルでも使えますか {#can-i-use-it-offline--with-local-models}
 
 使えます。`hermes model` を実行して **Custom endpoint** を選び、自分のサーバーの URL を入力してください。
 
@@ -219,7 +219,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 
 ---
 
-### プロバイダーとモデルの問題 {#provider-model-issues}
+### プロバイダーとモデルの問題 {#provider--model-issues}
 
 #### 「Hermes のポリシー」「Hermes のガードレール」で断られたと言われる {#the-agent-says-hermes-policy-or-hermes-guardrails-refused-my-request}
 
@@ -258,7 +258,7 @@ Hermes が公式に備えている実行制御は [セキュリティ](/hermes/d
 | 「The AI model service isn't reachable right now — the configured model endpoint is **not running or is unreachable**.」 | 接続を受け付けるものが何もありませんでした（`Connection refused`、ホストへの経路なし、DNS の失敗）。 | モデルのサーバーを起動するか `base_url` を確かめてから `/retry` を実行します。そのホストで `hermes doctor` も試してください。 |
 | 「Hermes **could not reach** the AI model service (no further detail from the SDK).」 | SDK が一般的な `APIConnectionError` を返しただけで、原因が残っていません。上の 2 つのどちらとも言い切れない状態です。 | `/retry` を実行し、それでも続くなら `hermes doctor` を試します。生の例外は `hermes logs` にあります。 |
 
-#### `/model` に 1 つのプロバイダーしか出ない・切り替えられない {#model-only-shows-one-provider-cant-switch-providers}
+#### `/model` に 1 つのプロバイダーしか出ない・切り替えられない {#model-only-shows-one-provider--cant-switch-providers}
 
 **原因:** チャットの中で使う `/model` は、**すでに設定済みの** プロバイダー間でしか切り替えられません。OpenRouter しか設定していなければ、`/model` にはそれしか出てきません。
 
@@ -304,7 +304,7 @@ hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 キーとプロバイダーの組み合わせが合っているか確認してください。OpenAI のキーは OpenRouter では通りませんし、その逆も同じです。`~/.hermes/.env` に競合する記述が残っていないかも見てください。
 :::
 
-#### モデルが見つからない・使えない {#model-not-available-model-not-found}
+#### モデルが見つからない・使えない {#model-not-available--model-not-found}
 
 **原因:** モデル名が間違っているか、そのプロバイダーでは提供されていません。
 
@@ -448,7 +448,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 - ゲートウェイのログを見る: `cat ~/.hermes/logs/gateway.log | tail -50`
 - Webhook を使うプラットフォーム（Slack、WhatsApp）では、自分のサーバーが外から届く状態か確認する
 
-#### 許可リストがよくわからない。誰がボットに話しかけられるのか {#allowlist-confusion-who-can-talk-to-the-bot}
+#### 許可リストがよくわからない。誰がボットに話しかけられるのか {#allowlist-confusion--who-can-talk-to-the-bot}
 
 **原因:** 認証モードによって、誰が使えるかが決まります。
 
@@ -514,7 +514,7 @@ nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &
 2. トリガーをユーザーのログオンに設定します
 :::
 
-#### macOS でゲートウェイから Node.js や ffmpeg などが見つからない {#macos-nodejs-ffmpeg-other-tools-not-found-by-gateway}
+#### macOS でゲートウェイから Node.js や ffmpeg などが見つからない {#macos-nodejs--ffmpeg--other-tools-not-found-by-gateway}
 
 **原因:** launchd のサービスは最小限の PATH（`/usr/bin:/bin:/usr/sbin:/sbin`）しか受け継ぎません。ここには Homebrew や nvm、cargo など、自分で入れたツールの置き場が含まれていません。WhatsApp ブリッジが `node not found` で動かない、音声の書き起こしが `ffmpeg not found` になる、といった形で表面化します。
 
@@ -678,7 +678,7 @@ MCP サーバーがリクエストの途中で落ちると、Hermes からはタ
 
 ---
 
-## 使い方のパターン {#workflows-patterns}
+## 使い方のパターン {#workflows--patterns}
 
 ### 用途ごとに違うモデルを使う（複数モデルの使い分け） {#using-different-models-for-different-tasks-multi-model-workflows}
 

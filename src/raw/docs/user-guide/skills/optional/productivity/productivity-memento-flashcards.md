@@ -29,7 +29,7 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Memento Flashcards — 間隔反復の暗記カード skill {#memento-flashcards-spaced-repetition-flashcard-skill}
+# Memento Flashcards — 間隔反復の暗記カード skill {#memento-flashcards--spaced-repetition-flashcard-skill}
 
 ## 概要 {#overview}
 

@@ -242,7 +242,7 @@ Mattermost でチャンネル ID を調べるには、そのチャンネルを�
 
 ボットが `@mentioned` されたとき、メンションの部分は処理に入る前に自動で取り除かれます。
 
-## チャンネルの許可リスト（`allowed_channels`） {#channel-allowlist-allowedchannels}
+## チャンネルの許可リスト（`allowed_channels`） {#channel-allowlist-allowed_channels}
 
 ボットが動く Mattermost のチャンネルを、決まったいくつかに絞ります。設定すると、ボットが返事をするのはリストに ID があるチャンネル **だけ** になります。ほかのチャンネルから来たメッセージは、`@mentioned` されていても黙って捨てられます。
 
@@ -283,7 +283,7 @@ MATTERMOST_ALLOWED_CHANNELS="abc123def456ghi789jkl012mno,xyz987uvw654rst321opq09
 
 **対処**: `.env` の `MATTERMOST_TOKEN` が正しいか確かめます。ボットアカウントが無効化されていないかも見てください。ボットがチャンネルに追加されているかも確かめます。パーソナルアクセストークンを使っている場合は、自分のアカウントに必要な権限があるかを確かめてください。
 
-### WebSocket が切れる／つなぎ直しを繰り返す {#websocket-disconnects-reconnection-loops}
+### WebSocket が切れる／つなぎ直しを繰り返す {#websocket-disconnects--reconnection-loops}
 
 **原因**: 回線が不安定、Mattermost サーバーの再起動、あるいはファイアウォールやプロキシが WebSocket をうまく通していません。
 
@@ -319,7 +319,7 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 
 **対処**: `hermes gateway` が動いているか確かめます。端末の出力にエラーが出ていないか見てください。よくあるのは、URL の間違い、期限切れのトークン、Mattermost サーバーに届かない、といったところです。
 
-### "User not allowed" と出る／ボットに無視される {#user-not-allowed-bot-ignores-you}
+### "User not allowed" と出る／ボットに無視される {#user-not-allowed--bot-ignores-you}
 
 **原因**: 自分のユーザー ID が `MATTERMOST_ALLOWED_USERS` に入っていません。
 

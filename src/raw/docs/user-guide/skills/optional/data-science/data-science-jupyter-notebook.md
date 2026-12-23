@@ -144,7 +144,7 @@ uv run "$SCRIPT" edit --path <notebook.ipynb> replace-source \
 uv run "$SCRIPT" edit --path <notebook.ipynb> delete --cell-id <id> --compact
 ```
 
-### 5. 検証（再起動して全実行） {#5-verification-restart-run-all}
+### 5. 検証（再起動して全実行） {#5-verification-restart--run-all}
 
 ユーザーがまっさらな状態での検証を求めたときや、ノートブックが上から下まで通ることを
 確かめたいときだけ使ってください:

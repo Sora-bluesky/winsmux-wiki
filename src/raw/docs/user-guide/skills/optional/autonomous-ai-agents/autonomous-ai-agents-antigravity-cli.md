@@ -99,7 +99,7 @@ terminal(command="agy -p 'Review this diff for bugs and security issues' --model
 `'Gemini 3.1 Pro (High)'` や `'Claude Opus 4.6 (Thinking)'`）。参照させたい場所を増やすときは、
 繰り返し指定できる `--add-dir` を使います。
 
-### 長め・時間を区切った実行（テスト、ビルド、複数ファイルの変更） {#long-bounded-runs-tests-builds-multi-file-changes}
+### 長め・時間を区切った実行（テスト、ビルド、複数ファイルの変更） {#long--bounded-runs-tests-builds-multi-file-changes}
 
 `codex` の skill と同じように、裏で走らせて終わったら知らせてもらいます。
 
@@ -108,20 +108,20 @@ terminal(command="agy -p 'Implement the change described in TASK.md and run the 
 # then: process(action="poll"/"log"/"wait", session_id=<id>)
 ```
 
-### 何度もやり取りする対話（PTY と tmux） {#interactive-multi-turn-pty-tmux}
+### 何度もやり取りする対話（PTY と tmux） {#interactive-multi-turn-pty--tmux}
 
 会話しながら進めるときは、`pty=true` のもとで `agy -i`（または引数なしの `agy`）を起動し、
 tmux の `capture-pane` / `send-keys` を使います。`codex` や `claude-code` の skill に書かれているのと
 まったく同じやり方です。あとで再開するには `--continue` / `-c` を使うか、
 `--conversation <id>` で会話を指定します。
 
-### 並べて動かす（サブ課題やワークツリーへの振り分け） {#parallel-instances-batch-sub-issue-worktree-fan-out}
+### 並べて動かす（サブ課題やワークツリーへの振り分け） {#parallel-instances-batch-sub-issue--worktree-fan-out}
 
 作業ごとに git のワークツリーを 1 つ作り、それぞれで独立した `agy -p` を裏で起動して、
 あとから結果を集めます。`codex` の skill が課題をまとめて片付けるときに使うのと同じ振り分け方です。
 同時に走らせる数は、マシンの余力と、自分がレビューできる量に収めます。
 
-### 出力と実行時間の注意点（Claude Code とは違います） {#output-bounding-caveat-differs-from-claude-code}
+### 出力と実行時間の注意点（Claude Code とは違います） {#output--bounding-caveat-differs-from-claude-code}
 
 - `agy -p` が返すのは**ただのテキスト**です。**`--output-format json` はありません**。
   `session_id` や費用、ターン数を含む結果の入れ物も返りません。標準出力をそのまま読んでください。

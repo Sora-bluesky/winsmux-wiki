@@ -124,7 +124,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 
 ## デザインのカタログ {#design-catalog}
 
-### AI と機械学習 {#ai-machine-learning}
+### AI と機械学習 {#ai--machine-learning}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|
@@ -141,7 +141,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 | `voltagent.md` | VoltAgent | 漆黒のキャンバス、エメラルドの差し色、ターミナルらしさ |
 | `x.ai.md` | xAI | 硬質なモノクローム、未来的なミニマリズム、全面的に等幅 |
 
-### 開発ツールとプラットフォーム {#developer-tools-platforms}
+### 開発ツールとプラットフォーム {#developer-tools--platforms}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|
@@ -160,7 +160,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 | `warp.md` | Warp | IDE のような暗い画面、ブロック単位のコマンド UI |
 | `zapier.md` | Zapier | あたたかいオレンジ、親しみやすいイラスト中心 |
 
-### インフラとクラウド {#infrastructure-cloud}
+### インフラとクラウド {#infrastructure--cloud}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|
@@ -171,7 +171,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 | `sanity.md` | Sanity | 赤の差し色、内容を第一に置く編集的なレイアウト |
 | `stripe.md` | Stripe | 象徴的な紫のグラデーション、細字（weight 300）の上品さ |
 
-### デザインと生産性 {#design-productivity}
+### デザインと生産性 {#design--productivity}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|
@@ -186,7 +186,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 | `pinterest.md` | Pinterest | 赤の差し色、石積みのグリッド、画像を第一に |
 | `webflow.md` | Webflow | 青を差し色にした、磨き込まれたマーケティングサイトらしさ |
 
-### フィンテックと暗号資産 {#fintech-crypto}
+### フィンテックと暗号資産 {#fintech--crypto}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|
@@ -195,7 +195,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 | `revolut.md` | Revolut | 洗練された暗い画面、グラデーションのカード、フィンテックの精密さ |
 | `wise.md` | Wise | 明るい緑の差し色、親しみやすくわかりやすい |
 
-### 企業向けと消費者向け {#enterprise-consumer}
+### 企業向けと消費者向け {#enterprise--consumer}
 
 | テンプレート | サイト | 作風 |
 |---|---|---|

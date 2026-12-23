@@ -284,7 +284,7 @@ cron の形（`cron_health.py` とその組み込み）を真似します。読�
 「属性を追加する」チェックリストを実施します。そのサブシステムの障害パターンについて、
 下のリリース検証のシナリオを追加します。
 
-### エラー分類・状態・ソース・ステートの語彙を拡張する {#extending-the-error-class-status-source-state-vocabularies}
+### エラー分類・状態・ソース・ステートの語彙を拡張する {#extending-the-error-class--status--source--state-vocabularies}
 
 これらは、この仕組みの値の種類を限定する閉じた列挙型です。集合を拡張し、次に
 分類処理を拡張します。どちらか片方だけを変えてはいけません。

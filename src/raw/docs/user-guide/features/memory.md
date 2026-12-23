@@ -129,7 +129,7 @@ memory(action="patch", target="memory",
 
 ## 2つの宛先 {#two-targets-explained}
 
-### `memory` — エージェント自身のメモ {#memory-agents-personal-notes}
+### `memory` — エージェント自身のメモ {#memory--agents-personal-notes}
 
 環境、進め方、学んだ教訓について、エージェントが覚えておく必要のあることを入れます。
 
@@ -139,7 +139,7 @@ memory(action="patch", target="memory",
 - 終わった作業の日誌としての記録
 - うまくいった skill や手口
 
-### `user` — 利用者の人物像 {#user-user-profile}
+### `user` — 利用者の人物像 {#user--user-profile}
 
 利用者が何者か、何を好むか、どう話したいかについての情報を入れます。
 
@@ -244,7 +244,7 @@ hermes sessions list    # Browse past sessions
 
 3つの呼び出しの形（探す / 読み進める / 眺める）と応答の形式は、[セッション検索ツール](/hermes/docs/user-guide/sessions/#session-search-tool)を参照してください。
 
-### session_search と memory の違い {#sessionsearch-vs-memory}
+### session_search と memory の違い {#session_search-vs-memory}
 
 | 項目 | ずっと残る記憶 | セッションの検索 |
 |---------|------------------|----------------|
@@ -311,7 +311,7 @@ memory:
 設定の詳細は [大きすぎる先読みの結果](/hermes/docs/developer-guide/memory-provider-plugin/#oversized-prefetch-results)
 を参照してください。
 
-## 記憶の書き込みを止めておく（`write_approval`） {#controlling-memory-writes-writeapproval}
+## 記憶の書き込みを止めておく（`write_approval`） {#controlling-memory-writes-write_approval}
 
 既定では、エージェントは自由に記憶を保存します — ターンのあとに走る、裏側での自己改善の見直しからの保存も含みます。先に承認を挟みたいなら、`memory.write_approval: true` にしてください。表のターンと裏側の見直しの**両方**にかかる、単純な入り切りの関門です。
 
@@ -337,7 +337,7 @@ memory:
 
 下書きに回った `patch` や `remove`（裏側の見直しは、関門が切れていてもこれらを下書きに回します）は、対象の項目の全文を記録し、`/memory pending` でそれを表示します。承認が適用されるのはまさにその項目だけです。書き込みが下書きに回ったあとでその項目が変わっていたら、書き込みは断られ、却下できるよう保留のまま残ります。この固定の仕組みができる前に下書きに回った `replace`/`patch`/`remove` には確かめられる対象が無いので、これも断られます。却下してから、変更を作り直してください。`/memory approve` は、上書きしたり消したりしたすべての項目の全文を並べて示します。
 
-## 裏側の見直しの知らせ（`display.memory_notifications`） {#background-review-notifications-displaymemorynotifications}
+## 裏側の見直しの知らせ（`display.memory_notifications`） {#background-review-notifications-displaymemory_notifications}
 
 ターンのあと、裏側の自己改善の見直しが、そっと記憶を保存したり skill を更新したりすることがあります。これは Hermes の、同意を意識した学びの輪です。繰り返された訂正や、長く効く進め方の教訓が、短い記憶の項目や手順の skill になります。`write_approval` を使えば、その書き込みを、次からのセッションに効いてくる前に下書きへ回して見直せます。既定では、起きたことが分かるよう `💾 Memory updated` という短い行がチャットに出ます。どれくらい喋らせるかは調整できます。
 
@@ -356,7 +356,7 @@ display:
 
 skill のまとまった書き込みが成功したときは、`on` でも `verbose` でも、実際に適用された操作をひとつずつ名前で挙げます。付随するファイルの書き込みや削除、skill の削除も含みます。承認待ちの下書きと、巻き戻されたまとまりは、終わった変更としては報告されません。まとまりの要約は、頼まれた書き込みが走ったと決めつけるのではなく、実際に適用された結果を使います。
 
-## 見直しを安いモデルで走らせる（`auxiliary.background_review`） {#running-the-review-on-a-cheaper-model-auxiliarybackgroundreview}
+## 見直しを安いモデルで走らせる（`auxiliary.background_review`） {#running-the-review-on-a-cheaper-model-auxiliarybackground_review}
 
 見直しは既定で**普段のチャットのモデル**で走り、会話をなぞり直します — その会話はすでにプロンプトのキャッシュで温まっているので、キャッシュの読み出しとして安く済みます。高いモデルを普段使いにしているなら、見直しだけ安いモデルで走らせられます。
 
@@ -391,7 +391,7 @@ auxiliary:
 
 `enabled: false` にすると、ターンのあとの自動の分身は生まれなくなります。手で呼ぶ `/refine` は、focus のテキストを付けても付けなくても、そのまま動きます。
 
-### 見直しの費用に上限を設ける（`max_input_tokens`） {#capping-review-cost-maxinputtokens}
+### 見直しの費用に上限を設ける（`max_input_tokens`） {#capping-review-cost-max_input_tokens}
 
 見直しのループは、プロバイダへリクエストを出すたびに会話をなぞり直します。そのため 1 回の見直しでも、道具を使う回数の分だけ入力トークンが膨らみます。`max_input_tokens` は、1 回の見直しでなぞり直す入力トークンの合計に上限をかけるもので、ループはその値を超える手前で止まります。`<= 0` を指定すると上限なしです。
 
@@ -405,7 +405,7 @@ auxiliary:
 
 分身の使用量は `session_model_usage` に `task='background_review'` として残り、完了の行が `agent.log` に書かれます（`Background review complete: thread=bg-review calls=… in=… out=… result=…`）。
 
-### 見直しに追加の道具を狭く許す（`extra_tools`） {#allowing-a-narrowly-scoped-extra-review-tool-extratools}
+### 見直しに追加の道具を狭く許す（`extra_tools`） {#allowing-a-narrowly-scoped-extra-review-tool-extra_tools}
 
 裏側の見直しは、既定で記憶、skill の管理、読み取り専用のファイル操作の道具を使えます。人が見ていない見直しでも安全な道具をエージェントが用意しているなら、名前を挙げて加えてください。
 
@@ -436,7 +436,7 @@ auxiliary:
 
 順番待ちの見直しはセッションごとにひとつにまとめられ（新しいターンの写しが古いものと入れ替わります — 見直しは会話全体をなぞり直すので、失われるものはありません）、新しいプロンプトに割り込まれた見直しは捨てられずに順番待ちへ戻り、`defer_max_age_s` より長く待った見直しは、機械がいつまでも空かなくても走ります。はっきり呼んだ `/refine` はいつでもすぐ走ります。順番待ちはメモリ上のもので、アプリを終えた時点でまだ待っていた見直しは捨てられます。走っている最中の分身と同じ扱いです。
 
-## skill の書き込みを止めておく（`skills.write_approval`） {#controlling-skill-writes-skillswriteapproval}
+## skill の書き込みを止めておく（`skills.write_approval`） {#controlling-skill-writes-skillswrite_approval}
 
 skill も同じ入り切りの関門を使いますが、見直しのしかたは違います。`SKILL.md` は、チャットの吹き出しで読むにはあまりに大きいからです。
 

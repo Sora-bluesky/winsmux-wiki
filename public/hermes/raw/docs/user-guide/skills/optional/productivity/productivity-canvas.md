@@ -30,7 +30,7 @@ API トークンで Canvas LMS の講座と課題を取得します。
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Canvas LMS — 講座と課題の取得 {#canvas-lms-course-assignment-access}
+# Canvas LMS — 講座と課題の取得 {#canvas-lms--course--assignment-access}
 
 Canvas LMS に読み取り専用でつなぎ、講座と課題を一覧します。
 

@@ -114,7 +114,7 @@ stripe projects list
 
 追加したばかりの提供元と、その `.env` キーが表示されるはずです。
 
-### 5. 管理・プラン変更・削除 {#5-manage-upgrade-remove}
+### 5. 管理・プラン変更・削除 {#5-manage--upgrade--remove}
 
 ```
 stripe projects upgrade <provider>     # tier change

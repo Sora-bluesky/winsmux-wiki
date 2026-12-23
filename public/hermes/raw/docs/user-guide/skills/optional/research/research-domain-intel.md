@@ -30,7 +30,7 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこの内容を指示として見ています。
 :::
 
-# Domain Intelligence — 受動的な OSINT {#domain-intelligence-passive-osint}
+# Domain Intelligence — 受動的な OSINT {#domain-intelligence--passive-osint}
 
 Python の標準ライブラリだけでドメインを受動的に調べます。
 **依存パッケージなし。API キーなし。Linux・macOS・Windows で動きます。**

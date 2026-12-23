@@ -229,7 +229,7 @@ parallel-cli research run \
   --json
 ```
 
-### 非同期で開始して結果を取りに行く {#async-launch-poll}
+### 非同期で開始して結果を取りに行く {#async-launch--poll}
 
 ```bash
 parallel-cli research run \
@@ -243,7 +243,7 @@ parallel-cli research poll trun_xxx --json
 parallel-cli research processors --json
 ```
 
-### 文脈の引き継ぎ・追加の質問 {#context-chaining-follow-up}
+### 文脈の引き継ぎ・追加の質問 {#context-chaining--follow-up}
 
 ```bash
 parallel-cli research run "What are the top AI coding agents?" --json
@@ -302,7 +302,7 @@ parallel-cli enrich run \
 parallel-cli enrich run config.yaml
 ```
 
-### 状態の確認 {#status-polling}
+### 状態の確認 {#status--polling}
 
 ```bash
 parallel-cli enrich status <task_group_id> --json

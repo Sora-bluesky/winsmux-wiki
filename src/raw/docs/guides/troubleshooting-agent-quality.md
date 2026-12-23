@@ -77,7 +77,7 @@ Ollama を使っている場合、`num_ctx` を独自に設定しているなら
 
 自動検出のしくみと上書きの選択肢は [コンテキスト長の検出](/hermes/docs/integrations/providers/#context-length-detection) を参照してください。
 
-## 4. 「伝えたのに忘れられた」——固定されたメモリのスナップショット {#4-i-told-it-something-and-it-forgot-the-frozen-memory-snapshot}
+## 4. 「伝えたのに忘れられた」——固定されたメモリのスナップショット {#4-i-told-it-something-and-it-forgot--the-frozen-memory-snapshot}
 
 **症状:** セッション中に何かを覚えておくよう頼み、保存されたと返ってきたのに、*同じ*セッションの後半でそれを知らない様子だ。
 
@@ -91,7 +91,7 @@ Ollama を使っている場合、`num_ctx` を独自に設定しているなら
 
 くわしい仕組みは [永続メモリ](/hermes/docs/user-guide/features/memory/#how-memory-appears-in-the-system-prompt) を参照してください。
 
-## 5. メモリには上限があり、選び抜かれたものが入る——記録ではない {#5-memory-is-bounded-and-curated-not-a-transcript}
+## 5. メモリには上限があり、選び抜かれたものが入る——記録ではない {#5-memory-is-bounded-and-curated--not-a-transcript}
 
 **症状:** 先週のセッションでじっくり話したことなのに、Hermes がその細部を思い出せない。
 

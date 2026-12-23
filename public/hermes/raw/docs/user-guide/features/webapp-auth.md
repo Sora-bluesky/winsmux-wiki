@@ -178,7 +178,7 @@ hermes webapp register
 
 Nous Portal の [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) を開くと、登録済みの Webapp OAuth クライアントをブラウザーから確認、名前変更、取り消しできます。ホスト型やコンテナーでのデプロイ用に、ここでクライアント ID（`agent:{instance_id}`）を手動で作ることもできます。
 
-### 設定と環境変数（ホスト型 / コンテナーでのデプロイ） {#config-and-environment-surface-hosted-container-deploys}
+### 設定と環境変数（ホスト型 / コンテナーでのデプロイ） {#config-and-environment-surface-hosted--container-deploys}
 
 ホスト型、コンテナー、Fly、Docker、Nix でのプロビジョニングのように、`hermes webapp register` を実行する代わりに認証情報を宣言的に注入する場合、`nous` プラグインは `config.yaml` の `dashboard.oauth` と環境変数 `HERMES_DASHBOARD_OAUTH_CLIENT_ID` も読み込みます（空でなければ環境変数が優先され、空の値は未設定として扱われます）。
 
@@ -428,7 +428,7 @@ gateway の Webapp が読み込むのは、`config.yaml` の **`webapp.public_ur
 - **正規ホストへのリダイレクト：** ユーザーが別名のホスト名で `/auth/login` や `/auth/native/authorize` を始めた場合、Hermes は `webapp.public_url` のホスト上の同じサインインパスにリダイレクトし、cookie がコールバック先のホストに保存されるようにします。
 - **検証：** `webapp.public_url` は、認証情報、クエリ文字列、フラグメントを含まない、有効な `http://` または `https://` の URL でなければなりません。不正な値の場合、Webapp のリスナーは起動しません。
 
-### `dashboard.trusted_proxies` {#dashboardtrustedproxies}
+### `dashboard.trusted_proxies` {#dashboardtrusted_proxies}
 
 Webapp のリスナーは `config.yaml` の `dashboard.trusted_proxies` を読み込みます。
 

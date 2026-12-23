@@ -30,7 +30,7 @@ declaration.register("my-server", decl)
 
 登録されていない MCP サーバーは、これまでどおり接続だけを確認します。登録されていないサーバーを明示的に名指ししているスキルは表示されません。`clear()` はすべての登録を消すもので、プラグイン単位で読み込みを解除する操作ではありません。登録はプロセス全体に効き、エージェントごとには分かれません。
 
-## `app` — 各 OS でアプリケーションを見つける方法 {#app-how-to-find-the-application-on-each-os}
+## `app` — 各 OS でアプリケーションを見つける方法 {#app--how-to-find-the-application-on-each-os}
 
 ```yaml
 app:
@@ -98,7 +98,7 @@ app:
 
 `requires.app` が true のとき、`app:` に載っていない OS では `unsupported_os` になります。
 
-## `requires` — サーバーを提示する前に必要なもの {#requires-what-the-server-needs-before-it-is-offered}
+## `requires` — サーバーを提示する前に必要なもの {#requires--what-the-server-needs-before-it-is-offered}
 
 ```yaml
 requires:

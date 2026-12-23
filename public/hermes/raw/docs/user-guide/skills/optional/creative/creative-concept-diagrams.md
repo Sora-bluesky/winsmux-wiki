@@ -132,7 +132,7 @@ skill_view(name="concept-diagrams", file_path="templates/template.html")
 - 12px の weight 400: 1 文字あたり約 6.5px
 - 必ず確かめます: `box_width >= (char_count × px_per_char) + 48`（左右それぞれ 24px の余白）
 
-### 余白と配置 {#spacing-layout}
+### 余白と配置 {#spacing--layout}
 
 - **ViewBox**: `viewBox="0 0 680 H"`。H は中身の高さ ＋ 40px の余裕です。
 - **安全な領域**: x=40 から x=640、y=40 から y=(H-40) まで。
@@ -144,7 +144,7 @@ skill_view(name="concept-diagrams", file_path="templates/template.html")
 - **入れ物の余白**: どの入れ物でも内側に最低 20px とります。
 - **入れ子の深さ**: 2〜3 段まで。それより深いと幅 680px では読めなくなります。
 
-### 線と形 {#stroke-shape}
+### 線と形 {#stroke--shape}
 
 - **線の太さ**: すべての要素の枠線は 0.5px。1px でも 2px でもありません。
 - **角丸**: 要素は `rx="8"`、内側の入れ物は `rx="12"`、外側の入れ物は `rx="16"` から `rx="20"`。
@@ -270,7 +270,7 @@ SVG を仕上げる前に、次の項目を**すべて**確かめてください
 
 ---
 
-## 出力とプレビュー {#output-preview}
+## 出力とプレビュー {#output--preview}
 
 ### 既定: 単体で完結する HTML ファイル {#default-standalone-html-file}
 

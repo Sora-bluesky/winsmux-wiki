@@ -654,7 +654,7 @@ OS の資格情報の行にある `~` は、プロセスの `HOME` だけでな�
 ジョブ）は閉じる側に倒れます。秘密鍵、`authorized_keys`、そのほか `~/.ssh/`
 配下のものは、これまでどおり完全に拒否されます。
 
-### HERMES_WRITE_SAFE_ROOT（任意のサンドボックス） {#hermeswritesaferoot-optional-sandbox}
+### HERMES_WRITE_SAFE_ROOT（任意のサンドボックス） {#hermes_write_safe_root-optional-sandbox}
 
 設定すると、`write_file` と `patch` は挙げたディレクトリの下だけを対象にできます。その外は **完全に拒否** され、危険なコマンドの承認には回りません。
 
@@ -1065,7 +1065,7 @@ security:
 
 [管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)では、このキー（または旧来の `browser.allow_private_urls`）を固定できます。固定した値は、許す方向にも止める方向にも、この防護の扱いを決めます。`HERMES_ALLOW_PRIVATE_URLS` とエージェント自身のキーが読まれるのは、管理者による適用範囲がどちらのキーも固定していないときだけです。クラウドと CDP のブラウザは `browser.allow_private_urls` を自分専用の切り替えとしても読むので、それらまで押さえたい場合はそのキーも固定してください。
 
-#### `allow_private_urls` が守る範囲と守らない範囲 {#what-allowprivateurls-covers-and-what-it-doesnt}
+#### `allow_private_urls` が守る範囲と守らない範囲 {#what-allow_private_urls-covers-and-what-it-doesnt}
 
 この設定が守るのは、Hermes 自身が行う取得と、遠隔のブラウザに渡す取得です。
 プライベートなホストへのあらゆる経路を止めるわけではありません。`false` のときは次のようになります。

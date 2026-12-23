@@ -52,7 +52,7 @@ LBO モデルを作り始める前に:
 
 ---
 
-## 重要な指示 — 最初に読むこと {#critical-instructions-read-first}
+## 重要な指示 — 最初に読むこと {#critical-instructions--read-first}
 
 Python / openpyxl を使います。数式を文字列として書き込み（`ws["D20"] = "=B5*B6"`）、納品前に `excel-author` skill の `recalc.py` ヘルパーを実行してください。
 
@@ -69,7 +69,7 @@ Python / openpyxl を使います。数式を文字列として書き込み（`w
 * **紫（800080）**: **同じシート内**のセルへのリンク — 計算を伴わない直接参照（`=B9`、`=B45`）
 * **緑（008000）**: **別シート**のセルへのリンク — シートをまたぐ参照（`=Assumptions!B5`、`='Operating Model'!C10`）
 
-### 塗りつぶしの色 — 落ち着いたブルーとグレー（ユーザーやテンプレートの指定がなければこれを既定にします） {#fill-color-palette-professional-blues-greys-default-unless-usertemplate-specifies-otherwise}
+### 塗りつぶしの色 — 落ち着いたブルーとグレー（ユーザーやテンプレートの指定がなければこれを既定にします） {#fill-color-palette--professional-blues--greys-default-unless-usertemplate-specifies-otherwise}
 * **控えめにする** — セルの塗りつぶしにはブルーとグレーだけを使います。緑、黄、赤や複数のアクセント色を持ち込まないでください。仕上がりのよい LBO モデルは色を抑えています。
 * **既定の配色:**
   * **セクション見出し**（Sources & Uses、オペレーティングモデルなど）: 濃い青 `#1F4E79`、文字は白の太字
@@ -158,7 +158,7 @@ Python / openpyxl を使います。数式を文字列として書き込み（`w
 * 循環を断つため、**期首残高**を使います（平均残高や期末残高は使いません）
 * 流れはこうです。利息 → キャッシュフロー → 返済 → 期末残高（利息が期末残高を使うと、ここで元へ戻ってしまいます）
 
-### 債務の返済・キャッシュスイープ {#debt-paydown-cash-sweeps}
+### 債務の返済・キャッシュスイープ {#debt-paydown--cash-sweeps}
 * 複数のトランシェがあるときは、たいてい返済の優先順位があります
 * キャッシュスイープはその優先順位（ウォーターフォール）に従わせます
 * 残高がマイナスになってはいけません。MAX や MIN を適切に使います
@@ -275,7 +275,7 @@ python /path/to/excel-author/scripts/recalc.py model.xlsx
 
 ---
 
-## ユーザーとの進め方 — セクションごとの確認ポイント {#working-with-the-user-section-by-section-checkpoints}
+## ユーザーとの進め方 — セクションごとの確認ポイント {#working-with-the-user--section-by-section-checkpoints}
 
 * **テンプレートの構成がはっきりしないときは**、進める前に尋ねます
 * **ユーザーの要件がテンプレートと食い違うときは**、どちらを取るか確認します
@@ -293,7 +293,7 @@ python /path/to/excel-author/scripts/recalc.py model.xlsx
 
 **この skill は、テンプレートに正しい数式・適切な書式・検証済みの計算を埋めることで、投資銀行の水準に耐える LBO モデルを作ります。どんなテンプレートの構成にも合わせながら、財務的な正確さと見せ方の水準を保ちます。**
 
-## データの取得元 — まず MCP、なければ Web {#data-sources-mcp-first-web-fallback}
+## データの取得元 — まず MCP、なければ Web {#data-sources--mcp-first-web-fallback}
 
 以下の箇所には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」と書かれています。これらは元になった Cowork プラグインが前提としていた、商用の金融データ MCP です。Hermes では次のようにします。
 

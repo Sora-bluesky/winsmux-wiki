@@ -140,7 +140,7 @@ checkpoints:
 戻す前に `/rollback diff <N>` で中身を確認してください。git の worktree と組み合わせると、より安全になります。Hermes のセッションごとに worktree を分け、そのうえでチェックポイントを重ねる形です。
 :::
 
-## この想定が守るもの、守らないもの {#what-this-threat-model-is-and-isnt}
+## この想定が守るもの、守らないもの {#what-this-threat-model-is--and-isnt}
 
 これらの仕組みが何から守るのかは、はっきりさせておきましょう。[セキュリティ](/hermes/docs/user-guide/security/#user-defined-deny-rules-approvalsdeny) のページには、こう書かれています。
 

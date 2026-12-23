@@ -377,7 +377,7 @@ compression:
 `update_model()` を上書きするエンジンは自前の圧縮方針を持つため、
 このマップを無視してもかまいません。
 
-### Codex の gpt-5.x / Astra におけるしきい値の自動引き上げ {#codex-gpt-5x-astra-threshold-autoraise}
+### Codex の gpt-5.x / Astra におけるしきい値の自動引き上げ {#codex-gpt-5x--astra-threshold-autoraise}
 
 ChatGPT Codex の OAuth バックエンドは、gpt-5.4 / 5.5 / 5.6 と gpt-6 Astra のコンテキストウィンドウを
 **272K** に固定しています（同じ名前でも、OpenAI の直接 API と OpenRouter では 1.05M、
@@ -782,7 +782,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 会話の前半部分をキャッシュすることで、複数ターンの会話における入力トークンの費用を
 約 75% 削減します。Anthropic の `cache_control` のブレークポイントを使います。
 
-### 方式: system_and_3 {#strategy-systemand3}
+### 方式: system_and_3 {#strategy-system_and_3}
 
 Anthropic は 1 リクエストあたり最大 4 つの `cache_control` ブレークポイントを認めています。Hermes は
 「system_and_3」という方式を使います。

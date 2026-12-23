@@ -30,7 +30,7 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこの内容を指示として見ています。
 :::
 
-# OSINT 調査 — 公開記録の突き合わせ {#osint-investigation-public-records-cross-reference}
+# OSINT 調査 — 公開記録の突き合わせ {#osint-investigation--public-records-cross-reference}
 
 公開記録を使った OSINT のための調査の型です。政府調達、企業の届出、ロビイング、
 制裁、オフショア文書の流出、不動産登記、裁判記録、Web アーカイブ、知識ベース、

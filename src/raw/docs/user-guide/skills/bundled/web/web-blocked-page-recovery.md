@@ -107,7 +107,7 @@ done
 **確かめるのはステータスコードではなく中身です。** 429 のときでも数 KB の回数制限用 HTML が
 返ってくるので、大きさだけを見ていると成功したように見えてしまいます。
 
-### 3. Jina Reader（JINA_API_KEY が必要です） {#3-jina-reader-requires-jinaapikey}
+### 3. Jina Reader（JINA_API_KEY が必要です） {#3-jina-reader-requires-jina_api_key}
 
 `r.jina.ai` は今のページをサーバー側の本物のブラウザで描画し直し、markdown で返します。
 鍵なしでの利用はもう使えません（401 が返り Turnstile に回されます）。鍵が要ります。
@@ -128,7 +128,7 @@ WAF が守っているのは主に HTML の側で、その裏にあるデータ�
 - RSS や Atom の配信（`/feed`、`/rss`、取り戻せた写しの中にある `<link rel="alternate">`）
 - サイトマップ（`/sitemap.xml`）。制限のかかっていない正式な URL が見つかることがあります
 
-## 成功に見せかけた失敗 — 嘘をつく経路 {#fake-successes-routes-that-lie}
+## 成功に見せかけた失敗 — 嘘をつく経路 {#fake-successes--routes-that-lie}
 
 次の経路は、それらしい中身とともに HTTP 200 を返してきますが、中身は目当てのページではありません。
 スクリプトは自動ではじきます。手作業のときも同じようにはじいてください。

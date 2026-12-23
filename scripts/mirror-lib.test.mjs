@@ -64,6 +64,13 @@ test('MDX の import 文だけを消し、import で始まる地の文は残す'
   for (const line of mdx) assert.ok(!body.includes(line), line);
 });
 
+test('見出しの ID は上流のリンクと同じ形になる', () => {
+  const { body } = english('# T\n\n## Route chats (`profile_routes`)\n\n## Linux / macOS — WSL2\n\n## Sessions & Profiles\n');
+  assert.match(body, /\{#route-chats-profile_routes\}/);
+  assert.match(body, /\{#linux--macos--wsl2\}/);
+  assert.match(body, /\{#sessions--profiles\}/);
+});
+
 const state = (n) =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}.md`, { blob: 'old', status: 'translated' }]));
 const upstreamOf = (files) => new Map(Object.entries(files).map(([rel, f]) => [rel, f.blob]));

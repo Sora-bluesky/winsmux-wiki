@@ -161,7 +161,7 @@ hermes setup tts
 
 あとはメッセージングのセッション（Telegram、Discord、Signal など）で音声メッセージを送れば、Hermes がそれを書き起こし、答えを返し、合成した音声で返事をします。すべて Portal の契約の中で動きます。
 
-## 8.（任意）定期実行と常時稼働の使い方 {#8-optional-cron-always-on-workflows}
+## 8.（任意）定期実行と常時稼働の使い方 {#8-optional-cron--always-on-workflows}
 
 Portal の契約は、[定期実行のジョブ](/hermes/docs/user-guide/features/cron/) や [まとめて処理する使い方](/hermes/docs/user-guide/features/batch-processing/) でも、対話的な会話とまったく同じように使えます。OAuth の更新用トークンが自動的に再利用されるためです。追加の設定はいりません。ジョブを登録すれば、その分は契約に対して計上されます。
 

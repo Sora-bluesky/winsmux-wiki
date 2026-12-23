@@ -63,7 +63,7 @@ skill と道具、たとえば `ascii-video`、`manim-video`、`p5js`、
 DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 ```
 
-### ステップ 1 — 聞き取り（正しい質問をする） {#step-1-discover-ask-the-right-questions}
+### ステップ 1 — 聞き取り（正しい質問をする） {#step-1--discover-ask-the-right-questions}
 
 聞き取りは**相手に合わせて変えます**。本当に必要なことだけを尋ねてください。まずは
 大まかな形をつかむため、次の 3 つから始めます。
@@ -79,7 +79,7 @@ DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 聞き取りの型と作風ごとの質問集は
 **[references/intake.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/intake.md)** にまとまっています。
 
-### ステップ 2 — 企画書 {#step-2-brief}
+### ステップ 2 — 企画書 {#step-2--brief}
 
 十分に分かった時点で、`assets/brief.md.tmpl` の雛形を使って構造のある `brief.md` を作ります。中身はこう並びます。
 
@@ -93,7 +93,7 @@ DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 チームを設計する前に、この企画書を相手に見せて確認を取ります。**企画書が取り決めそのものです** —
 以降のタスクはすべてこれを参照します。
 
-### ステップ 3 — チーム設計 {#step-3-team-design}
+### ステップ 3 — チーム設計 {#step-3--team-design}
 
 役割の型が集められたライブラリから、この動画に合うものを選びます。**組み合わせるのであって、
 写し取るのではありません。** たいていの動画では 4〜7 のプロファイルが要ります。ディレクターは常に置き、
@@ -105,7 +105,7 @@ DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 役割から、それが読み込む Hermes の skill と道具一式への対応は
 **[references/tool-matrix.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/tool-matrix.md)** にあります。
 
-### ステップ 4 — 設定 {#step-4-setup}
+### ステップ 4 — 設定 {#step-4--setup}
 
 設定スクリプト（`setup.sh`）を生成して実行します。スクリプトは次のことを行います。
 
@@ -122,7 +122,7 @@ DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 **[references/kanban-setup.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/kanban-setup.md)**
 を参照してください。
 
-### ステップ 5 — 実行 {#step-5-execute}
+### ステップ 5 — 実行 {#step-5--execute}
 
 `setup.sh` を実行します。そのうえで、様子を見るためのコマンドを相手に伝えます。
 
@@ -135,7 +135,7 @@ hermes dashboard                                   # visual board UI
 ここから先はディレクター役のプロファイルが引き取り、作業を分解して、kanban の道具一式を通じて
 専門のプロファイルへタスクを振り分けます。
 
-### ステップ 6 — 見守りと手入れ {#step-6-monitor-and-intervene}
+### ステップ 6 — 見守りと手入れ {#step-6--monitor-and-intervene}
 
 離れずに見ていてください。kanban は自分で回りますが、止まったタスクや出来の悪い成果物には
 人（あるいは AI）の判断が要ります。

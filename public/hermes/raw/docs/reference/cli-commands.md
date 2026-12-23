@@ -173,7 +173,7 @@ hermes chat --safe-mode --model gpt-4.1 -q "Is this bug mine or Hermes'?"
 hermes chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q "Isolate against a local server"
 ```
 
-### `--format stream-json` — 構造化 JSONL 出力 {#--format-stream-json-structured-jsonl-output}
+### `--format stream-json` — 構造化 JSONL 出力 {#--format-stream-json--structured-jsonl-output}
 
 プログラムが端末出力をスクレイピングせずに進捗を取得したいときは `--format stream-json` を使います。`-q` / `--query`（または `--query-file`）が必須で、暗黙に quiet な非対話 CLI モードになり、明示的な `--tui` 指定は拒否されます。stdout の各行は1つの JSON オブジェクトで、診断情報と `session_id:` 行は stderr に残ります。
 
@@ -203,7 +203,7 @@ chat が回答して終了する場合、`delegate_task` は子タスクをバ�
 結果を同じターンで返します。詳細と制約は
 [委任: 有限の chat 実行](/hermes/docs/user-guide/features/delegation/#finite-chat-runs)を参照してください。
 
-### `hermes -z <prompt>` — スクリプト向け one-shot {#hermes--z-prompt-scripted-one-shot}
+### `hermes -z <prompt>` — スクリプト向け one-shot {#hermes--z-prompt--scripted-one-shot}
 
 プログラムからの呼び出し（シェルスクリプト、CI、cron、プロンプトをパイプで渡す親プロセス）向けに、`hermes -z` は最も純粋な one-shot エントリポイントです。**1つのプロンプトを渡すと、最終的な応答テキストだけが返り、stdout・stderr にはそれ以外は何も出ません。** バナーもスピナーもツールプレビューも `Session:` 行もなく、エージェントの最終的な返答がプレーンテキストで返るだけです。
 
@@ -233,7 +233,7 @@ HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
 
 終了コード: `0` はターン完了。`2` は失敗または途中で止まった場合（`partial`、イテレーション予算、`completed: false`）— 説明が出力されていた場合も含みます。`130` は中断。`1` は完了したターンがテキストを一切生成しなかった場合。`2` は実行開始前の使用エラー（不正なフラグ）でも使われます。これらのコードは、上の `chat -q`/`-Q`（失敗/partial/予算超過で `1`、テキストなしの完了で `0` を返す）とは意図的に異なります: `-z` は「何も回答しなかった」ために `1` を予約しています。実行の判定は終了コード（または `--usage-file` のフラグ）で行い、stdout が空でないかどうかでは判定しないでください。
 
-#### `--usage-file` — パイプライン向け JSON 使用状況レポート {#--usage-file-json-usage-report-for-pipelines}
+#### `--usage-file` — パイプライン向け JSON 使用状況レポート {#--usage-file--json-usage-report-for-pipelines}
 
 `hermes -z "…" --usage-file /path/report.json` は、実行後に機械可読な使用状況レポートを書き出します: `estimated_cost_usd`、`input_tokens` / `output_tokens` / `cache_read_tokens` / `cache_write_tokens` / `reasoning_tokens` / `total_tokens`、`api_calls`、`model`、`provider`、`session_id`、`service_tier`、`completed` / `failed` / `partial` / `interrupted` の各フラグ、そして `turn_exit_reason`（`completed` が false になった理由、例: `max_iterations_reached(3/3)`）。これらのトップレベルのカウンタは**メインのエージェントループ**だけを対象にしています。同じ実行内で行われる補助的な LLM 呼び出し（タイトル生成、vision、コンテキスト圧縮、バックグラウンドレビューなど）は `auxiliary` の下に別途レポートされます — 同じ合計値とタスク別の `by_task` マップです — そして `total_including_auxiliary`（`estimated_cost_usd`、`total_tokens`、`api_calls`）が課金対象の総計です。このレポートは**実行が失敗した場合でも**書き出されるため、バッチパイプラインは常に費用を追跡できます。`-z`/`--oneshot` の外では何も影響せず、使用状況の書き出しが壊れても実行自体の結果を隠すことはありません。
 
@@ -645,7 +645,7 @@ hermes security <subcommand>
 | `--skip-plugins` | off | プラグインの requirements ファイルのスキャンをスキップします。 |
 | `--skip-mcp` | off | `config.yaml` にピン留めされた MCP サーバーのスキャンをスキップします。 |
 
-## `hermes login` / `hermes logout` *(非推奨)* {#hermes-login-hermes-logout-deprecated}
+## `hermes login` / `hermes logout` *(非推奨)* {#hermes-login--hermes-logout-deprecated}
 
 :::caution
 `hermes login` は削除されました。OAuth 認証情報の管理には `hermes auth`、プロバイダの選択には `hermes model`、フルの対話セットアップには `hermes setup` を使ってください。

@@ -437,7 +437,7 @@ Linux でゲートウェイが systemd のサービスとして動き、ゲー�
 バックグラウンドのワーカーに割り当てる量を減らすには、`.env` ファイルで `TERMINAL_LOCAL_MEMORY_MAX_MB`（MiB 単位の整数で、
 64 以上）を設定します。この設定で上限を下げることはできますが、上げることはできません。
 
-#### `terminal.home_mode` {#terminalhomemode}
+#### `terminal.home_mode` {#terminalhome_mode}
 
 | モード | ホストへのインストール | コンテナ | トレードオフ |
 |---|---|---|---|
@@ -2053,7 +2053,7 @@ auxiliary:
 
 この制限（セマフォ）は、再試行やフォールバックも含めた呼び出し全体にかかります。そのため、1回の遅い呼び出しは上限に対して1回としてだけ数えられます。
 
-### 補助タスクでの OpenRouter のルーティングと Pareto Code {#openrouter-routing-pareto-code-for-auxiliary-tasks}
+### 補助タスクでの OpenRouter のルーティングと Pareto Code {#openrouter-routing--pareto-code-for-auxiliary-tasks}
 
 補助タスクの接続先が OpenRouter になる場合（明示的に指定したときと、メインのエージェントが OpenRouter を使っている状態で `provider: "main"` を指定したときの両方）、メインのエージェントの `provider_routing` と `openrouter.min_coding_score` の設定は**引き継がれません**。補助タスクはそれぞれ独立するように設計されているためです。特定の補助タスクで OpenRouter のプロバイダーの優先設定を指定したり、[Pareto Code ルーター](/hermes/docs/integrations/providers/#openrouter-pareto-code-router) を使ったりするには、`extra_body` でタスクごとに設定します。
 
@@ -2212,7 +2212,7 @@ agent:
 
 未設定（既定）の場合、推論の深さは「medium」になります。ほとんどのタスクでうまく働く、バランスの取れたレベルです。値を設定すると、これを上書きします。推論を深くするほど複雑なタスクで良い結果が得られますが、そのぶんトークンの消費と待ち時間が増えます。
 
-### 回答の長さ（`text_verbosity`） {#answer-length-textverbosity}
+### 回答の長さ（`text_verbosity`） {#answer-length-text_verbosity}
 
 Responses API のモデル（OpenAI の GPT-5 系以降。OpenAI への直接接続、ChatGPT Codex、Azure の各経路）では、推論の深さとは別に、最終的な自然言語の回答をどのくらいの長さにするかを決める設定項目も使えます。
 
@@ -2656,7 +2656,7 @@ CLI では、`/verbose` でこれらのモードを順に切り替えられま�
 
 `off` で隠れるのは、ツール呼び出しの*装飾*だけです。Desktop アプリと TUI で独自の表示を持つアプリケーションの状態、つまりタスクリスト（`todo_list`）、サブエージェントの進行状況、確認の質問（clarify）、MCP の同意カードは、この設定に関係なく表示され続けます。
 
-### フォーカスビュー（`/verbose focus`、CLI + TUI） {#focus-view-verbose-focus-cli-tui}
+### フォーカスビュー（`/verbose focus`、CLI + TUI） {#focus-view-verbose-focus-cli--tui}
 
 `display.focus_view: true` で**フォーカスビュー**が有効になります。途中経過の実況ではなく答えだけが欲しいときのための、出力を絞った表示モードです。抑制のための別の経路を設けるのではなく、同じ `tool_progress` の仕組みの上にかぶせた薄い層として動きます。
 

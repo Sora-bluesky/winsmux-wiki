@@ -33,7 +33,7 @@ Claude Code CLI にコーディングを任せます（機能追加、PR）。
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Claude Code — Hermes からの動かし方 {#claude-code-hermes-orchestration-guide}
+# Claude Code — Hermes からの動かし方 {#claude-code--hermes-orchestration-guide}
 
 Hermes のターミナル経由で、[Claude Code](https://code.claude.com/docs/en/cli-reference)（Anthropic が作った自律型のコーディングエージェント CLI）にコーディングを任せます。Claude Code v2.x は、ファイルを読み、コードを書き、シェルコマンドを実行し、サブエージェントを立ち上げ、git の作業まで自分で進められます。
 
@@ -52,7 +52,7 @@ Hermes のターミナル経由で、[Claude Code](https://code.claude.com/docs/
 
 Hermes から Claude Code を動かす方法は、根本的に異なる 2 通りがあります。作業の内容で選んでください。
 
-### 方法 1: プリントモード（`-p`）— 対話なし（たいていの作業ではこちらがおすすめ） {#mode-1-print-mode--p-non-interactive-preferred-for-most-tasks}
+### 方法 1: プリントモード（`-p`）— 対話なし（たいていの作業ではこちらがおすすめ） {#mode-1-print-mode--p--non-interactive-preferred-for-most-tasks}
 
 プリントモードは、ひとつの作業を実行して結果を返し、そのまま終了します。PTY も対話的な確認も要りません。組み込むならこれがいちばん素直です。
 
@@ -69,7 +69,7 @@ terminal(command="claude -p 'Add error handling to all API calls in src/' --allo
 
 **プリントモードでは対話的なダイアログがすべて出ません。** 作業ディレクトリを信頼するかの確認も、権限の確認も出ないので、自動化に向いています。
 
-### 方法 2: tmux 越しの対話モード — 何往復もするセッション {#mode-2-interactive-pty-via-tmux-multi-turn-sessions}
+### 方法 2: tmux 越しの対話モード — 何往復もするセッション {#mode-2-interactive-pty-via-tmux--multi-turn-sessions}
 
 対話モードでは会話型の REPL が立ち上がり、追加の指示を送り、スラッシュコマンドを使い、Claude の作業の様子をその場で見られます。**tmux での制御が必要です。**
 
@@ -275,7 +275,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 
 ## CLI フラグ一覧 {#complete-cli-flags-reference}
 
-### セッションと環境 {#session-environment}
+### セッションと環境 {#session--environment}
 | フラグ | はたらき |
 |------|--------|
 | `-p, --print` | 対話なしで一回だけ実行します（終わったら終了します） |
@@ -292,7 +292,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 | `--from-pr [number]` | GitHub の特定の PR に紐づいたセッションを再開します |
 | `--file <specs...>` | 起動時に取得するファイル（書式: `file_id:relative_path`） |
 
-### モデルと性能 {#model-performance}
+### モデルと性能 {#model--performance}
 | フラグ | はたらき |
 |------|--------|
 | `--model <alias>` | 使うモデル: `sonnet`、`opus`、`haiku`、または `claude-sonnet-4-6` のような正式名 |
@@ -302,7 +302,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 | `--fallback-model <model>` | 既定のモデルが混み合ったときに自動で切り替えます（プリントモードのみ） |
 | `--betas <betas...>` | API リクエストに付けるベータヘッダー（API キー利用時のみ） |
 
-### 権限と安全 {#permission-safety}
+### 権限と安全 {#permission--safety}
 | フラグ | はたらき |
 |------|--------|
 | `--dangerously-skip-permissions` | 自分から選んだときだけ使います。許可の確認をすべて止めます（ファイル書き込み、bash、ネットワーク）。コンテナ、VM、sandbox runtime の中だけで使ってください。worktree はサンドボックスになりません。上の「自分から選ぶとき」を参照 |
@@ -312,7 +312,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 | `--disallowedTools <tools...>` | 使わせないツールを列挙します |
 | `--tools <tools...>` | 組み込みのツール一式を差し替えます（`""` は無し、`"default"` は全部、あるいはツール名） |
 
-### 入出力の形式 {#output-input-format}
+### 入出力の形式 {#output--input-format}
 | フラグ | はたらき |
 |------|--------|
 | `--output-format <fmt>` | `text`（既定）、`json`（結果がひとつのオブジェクト）、`stream-json`（改行区切り） |
@@ -322,7 +322,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 | `--include-partial-messages` | 届いた分から部分的なメッセージも出します（stream-json とプリントモードの組み合わせ） |
 | `--replay-user-messages` | こちらのメッセージを標準出力へ返します（stream-json の双方向利用） |
 
-### システムプロンプトと文脈 {#system-prompt-context}
+### システムプロンプトと文脈 {#system-prompt--context}
 | フラグ | はたらき |
 |------|--------|
 | `--append-system-prompt <text>` | 既定のシステムプロンプトに **追記** します（組み込みの能力はそのまま残ります） |
@@ -350,7 +350,7 @@ terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeou
 | `--teammate-mode <mode>` | エージェントチームの表示方法: `auto`、`in-process`、`tmux` |
 | `--brief` | ユーザーへ話しかけるための `SendUserMessage` ツールを有効にします |
 
-### --allowedTools / --disallowedTools でのツール名の書き方 {#tool-name-syntax-for---allowedtools---disallowedtools}
+### --allowedTools / --disallowedTools でのツール名の書き方 {#tool-name-syntax-for---allowedtools----disallowedtools}
 ```
 Read                    # All file reading
 Edit                    # File editing (existing files)
@@ -364,7 +364,7 @@ WebFetch                # Web page fetching
 mcp__<server>__{tool}   # Specific MCP tool
 ```
 
-## 設定 {#settings-configuration}
+## 設定 {#settings--configuration}
 
 ### 設定の優先順位（高いものから） {#settings-hierarchy-highest-to-lowest-priority}
 1. **CLI のフラグ** — すべてに優先します
@@ -392,7 +392,7 @@ mcp__<server>__{tool}   # Specific MCP tool
 
 ## 対話セッション: スラッシュコマンド {#interactive-session-slash-commands}
 
-### セッションと文脈 {#session-context}
+### セッションと文脈 {#session--context}
 | コマンド | 用途 |
 |---------|---------|
 | `/help` | コマンドを一覧します（独自のものや MCP のものも含みます） |
@@ -407,7 +407,7 @@ mcp__<server>__{tool}   # Specific MCP tool
 | `/todos` | 会話から拾った作業項目を一覧します |
 | `/exit` または `Ctrl+D` | セッションを終了します |
 
-### 開発とレビュー {#development-review}
+### 開発とレビュー {#development--review}
 | コマンド | 用途 |
 |---------|---------|
 | `/review` | いまの変更にコードレビューを求めます |
@@ -416,7 +416,7 @@ mcp__<server>__{tool}   # Specific MCP tool
 | `/loop [interval]` | セッション内で作業を定期的に繰り返します |
 | `/batch` | 大きな並行作業のために worktree を自動で作ります（5〜30 個） |
 
-### 設定とツール {#configuration-tools}
+### 設定とツール {#configuration--tools}
 | コマンド | 用途 |
 |---------|---------|
 | `/model [model]` | セッションの途中でモデルを切り替えます（矢印キーで推論の深さも調整できます） |
@@ -504,7 +504,7 @@ When asked to create or modify database migrations:
 terminal(command="cd /path/to/repo && git diff main...feature-branch | claude -p 'Review this diff for bugs, security issues, and style problems. Be thorough.' --max-turns 1", timeout=60)
 ```
 
-### じっくりしたレビュー（対話モード + worktree） {#deep-review-interactive-worktree}
+### じっくりしたレビュー（対話モード + worktree） {#deep-review-interactive--worktree}
 ```
 terminal(command="tmux new-session -d -s review -x 140 -y 40")
 terminal(command="tmux send-keys -t review 'cd /path/to/repo && claude -w pr-review' Enter")
@@ -542,7 +542,7 @@ terminal(command="tmux new-session -d -s task3 -x 140 -y 40 && tmux send-keys -t
 terminal(command="sleep 30 && for s in task1 task2 task3; do echo '=== '$s' ==='; tmux capture-pane -t $s -p -S -5 2>/dev/null; done")
 ```
 
-## CLAUDE.md — プロジェクトの文脈を書くファイル {#claudemd-project-context-file}
+## CLAUDE.md — プロジェクトの文脈を書くファイル {#claudemd--project-context-file}
 
 Claude Code は、プロジェクトの直下にある `CLAUDE.md` を自動で読み込みます。プロジェクトの前提を書き残しておく場所です。
 
@@ -614,7 +614,7 @@ terminal(command="claude --agents '{\"reviewer\": {\"description\": \"Reviews co
 
 複数のエージェントを束ねて動かすこともできます。「@db-expert にクエリを最適化させて、そのあと @security に変更を監査させて」といった具合です。
 
-## フック — できごとに合わせて自動で動かす {#hooks-automation-on-events}
+## フック — できごとに合わせて自動で動かす {#hooks--automation-on-events}
 
 `.claude/settings.json`（プロジェクト）か `~/.claude/settings.json`（全体）で設定します。
 
@@ -695,7 +695,7 @@ terminal(command="claude --bare -p 'Query database' --mcp-config mcp-servers.jso
 
 会話のなかから MCP のリソースを参照するときは `@github:issue://123` のように書きます。
 
-### MCP の上限と調整 {#mcp-limits-tuning}
+### MCP の上限と調整 {#mcp-limits--tuning}
 - **ツールの説明文:** サーバーごとに、ツールの説明とサーバーからの指示を合わせて 2KB まで
 - **結果の大きさ:** 既定では上限があります。大きな出力が必要なときは `maxResultSizeChars` の注釈で **500K** 文字まで広げられます
 - **出力トークン:** `export MAX_MCP_OUTPUT_TOKENS=50000` — MCP サーバーからの出力に上限をかけ、文脈があふれるのを防ぎます
@@ -733,7 +733,7 @@ terminal(command="tmux capture-pane -t dev -p -S -10")
 | `CLAUDE_CODE_NO_FLICKER=1` | 別画面での描画に切り替えて、ターミナルのちらつきをなくします |
 | `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` | 安全のため、子プロセスから認証情報を取り除きます |
 
-## 費用と速さのコツ {#cost-performance-tips}
+## 費用と速さのコツ {#cost--performance-tips}
 
 1. **`--max-turns` を使う。** プリントモードで暴走を防ぎます。たいていの作業は 5〜10 から始めてください。
 2. **`--max-budget-usd` を使う。** 費用の上限になります。ただしシステムプロンプトのキャッシュ生成だけで最低 $0.05 ほどかかります。
@@ -747,7 +747,7 @@ terminal(command="tmux capture-pane -t dev -p -S -10")
 10. **別の作業は別のセッションで始める。** セッションは 5 時間もつので、文脈が新しいほうが効率的です。
 11. **CI では `--no-session-persistence` を使う。** 保存されたセッションがディスクに溜まるのを防げます。
 
-## つまずきやすいところ {#pitfalls-gotchas}
+## つまずきやすいところ {#pitfalls--gotchas}
 
 1. **対話モードには tmux が必須です。** Claude Code は全画面の TUI アプリです。Hermes のターミナルで `pty=true` だけでも動きますが、tmux なら `capture-pane` で様子を見られ、`send-keys` で入力を送れます。制御にはこれが欠かせません。
 2. **`--dangerously-skip-permissions` の警告ダイアログは「No, exit」が最初に選ばれています。** その選択が安全側です。隔離された環境で自分から確認のスキップを選んだときだけ、下へ移動してから Enter を送ってください。プリントモード（`-p`）ならこのダイアログ自体が出ません。

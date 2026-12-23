@@ -158,7 +158,7 @@ linter が指摘します（`section-order`、警告）。見出しの重複も�
 5. **既存のプロジェクトがあるなら**、Tailwind や DTCG への書き出しも隣に置いておきます
    （`tailwind.theme.json`、`tokens.json`）。
 
-## 手順: 検査・比較・書き出し {#workflow-lint-diff-export}
+## 手順: 検査・比較・書き出し {#workflow-lint--diff--export}
 
 CLI は `@google/design.md`（Node 製）です。`npx` を使えば global に入れる必要はありません。
 

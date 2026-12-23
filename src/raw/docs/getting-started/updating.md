@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
 
-# 更新とアンインストール {#updating-uninstalling}
+# 更新とアンインストール {#updating--uninstalling}
 
 ## 更新する {#updating}
 
@@ -288,7 +288,7 @@ Windows では、パッケージ作成の途中で開き直されたデスクト
 
 Hermes がまた動くようになったら、`.broken-*` フォルダーは削除してかまいません。
 
-### 取得が `should_include_obj should only be called on existing objects` で失敗するとき {#fetch-fails-with-shouldincludeobj-should-only-be-called-on-existing-objects}
+### 取得が `should_include_obj should only be called on existing objects` で失敗するとき {#fetch-fails-with-should_include_obj-should-only-be-called-on-existing-objects}
 
 Git 2.53 以降では、部分クローンへの取得（fetch）の最中に、一部のパックファイルに
 `.promisor` の目印が無いと Git がクラッシュすることがあります。これは、絞り込み付きの取得によって完全なクローンや浅いクローンが部分クローンに変わったときや、

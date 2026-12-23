@@ -37,7 +37,7 @@ Hermes は標準の IMAP と SMTP でメールを受け取り、返信できま�
 3. 新しいアプリパスワードを作ります（「メール」か「その他」を選びます）
 4. 表示された 16 文字のパスワードを控えます。普段のパスワードの代わりにこれを使います
 
-### Outlook / Microsoft 365 {#outlook-microsoft-365}
+### Outlook / Microsoft 365 {#outlook--microsoft-365}
 
 1. [セキュリティ設定](https://account.microsoft.com/security) を開きます
 2. 二段階認証がまだなら有効にします
@@ -51,7 +51,7 @@ Hermes は標準の IMAP と SMTP でメールを受け取り、返信できま�
 - SMTP のホストとポート（多くはポート 587 で STARTTLS）
 - アプリパスワードが必要かどうか
 
-### Proton Mail Bridge やローカルの中継 {#proton-mail-bridge-local-relays}
+### Proton Mail Bridge やローカルの中継 {#proton-mail-bridge--local-relays}
 
 Proton Mail Bridge（自前で立てた MTA のような中継も同じです）は
 ループバック上で **STARTTLS** と自己署名証明書を使って待ち受けます。そのため既定値

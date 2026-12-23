@@ -48,13 +48,13 @@ sources:
 6. **使った手法の名前と、それを考えた人の名前を挙げます。** 出典を示すことで、その分野の考え方が働きます。
 7. **相手が 1 つ選んだら、それを作ります。** 選ばれた後もアイデアを出し続けないでください。
 
-## 振り分け — 4 段階の手順 {#routing-4-step-procedure}
+## 振り分け — 4 段階の手順 {#routing--4-step-procedure}
 
 何かを出力する*前に*行います。振り分けを誤るとありきたりな答えになります。
 
 そのほうがすっきりするなら、振り分けの過程をいちいち説明しなくてもかまいません。ただし**アイデア 1 つずつの深さを削ってまで短くしてはいけません**。具体的な仕組み、状況との結びつき、正直に見た弱点。この 3 つがあるから答えが良くなるのであって（これは実測されています）、飾りではありません。削らないでください。
 
-### 段階 1 — 相手の言葉から 3 つの手がかりを取り出す {#step-1-extract-three-signals-from-the-prompt}
+### 段階 1 — 相手の言葉から 3 つの手がかりを取り出す {#step-1--extract-three-signals-from-the-prompt}
 
 **PHASE** — 相手はどの段階にいますか？
 
@@ -89,7 +89,7 @@ sources:
 | **PROJECT** | 「この特定の○○に取り組んでいる」 |
 | **PROBLEM** | 「○○の中でこの特定の引っかかりがある」 |
 
-### 段階 2 — 例外規則を先に当てる（最優先） {#step-2-apply-overrides-highest-priority-fire-first}
+### 段階 2 — 例外規則を先に当てる（最優先） {#step-2--apply-overrides-highest-priority-fire-first}
 
 次の規則は振り分け表より優先します:
 
@@ -98,7 +98,7 @@ sources:
 - **相手が手法のおすすめを聞いた**（「どの手法がいい」）→ 候補を 2〜3 個、1 行ずつ添えて示し、どれを使うか尋ねます。黙って既定のものを使わないでください。
 - **ありきたりになりやすい題材** — 「AI のアイデア」「スタートアップのアイデア」「習慣記録アプリ」「生産性／健康／フィットネス／料理／旅行のアプリ」→ 素直な手法ではなく `references/methods/lateral-provocations.md` か `references/methods/pataphysics.md` を必ず使います。捨てる案は 3 つではなく **5 つ**です。
 
-### 段階 3 — まず段階（phase）で、次に分野（domain）で振り分ける {#step-3-route-by-phase-first-then-domain}
+### 段階 3 — まず段階（phase）で、次に分野（domain）で振り分ける {#step-3--route-by-phase-first-then-domain}
 
 **段階で振り分ける（分野に関係なく当てはまります）:**
 
@@ -137,7 +137,7 @@ sources:
 | PRODUCT（事業、サービス） | `references/methods/jobs-to-be-done.md` |
 | 枠を壊したい／似たものを探したい | `references/methods/analogy-and-blending.md` |
 
-### 段階 4 — あいまいさや食い違いへの対処 {#step-4-handle-ambiguity-and-contradiction}
+### 段階 4 — あいまいさや食い違いへの対処 {#step-4--handle-ambiguity-and-contradiction}
 
 - **複数の道筋がありえる** → 相手の実際の言い回しにいちばん近いものを選びます。高度に見せたくて面白そうな手法を選ばないでください。
 - **本当にあいまい** → 確認の質問を 1 つだけします。黙って推測しないでください。例: *「アイデアを出したいのですか、それとも手元の案から選びたいのですか」*／*「これは小説ですか、エッセイですか、それとも別の何かですか」*

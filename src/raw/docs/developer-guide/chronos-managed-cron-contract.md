@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract
 ---
 
-# Chronos managed-cron — エージェントと NAS の間の通信契約 {#chronos-managed-cron-agent-nas-wire-contract}
+# Chronos managed-cron — エージェントと NAS の間の通信契約 {#chronos-managed-cron--agent--nas-wire-contract}
 
 **位置づけ:** Chronos cron プロバイダーの通信仕様の正本です。
 **対象読者:** NAS 側で `agent-cron` のエンドポイント
@@ -74,7 +74,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 
 ---
 
-## エンドポイント 1 — `POST /api/agent-cron/provision`（エージェント → NAS） {#endpoint-1-post-apiagent-cronprovision-agent-nas}
+## エンドポイント 1 — `POST /api/agent-cron/provision`（エージェント → NAS） {#endpoint-1--post-apiagent-cronprovision--agent--nas}
 
 ジョブ 1 つにつき、単発タイマーをちょうど 1 つ仕掛けます（何度呼んでも同じ結果になる形で仕掛け直すこともあります）。
 
@@ -103,7 +103,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
   agent_callback_url)` を保存します。
 - **レスポンス:** `200 {"schedule_id": "<opaque>"}`。
 
-## エンドポイント 2 — `POST /api/agent-cron/cancel`（エージェント → NAS） {#endpoint-2-post-apiagent-croncancel-agent-nas}
+## エンドポイント 2 — `POST /api/agent-cron/cancel`（エージェント → NAS） {#endpoint-2--post-apiagent-croncancel--agent--nas}
 
 - **認証:** エンドポイント 1 と同じです。
 - **本文:** `{"job_id": "ab12cd34"}`。
@@ -111,7 +111,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
   何度呼んでも結果は同じです。知らないジョブを取り消そうとしても、何もせず 200 を返します。
 - **レスポンス:** `200 {"ok": true}`。
 
-## エンドポイント 3 — `POST /api/agent-cron/relay`（スケジューラー → NAS、発火の中継） {#endpoint-3-post-apiagent-cronrelay-scheduler-nas-the-fire-relay}
+## エンドポイント 3 — `POST /api/agent-cron/relay`（スケジューラー → NAS、発火の中継） {#endpoint-3--post-apiagent-cronrelay--scheduler--nas-the-fire-relay}
 
 - **認証:** スケジューラーのリクエストの**署名**で、NAS がすでに持っている署名の検証経路で
   検証します。ここが発火についての信頼の境界です。偽造された relay の呼び出しは、ここで拒否しなければなりません。
@@ -129,7 +129,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 
 ---
 
-## 受信する `POST /api/cron/fire`（NAS → エージェント）— エージェント側、実装済み {#inbound-post-apicronfire-nas-agent-agent-side-already-implemented}
+## 受信する `POST /api/cron/fire`（NAS → エージェント）— エージェント側、実装済み {#inbound-post-apicronfire--nas--agent--agent-side-already-implemented}
 
 これは、エンドポイント 3 の手順 3 で NAS が呼ぶエージェントのエンドポイントです。ホスティングされた
 デプロイでは 2 つの区間を通ります。
@@ -186,7 +186,7 @@ agent verifies the NAS JWT → store CAS claim → run_one_job → re-arm next o
 
 ---
 
-## 高々 1 回の実行と仕掛け直しの意味 {#at-most-once-re-arm-semantics}
+## 高々 1 回の実行と仕掛け直しの意味 {#at-most-once--re-arm-semantics}
 
 - **繰り返し（cron／間隔）:** 発火すると、エージェントは確保の一部として（ストアのロックの下で）
   `next_run_at` を進め、ジョブを実行し、それから新しい `next_run_at` に向けて単発タイマーを

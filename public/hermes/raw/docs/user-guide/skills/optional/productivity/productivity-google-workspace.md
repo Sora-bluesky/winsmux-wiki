@@ -70,7 +70,7 @@ $GSETUP --check
 
 `AUTHENTICATED` と出たら設定はすでに済んでいるので、「使い方」まで飛ばしてください。
 
-### Step 1: 何が必要かを利用者に聞く {#step-1-triage-ask-the-user-what-they-need}
+### Step 1: 何が必要かを利用者に聞く {#step-1-triage--ask-the-user-what-they-need}
 
 OAuth の設定を始める前に、利用者に 2 つ質問します。
 

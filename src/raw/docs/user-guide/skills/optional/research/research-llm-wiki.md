@@ -92,7 +92,7 @@ wiki/
 相互参照はエージェントが行います。
 **第 3 層——スキーマ:** `SCHEMA.md` が構造、決めごと、タグの分類を定めます。
 
-## 既存のナレッジベースを再開する（重要——セッションのたびに必ず） {#resuming-an-existing-wiki-critical-do-this-every-session}
+## 既存のナレッジベースを再開する（重要——セッションのたびに必ず） {#resuming-an-existing-wiki-critical--do-this-every-session}
 
 すでにナレッジベースがある場合は、**何かをする前に必ず現在地を確かめてください**。
 

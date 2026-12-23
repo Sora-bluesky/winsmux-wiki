@@ -374,7 +374,7 @@ Hermes が送ったメッセージが届いたか、読まれたかは `gateway.
 
 ---
 
-## メッセージの書式と送り方 {#message-formatting-delivery}
+## メッセージの書式と送り方 {#message-formatting--delivery}
 
 WhatsApp は **少しずつ書き足していく返事** に対応しています。AI が文章を作るのに合わせてボットが自分のメッセージをその場で書き換えていく方式で、Discord や Telegram と同じです。内部では、送信のできることの区分として WhatsApp を TIER_MEDIUM のプラットフォームとして扱っています。
 

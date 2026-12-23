@@ -37,7 +37,7 @@ SAELens は、スパースオートエンコーダ（SAE）を学習・分析す
 
 **GitHub**: [jbloomAus/SAELens](https://github.com/jbloomAus/SAELens)（スター 1,100 以上）
 
-## 問題: 多義性と重ね合わせ {#the-problem-polysemanticity-superposition}
+## 問題: 多義性と重ね合わせ {#the-problem-polysemanticity--superposition}
 
 ニューラルネットワークの個々のニューロンは**多義的**で、意味の異なる複数の文脈で反応します。これは、ニューロンの数より多くの特徴を表そうとしてモデルが**重ね合わせ**を使うために起こり、中身の読み解きを難しくします。
 
@@ -316,7 +316,7 @@ for idx, val in zip(top_features.indices, top_features.values):
     print(f"  Feature {idx.item()}: {val.item():.3f}")
 ```
 
-## よくある問題と対処 {#common-issues-solutions}
+## よくある問題と対処 {#common-issues--solutions}
 
 > 以下の例はすべて v6 の入れ子の設定を使っています。SAE 固有の指定は `sae=` の中
 > （`StandardTrainingSAEConfig` や `TopKTrainingSAEConfig` など）へ、学習まわりのつまみは

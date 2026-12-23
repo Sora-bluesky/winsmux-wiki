@@ -174,7 +174,7 @@ op run -- sh -c '[ -n "$DB_PASSWORD" ] && echo "DB_PASSWORD is set" || echo "DB_
 - 「account is not signed in」と出て失敗したら、同じ tmux セッションでもう一度 `op signin` を実行してください。
 - デスクトップアプリとの連携が使えない環境（画面のない環境や CI）では、Hermes の端末から `op` を実行できません。利用者自身のシェルで実行する（サービスアカウントか Connect）か、`op://` 形式の参照の解決を Hermes 自身に任せてください。
 
-## CI・画面のない環境について {#ci-headless-note}
+## CI・画面のない環境について {#ci--headless-note}
 
 Hermes の外で対話を挟めない使い方をするときは、`OP_SERVICE_ACCOUNT_TOKEN` か Connect サーバーで認証し、
 対話式の `op signin` は避けてください。サービスアカウントには CLI の v2.18.0 以降が必要です。どちらも Hermes の端末には届きません。

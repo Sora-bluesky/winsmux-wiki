@@ -391,7 +391,7 @@ MEMORY.md/USER.md の保存先は `agent_context="subagent"` では読み込ま�
 
 取り決めのテスト: `tests/agent/test_pre_compress_checkpoint_contract.py`。
 
-## セットアップまわりの使い勝手 — 単独のプロバイダーが保てるもの {#setup-ux-what-a-standalone-provider-keeps}
+## セットアップまわりの使い勝手 — 単独のプロバイダーが保てるもの {#setup-ux--what-a-standalone-provider-keeps}
 
 Hermes が同梱のプロバイダーに用意しているセットアップの画面や手順は、いずれもプロバイダー
 自身のディレクトリにあるファイルで動いています。プラグインのカタログから入れたプロバイダーでも、
@@ -655,7 +655,7 @@ plugins/memory/my-provider/
 
 同時に有効にできる外部のメモリープロバイダーは **1 つ** だけです。2 つめを登録しようとすると、MemoryManager が警告を出して拒否します。これは、ツールの定義が膨れ上がることや、保存先どうしがぶつかることを防ぐためです。
 
-## `HERMES_HOME` が残ることの約束（ラッパーが頼れること） {#hermeshome-survival-contract-what-wrappers-can-rely-on}
+## `HERMES_HOME` が残ることの約束（ラッパーが頼れること） {#hermes_home-survival-contract-what-wrappers-can-rely-on}
 
 ここでの対象は、実行環境を Hermes が管理する Python の外にあるサイドカーの venv に置くラッパー型のプロバイダーです（走査されるプラグインのルートに依存関係の定義 — `pyproject.toml`、`pip_dependencies`、`python_dependencies` のどれも — が無いもの。外部または入れ子のサイドカーだけに属する `pyproject.toml` は走査されません）。
 

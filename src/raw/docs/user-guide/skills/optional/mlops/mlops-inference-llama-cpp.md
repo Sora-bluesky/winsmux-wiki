@@ -30,7 +30,7 @@ llama.cpp によるローカル GGUF 推論と、HF Hub でのモデル探索を
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# llama.cpp + GGUF {#llamacpp-gguf}
+# llama.cpp + GGUF {#llamacpp--gguf}
 
 ローカルでの GGUF 推論、量子化の選択、llama.cpp 向けの Hugging Face リポジトリ探索には、この skill を使ってください。
 
@@ -144,7 +144,7 @@ out = llm("What is machine learning?", max_tokens=256, temperature=0.7)
 print(out["choices"][0]["text"])
 ```
 
-### チャットとストリーミング {#chat-streaming}
+### チャットとストリーミング {#chat--streaming}
 
 ```python
 llm = Llama(

@@ -36,14 +36,14 @@ export function readBlobs(shas) {
 
 export const docId = (rel) => rel.replace(/\.mdx?$/, '');
 
-// docusaurus-style anchor for a heading text
+// same slug as upstream (github-slugger): keep `_`, one hyphen per space, so `A — B` becomes `a--b`
 function anchorSlug(text) {
   return text
     .toLowerCase()
     .replace(/`/g, '')
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/[^\p{L}\p{N}_\s-]/gu, '')
     .trim()
-    .replace(/\s+/g, '-');
+    .replace(/\s/g, '-');
 }
 
 export function transform(rel, src) {

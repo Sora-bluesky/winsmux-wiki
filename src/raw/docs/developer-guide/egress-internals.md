@@ -211,7 +211,7 @@ Bitwarden 利用時にホストの環境変数へ落ちてしまうと、まさ�
 
 回帰テスト: `test_cmd_start_refuses_when_bitwarden_mode_but_disabled` と `test_cmd_setup_from_bitwarden_refuses_on_empty_vault`（CLI の層、`tests/hermes_cli/test_iron_proxy_cli.py`）。`test_partial_bitwarden_secrets_raise_without_fallback`、`test_partial_bitwarden_secrets_honor_allow_env_fallback`、`test_bitwarden_importerror_raise_without_fallback`（デーモンの層、`tests/agent/test_iron_proxy.py`）。
 
-### docker_env の衝突検出 {#dockerenv-collision-detection}
+### docker_env の衝突検出 {#docker_env-collision-detection}
 
 `enforce_on_docker: true` のとき、送信を制御する変数（HTTPS_PROXY、SSL_CERT_FILE、NODE_EXTRA_CA_CERTS など）や、対応づけた `real_env_name`（OPENROUTER_API_KEY など）のいずれかを `docker_env` で上書きしていると、コンテナが起動する前に `RuntimeError` になります（`terminal_backends/docker_egress.py::check_docker_env_collisions`）。同種の `docker_forward_env` と `docker_extra_args` の検査も、同じ規則を適用します。
 
@@ -227,7 +227,7 @@ Bitwarden 利用時にホストの環境変数へ落ちてしまうと、まさ�
 
 `merge_mappings(existing, discovered, rotate=False)` は、重なるプロバイダについて以前のトークンを必ず返します。`hermes egress setup` をやり直したせいで、動いているサンドボックスが黙って 401 になることがあってはなりません。作り直したいときは `--rotate-tokens` で明示します。
 
-### `credential_source` を保つ {#credentialsource-preservation}
+### `credential_source` を保つ {#credential_source-preservation}
 
 `cmd_setup` は、明示的な `--no-bitwarden` が無いかぎり、やり直しのときに `credential_source: bitwarden` を `env` へ落としてはいけません。フラグを付けずに `hermes egress setup` を走らせた場合は、以前の設定がそのまま保たれます。
 

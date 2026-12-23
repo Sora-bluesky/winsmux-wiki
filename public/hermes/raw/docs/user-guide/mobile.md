@@ -66,7 +66,7 @@ hermes gateway restart --detach
 **SSL/TLS を終端するリバースプロキシやトンネルを前に置かずに、ルーターやファイアウォールでポート `9120` を公開インターネットへ直接転送しないでください。** gateway の Webapp は平文の HTTP（`127.0.0.1:9120`）で待ち受けています。直接公開すると、セッショントークン、サインインの通信、エージェントを完全に操作できる権限が、そのまま通信路に漏れます。必ず下の **Tailscale Serve** か **Cloudflare Tunnel**（または Caddy、nginx、Traefik などの TLS を終端するリバースプロキシ）を、**Nous Portal OAuth** と組み合わせて使ってください。
 :::
 
-### 方法 A: Tailscale Serve（推奨。非公開の tailnet） {#option-a-tailscale-serve-recommended-private-tailnet}
+### 方法 A: Tailscale Serve（推奨。非公開の tailnet） {#option-a-tailscale-serve-recommended--private-tailnet}
 
 Tailscale Serve は、tailnet 内だけの HTTPS を `https://<machine>.<tailnet>.ts.net` で終端し、通信を `http://127.0.0.1:9120` に転送します。gateway が公開インターネットにさらされることはありません。
 
@@ -91,7 +91,7 @@ Tailscale Serve は、tailnet 内だけの HTTPS を `https://<machine>.<tailnet
 Tailscale の HTTPS 証明書を有効にすると、`*.ts.net` のホスト名が、公開されている証明書の透明性（CT）ログに載ります。それでも、`tailscale serve` のエンドポイントは自分の tailnet からの通信しか受け付けないため、外部の人は接続できません。
 :::
 
-### 方法 B: Cloudflare Tunnel（推奨。スマートフォンに VPN アプリが不要） {#option-b-cloudflare-tunnel-recommended-no-vpn-app-on-your-phone}
+### 方法 B: Cloudflare Tunnel（推奨。スマートフォンに VPN アプリが不要） {#option-b-cloudflare-tunnel-recommended--no-vpn-app-on-your-phone}
 
 Cloudflare Tunnel は、`cloudflared` から外向きに張った接続を通ってホストに届きます（ルーターのポートを開ける必要も、スマートフォンに VPN アプリを入れる必要もありません）。追加の設定なしで、離れた場所のブラウザーや Hermes Desktop からも、同じ `https://<your-hostname>` の URL を使えます。
 

@@ -94,11 +94,11 @@ sg run -p P -r R --update-all .     # pass 2: actually apply
 
 ---
 
-## ラッパー — `scripts/ast_grep_helper.py` {#the-helper-script-scriptsastgrephelperpy}
+## ラッパー — `scripts/ast_grep_helper.py` {#the-helper-script--scriptsast_grep_helperpy}
 
 Python 3 の標準ライブラリだけで書かれた 1 ファイルのラッパーです。どの OS でも同じように動きます。エージェントはまずこれを使ってください。
 
-### `search` — パターンに一致するものをすべて探す {#search-find-all-matches-of-a-pattern}
+### `search` — パターンに一致するものをすべて探す {#search--find-all-matches-of-a-pattern}
 
 ```bash
 python scripts/ast_grep_helper.py search 'console.log($MSG)' --lang ts src/
@@ -112,7 +112,7 @@ python scripts/ast_grep_helper.py search 'console.log($MSG)' --lang ts src/
 - `-C 3`（前後に出す行数）
 - `--json-out`（読みやすい形ではなく、そのままの JSON を出します）
 
-### `replace` — パターンで書き換える。既定は下見だけ {#replace-rewrite-by-pattern-dry-run-by-default}
+### `replace` — パターンで書き換える。既定は下見だけ {#replace--rewrite-by-pattern-dry-run-by-default}
 
 ```bash
 # Dry-run preview (default — no files mutated)
@@ -127,7 +127,7 @@ python scripts/ast_grep_helper.py replace 'console.log($MSG)' 'logger.info($MSG)
 2. 1 回目を `--json=compact` で走らせ、一致した箇所を集めて下見を出します。
 3. `--apply` が付いていれば、2 回目を `--update-all` で走らせてファイルを書き換えます。
 
-### `scan` — YAML で書いた決まりを走らせる {#scan-run-yaml-rules}
+### `scan` — YAML で書いた決まりを走らせる {#scan--run-yaml-rules}
 
 ```bash
 # Discover sgconfig.yml from cwd and run all rules
@@ -143,7 +143,7 @@ python scripts/ast_grep_helper.py scan -U src/
 python scripts/ast_grep_helper.py scan --report-style short src/
 ```
 
-### `validate` — 通信せずにパターンを検査する（`sg` を呼びません）{#validate-offline-pattern-check-no-sg-call}
+### `validate` — 通信せずにパターンを検査する（`sg` を呼びません）{#validate--offline-pattern-check-no-sg-call}
 
 CI での検査、コミット前のフック、ちょっとした確認に向いています。
 
@@ -155,7 +155,7 @@ python scripts/ast_grep_helper.py validate 'console.log($MSG)' --lang ts
 # → exit 0: pattern looks plausible for ast-grep.
 ```
 
-### `langs` / `doctor` / `install` {#langs-doctor-install}
+### `langs` / `doctor` / `install` {#langs--doctor--install}
 
 ```bash
 python scripts/ast_grep_helper.py langs       # list 25 supported languages and aliases
@@ -205,7 +205,7 @@ rule: { pattern: TODO }' src/
 
 ---
 
-## 何をいつ使うかの見取り図 {#decision-tree-what-to-use-when}
+## 何をいつ使うかの見取り図 {#decision-tree--what-to-use-when}
 
 <!-- ascii-guard-ignore -->
 ```

@@ -134,7 +134,7 @@ ngrok http 8090
 
 無料の枠では再起動のたびに URL が変わります。 有料の枠なら固定のサブドメインが使えます。
 
-### 自前のドメイン + リバースプロキシ {#your-own-domain-reverse-proxy}
+### 自前のドメイン + リバースプロキシ {#your-own-domain--reverse-proxy}
 
 TLS の証明書を持つサーバー（Caddy、nginx など）がすでにあるなら、`localhost:8090` に転送する経路を作ります。 本番ではいちばん安定しますが、あらかじめ設備が要ります。
 
@@ -339,7 +339,7 @@ Meta の初期値では、business の電話番号 1 件あたり **毎秒 80 �
 - **ゲートウェイが動いていない** — `hermes gateway` が起動しているか確かめます。
 - **App Secret を設定していない** — これがないと Hermes は届いた POST を 503 で拒みます。 Meta はそれを「確認できない」と受け取ります。
 
-### `graph error 100`: Object with ID '...' does not exist {#graph-error-100-object-with-id-does-not-exist}
+### `graph error 100`: Object with ID '...' does not exist {#graph-error-100-object-with-id--does-not-exist}
 
 `WHATSAPP_CLOUD_PHONE_NUMBER_ID` に、Phone Number ID（Meta 内部の 15〜17 桁の ID）ではなく電話番号（10〜11 桁）を貼っています。 API Setup のページを見直してください。Phone Number ID は「From」の選択欄の *下* に出ています。
 
@@ -364,13 +364,13 @@ Meta の初期値では、business の電話番号 1 件あたり **毎秒 80 �
 
 送信側の `graph error 190` と原因は同じで、アクセストークンが無効か期限切れです。 トークンを直してください。
 
-### ボットの返事が生の JSON になる、ツールの呼び出しがそのまま出る {#bot-replies-appear-as-raw-json-tool-call-leakage}
+### ボットの返事が生の JSON になる、ツールの呼び出しがそのまま出る {#bot-replies-appear-as-raw-json--tool-call-leakage}
 
 よくある原因は、`whatsapp_cloud` に設定したツールの組に、エージェントが呼びたいツールが入っていないことです。 `hermes tools list` を確かめ、このプラットフォームが `hermes-whatsapp`（Cloud のアダプターの既定のツールの組で、Baileys と同じものです）を使っているか見てください。
 
 モデルが正しい形の呼び出しではなく、ツールの呼び出しに似た文章を出す場合、たいていツールの組が実質からっぽになっています。 プラットフォームごとの既定のツールの組の対応は `hermes_cli/platforms.py` にあります。
 
-### 音声の文字起こしが空になる、"could not transcribe" と出る {#stt-voice-note-transcription-returns-empty-could-not-transcribe}
+### 音声の文字起こしが空になる、"could not transcribe" と出る {#stt-voice-note-transcription-returns-empty--could-not-transcribe}
 
 Nous Portal にサインインしていない場合の初期値は Local Whisper で、最初の文字起こしのときに faster-whisper がインストールされます。このインストールが止められている場合（`security.allow_lazy_installs: false`）は、`python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"` で入れてください。 Nous の購読者なら、サインインすると管理されたゲートウェイが初期値になります。自分で明示して選ぶこともできます。`hermes tools` の音声認識で **Nous Subscription** を選ぶか、次のように直接設定します。
 

@@ -173,7 +173,7 @@ requires_env:
   - MY_API_KEY
 ```
 
-## `video_generate` のスキーマ {#the-videogenerate-schema}
+## `video_generate` のスキーマ {#the-video_generate-schema}
 
 このツールのスキーマは、どのバックエンドでも同じ 1 つです。省略できるパラメータは、設定したモデルの `capabilities()` が宣言している場合にだけ現れます。
 

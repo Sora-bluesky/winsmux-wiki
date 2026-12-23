@@ -87,7 +87,7 @@ metadata:
 ---
 ```
 
-### `description` のルール（厳格 — バリデータの 1024 は基準ではありません） {#description-rules-hardline-the-validators-1024-is-not-the-standard}
+### `description` のルール（厳格 — バリデータの 1024 は基準ではありません） {#description-rules-hardline--the-validators-1024-is-not-the-standard}
 
 - **60 文字以内。** 一文で書き、ピリオドで終えます。
 - 実装ではなく、何ができるかを書きます。skill 名もそのカテゴリ名も繰り返さないでください（索引ではカテゴリ名が skill の上に表示されます）。
@@ -104,7 +104,7 @@ metadata:
 - 寄稿された skill に `author: Hermes Agent` だけを書くことは決してしないでください。文章をエージェントが下書きした場合こそ、道具ではなく人間を記載します。
 - 保守担当が書いた skill の場合: `Teknium (teknium1), Hermes Agent`。
 
-### `related_skills` のルール {#relatedskills-rules}
+### `related_skills` のルール {#related_skills-rules}
 
 - 各項目は、PR と同じツリーの状態で実在する**リポジトリ内**の skill を指す必要があります。構想中のもの、別の PR にあるもの、`~/.hermes/skills/` にしかないものは書かないでください。
 - 各項目を確認します: `search_files(pattern='<name>', target='files', path='skills')`（`optional-skills/` も同様）。

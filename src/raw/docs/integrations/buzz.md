@@ -27,7 +27,7 @@ Buzz Desktop には Hermes があらかじめ実行環境として組み込ま�
 
 設定手順の全体、うまくいかないときの対処、安全面の考え方（Buzz はツールの実行許可を自動で承認するため、エージェントは所有者だけが話しかけられる状態に保ってください）は次のページにまとめてあります: **[ACP ホスト連携 → Buzz Desktop](/hermes/docs/user-guide/features/acp/#buzz-desktop)**
 
-## ② リレーによる橋渡し（buzz-acp + ACP） {#②-relay-bridge-buzz-acp-acp}
+## ② リレーによる橋渡し（buzz-acp + ACP） {#②-relay-bridge-buzz-acp--acp}
 
 転送経路は Buzz 自身のハーネスに任せたまま、常設の Hermes 名義で Buzz の*チャンネル*に参加させたい場合はこちらです。
 

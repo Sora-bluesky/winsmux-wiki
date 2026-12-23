@@ -20,7 +20,7 @@ Nemotron 3 Ultra は、[Nous Portal](https://portal.nousresearch.com) で期間�
 | OpenRouter | `openrouter` | `nvidia/nemotron-3-ultra-550b-a55b:free` | 無料版（OpenRouter の無料枠の上限が適用されます） |
 | NVIDIA Build | `nvidia` | `nvidia/nemotron-3-ultra-550b-a55b` | NVIDIA Build の API キーが必要。料金と上限は NVIDIA の案内を参照 |
 
-## 方法 A — OpenRouter（無料版） {#option-a-openrouter-free-variant}
+## 方法 A — OpenRouter（無料版） {#option-a--openrouter-free-variant}
 
 ### 1. Hermes Agent をインストールする {#1-install-hermes-agent}
 
@@ -62,7 +62,7 @@ nvidia/nemotron-3-ultra-550b-a55b:free
 hermes
 ```
 
-## 方法 B — NVIDIA Build {#option-b-nvidia-build}
+## 方法 B — NVIDIA Build {#option-b--nvidia-build}
 
 [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) で API キーを作り、`~/.hermes/.env` に書き加えます。
 

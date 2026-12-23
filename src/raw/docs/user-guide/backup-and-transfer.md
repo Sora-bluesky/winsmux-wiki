@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/backup-and-transfer
 ---
 
-# バックアップと移行 {#backup-transfer}
+# バックアップと移行 {#backup--transfer}
 
 Hermes Desktop(および Webapp)の **Settings ▸ Backup & Transfer** では、次の 2 つのことができます。
 

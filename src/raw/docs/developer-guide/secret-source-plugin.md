@@ -137,7 +137,7 @@ class MyVaultSource(SecretSource):
 | `config_schema()` | `{}` | 設定画面向けに設定キーを申告するとき |
 | `remediation(kind, cfg)` | `ErrorKind` ごとの一般的なヒント | 失敗時の警告から自分の修復コマンドへ誘導したいとき（たとえば同梱のソースは `AUTH_FAILED` に対して `Run hermes secrets <name> token…` を返します）。種類から文字列への純粋な対応でなければなりません。入出力を行わず、例外も投げないこと。ヒントを出したくないときは `""` を返します。 |
 
-## サブプロセスの安全性: `run_secret_cli()` を使う {#subprocess-safety-use-runsecretcli}
+## サブプロセスの安全性: `run_secret_cli()` を使う {#subprocess-safety-use-run_secret_cli}
 
 バックエンドが CLI を呼び出すなら、`subprocess.run` を直接使わず共有の補助関数を使ってください。監査済みの安全な作りがそのまま手に入ります。引数配列のみ（`shell=True` は使わない）、**必要最小限だけを許可した子プロセスの環境**（ソースが走る時点で `os.environ` には Hermes が知っている認証情報がすべて入っています。それを子プロセスに丸ごと渡してはいけません）、`NO_COLOR` の指定と ANSI エスケープを除いた標準エラー出力、標準入力を閉じること、タイムアウト時はきれいな `RuntimeError` になること。利用者が指定した参照文字列は、引数配列のなかで `--` の区切りより後ろに置いて、フラグとして解釈される余地をなくしてください。
 

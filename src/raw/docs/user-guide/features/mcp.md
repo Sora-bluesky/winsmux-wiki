@@ -141,7 +141,7 @@ hermes mcp configure linear
 今の選択にチェックが入った状態で、同じチェックリストが開きます。使える道具を増やしたいときや、
 サーバーが新しく足した道具を取り込みたいときに使ってください。
 
-### 実行時の `${ENV_VAR}` の置き換え {#runtime-envvar-substitution}
+### 実行時の `${ENV_VAR}` の置き換え {#runtime-env_var-substitution}
 
 サーバーの `command`、`args`、`url`、`headers` の中では、
 `${VAR}` という書き方がサーバーにつなぐ時点で環境変数から置き換えられます
@@ -351,7 +351,7 @@ mcp_servers:
 
 **承認に 5 分では足りないときは。** そのサーバーの項目に `oauth.timeout`（秒）を設定してください。`hermes mcp login`、ダッシュボード、デスクトップの認証のやり直しは、いずれも `oauth.timeout` + 15 秒（その項目の `connect_timeout` のほうが長ければそちら）まで待つようになります。それでも時間切れになったログインは、素っ気ない失敗の 1 行ではなく、`Connecting to MCP server '<name>' timed out after Ns` としてどちらの設定項目が効いているかを示します。
 
-## mTLS / クライアント証明書 {#mtls-client-certificates}
+## mTLS / クライアント証明書 {#mtls--client-certificates}
 
 相互 TLS（クライアント証明書による認証）を求める遠隔の HTTP MCP サーバーには、`client_cert` と `client_key` で対応できます。Hermes は解決した証明書を、TLS のやりとりのために裏側の HTTP クライアントへ渡します。
 
@@ -511,7 +511,7 @@ mcp_<server_name>_<tool_name>
 
 実際には、接頭辞の付いた名前を自分で呼ぶ必要はほとんどありません。Hermes はその道具を見つけて、ふだんの考えごとの中で選びます。
 
-### 道具の結果の掃除と `_meta` {#tool-result-sanitization-and-meta}
+### 道具の結果の掃除と `_meta` {#tool-result-sanitization-and-_meta}
 
 モデルが目にする前に、MCP の道具の結果すべてに 2 つの処理が入ります。
 

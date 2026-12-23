@@ -84,7 +84,7 @@ python "$SKILL_DIR/scripts/generate_meme.py" --search "disaster"
    ```
 6. `MEDIA:~/.hermes/cache/scratch/meme.png` の形で画像を返します
 
-### やり方 2: AI で作った独自画像を使う（image_generate が使えるとき） {#mode-2-custom-ai-image-when-imagegenerate-is-available}
+### やり方 2: AI で作った独自画像を使う（image_generate が使えるとき） {#mode-2-custom-ai-image-when-image_generate-is-available}
 
 合う定型画像が無いとき、あるいは相手が独自のものを望むときに使います。
 

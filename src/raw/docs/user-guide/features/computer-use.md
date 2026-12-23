@@ -291,7 +291,7 @@ YOLO や unrestricted のモードは、プロンプトインジェクション�
 データでだけ使ってください。
 :::
 
-## `hermes computer-use doctor` — まずここを見る {#hermes-computer-use-doctor-your-first-triage-stop}
+## `hermes computer-use doctor` — まずここを見る {#hermes-computer-use-doctor--your-first-triage-stop}
 
 `hermes computer-use doctor` は cua-driver の構造化された
 `health_report` という MCP ツールを実行し、検査項目ごとの一覧を表示します。
@@ -366,7 +366,7 @@ macOS（何もしていなくても CPU を食い続けます）、画面の無�
 [cua.ai/docs/how-to-guides/driver/personalize-cursor](https://cua.ai/docs/how-to-guides/driver/personalize-cursor)
 を参照してください。
 
-## もっと深く — cua-driver のスキル一式 {#going-deeper-the-cua-driver-skill-pack}
+## もっと深く — cua-driver のスキル一式 {#going-deeper--the-cua-driver-skill-pack}
 
 Hermes 側のラッパースキル（`skills/autonomous-ai-agents/computer-use/SKILL.md`）は、
 Hermes 側の `computer_use` の進め方と操作の語彙に的を絞っています。プラットフォームごとの
@@ -664,7 +664,7 @@ Hermes はドライバーを `shutil.which("cua-driver")` で解決し、
 **`HERMES_CUA_DRIVER_VERSION` を強制しません** ので、自前のビルド
 （`0.0.0-local-*` として報告されます）はそのまま受け入れられます。方法は二つあります。
 
-### 方法 A — `install-local`（ビルドして PATH に置く） {#option-a-install-local-build-put-it-on-path}
+### 方法 A — `install-local`（ビルドして PATH に置く） {#option-a--install-local-build--put-it-on-path}
 
 `trycua/cua` のチェックアウトから、上流のローカル用インストーラーを実行します。
 Rust のバックエンドをリリースモードでビルドし、本番のインストーラーと同じ配置で
@@ -696,7 +696,7 @@ cua-driver --version                 # local builds report 0.0.0-local-release
 # macOS/Linux:  which cua-driver
 ```
 
-### 方法 B — ビルドしたバイナリを Hermes に直接指す（一番速い） {#option-b-point-hermes-straight-at-the-built-binary-fastest-loop}
+### 方法 B — ビルドしたバイナリを Hermes に直接指す（一番速い） {#option-b--point-hermes-straight-at-the-built-binary-fastest-loop}
 
 インストールの手続きはまるごと飛ばします。`cargo build` して、できたバイナリを
 `HERMES_CUA_DRIVER_CMD` に設定するだけです。編集・ビルド・検証を素早く回すのに
@@ -722,7 +722,7 @@ HERMES_CUA_DRIVER_CMD=/path/to/cua/libs/cua-driver/rust/target/debug/cua-driver
 - セッションの中では、`computer_use(action="capture")` が子プロセスとして
   起動した `cua-driver mcp` を実際に動かします。
 
-### 補足と落とし穴 {#notes-gotchas}
+### 補足と落とし穴 {#notes--gotchas}
 
 - **Hermes は `cua-driver mcp` の stdio 中継を起動します。** 通常のセッションでは、
   この中継が機械ごとの標準のデーモンにつなぎます（必要なら起動もします）。Hermes で

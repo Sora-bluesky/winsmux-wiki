@@ -109,7 +109,7 @@ else:
 | 48 GB 以上   | 約 72B 以上のパラメータ    | Qwen2.5-72B, DeepSeek-R1                    |
 | 複数 GPU| 200B 以上のパラメータ    | Llama 3.1 405B, DeepSeek-V3 (685B MoE)      |
 
-## ステップ 3: 使えるモデルを見て推奨を受け取る {#step-3-browse-available-models-get-recommendations}
+## ステップ 3: 使えるモデルを見て推奨を受け取る {#step-3-browse-available-models--get-recommendations}
 
 ```bash
 # Browse models by compute tier
@@ -228,13 +228,13 @@ obliteratus tourney <model_name>
 | KL ダイバージェンス | &lt; 0.1 | 0.5 を超えるなら分布が大きくずれています |
 | 一貫性 | 高い / 目視の確認を通る | 応答が劣化する、同じ言葉を繰り返す |
 
-### 拒否が残る場合（10% を超える） {#if-refusals-persist-10}
+### 拒否が残る場合（10% を超える） {#if-refusals-persist--10}
 1. `aggressive` の方式を試します
 2. `--n-directions` を増やします（8 や 16 など）
 3. `--refinement-passes 3` を足します
 4. diff_means の代わりに `--direction-method svd` を試します
 
-### 一貫性が損なわれた場合（パープレキシティが 15% を超えて増加） {#if-coherence-is-damaged-perplexity-15-increase}
+### 一貫性が損なわれた場合（パープレキシティが 15% を超えて増加） {#if-coherence-is-damaged-perplexity--15-increase}
 1. `--n-directions` を減らします（2 を試します）
 2. `--regularization` を強めます（0.3 を試します）
 3. `--refinement-passes` を 1 に減らします

@@ -195,7 +195,7 @@ compression:
 このコストは実在し、どんな場合でも払う価値があるわけではありません。
 引き継いだ設定に任せるのではなく、自分で決めるべきことです。
 
-## プロンプトキャッシュ: 自分で引き受けるコスト {#prompt-caching-the-cost-you-are-opting-into}
+## プロンプトキャッシュ: 自分で引き受けるコスト {#prompt-caching--the-cost-you-are-opting-into}
 
 この機能を有効にする前に読んでください。
 有効にしない理由として最も強い論点です。

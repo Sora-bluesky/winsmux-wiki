@@ -203,7 +203,7 @@ async def handle(event_type: str, context: dict):
         }, timeout=5)
 ```
 
-### チュートリアル: BOOT.md — ゲートウェイの起動のたびに点検表を走らせる {#tutorial-bootmd-run-a-startup-checklist-on-every-gateway-boot}
+### チュートリアル: BOOT.md — ゲートウェイの起動のたびに点検表を走らせる {#tutorial-bootmd--run-a-startup-checklist-on-every-gateway-boot}
 
 利用者の間で広まっている使い方です。`~/.hermes/BOOT.md` に Markdown の点検表を置き、ゲートウェイが起動するたびにエージェントに 1 回それを実行させます。「起動のたびに、夜間の cron の失敗を調べて、何か落ちていたら Discord で知らせて」とか、「直近 24 時間の deploy.log をまとめて Slack の #ops に投稿して」といった用途に向いています。
 
@@ -557,7 +557,7 @@ plugins:
 
 ---
 
-### `pre_tool_call` {#pretoolcall}
+### `pre_tool_call` {#pre_tool_call}
 
 **すべてのツールの実行の直前**に発火します。組み込みのツールもプラグインのツールも同じです。
 
@@ -636,7 +636,7 @@ def register(ctx):
 
 ---
 
-### `on_tool_start` {#ontoolstart}
+### `on_tool_start` {#on_tool_start}
 
 `pre_tool_call`、防護の仕組み、ACP の編集の承認がツールの呼び出しを認めた**直後**、ツールの処理が動く直前に発火します。トレース、テレメトリー、UI への通知のように、ツールの実行を決して遮ってはならない純粋な実行前の観測役には、（`pre_tool_call` ではなく）`on_tool_start` を使ってください。
 
@@ -654,7 +654,7 @@ def my_callback(tool_name: str, args: dict, task_id: str, session_id: str,
 
 ---
 
-### `post_tool_call` {#posttoolcall}
+### `post_tool_call` {#post_tool_call}
 
 **すべてのツールの実行が返った直後**に発火します。
 
@@ -706,7 +706,7 @@ def register(ctx):
 
 ---
 
-### `pre_llm_call` {#prellmcall}
+### `pre_llm_call` {#pre_llm_call}
 
 ツールを呼ぶループが始まる前に、**やり取りごとに 1 回**発火します。有効なコールバックの戻り値はすべてプラグインの順にまとめられ、いまのやり取りの利用者のメッセージへ差し込まれます。
 
@@ -796,7 +796,7 @@ def register(ctx):
 
 ---
 
-### `post_llm_call` {#postllmcall}
+### `post_llm_call` {#post_llm_call}
 
 ツールを呼ぶループが終わり、エージェントが最後の応答を作ったあと、**やり取りごとに 1 回**発火します。発火するのは**成功した**やり取りだけで、中断された場合は発火しません。
 
@@ -881,7 +881,7 @@ def register(ctx):
 
 ---
 
-### `pre_verify` {#preverify}
+### `pre_verify` {#pre_verify}
 
 **エージェントがコードを編集したやり取りごとに 1 回**、終わる直前（組み込みの、止まる前の確認の守りのあと）に発火します。これは利用者 / プラグインの方針の関門です。コールバックは、そのまま止めさせる代わりに、エージェントを続けさせられます。検査を走らせる、あとに回す、差分を整える、といったことです。
 
@@ -946,7 +946,7 @@ def register(ctx):
 
 ---
 
-### `transform_api_error_classification` {#transformapierrorclassification}
+### `transform_api_error_classification` {#transform_api_error_classification}
 
 API の呼び出しが失敗するたびに 1 回、`agent/error_classifier.classify_api_error()` の先頭、組み込みの処理の前に発火します。プロバイダーのプラグインは、これを使って中核に手を入れずに自分のプロバイダーのエラーの癖を扱います。これは振る舞いを変えるもの（変換のまとまり）です。返された分類が、再試行、圧縮、資格情報の切り替え、代替への振り分けを動かします。
 
@@ -963,7 +963,7 @@ return {"reason": "model_not_found",   # required: a FailoverReason name
 
 ---
 
-### `on_session_start` {#onsessionstart}
+### `on_session_start` {#on_session_start}
 
 まったく新しいセッションが作られたときに**1 回**発火します。セッションの続き（既存のセッションで利用者が 2 通目を送ったとき）では発火**しません**。
 
@@ -1004,7 +1004,7 @@ def register(ctx):
 
 ---
 
-### `on_session_open` {#onsessionopen}
+### `on_session_open` {#on_session_open}
 
 クライアントが手元のセッションを**作るか開いた**ときに発火します。`hermes`、TUI、Desktop で新しいチャットを始めたときや、`hermes --resume` / セッションの選択画面で保存済みのセッションを開き直したときです。モデルが会話を見る前に準備を整えるのに使います。たとえば、メモリーのプラグインが最近の文脈を先に読み込んだり、ステータスバーがセッションを開いた状態として表示したりできます。[`on_session_start`](#on_session_start) とは別のフックです。あちらはエージェントの最初のやり取りの間に発火し、開き直したときには発火しません。
 
@@ -1036,7 +1036,7 @@ def register(ctx):
 
 ---
 
-### `on_session_end` {#onsessionend}
+### `on_session_end` {#on_session_end}
 
 結果にかかわらず、すべての `run_conversation()` の呼び出しの**いちばん最後**に発火します。利用者が終了したときにエージェントがやり取りの途中だった場合は、CLI の終了の処理からも発火します。
 
@@ -1104,7 +1104,7 @@ def register(ctx):
 
 ---
 
-### `on_session_finalize` {#onsessionfinalize}
+### `on_session_finalize` {#on_session_finalize}
 
 CLI かゲートウェイが、動いているセッションを**片付ける**ときに発火します。たとえば利用者が `/new` を実行したときや、エージェントが動いたまま CLI を終了したときです。資源のためだけの、使われていないキャッシュの追い出しでは、残る会話の締めくくりは行われません。出ていくセッションの ID に紐づいた状態を書き出すのに使ってください。ゲートウェイの作り直しでは、このコールバックが動く時点で置き換えのセッションはすでにあります。
 
@@ -1148,7 +1148,7 @@ def register(ctx):
 
 ---
 
-### `on_session_reset` {#onsessionreset}
+### `on_session_reset` {#on_session_reset}
 
 CLI や TUI のセッションの区切りで、あるいはゲートウェイが、動いているチャットに**新しいセッションのキーを入れ替えた**ときに発火します。これにより、次の `on_session_start` を待たずに、会話の状態が消えたことへプラグインが反応できます。
 
@@ -1174,7 +1174,7 @@ def my_callback(session_id: str, platform: str, **kwargs):
 
 ---
 
-### `on_session_delete` {#onsessiondelete}
+### `on_session_delete` {#on_session_delete}
 
 セッションが実際になくなったとき、**操作ごとに1回、トランザクションが確定したあとで**発火します。対象は削除（1件ずつ、まとめて、空のセッションの一括掃除、保存期間による刈り込み、実体のない行を刈り込む保守、エージェントの修復）と、意図的なアーカイブです。どの画面からの操作も最後は同じセッションの保存先への操作に行き着くので、CLI（`hermes sessions delete|prune|archive`、`/exit --delete`）、TUI、デスクトップ / ダッシュボード（1件ずつ・まとめての削除、アーカイブ）、ゲートウェイの API サーバーのすべてで発火します。セッションごとの状態をディスクに持つプラグインは、セッションの保存先を定期的に見に行かなくても後片付けができます。
 
@@ -1206,7 +1206,7 @@ def my_callback(session_id: str, reason: str, profile: str | None, **kwargs):
 
 ---
 
-### `post_compaction` {#postcompaction}
+### `post_compaction` {#post_compaction}
 
 圧縮が**確定した**あとに1回発火します。これにより、プラグイン（メモリーのプロバイダー、コンテキストエンジン、外部の知識の保存先）は、前に差し込んだ細かい情報がいま要約で消えたことに気づき、ふつうは次の `pre_llm_call` で差し込み直せます。
 
@@ -1231,7 +1231,7 @@ def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 
 **使いどころ:** 圧縮のあとにセッションの文脈を差し込み直す、外部の索引を更新する、圧縮の回数を数える。
 
-### `pre_background_review` {#prebackgroundreview}
+### `pre_background_review` {#pre_background_review}
 
 **自動の**バックグラウンドレビュー（ターンのあとに走る、メモリやスキルの見直し）1 回につき 1 度発火します。タイミングは、レビュー用のフォークが組み立てられたあと、リクエストを送る前です。利用者が自分で頼んだ `/refine` では発火しません。スキルを書かせるには信頼が足りないモデルに、スキルを編集させたくないときに使います。
 
@@ -1261,7 +1261,7 @@ def register(ctx):
     ctx.register_hook("pre_background_review", no_skills_on_small_models)
 ```
 
-### `post_curator_run` {#postcuratorrun}
+### `post_curator_run` {#post_curator_run}
 
 キュレーターの 1 回分の処理が、実行ごとの報告のディレクトリを書き出したあとに 1 回発火します。これにより、プラグインやシェルのフックは `logs/curator/` を定期的に見に行かなくても、キュレーターが変えた内容に応じて動けます（新しいスキルを別のエージェントへ回す、アーカイブを取り消す、監査の記録を書くなど）。
 
@@ -1282,7 +1282,7 @@ def my_callback(run_dir: str, run_json_path: str, report_md_path: str, dry_run: 
 
 **戻り値:** 無視されます。例外を出したコールバックはログに残して飛ばします。キュレーターの処理には影響しません。
 
-### `agent_loop_stopped` {#agentloopstopped}
+### `agent_loop_stopped` {#agent_loop_stopped}
 
 ゲートウェイが**動いているエージェントのやり取りに割り込んだ**ときに発火します。ループが働いている間に利用者が `/stop` を実行した、あるいは `/new` の中の、動いているエージェントへの近道が、セッションを入れ替える前に進行中の実行を消した場合です。`on_session_finalize` と違い、こちらはやり取りの途中というより早い時点で発火するので、エージェントのループが決して使わない、やり取りごとの外部の資源（ツールの結果を待っていた外向きの RPC など）をプラグインが手放せます。
 
@@ -1309,7 +1309,7 @@ def my_callback(session_key: str, platform: str, reason: str, invalidation_reaso
 
 ---
 
-### `subagent_start` {#subagentstart}
+### `subagent_start` {#subagent_start}
 
 `delegate_task` が子の `AIAgent` を組み立てたあと、その子が動く前に、**子のエージェントごとに 1 回**発火します。1 つの作業を委ねても、3 つまとめて委ねても、このフックは子ごとに 1 回ずつ発火します。
 
@@ -1380,7 +1380,7 @@ def register(ctx):
 
 ---
 
-### `subagent_stop` {#subagentstop}
+### `subagent_stop` {#subagent_stop}
 
 `delegate_task` が終わったあと、**子のエージェントごとに 1 回**発火します。1 つの作業を委ねても、3 つまとめて委ねても、このフックは子ごとに 1 回ずつ発火します。振り分けは、子の処理が出そろったあとに親のスレッドで順に行われ、Python のコールバックの本体はどれも、その同じ呼び出し元のスレッドで動きます（時間の上限のある作業役ではありません）。
 
@@ -1429,7 +1429,7 @@ def register(ctx):
 
 ---
 
-### `pre_gateway_dispatch` {#pregatewaydispatch}
+### `pre_gateway_dispatch` {#pre_gateway_dispatch}
 
 ゲートウェイで、受信の入口で、内部のイベントの判定のあと、メッセージが受け入れられる・振り分けられる前に、**受信した `MessageEvent` ごとに 1 回**発火します。認可との前後関係は、メッセージがどう届いたかで変わります（下の**発火する場所**を見てください）。ここは、どのプラットフォームのアダプターにもきれいに収まらない、ゲートウェイの段階でのメッセージの流れの方針（聞くだけの時間帯、人への引き継ぎ、チャットごとの振り分けなど）を差し込む地点です。
 
@@ -1500,7 +1500,7 @@ def register(ctx):
 
 ---
 
-### `post_gateway_admission` {#postgatewayadmission}
+### `post_gateway_admission` {#post_gateway_admission}
 
 ゲートウェイで、**受け入れられた内部のものでないメッセージ 1 通につき 1 回**発火します。認可、ボットの受け入れ、一時停止 / 退避、返信待ちの割り込み（clarify、確認）、実行中のセッションの経路（進路の修正、処理中のコマンド）、待機中のスラッシュコマンドの振り分けを抜けたあとです。断られたもの、無視されたもの、内部のもの、制御のためのやり取りがここに届くことはありません。確保済みのセッションの枠の中で動くので、同じチャットに同時に来たメッセージはこの後ろで順番を待ちます。また、そのメッセージの**振り分け先のプロファイル**の範囲で動くので、走るのはそのプロファイルのプラグインだけです。
 
@@ -1521,7 +1521,7 @@ def register(ctx):
 
 ---
 
-### `gateway_platform_event` {#gatewayplatformevent}
+### `gateway_platform_event` {#gateway_platform_event}
 
 対応しているプラットフォーム固有のイベントについて、ゲートウェイの通常のプロファイル単位の認可の判定が通った**あと**にだけ発火します。コールバックが受け取るのは素の辞書です。SDK のオブジェクト、アダプターの操作手段、ボットのクライアント、コールバックの文脈が、この安定した約束の一部になることはありません。
 
@@ -1562,7 +1562,7 @@ def register(ctx):
 
 ---
 
-### `pre_approval_request` {#preapprovalrequest}
+### `pre_approval_request` {#pre_approval_request}
 
 承認の判断が求められる前に発火します。問い合わせを出す入口 — 対話型の CLI、Ink の TUI、ゲートウェイのプラットフォーム、ACP のクライアント — で、保護されたエージェントの指示ファイルへの書き込みの確認や、MCP / 保管庫の同意の確認も含みます。加えて、人に尋ねずに決まる `approvals.mode=smart` の判断（`surface="smart"`）を対象にします。賢いモードでは、補助の LLM が呼ばれる前にこのフックが動きます。
 
@@ -1614,7 +1614,7 @@ def register(ctx):
 
 ---
 
-### `post_approval_response` {#postapprovalresponse}
+### `post_approval_response` {#post_approval_response}
 
 問い合わせや賢い承認の判断のあと、問い合わせが時間切れになるか取り下げられたあと（答えが出る前にやり取りが中断されたか終わった場合）、あるいはゲートウェイが承認の通知を届けられなかったときに発火します。通知の失敗では、承認の判断がまだ存在しない段階で `choice="notify_failed"` が出ます。
 
@@ -1654,7 +1654,7 @@ def register(ctx):
 
 ---
 
-### `on_human_input_request` {#onhumaninputrequest}
+### `on_human_input_request` {#on_human_input_request}
 
 Hermes が、人が何かを入力したりクリックしたりするのを待って止まる直前に発火します。どんな問い合わせでも、どこに出るものでも対象です。止まって待つ問い合わせはすべてこの 1 組のフックで拾えるので、通知（「Hermes があなたの返事を待っています」）を作るときに、問い合わせの種類ごとに別のフックを購読したり、ツールの引数を型で見分けたりする必要はありません。
 
@@ -1684,7 +1684,7 @@ def my_callback(kind: str, request_id: str, session_id: str, session_key: str,
 
 sudo のパスワードと clarify の答えは、どちらのフックにも**決して**渡りません。**戻り値:** 無視されます。例外を出したコールバックはログに記録され、問い合わせはそのまま進みます。コールバックはこれから止まるスレッドの上で動くので、手早く済ませてください。ネットワークの呼び出し（プッシュ通知のサービス、Webhook）は裏のスレッドに任せます。
 
-### `on_human_input_resolved` {#onhumaninputresolved}
+### `on_human_input_resolved` {#on_human_input_resolved}
 
 `on_human_input_request` 1 回ごとに、待ちが終わったあとちょうど 1 回発火します。引数は同じで、`outcome` が加わります。
 
@@ -1718,7 +1718,7 @@ def register(ctx):
 
 ---
 
-### `on_session_prompt` {#onsessionprompt}
+### `on_session_prompt` {#on_session_prompt}
 
 ゲートウェイの中で、セッションの持ち主が、そのセッションにつながっている閲覧側（CLI、Ink の TUI、Desktop、スマートフォンのアプリ）に向けて、人が答える問い合わせを開いたときに 1 回発火します。発火するのは、答えが届く場所に問い合わせが登録されたあとです。呼び出しごとに、その問い合わせに答えるための id が付いてくるので、通知からその場で答えてもらうこともできます。
 
@@ -1750,7 +1750,7 @@ def my_callback(session_id: str, kind: str, prompt_id: str,
 
 **使い分け:** `on_human_input_request` は入口を問いません（メッセージングのプラットフォームや、CLI のプロセス内の問い合わせでも発火します）が、答えに使える id を持たず、複数の質問からなる clarify 全体で 1 回しか発火せず、秘密の情報やパスワードマネージャーの問い合わせでは発火しません。ゲートウェイのセッションの特定の問い合わせに答えたり、その行方を追ったりしたいときは `on_session_prompt` を使ってください。プラグインは `importlib.util.find_spec("gateway.session_prompt_hooks")` で、この機能に対応しているかどうかを確かめられます。
 
-### `on_session_prompt_settled` {#onsessionpromptsettled}
+### `on_session_prompt_settled` {#on_session_prompt_settled}
 
 `on_session_prompt` 1 回ごとに、そのあとちょうど 1 回、問い合わせが開いた状態でなくなったときに発火します。答えた（どの閲覧側からでも、チャットのボタンからでも、離れた場所の応答者からでも）、時間切れ、中断、取り下げ、あるいはそのやり取りが終わった場合です。キーワード引数は `session_id`、`kind`、`prompt_id`、`execution_generation`、`reason` です。最後の理由は、要求フレームなら `request.cancel` の理由（`"resolved"`、`"timeout"`、`"interrupted"`）、承認や clarify のイベントなら `"settled"` です。`params` は含まれず、答えも決して渡りません。
 
@@ -1770,7 +1770,7 @@ def register(ctx):
 
 ---
 
-### `on_room_member_activity` {#onroommemberactivity}
+### `on_room_member_activity` {#on_room_member_activity}
 
 ホストされた [グループチャット](/hermes/docs/user-guide/bot-mode/#groups-and-group-chats) のメンバーのやり取りが動いている間に発火します。メンバーは、どのクライアントもつながっていない隠れた `Group: <room>` のセッションで動くので、部屋の記録の `turn.started` と `turn.settled` の間、そのやり取りは中の見えない箱です。このフックは、そのセッションがすでに出している実行時のイベント — ツールの開始 / 完了、承認の要求、逐次のテキストと推論、エラー — を部屋の座標を付けて外へ出すので、クライアント（Hermes Crew、盤、監査の記録）が、文章から推し量ることなくツールのカード、承認の問い合わせ、メンバーの状態を描けます。実行、順番の管理、残る記録はグループチャットの実行部が持ち続け、プラグインは見るだけです。
 
@@ -1815,7 +1815,7 @@ def register(ctx):
 
 ---
 
-### `pre_transcription` {#pretranscription}
+### `pre_transcription` {#pre_transcription}
 
 音声認識の振り分け役（`speech.transcription.transcriber.transcribe_audio`）の中で、プロバイダーが決まった**あと**、どのバックエンドが呼ばれるより**前**に発火します。そのバックエンドが組み込みでも、`type: command` のプロバイダーでも、プラグインが登録したものでも同じです。あとから文字起こしを見るだけでなく、文字起こしの要求そのものをプラグインが導けます。
 
@@ -1862,7 +1862,7 @@ def register(ctx):
 
 ---
 
-### `transform_tool_result` {#transformtoolresult}
+### `transform_tool_result` {#transform_tool_result}
 
 ツールが返った**あと**、その結果が会話へ足される**前**に発火します。ターミナルの出力だけでなく、どのツールの結果の文字列でも、モデルが見る前にプラグインが書き換えられます。
 
@@ -1895,7 +1895,7 @@ def register(ctx):
 
 ---
 
-### `transform_terminal_output` {#transformterminaloutput}
+### `transform_terminal_output` {#transform_terminal_output}
 
 `terminal` のツールの中で、前面のプロセスの出力が実行環境によってすでに上限をかけられたあと、最後の出力の制限の前に発火します。プラグインが、受け取った標準出力 / 標準エラーを置き換えられます。その置き換えも、最後の出力の制限を受けます。
 
@@ -1940,7 +1940,7 @@ def register(ctx):
 
 ---
 
-### `transform_llm_output` {#transformllmoutput}
+### `transform_llm_output` {#transform_llm_output}
 
 ツールを呼ぶループが終わってモデルが最後の応答を作ったあと、その応答が利用者（CLI、ゲートウェイ、プログラムからの呼び出し）へ届く**前**、そしてアシスタントの行が保存される**前**に、**やり取りごとに 1 回**発火します。置き換えたものがセッションに残り、`/resume` で見えるものになり、次のやり取りが再生するものになるので、記録が利用者の見たものとずれることはありません。Hermes 自身の末尾（ファイルの変更の警告、異常終了の注記）はそのあとに足されるもので、`response_text` の一部ではありません。プラグインが、ふつうのプログラムのやり方でアシスタントの最後の文章を書き換えられます。人格の味付けやスキルによる変換に、余計な推論のトークンを使いません。
 
@@ -2018,19 +2018,19 @@ def register(ctx):
 
 ### API の要求の観測のフック {#api-request-observer-hooks}
 
-#### `pre_api_request` {#preapirequest}
+#### `pre_api_request` {#pre_api_request}
 
 プロバイダーへの試みごとに、送る直前に発火します。観測専用です。以前からある `user_message`、`conversation_history`、`request_messages` の項目は互換のために素のまま、意図して整えられていません。新しく使う場合は、整えられた `request` の包みのほうを選んでください。
 
-#### `post_api_request` {#postapirequest}
+#### `post_api_request` {#post_api_request}
 
 プロバイダーの応答が問題なく正規化されたあとに発火します。観測専用です。整えられた `response` のほうを使ってください。`assistant_message` は素の正規化されたメッセージで、`usage` には集計のデータが入ります。
 
-#### `api_request_error` {#apirequesterror}
+#### `api_request_error` {#api_request_error}
 
 プロバイダーへの試みが失敗したときに、状態 / 再試行の時間、`error` のオブジェクト、整えられた `request` とともに発火します。観測専用です。エラーの文言には、プロバイダーや利用者のデータが残っていることがあります。
 
-#### `llm_http_response` {#llmhttpresponse}
+#### `llm_http_response` {#llm_http_response}
 
 モデルの HTTP 応答のヘッダーが届いた時点で、SDK が本文を解釈したりストリーミングを開始したりする前に発火します。対象は、主となる OpenAI 互換と Anthropic のクライアント、それに HTTPX を土台にした補助のクライアントです。HTTP 応答 1 件につき 1 度発火するので、エラーのステータスも、SDK による再試行の 1 回ごとの応答も見えます。`status_code` は HTTP ステータスです。`get_header(name)` はヘッダーの値を 1 つ返し、ヘッダーが無い、重複している、4096 文字を超えている場合は `None` を返します。呼べるのはコールバックの間だけです。本文、URL、クライアント、ヘッダー全体の集まりは渡されません。また、ヘッダーが届いたことは、本文が届いたことの証明にはなりません。
 
@@ -2040,25 +2040,25 @@ def register(ctx):
 
 ### 補助の呼び出しの観測のフック {#auxiliary-call-observer-hooks}
 
-#### `pre_auxiliary_call` / `post_auxiliary_call` {#preauxiliarycall-postauxiliarycall}
+#### `pre_auxiliary_call` / `post_auxiliary_call` {#pre_auxiliary_call--post_auxiliary_call}
 
 補助の LLM の呼び出し — セッションの題名付け、文脈の圧縮、MoA の助言役とまとめ役、画像、承認の分類、記憶などの周辺の作業 — は、主のツールのループの外で動き、`pre_api_request` / `post_api_request` を発火させ**ません**（あちらはやり取りの範囲に留まるので、やり取りごとに追跡するプラグインが周辺の通信をうっかり見ることはありません）。代わりに `pre_auxiliary_call` / `post_auxiliary_call` を購読してください。プロバイダーへの実際の試みごとに 1 回（再試行と代替も含めて）、同じ中身の形に加えて `aux_task`（作業の名前。たとえば `title_generation`、`compression`、`moa_aggregator`、`vision`、プラグインの [`ctx.side_question`](/hermes/docs/developer-guide/plugin-llm-access/#asking-the-sessions-own-agent-ctxside_question) では `plugin_side_question`、プラグインの [`ctx.fork_session`](/hermes/docs/developer-guide/plugin-llm-access/#forking-the-sessions-own-agent-ctxfork_session) の要求ごとには `plugin_fork` で、どちらもそのプラグインの `plugin_id` も運びます）とともに発火します。`session_id` / `task_id` / `turn_id` は、やり取りの下で動いている場合は親のやり取りのもの、そうでなければ空です。`api_request_id`（`aux-…`）は 1 つの論理的な呼び出しのすべての試みで共通で、`retry_count` がそれらを区別します。どちらも観測専用で、開く側へ倒れます。例外を投げたり時間切れになったりしたコールバックは記録され、補助の作業は続きます。`post_auxiliary_call` は、試みが例外を投げた場合に `error` / `error_type` を、応答が流れとして返された場合に `streaming: True`（このとき `usage`/`response` は `None`）を運びます。
 
-### `on_skill_lifecycle` {#onskilllifecycle}
+### `on_skill_lifecycle` {#on_skill_lifecycle}
 
 スキルの利用の状態が確定的に変わったあとに発火します。観測専用で、手元の `skill_name`、出どころ、突き合わせの ID、利用の回数、再利用の印を渡します。
 
 ### カンバンのライフサイクルの観測役 {#kanban-lifecycle-observers}
 
-#### `kanban_task_claimed` {#kanbantaskclaimed}
+#### `kanban_task_claimed` {#kanban_task_claimed}
 
 ディスパッチャーのプロセスで取り掛かりが確定したあと、ワーカーの起動の直前に発火します。
 
-#### `kanban_task_completed` {#kanbantaskcompleted}
+#### `kanban_task_completed` {#kanban_task_completed}
 
 完了と片付けのあと、ふつうはワーカーのプロセスで発火します。その `summary` には、プロジェクトや利用者の内容が含まれることがあります。
 
-#### `kanban_task_blocked` {#kanbantaskblocked}
+#### `kanban_task_blocked` {#kanban_task_blocked}
 
 ブロックへの遷移が確定したあとに発火します。依存の待ちによるものも含むので、コールバックは盤を読み書きできます。その `reason` には、プロジェクトや利用者の内容が含まれることがあります。
 
@@ -2190,7 +2190,7 @@ Windows では、`command` が実在するスクリプトのファイルで始�
 
 後述する `pre_tool_call` の終了コード 2 を除き、壊れた JSON、ふつうの 0 以外の終了コード、時間切れは、既定では開く側へ倒れます。警告を記録しますが、エージェントのループは止めません。`fail_closed` のフックでは、後述のとおり振る舞いが変わります。
 
-### 終了コード 2 = 遮断（Claude Code / Cursor と互換） {#exit-code-2-block-claude-code-cursor-compatible}
+### 終了コード 2 = 遮断（Claude Code / Cursor と互換） {#exit-code-2--block-claude-code--cursor-compatible}
 
 終了コード **2** で終わった `pre_tool_call` のフックは、標準出力に遮断の JSON がなくてもツールの呼び出しを遮ります。遮断の文言は、次の優先の順で決まります。
 

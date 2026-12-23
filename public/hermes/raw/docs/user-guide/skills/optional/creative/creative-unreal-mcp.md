@@ -222,7 +222,7 @@ Unreal の作業はどれも同じループで進みます:
 | `references/recipes.md` | 呼び出しの並びまで書き切った、通しの制作例 |
 | `references/pitfalls.md` | 導入時・実行時・作業中のつまずきどころと直し方。最初のセッションの前と、何かおかしいときに読んでください |
 
-## つまずきどころ（要点のみ。全体は references/pitfalls.md） {#pitfalls-top-of-mind-full-list-in-referencespitfallsmd}
+## つまずきどころ（要点のみ。全体は references/pitfalls.md） {#pitfalls-top-of-mind--full-list-in-referencespitfallsmd}
 
 - **起動の順番が効きます。** エディタとサーバーが先、そのあとに Hermes のセッションです。
   `mcp_unreal_engine_*` が見当たらないのは順番が逆だからです。

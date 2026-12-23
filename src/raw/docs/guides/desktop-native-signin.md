@@ -70,7 +70,7 @@ RFC 8252 の恩恵をそのまま受けられます。自分の PKCE の組、�
 アプリの外に出ない検証子がなければ役に立ちません。このコードは 1 回きりで、寿命も短く
 してあります。
 
-## 対応状況の判定と代替手段 {#capability-detection-fallback}
+## 対応状況の判定と代替手段 {#capability-detection--fallback}
 
 デスクトップ側はマシンの公開エンドポイント `/api/status` を読みます。ここには
 `auth_flows` という配列が載っています。

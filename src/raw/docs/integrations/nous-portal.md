@@ -92,7 +92,7 @@ Portal 自身の[モデル情報ページ](https://portal.nousresearch.com/info)
 
 ## セットアップ {#setup}
 
-### 新規導入 — コマンド 1 本 {#fresh-install-one-command}
+### 新規導入 — コマンド 1 本 {#fresh-install--one-command}
 
 ```bash
 hermes setup --portal
@@ -109,7 +109,7 @@ hermes setup --portal
 
 まだ契約していない場合は、先に [portal.nousresearch.com/manage-subscription](https://portal.nousresearch.com/manage-subscription) で申し込んでください。
 
-### 既存の環境 — 他のプロバイダと併用する {#existing-install-add-portal-alongside-other-providers}
+### 既存の環境 — 他のプロバイダと併用する {#existing-install--add-portal-alongside-other-providers}
 
 すでに OpenRouter や Anthropic などのプロバイダで Hermes を設定していて、そこに Portal を足したい場合はこうします。
 
@@ -121,7 +121,7 @@ hermes model
 
 今までのプロバイダの設定はそのまま残ります。セッション中は `/model`、セッションの合間は `hermes model` で切り替えられます。Portal は使えるプロバイダの 1 つになるだけで、唯一の選択肢にはなりません。
 
-### 画面のない環境・SSH・リモートでの設定 {#headless-ssh-remote-setup}
+### 画面のない環境・SSH・リモートでの設定 {#headless--ssh--remote-setup}
 
 OAuth にはブラウザが要りますが、コールバックを受けるループバックの待ち受けは Hermes が動いている側のマシンで開きます。リモートのホストについては [SSH 越しの OAuth / リモートホスト](/hermes/docs/guides/oauth-over-ssh/)を参照してください。他の OAuth 対応プロバイダと同じ手立て（`ssh -L` によるポート転送）がそのまま使えます。
 

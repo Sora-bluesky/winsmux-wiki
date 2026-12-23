@@ -150,7 +150,7 @@ title = reply["result"]["result"]["value"]
 
 ## エージェントから見える部分 {#agent-surface}
 
-### `browser_dialog` ツール {#browserdialog-tool}
+### `browser_dialog` ツール {#browser_dialog-tool}
 
 ```
 browser_dialog(action, prompt_text=None, dialog_id=None)

@@ -29,7 +29,7 @@ Buzz は markdown を表示できるので、エージェントの返信は書�
 
 Buzz の設定は 2 通りあります。`config.yaml` の `gateway` のブロック（こちらが正式）か、環境変数（こちらが優先されます）です。秘密鍵は **秘密の情報** なので、必ず `~/.hermes/.env` に置きます。
 
-### やり方 A — config.yaml {#option-a-configyaml}
+### やり方 A — config.yaml {#option-a--configyaml}
 
 ```yaml
 gateway:
@@ -54,7 +54,7 @@ gateway:
 BUZZ_PRIVATE_KEY=nsec1...
 ```
 
-### やり方 B — 環境変数 {#option-b-environment-variables}
+### やり方 B — 環境変数 {#option-b--environment-variables}
 
 | 変数 | 必須 | 説明 |
 |----------|:--------:|-------------|

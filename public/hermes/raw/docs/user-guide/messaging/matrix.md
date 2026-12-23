@@ -540,7 +540,7 @@ Matrix のクライアントがスラッシュコマンドを横取りする場�
 MATRIX_HOME_ROOM=!abc123def456:matrix.example.org
 ```
 
-## ルームの許可リスト（`allowed_rooms`） {#room-allowlist-allowedrooms}
+## ルームの許可リスト（`allowed_rooms`） {#room-allowlist-allowed_rooms}
 
 ボットが応答する Matrix のルームを、決まった集合に絞ります。設定すると、ボットは ID がリストにあるルームで**だけ**応答します。ほかのルームからのメッセージは、たとえメンションされていても黙って無視されます。
 
@@ -621,7 +621,7 @@ timedatectl status   # confirm "System clock synchronized: yes"
 sudo sntp -sS time.apple.com
 ```
 
-### 起動時に "Failed to authenticate" や "whoami failed" が出る {#failed-to-authenticate-whoami-failed-on-startup}
+### 起動時に "Failed to authenticate" や "whoami failed" が出る {#failed-to-authenticate--whoami-failed-on-startup}
 
 **原因**: アクセストークンかホームサーバーの URL が間違っています。
 
@@ -650,7 +650,7 @@ Hermes の追加としてまとめて入れる方法もあります。
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
-### 暗号化のエラー、または "could not decrypt event" {#encryption-errors-could-not-decrypt-event}
+### 暗号化のエラー、または "could not decrypt event" {#encryption-errors--could-not-decrypt-event}
 
 **原因**: 暗号鍵が足りない、`libolm` が入っていない、またはボットの端末が信頼されていません。
 
@@ -886,7 +886,7 @@ Matrix の認証情報とプロキシへのアクセスで、推論を提供す�
 再起動しても受信がうまくいかない場合は、最初の同期より前に処理が登録されているかを確かめ、
 ログに `sync event dispatch error` が出ていないか見てください。
 
-### 同期がうまくいかない、ボットが遅れる {#sync-issues-bot-falls-behind}
+### 同期がうまくいかない、ボットが遅れる {#sync-issues--bot-falls-behind}
 
 **原因**: 時間のかかるツールの実行が同期のループを遅らせているか、ホームサーバーが遅くなっています。
 
@@ -898,7 +898,7 @@ Matrix の認証情報とプロキシへのアクセスで、推論を提供す�
 
 **対処**: `hermes gateway` が動いているか確かめます。端末の出力にエラーが出ていないか見てください。よくあるのは、ホームサーバーの URL の誤り、アクセストークンの期限切れ、ホームサーバーに届かない、といったところです。
 
-### "User not allowed" と言われる、またはボットに無視される {#user-not-allowed-bot-ignores-you}
+### "User not allowed" と言われる、またはボットに無視される {#user-not-allowed--bot-ignores-you}
 
 **原因**: 自分のユーザー ID が `MATRIX_ALLOWED_USERS` に入っていません。
 

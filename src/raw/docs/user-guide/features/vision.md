@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/vision
 ---
 
-# 画像の貼り付けと視覚認識 {#vision-image-paste}
+# 画像の貼り付けと視覚認識 {#vision--image-paste}
 
 Hermes Agent は**マルチモーダルな視覚認識**に対応しています。クリップボードの画像をそのまま CLI に貼り付けて、解析や説明、その画像を使った作業をエージェントに頼めます。画像は base64 でエンコードしたコンテンツブロックとしてモデルへ送られるため、画像を扱えるモデルならどれでも処理できます。
 
@@ -41,7 +41,7 @@ Portal を契約していれば、画像を扱えるモデル（Claude、GPT-5�
 
 `/paste` と入力して Enter を押すと、Hermes がクリップボードの画像を探して添付します。ターミナルが `Cmd+V`/`Ctrl+V` を横取りしている場合や、画像だけをコピーしていてブラケットペーストのテキストが一切届かない場合でも、この方法なら安全です。
 
-### Ctrl+V / Cmd+V {#ctrlv-cmdv}
+### Ctrl+V / Cmd+V {#ctrlv--cmdv}
 
 Hermes は貼り付けを段階的な流れとして扱うようになりました。
 - まず通常のテキスト貼り付け
@@ -54,7 +54,7 @@ Hermes は貼り付けを段階的な流れとして扱うようになりまし�
 クリップボードに**画像しか入っていない**（テキストがない）場合、ターミナルは画像のバイナリをそのまま送れません。明示的に画像を添付する手段として `/paste` を使ってください。
 :::
 
-### VS Code / Cursor / Windsurf 向けの `/terminal-setup` {#terminal-setup-for-vs-code-cursor-windsurf}
+### VS Code / Cursor / Windsurf 向けの `/terminal-setup` {#terminal-setup-for-vs-code--cursor--windsurf}
 
 macOS のローカル環境で VS Code 系のエディタに内蔵されたターミナルから TUI を動かしている場合、複数行入力や取り消し・やり直しの挙動を揃えるために、Hermes が推奨の `workbench.action.terminal.sendSequence` キーバインドを入れてくれます。
 
@@ -151,7 +151,7 @@ powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms;
 # Should print "True"
 ```
 
-## SSH とリモート接続 {#ssh-remote-sessions}
+## SSH とリモート接続 {#ssh--remote-sessions}
 
 **SSH 越しでは、クリップボードからの画像貼り付けは十分に機能しません。** SSH で接続すると、Hermes CLI は接続先のマシンで動きます。クリップボードを扱うツール（`xclip`、`wl-paste`、`powershell.exe`、`osascript`）は、自分が動いているマシン、つまり接続先サーバーのクリップボードを読むので、手元のクリップボードにある画像には届きません。
 
@@ -232,7 +232,7 @@ CLI のクリップボード、ゲートウェイ（Telegram や Discord の写�
 
 音声は、WAV か MP3 でなければ MP3 に変換されます。20 分を超える録音は添付されません。モデルの上限が 1 件あたり 20 分のためで、その理由は利用者に伝えられます。自分で追加したモデルを音声対応として扱うには、`models:` の項目で、`supports_vision` と並べて `supports_audio: true` を設定します。
 
-### `vision_analyze` も同じ二段構え {#visionanalyze-has-the-same-dual-behavior}
+### `vision_analyze` も同じ二段構え {#vision_analyze-has-the-same-dual-behavior}
 
 `vision_analyze` ツール自体も同じ振り分けに従います。いま使っている主モデルが画像対応で、**かつ**そのプロバイダーがツールの結果に画像を含められる場合（現在は Anthropic、OpenAI、Azure-OpenAI、Gemini 3.x 系）、`vision_analyze` は補助の説明役を飛ばして、画像そのものをマルチモーダルなツール結果として返します。主モデルは次のターンで画像をそのまま見ることになり、補助への呼び出しも、要約による情報の目減りも、余分な待ち時間もありません。例外が1つあり、いまのユーザーメッセージにすでに画像として添付されているものは埋め込み直しません。その場合の `vision_analyze` は「画像はすでに文脈にあります」という短い文章を返します（`region` を渡して一部を拡大する場合は、切り出した部分が埋め込まれます）。
 
@@ -244,7 +244,7 @@ CLI のクリップボード、ゲートウェイ（Telegram や Discord の写�
 
 Responses 形式のバックエンド（たとえば `openai-codex`）は、埋め込みの JPEG、PNG、GIF、WebP しか受け付けません。それ以外の `data:image/*` が混ざると**リクエスト全体**が拒否され、しかもその部分は履歴に残るので、以降のターンも同じように失敗し続けます。Hermes は送信の段階でこれを処理します。埋め込みの **SVG** は、変換ツールが入っていれば PNG に描き起こされるので（`cairosvg`、`svglib`+`reportlab`、`rsvg-convert`、`inkscape` のいずれか。`vision_analyze` が使うものと同じ任意の依存関係です）、モデルは絵をそのまま見られます。変換ツールがない場合、SVG や BMP・TIFF といった対応外の埋め込み形式は、短い文章（`[image omitted: image/svg+xml is not a supported image format]`）に置き換えられ、同じメッセージ内の有効な画像はそのまま送られます。
 
-### 埋め込んだ画像はセッションに残り続ける: `vision.embed_target_bytes` と `vision.max_calls_per_image` {#native-embeds-ride-the-session-visionembedtargetbytes-and-visionmaxcallsperimage}
+### 埋め込んだ画像はセッションに残り続ける: `vision.embed_target_bytes` と `vision.max_calls_per_image` {#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image}
 
 `vision_analyze` が画像そのものを返すと、その画像はツール結果に焼き込まれ、以降そのセッションの API 呼び出しのたびに毎回送り直されます。この繰り返しのコストを抑えるために、`config.yaml` に2つの設定があります。
 
@@ -257,7 +257,7 @@ vision:
 - **`embed_target_bytes`** — 上限を超える画像（または横幅が 1568 px を超える画像）は、収まるサイズの JPEG に縮小されます。256 KB なら普通のスクリーンショットを安く扱えますが、表がぎっしり写ったスマートフォンのスクリーンショットだと、このサイズでは読めなくなることがあります。モデルが図を「読めない」と言い続けるようなら、たとえば `1048576` まで上げてください。ブラウザのスクリーンショットを画像のまま渡す場合も、同じ上限が使われます。
 - **`max_calls_per_image`** — **同じ**画像（その一部を切り出したものを含みます。ローカルのパスは解決後のパスで比較します）を、1セッションで何回まで埋め込めるかです。上限に達すると、ツールは埋め込みの代わりに `"vision_analyze refused: this image has already been loaded into context N time(s) …"` を返すので、モデルはすでに見えているものから答えることになります。設定しない場合、上限（3回）がかかるのは `delegate_task` で委任したサブエージェントだけです。サブエージェントは自動で動き、途中で CLI から方向を修正できないため、読み込み直しのループが起きて5ファイルで 158 回も呼び出した例があります。すべてのセッションに上限をかけたいなら数値を、どこでも無制限にしたいなら `0` を設定してください。
 
-### 続くターンでの画像: `vision.replay_recent_images` {#images-in-follow-up-turns-visionreplayrecentimages}
+### 続くターンでの画像: `vision.replay_recent_images` {#images-in-follow-up-turns-visionreplay_recent_images}
 
 セッションのデータベースは、ユーザーのメッセージをテキストとして保存し、添付した画像1枚ごとに `[screenshot]` という行を1つ残します。履歴をデータベースから組み立て直すターン（`X-Hermes-Session-Id` でセッションを続ける [API サーバー](/hermes/docs/user-guide/features/api-server/) へのリクエストすべて、`hermes chat --resume`、ゲートウェイの再起動）では、以前はモデルにこの差し込みだけが見えていました。そのため、1つ前のメッセージで送った写真について続けて質問しても、モデルは推測で答えていました。
 

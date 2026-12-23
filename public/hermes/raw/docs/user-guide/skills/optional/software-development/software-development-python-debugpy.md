@@ -31,7 +31,7 @@ Python のデバッグです。pdb の REPL と、debugpy のリモート接続�
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Python のデバッガ（pdb と debugpy） {#python-debugger-pdb-debugpy}
+# Python のデバッガ（pdb と debugpy） {#python-debugger-pdb--debugpy}
 
 ## 概要 {#overview}
 
@@ -178,7 +178,7 @@ python -m pm.build_env --source . --out .venv --group dev --group test
 これを通して実行します。動いている本番の環境に debugpy を足さないでください。本番で再現するのは、
 あらかじめ用意したデバッグ対象がある場合だけにするか、開発用の環境で再起動の段取りを組みます。
 
-### パターン A: ソースを書き換えて、起動時にデバッガの接続を待たせる {#pattern-a-source-edit-process-waits-for-debugger-at-launch}
+### パターン A: ソースを書き換えて、起動時にデバッガの接続を待たせる {#pattern-a-source-edit--process-waits-for-debugger-at-launch}
 
 エントリポイントの先頭近く（またはデバッグしたい関数の中）に、次を足します。
 
@@ -192,7 +192,7 @@ debugpy.breakpoint()       # optional: pause immediately once attached
 
 プロセスを起動すると、`wait_for_client()` のところで止まったまま待ちます。
 
-### パターン B: ソースを触らず、`-m debugpy` で起動する {#pattern-b-no-source-edit-launch-with--m-debugpy}
+### パターン B: ソースを触らず、`-m debugpy` で起動する {#pattern-b-no-source-edit--launch-with--m-debugpy}
 
 ```bash
 .venv/bin/python -m debugpy --listen 127.0.0.1:5678 --wait-for-client your_script.py arg1
@@ -302,11 +302,11 @@ nc 127.0.0.1 4444
 ### テスト {#tests}
 レシピ 3 を見てください。ラッパーはサブプロセスの出力を取り込んでしまうので、対話的な pdb を使うなら pytest を直接実行します。
 
-### `run_agent.py` と CLI — 一度きりの実行 {#runagentpy-cli-one-shot}
+### `run_agent.py` と CLI — 一度きりの実行 {#run_agentpy--cli--one-shot}
 準備したデバッグ用のチェックアウトで、怪しい行の近くに `breakpoint()` を置き、
 `python hermes` を実行します。止まった時点で、操作はターミナルに戻ってきます。
 
-### `tui_gateway` のサブプロセス（`hermes --tui` から起動される） {#tuigateway-subprocess-spawned-by-hermes---tui}
+### `tui_gateway` のサブプロセス（`hermes --tui` から起動される） {#tui_gateway-subprocess-spawned-by-hermes---tui}
 gateway は Node 製 TUI の子プロセスとして動きます。やり方は 2 つあります。
 
 **A. gateway のソースを書き換える:**
@@ -325,7 +325,7 @@ set_trace(host="127.0.0.1", port=4444)   # in the RPC handler you want to trap
 ```
 TUI から対応するスラッシュコマンドを実行し、別のターミナルで `nc 127.0.0.1 4444` とつなぎます。
 
-### `_SlashWorker` のサブプロセス {#slashworker-subprocess}
+### `_SlashWorker` のサブプロセス {#_slashworker-subprocess}
 やり方は同じです。ワーカーの `exec` の経路に `remote-pdb` の `set_trace()` を置きます。このワーカーはスラッシュコマンドをまたいで生き続けるので、最初の 1 回は接続するまで止まりますが、以降のスラッシュコマンドは仕掛け直さないかぎりそのまま通ります。
 
 ### gateway（`gateway/run.py`） {#gateway-gatewayrunpy}

@@ -144,13 +144,13 @@ python $SCRIPT multichain 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
 ```
 出力: チェーンごとの通貨の残高とトークンの保有、それに全体の米ドル合計です。
 
-### 3. 比較（ガス代と価格） {#3-compare-gas-prices}
+### 3. 比較（ガス代と価格） {#3-compare-gas--prices}
 8 つのチェーンを同時に調べます。いちばん安いチェーンと高いチェーンが分かります。
 ```bash
 python $SCRIPT compare
 ```
 
-### 4. 取引の中身と読み解き {#4-transaction-details-decode}
+### 4. 取引の中身と読み解き {#4-transaction-details--decode}
 ```bash
 python $SCRIPT tx 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060
 python $SCRIPT decode 0x5c504ed...   # Shows human-readable function signature

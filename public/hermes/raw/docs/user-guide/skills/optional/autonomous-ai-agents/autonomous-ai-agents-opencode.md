@@ -193,7 +193,7 @@ terminal(command="opencode run 'Add parser regression tests and commit'", workdi
 process(action="list")
 ```
 
-## セッションと費用の管理 {#session-cost-management}
+## セッションと費用の管理 {#session--cost-management}
 
 これまでのセッションを一覧します。
 

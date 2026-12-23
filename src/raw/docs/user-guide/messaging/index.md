@@ -381,7 +381,7 @@ hermes gateway install --force
 `hermes plugins install hermes-session-reset-policy`。キャッシュされたエージェントはリソースを取り戻すために解放されることがありますが、耐久的な会話が
 置き換わるわけではありません。再起動からの復帰に関する鮮度の制限がかかるのは自動での継続だけで、メッセージを送ったときに読み込まれる履歴には及びません。
 
-## チャンネルごとのモデルとシステムプロンプトの上書き {#per-channel-model-system-prompt-overrides}
+## チャンネルごとのモデルとシステムプロンプトの上書き {#per-channel-model--system-prompt-overrides}
 
 **1 つのゲートウェイ**で、チャンネルごとに違うモデルと人格を動かせます。たとえば `#daily` では安くて速いモデル、`#dev` では専門的なプロンプトを与えた最上位のモデル、といった具合です。`~/.hermes/config.yaml` のプラットフォームの下に `channel_overrides` を書きます。
 
@@ -618,7 +618,7 @@ display:
 ゲートウェイはそれを一度だけログに記録し、プラットフォームごとの既定値をそのまま使います。そのため、既定の段階が `off` の Telegram の
 チャットは静かなままです。
 
-### `log` モード — チャットではなく監査用のファイルへ {#log-mode-audit-file-instead-of-chat-messages}
+### `log` モード — チャットではなく監査用のファイルへ {#log-mode--audit-file-instead-of-chat-messages}
 
 `display.tool_progress: log` を設定すると、進捗のふきだしはチャットに**まったく**送られません。代わりに、ツール呼び出しごとに 1 行が `~/.hermes/logs/tool_calls.log` に追記されます。これはローテーションする監査用のファイル（5 MB × 3 世代）で、通常のログと同じく秘密の値を伏せるフォーマッターを通すため、認証情報がディスクに残ることはありません。チャットを騒がせずにツール呼び出しの記録をすべて残したいときに使ってください。
 
@@ -754,7 +754,7 @@ journalctl -u hermes-gateway -f
 Hermes が入れるユニットは、`KillMode=mixed` と `KillSignal=SIGTERM` ですでにゲートウェイをきれいに終了させ、更新や `/restart` が正しく再起動するように `Restart=always` と `RestartForceExitStatus` を使っています。`ExecStopPost=/bin/kill -9 $MAINPID` のような systemd の drop-in を足さ**ない**でください。`ExecStopPost` はきれいな再起動も含めて*あらゆる*停止で発火するため、生まれたばかりのインスタンスが安定する前に `SIGKILL` してしまい、`Restart=always` がすぐまた起動します。結果は終わりのない再起動のループです（Telegram では再起動のメッセージが大量に流れます）。すでに足してしまっているなら外してください。`systemctl --user edit hermes-gateway`（システムサービスなら `sudo systemctl edit hermes-gateway`）で `ExecStopPost` の行を消し、`systemctl --user daemon-reload` を実行します。
 :::
 
-### `systemctl restart` / `stop` を直接使ってもきれいに終わります {#direct-systemctl-restart-stop-exits-cleanly}
+### `systemctl restart` / `stop` を直接使ってもきれいに終わります {#direct-systemctl-restart--stop-exits-cleanly}
 
 入れられるユニットには `ExecStop=` が書かれていて、`SIGTERM` が届く前に `$MAINPID` に対して「これは予定された停止だ」という印を残します。そのため、サービスを直接止めたり再起動したりしても、意図した操作として扱われます。ゲートウェイは処理を出し切り、`gateway_state=stopped` を保存して、終了コード `0` で終わります。ジャーナルにも、きれいな停止と起動が並ぶだけで `Failed with result exit-code` の行は出ません。
 
@@ -946,7 +946,7 @@ or set platforms.weixin.enabled: true to turn it back on.
 `enabled` のキーをまったく書かなければ、環境変数だけの挙動のままです。認証情報が
 あればアダプターが起動します。
 
-### 引き継いだプロキシを無視する（`gateway.trust_env`） {#ignoring-an-inherited-proxy-gatewaytrustenv}
+### 引き継いだプロキシを無視する（`gateway.trust_env`） {#ignoring-an-inherited-proxy-gatewaytrust_env}
 
 既定では、どのプラットフォームのアダプターもゲートウェイの環境にある `HTTP_PROXY` /
 `HTTPS_PROXY` / `NO_PROXY`（と `SSL_CERT_FILE`）に従い、

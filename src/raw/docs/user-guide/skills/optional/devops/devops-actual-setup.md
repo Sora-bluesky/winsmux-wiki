@@ -63,7 +63,7 @@ Actual はユーザー自身のハードウェアを自分だけの推論クラ�
 
 ## 実行方法 {#how-to-run}
 
-### 中継 / API を使う {#relay-api-mode}
+### 中継 / API を使う {#relay--api-mode}
 
 1. キーは `.env` に置きます（秘密の値だけです。config.yaml には決して書きません）。
    `~/.hermes/.env` に `ACTUAL_API_KEY=ac_...` を追記します。

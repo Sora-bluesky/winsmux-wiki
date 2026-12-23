@@ -14,7 +14,7 @@ sources:
 
 **X 上での**いまの話題、反応、主張が知りたいときは、`web_search` ではなくこちらを使ってください。ウェブ一般のページには、これまでどおり `web_search`／`web_extract` を使います。
 
-## `x_search` と `xurl` の違い {#xsearch-vs-xurl}
+## `x_search` と `xurl` の違い {#x_search-vs-xurl}
 
 Hermes は、X に対して2つの窓口を用意できます。
 
@@ -144,7 +144,7 @@ x_search:
 
 認証の2つの経路がどちらも通らないときに出ます。`~/.hermes/.env` に `XAI_API_KEY` を設定するか、`hermes auth add xai-oauth` を実行してブラウザでのログインを済ませてください。そのあと、エージェントが道具の一覧を読み直せるよう、セッションを開き直します。
 
-### 「`x_search` is not enabled for this model」と出る {#xsearch-is-not-enabled-for-this-model}
+### 「`x_search` is not enabled for this model」と出る {#x_search-is-not-enabled-for-this-model}
 
 設定した `x_search.model` に、サーバー側の `x_search` を使う権限がありません。`grok-4.5`（既定）か、対応している別の Grok のモデルに変えてください。いま対応しているモデルは [xAI の文書](https://docs.x.ai/)で確認できます。
 
@@ -155,7 +155,7 @@ x_search:
 1. **道具の組が有効になっていない。** `hermes tools` を実行し、`🐦 X (Twitter) Search` に印が付いているか確かめてください。
 2. **xAI の資格情報がない。** check_fn が False を返すため、一覧に出ないままになります。`hermes auth status` で xai-oauth のログイン状態を確かめ、（API の鍵を使うなら）`XAI_API_KEY` が設定されているかを見てください。
 
-### `degraded: true` — 出典のない答えが返る {#degraded-true-answer-with-no-citations}
+### `degraded: true` — 出典のない答えが返る {#degraded-true--answer-with-no-citations}
 
 `allowed_x_handles`、`excluded_x_handles`、あるいは期間の指定を使ったうえで `degraded: true` が返ってきたときは、xAI 側の X の索引に合う投稿がなかったのに、Grok が自分の学習した内容からまとめの答えを作った、ということです。この答えには出典がありません。本当の X の結果として扱わないでください。
 

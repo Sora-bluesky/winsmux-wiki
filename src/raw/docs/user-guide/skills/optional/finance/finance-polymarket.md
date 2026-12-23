@@ -28,7 +28,7 @@ Polymarket を調べます。市場、価格、板、履歴を取得できます
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Polymarket — 予測市場のデータ {#polymarket-prediction-market-data}
+# Polymarket — 予測市場のデータ {#polymarket--prediction-market-data}
 
 Polymarket の公開 REST API を使って、予測市場のデータを取得します。
 どのエンドポイントも読み取り専用で、認証はいっさい要りません。

@@ -148,7 +148,7 @@ platforms:
 
 パイプラインは、既存の Teams プラグインの中で 2 通りの要約配信モードに対応しています。
 
-### `incoming_webhook` {#incomingwebhook}
+### `incoming_webhook` {#incoming_webhook}
 
 Graph 経由でチャネルメッセージを作らず、Teams へ単純に webhook で投稿したいときに使います。
 

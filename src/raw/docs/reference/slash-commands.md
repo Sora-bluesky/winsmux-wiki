@@ -100,7 +100,7 @@ CLI で `/` を入力すると、入力補完のメニューが開きます。�
 | `/timestamps [on\|off\|status]` | CLI 専用: メッセージと `/history` に `[HH:MM]` の時刻を表示するかを切り替えます。 |
 | `/wake [on\|off\|status]` | CLI 専用: 「Hey Hermes」という呼びかけで起動する機能の待ち受けを切り替えます。 |
 
-### ツールとスキル {#tools-skills}
+### ツールとスキル {#tools--skills}
 
 | コマンド | 説明 |
 |---------|-------------|

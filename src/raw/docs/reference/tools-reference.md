@@ -66,7 +66,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 インストールでも使えます。ホスト型コネクターの操作には、コネクターが有効になっている Nous Portal のアカウント（トークンに
 `managed_tools` のクレームがあるもの）が必要です。無い場合、`status` はホスト型コネクターを利用不可と報告します。
 
-## `code_execution` ツールセット {#codeexecution-toolset}
+## `code_execution` ツールセット {#code_execution-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
@@ -95,7 +95,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 手元のファイルについては、伏せ字のない全体の読み取り（同じ版のファイルの全ページを含みます）、成功した `write_file`、全体を読んだファイルへの自分の `patch` のいずれかがあれば、ファイル全体の基準が手に入ります。そのあと一部だけを読み直しても、中身のバイトが変わらないかぎりこの基準は失われません。ほかの書き手がファイルを変えた場合、まだ読んでいない場合、全体を読まずに patch した場合、伏せ字や省略のある表示しか見ていない場合は、置き換える前にあらためて全体を読む必要があります。`patch` による部分的な編集はそのまま使えます。ターミナルのコマンドや `execute_code` から書き込んでも、`write_file` の基準にはなりません。
 
-## `computer_use` ツールセット {#computeruse-toolset}
+## `computer_use` ツールセット {#computer_use-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
@@ -113,7 +113,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 **Feishu / Lark のツール**（`feishu_doc_read`、`feishu_drive_list_comments`、`feishu_drive_list_comment_replies`、`feishu_drive_reply_comment`、`feishu_drive_add_comment`、ツールセット `feishu_doc` / `feishu_drive`）は組み込みではなくなりました。公式の `feishu` プラグイン（`hermes plugins install feishu` で入れます。すでに Feishu を使っていたエージェントには、アップグレード時に自動で入ります）から提供され、Feishu の App ID と App Secret を設定して初めてモデルに提示されます。[Feishu / Lark](/hermes/docs/user-guide/messaging/feishu/) をご覧ください。
 :::
 
-## `image_gen` ツールセット {#imagegen-toolset}
+## `image_gen` ツールセット {#image_gen-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
@@ -194,7 +194,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 |------|-------------|----------------------|
 | `manage_catalog` | デスクトップのセッション専用で、既定では `tool_search` の後ろに控えています（必要になったときに読み込まれます）。`search` は、`query` に合うカタログのプラグインとハブのスキルを（必要なら `kind` を 1 つに絞って）一覧表示し、`id`、`kind`、`display`、`tier`、`platforms`、`installed`（このチャットのエージェントに入っているか）を返します。何も変更しません。`install` は `items: [{kind, id}]` を受け取り、項目ごとに 1 行（Install、Advanced、Skip）が並ぶ承認カードを 1 枚表示します。カタログが知らない id や、この OS では動かないプラグインは、理由を添えて失敗として表示されます。承認された行は、カタログで審査済みのコミットで、このチャットのエージェント（または Advanced で選んだエージェント）にインストールされます。停止リスト、セキュリティスキャン、その場での有効化は Plugins タブと同じなので、プラグインの MCP ツールとスキルは、そのエージェントで開いているチャットですぐに使えます。結果には各行が `connected`（`tools` と `skill` 付き）、`skipped`、`failed`（`detail` 付き）、`not_connected` のどれになったかが並びます。失敗した行も、インストール済みやスキップの行と同じく待ち状態を終わらせます。また、インストールを実行すると、ディスク上にあって有効になっていないカタログのプラグインが有効になります。モデルがソース、コミット、エージェント、設定を渡すことはできません。ほかの場所で呼ぶと、代わりに実行すべき `hermes plugins install` / `hermes skills install` のコマンドを返します。 | — |
 
-## `session_search` ツールセット {#sessionsearch-toolset}
+## `session_search` ツールセット {#session_search-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
@@ -215,7 +215,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 | `process_manage` | terminal(background=true) で起動した背後のプロセスを管理します。操作は 'list'（すべて表示）、'poll'（状態と新しい出力を確認）、'log'（ページ送りで全出力）、'wait'（終わるか時間切れまで待つ）、'kill'（終了させる）、'write'（送… | — |
 | `terminal` | Linux 環境でシェルのコマンドを実行します。ファイルシステムは呼び出しをまたいで残ります。長く動かすサーバーには `background=true` を指定してください。`background=true` と一緒に `notify_on_complete=true` を指定すると、処理が終わったときに自動で知らせが来ます（こちらから確認しにいく必要はありません）。さらに `heartbeat=N`（秒。最小 60）を足すと、前回以降に出た出力を持った知らせが定期的に届きます。マージの列やテスト一式のような、長いけれど終わりのある仕事で、失敗を終了時ではなく N 秒以内に気づくためのものです。新しい出力がない回の知らせは送られません。また、Desktop / TUI ではこの知らせで起きたことはやり取りの表示に出ず、エージェントの返答だけが表示されます。cat / head / tail は使わず read_file を、grep / rg / find は使わず search_files を使ってください。 | — |
 
-## `desktop_ui` ツールセット {#desktopui-toolset}
+## `desktop_ui` ツールセット {#desktop_ui-toolset}
 
 Hermes のデスクトップアプリから始まったセッションで有効になります。つないでいる先が
 ローカル、SSH、URL、Hermes Cloud のいずれでもかまいません。CLI、TUI、
@@ -328,7 +328,7 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 |------|-------------|----------------------|
 | `video_analyze` | URL やファイルのパスから動画の内容を解析します。字幕、場面の切り分け、重要な時刻、見た目の説明がわかります。 | — |
 
-## `video_gen` ツールセット {#videogen-toolset}
+## `video_gen` ツールセット {#video_gen-toolset}
 
 任意で有効にするツールセットです（既定の `hermes-cli` の組には入っていません）。`--toolsets video_gen` で足すか、`hermes tools` → Video Generation から有効にしてください。後者ではバックエンド選びも案内されます。
 
@@ -360,7 +360,7 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 | `web_search` | ウェブで情報を検索します。既定では最大 5 件を、題名・URL・説明付きで返します。任意で `limit`（1〜100、既定 5）を指定できます。検索語はそのまま設定したバックエンドへ渡すので、`site:domain`、`filetype:pdf`、`intitle:word`、`-term`、`"exact phrase"` といった演算子は、バックエンドが対応していれば使えます。 | EXA_API_KEY か PARALLEL_API_KEY か FIRECRAWL_API_KEY か TAVILY_API_KEY か PERPLEXITY_API_KEY か KEENABLE_API_KEY |
 | `web_extract` | ウェブページの URL から内容を取り出します。マークダウンや素の文字として、余計なもののないページの中身を返します（LLM による要約はしないので高速です）。PDF の URL（arXiv の論文や文書）にも使えるので、PDF のリンクをそのまま渡してください。文字数の上限（既定 15000）に収まるページは丸ごと返り、それより大きいページは先頭と末尾を抜き出したうえで、ディスクに保存した全文の場所を末尾に示します。1 回につき URL は 5 つまでです。 | EXA_API_KEY か PARALLEL_API_KEY か FIRECRAWL_API_KEY か TAVILY_API_KEY か PERPLEXITY_API_KEY か KEENABLE_API_KEY |
 
-## `x_search` ツールセット {#xsearch-toolset}
+## `x_search` ツールセット {#x_search-toolset}
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
@@ -380,7 +380,7 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 |------|-------------|----------------------|
 | `discord` | Discord のサーバーを読み、やり取りに参加します。操作には `search_members`、`fetch_messages`、`send_message`、`react`、`fetch_channel`、`list_channels` などがあります。 | `DISCORD_BOT_TOKEN` |
 
-## `discord_admin` ツールセット {#discordadmin-toolset}
+## `discord_admin` ツールセット {#discord_admin-toolset}
 
 `hermes-discord` のプラットフォーム用ツールセットに登録されます。管理の操作には、ボット側に対応する Discord の権限が必要です。
 

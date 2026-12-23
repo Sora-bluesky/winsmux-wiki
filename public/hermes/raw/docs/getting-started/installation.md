@@ -72,7 +72,7 @@ canary 版と、`--with linux` を指定したときだけ作られる安定版�
 ### Hermes Desktop を使わない場合 {#without-hermes-desktop}
 Hermes Desktop なしでコマンドライン版だけを入れるときは、次を実行します。
 
-#### Linux / macOS / WSL2 {#linux-macos-wsl2}
+#### Linux / macOS / WSL2 {#linux--macos--wsl2}
 ```bash
 curl -fsSL https://hermesagent.com/install.sh | bash
 ```
@@ -89,7 +89,7 @@ iex (irm https://hermesagent.com/install.ps1)
 hermes desktop
 ```
 
-### Android / Termux {#android-termux}
+### Android / Termux {#android--termux}
 
 aarch64 の Android 端末では [Termux の APT パッケージ](/hermes/docs/getting-started/termux/)を使います。
 `pkg install hermes-agent` を実行する前に、署名付きのリポジトリを設定してください。
@@ -229,7 +229,7 @@ Nix は **明示的にサポートされるインストール経路ではなく�
 
 ---
 
-## 手動インストール / 開発者向けインストール {#manual-developer-installation}
+## 手動インストール / 開発者向けインストール {#manual--developer-installation}
 
 ソースをチェックアウトして使う場合は、まず
 [PM を使った開発の流れ](/hermes/docs/reference/package-management/#developer-workflow)をご覧ください。
@@ -238,7 +238,7 @@ Nix は **明示的にサポートされるインストール経路ではなく�
 
 ---
 
-## sudo なしの環境 / システムサービス用ユーザーでのインストール {#non-sudo-system-service-user-installs}
+## sudo なしの環境 / システムサービス用ユーザーでのインストール {#non-sudo--system-service-user-installs}
 
 ソースからのインストーラーは、実際にサービスを動かすユーザーで実行してください。そのユーザーのホーム、ツール置き場、
 設定、ランチャーは、すべてそのユーザーの持ち物である必要があります。

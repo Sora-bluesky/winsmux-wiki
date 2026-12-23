@@ -280,7 +280,7 @@ Python の標準ライブラリ、curl、それに Hermes に元からあるツ�
 
 XML や JSON の解析、込み入った処理は、`scripts/` に補助スクリプトとして入れておきます。毎回 LLM にその場で書かせるのは避けてください。
 
-### メディアはファイルとして届ける（`[[as_document]]`） {#deliver-media-as-documents-asdocument}
+### メディアはファイルとして届ける（`[[as_document]]`） {#deliver-media-as-documents-as_document}
 
 高解像度の画面写真や図など、プレビュー用に圧縮されると困る画像をスキルが作るときは、返答のどこか（多くは最終行）に `[[as_document]]` という文字列をそのまま書きます。ゲートウェイはこの指定を取り除き、その返答から取り出したメディアを、画像として並べる代わりにダウンロードできる添付ファイルとして届けます。細かい決まりは [スキルの出力とメディアの届け方](/hermes/docs/user-guide/features/skills/#skill-output-and-media-delivery) を参照してください。
 

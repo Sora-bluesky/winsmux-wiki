@@ -97,7 +97,7 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 `https://*.trycloudflare.com` の URL をユーザーに渡し、了解をもらってから公開します。終わったらトンネルは止めます。
 
-### 2. 公開の前に版を切る — 例外なし {#2-version-before-deploy-no-exceptions}
+### 2. 公開の前に版を切る — 例外なし {#2-version-before-deploy--no-exceptions}
 
 公開はすべて git のコミットから出します。そうすれば、どの公開も同じものを作り直せますし、前の版に戻すのも簡単です。
 
@@ -109,7 +109,7 @@ git tag "deploy-$(date +%Y%m%d-%H%M)"
 
 プロジェクトにリポジトリがすでにあるなら、コミットしてタグを打つだけです。コミットしていないファイルを公開してはいけません。
 
-### 3. 公開する — 置き場所を上から順に試す {#3-deploy-provider-ladder}
+### 3. 公開する — 置き場所を上から順に試す {#3-deploy--provider-ladder}
 
 **1 段目 — GitHub Pages（既定。無料で、`gh` の認証が済んでいれば追加のアカウントは要りません）:**
 

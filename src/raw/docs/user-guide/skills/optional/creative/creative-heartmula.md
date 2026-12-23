@@ -112,7 +112,7 @@ hf download --local-dir './ckpt/HeartCodec-oss' 'HeartMuLa/HeartCodec-oss-202601
 
 3 つとも同時にダウンロードできます。合計で数 GB になります。
 
-## GPU / CUDA {#gpu-cuda}
+## GPU / CUDA {#gpu--cuda}
 
 HeartMuLa は既定で CUDA を使います（`--mula_device cuda --codec_device cuda`）。NVIDIA の GPU があり、CUDA 対応の PyTorch が入っていれば、追加の設定は要りません。
 

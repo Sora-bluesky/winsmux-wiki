@@ -492,7 +492,7 @@ NLP、HCI、アラインメントの論文では、人手評価が主要な証�
 
 ---
 
-## Phase 3: 実験の実行と監視 {#phase-3-experiment-execution-monitoring}
+## Phase 3: 実験の実行と監視 {#phase-3-experiment-execution--monitoring}
 
 **目標**: 実験を確実に回し、進み具合を見守り、失敗から立て直します。
 
@@ -816,7 +816,7 @@ autoreason で論文そのものを磨くときは、次に気をつけます。
 `references/phase5-paper-drafting.md` にあります。この段階に来たら `read_file` で読み込んでください。
 文レベルの文体規則は `references/writing-guide.md` と併せて使います。
 
-## Phase 6: 自己査読と改訂 {#phase-6-self-review-revision}
+## Phase 6: 自己査読と改訂 {#phase-6-self-review--revision}
 
 **目標**: 投稿前に査読の過程を模擬します。弱点を早めにつかまえます。
 
@@ -1111,7 +1111,7 @@ ls -la main.pdf
 | **AAAI** | スタイルファイルの改変は一切禁止 |
 | **COLM** | 言語モデルのコミュニティ向けに貢献を枠づける |
 
-### Step 7.7: 別の会議への再投稿とフォーマット変換 {#step-77-conference-resubmission-format-conversion}
+### Step 7.7: 別の会議への再投稿とフォーマット変換 {#step-77-conference-resubmission--format-conversion}
 
 投稿先を変えるとき、**LaTeX のプリアンブルをテンプレート間で写してはいけません**。
 
@@ -1160,7 +1160,7 @@ Camera-Ready Checklist:
 - [ ] Upload supplementary materials (code, data, appendix) to venue portal
 ```
 
-### Step 7.9: arXiv とプレプリントの戦略 {#step-79-arxiv-preprint-strategy}
+### Step 7.9: arXiv とプレプリントの戦略 {#step-79-arxiv--preprint-strategy}
 
 ML では arXiv への投稿が当たり前になっていますが、時期と匿名性について考えるべきことがあります。
 
@@ -1289,7 +1289,7 @@ To reproduce Figure 2: `python scripts/make_figure2.py`
 
 **印刷**: 会議の 2 週間以上前に発注します。布製ポスターは持ち運びが軽くて済みます。最近は仮想 / デジタルのポスターに対応する会議も増えています。
 
-### Step 8.2: 口頭発表 / スポットライト {#step-82-conference-talk-spotlight}
+### Step 8.2: 口頭発表 / スポットライト {#step-82-conference-talk--spotlight}
 
 口頭発表やスポットライトに選ばれた場合は次のとおりです。
 
@@ -1306,7 +1306,7 @@ To reproduce Figure 2: `python scripts/make_figure2.py`
 - 最後に「持ち帰り」のスライド（一文の貢献）を置く
 - 想定される質問に備えて予備のスライドを用意する
 
-### Step 8.3: ブログ記事 / SNS {#step-83-blog-post-social-media}
+### Step 8.3: ブログ記事 / SNS {#step-83-blog-post--social-media}
 
 分かりやすい要約は、届く範囲を大きく広げます。
 
@@ -1318,7 +1318,7 @@ To reproduce Figure 2: `python scripts/make_figure2.py`
 
 ---
 
-## ワークショップ論文とショートペーパー {#workshop-short-papers}
+## ワークショップ論文とショートペーパー {#workshop--short-papers}
 
 ワークショップ論文やショートペーパー（ACL のショートペーパー、Findings など）も同じパイプラインをたどりますが、制約と期待されるものが違います。
 
@@ -1339,7 +1339,7 @@ To reproduce Figure 2: `python scripts/make_figure2.py`
 - 時宜を得た話題への主張や意見
 - 追試や再現性の報告
 
-### ACL のショートペーパーと Findings {#acl-short-papers-findings}
+### ACL のショートペーパーと Findings {#acl-short-papers--findings}
 
 ACL 系の投稿先には、はっきり分かれた投稿区分があります。
 
@@ -1375,7 +1375,7 @@ ACL 系の投稿先には、はっきり分かれた投稿区分があります�
 - `\begin{proof}...\end{proof}` 環境を使います
 - 仮定に番号を振り、定理から参照します。「Assumptions 1-3 のもとで……」
 
-### サーベイ / チュートリアル論文 {#survey-tutorial-papers}
+### サーベイ / チュートリアル論文 {#survey--tutorial-papers}
 
 **構成**: Introduction → Taxonomy / Organization → Detailed Coverage → Open Problems → Conclusion
 

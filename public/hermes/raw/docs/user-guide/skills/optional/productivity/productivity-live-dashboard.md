@@ -53,7 +53,7 @@ sources:
 - 定期実行のための `cronjob`。
 - 任意: `desktop_preview` ツール（Hermes デスクトップアプリのセッション）。ツールセットにこれがある場合、ダッシュボードはアプリ内のプレビュー欄に表示されます。ない場合は、ユーザーにファイルのパスを伝えます。
 
-## 手順 — 準備（手前で、1回だけ） {#procedure-setup-foreground-once}
+## 手順 — 準備（手前で、1回だけ） {#procedure--setup-foreground-once}
 
 ### 1. ダッシュボードの取り決めを定める {#1-define-the-dashboard-contract}
 
@@ -85,7 +85,7 @@ cronjob(action="create",
 
 頻度は、情報源の回数制限を守れるものを選んでください。このダッシュボードを受け持つジョブがあり、そのプロンプトに状態ファイルのパス（またはまとめて更新する処理）が書かれていれば完了です。
 
-## 手順 — 定期実行（予約した実行のたびに） {#procedure-tick-each-scheduled-run}
+## 手順 — 定期実行（予約した実行のたびに） {#procedure--tick-each-scheduled-run}
 
 ### 5. 情報源を読み直して差分を取る {#5-re-read-sources-and-diff}
 
@@ -99,7 +99,7 @@ cronjob(action="create",
 
 差分に意味のある変更や、新しく対応が必要になった項目があれば、短い要約を届けます。何が変わったか、何に対応が必要か、ダッシュボードがどこにあるかです。そうでなければ `[SILENT]` で応答します。ユーザーが定期的なまとめを求めていないかぎり、「引き続き見ています」のような雑音は出しません。届けた内容が差分と合っていれば完了です。
 
-## 手順 — ダッシュボードを見せる（作成や描き直しのたびに、また求められたとき） {#procedure-show-the-dashboard-after-every-build-or-re-render-and-on-request}
+## 手順 — ダッシュボードを見せる（作成や描き直しのたびに、また求められたとき） {#procedure--show-the-dashboard-after-every-build-or-re-render-and-on-request}
 
 ### 8. ユーザーが見られる場所に表示する {#8-render-where-the-user-can-see-it}
 

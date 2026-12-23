@@ -30,7 +30,7 @@ xAI の Grok Build CLI にコーディングを任せます（機能追加、PR�
 以下は、この skill が呼び出されたときに Hermes が読み込む skill 定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Grok Build CLI — Hermes からの動かし方 {#grok-build-cli-hermes-orchestration-guide}
+# Grok Build CLI — Hermes からの動かし方 {#grok-build-cli--hermes-orchestration-guide}
 
 Hermes のターミナル経由で、[Grok Build](https://docs.x.ai/build/overview)（xAI が
 作った自律型のコーディングエージェント CLI、`grok` コマンド）にコーディングを
@@ -78,7 +78,7 @@ Hermes のターミナル経由で、[Grok Build](https://docs.x.ai/build/overvi
 
 ## 二つの動かし方 {#two-orchestration-modes}
 
-### 方法 1: ヘッドレス（`-p`）— 対話なしで動かす（おすすめ） {#mode-1-headless--p-non-interactive-preferred}
+### 方法 1: ヘッドレス（`-p`）— 対話なしで動かす（おすすめ） {#mode-1-headless--p--non-interactive-preferred}
 
 作業を一回だけ実行し、結果を表示して終了します。PTY も要らず、対話の画面を
 操作する必要もありません。いちばん素直な使い方で、`claude -p` や `codex exec` に
@@ -96,7 +96,7 @@ terminal(command="grok --no-auto-update -p 'Add a dark mode toggle to settings'"
 - `--output-format json` で構造化された出力を受け取って処理するとき
 - 何度もやりとりする必要がない作業
 
-### 方法 2: 対話型の PTY — TUI で何度もやりとりする {#mode-2-interactive-pty-multi-turn-tui-sessions}
+### 方法 2: 対話型の PTY — TUI で何度もやりとりする {#mode-2-interactive-pty--multi-turn-tui-sessions}
 
 TUI は画面全体を使う、マウス操作もできるアプリです。`pty=true` で動かします。
 安定して監視・入力するには tmux を使ってください（`claude-code` skill と同じ型です）。
@@ -190,7 +190,7 @@ terminal(command="grok --no-auto-update -r $SID -p 'Now add connection pooling' 
 terminal(command="grok --no-auto-update -c -p 'What did you change last time?'", workdir="/project", timeout=60)
 ```
 
-## 読むだけの点検から markdown のノートを作る型 {#read-only-audit-markdown-note-pattern}
+## 読むだけの点検から markdown のノートを作る型 {#read-only-audit--markdown-note-pattern}
 
 手元のファイルを Grok に見てもらい、何も書き換えずにきれいな markdown の
 ノートだけを受け取りたいとき（Obsidian やリポジトリに置く用）は次のようにします。
@@ -255,7 +255,7 @@ terminal(command="gh pr create --repo user/repo --head fix/issue-78 --title 'fix
 terminal(command="git worktree remove ~/.hermes/cache/scratch/issue-78", workdir="~/project")
 ```
 
-## 便利なサブコマンドと TUI のコマンド {#useful-subcommands-tui-commands}
+## 便利なサブコマンドと TUI のコマンド {#useful-subcommands--tui-commands}
 
 | コマンド | 用途 |
 |---------|------|
@@ -288,7 +288,7 @@ default = "grok-build-0.1"
 `~/.grok/config.toml` に置いてください。`permission_mode` は、古い
 `approval_mode` / `yolo = true` より優先されます。
 
-## つまずきやすいところ {#pitfalls-gotchas}
+## つまずきやすいところ {#pitfalls--gotchas}
 
 1. **認証には契約が要ります。** `grok login` には SuperGrok または X Premium+ の
    契約が必要です。ログインに失敗する、あるいは `~/.grok/auth.json` が無い

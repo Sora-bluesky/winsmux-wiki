@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/worktree-ui-dev
 ---
 
-# worktree から TUI とデスクトップアプリを動かす {#tui-desktop-from-worktrees}
+# worktree から TUI とデスクトップアプリを動かす {#tui--desktop-from-worktrees}
 
 Python のコア部分は、どの [git worktree](/hermes/docs/user-guide/git-worktrees/) からでも問題なく動きます。`cd` して `hermes` と打つだけです。ところが TypeScript 側の 2 つの画面はそうはいきません。`ui-tui/` と `apps/desktop/` はどちらも中身の入った `node_modules` を必要とし、worktree ごとに `pnpm install` をやり直すのは時間がかかるうえ、checkout しているブランチの数だけそれを繰り返すことになります。
 
@@ -37,7 +37,7 @@ flowchart TD
 
 どちらも Hermes 自身が読む変数ではなく、これらの関数の中だけで使うものです。Hermes が実際に読む変数は [環境変数](/hermes/docs/reference/environment-variables/) にまとめてあります。
 
-## `htui` — worktree から TUI を動かす {#htui-tui-from-the-worktree}
+## `htui` — worktree から TUI を動かす {#htui--tui-from-the-worktree}
 
 Ink の TUI には、もともと開発用の経路があります。`hermes --tui --dev` は、ビルド済みのバンドルではなく TypeScript のソースを `tsx` 経由で実行します。`htui` はその一行ラッパーで、実行先をいま作業している worktree の `ui-tui/` に向けます。
 
@@ -56,7 +56,7 @@ htui() {
 `HERMES_TUI_DIR` は *ビルド済みの* バンドル（Nix やシステムのパッケージ）を Hermes に指し示すもので、ホットリロードできるソースがありません。シェルにこれが設定されていると、`hermes --tui --dev` はエラーで終了します。`htui` の前に `unset HERMES_TUI_DIR` を実行してください。
 :::
 
-## `hgui` — worktree からデスクトップアプリを動かす {#hgui-desktop-app-from-the-worktree}
+## `hgui` — worktree からデスクトップアプリを動かす {#hgui--desktop-app-from-the-worktree}
 
 デスクトップアプリには、リポジトリのルートと `apps/desktop/` の両方の依存関係、Vite のサーバー、Python のバックエンドが必要です。標準の `pnpm run dev` は Vite をポート `5174` に固定します。さらに Electron は、既定で CDP のポート `9222` を使い、ユーザーデータのディレクトリに対して多重起動を防ぐロックをかけます。Vite のポートを変えるだけでは、デスクトップを 2 つ動かせません。
 

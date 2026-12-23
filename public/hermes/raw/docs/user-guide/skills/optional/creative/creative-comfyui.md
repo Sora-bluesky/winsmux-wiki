@@ -232,7 +232,7 @@ python scripts/run_batch.py \
 | 「それを取り消して」 | REST | `curl -X POST http://HOST:8188/interrupt` |
 | 「GPU のメモリを空けて」 | REST | `curl -X POST http://HOST:8188/free` |
 
-## 導入と初期設定 {#setup-onboarding}
+## 導入と初期設定 {#setup--onboarding}
 
 利用者から ComfyUI を用意してほしいと言われたら、**まず最初にすることは、
 Comfy Cloud（ホスト型、導入なし、API キー）とローカル（自分のマシンに ComfyUI を
@@ -346,7 +346,7 @@ bash scripts/comfyui_setup.sh --m-series --port=8190 --workspace=/data/comfy
 
 ---
 
-### 経路 B: ComfyUI Desktop（Windows / macOS） {#path-b-comfyui-desktop-windows-macos}
+### 経路 B: ComfyUI Desktop（Windows / macOS） {#path-b-comfyui-desktop-windows--macos}
 
 技術に明るくない人向けの、ワンクリックのインストーラーです。今のところベータ版です。
 
@@ -367,7 +367,7 @@ https://github.com/comfyanonymous/ComfyUI/releases から入手して展開し�
 
 ---
 
-### 経路 D: comfy-cli（全プラットフォーム — エージェントにはこれを推奨） {#path-d-comfy-cli-all-platforms-recommended-for-agents}
+### 経路 D: comfy-cli（全プラットフォーム — エージェントにはこれを推奨） {#path-d-comfy-cli-all-platforms--recommended-for-agents}
 
 画面のない環境や自動化した環境には、公式の CLI がいちばん向いています。
 
@@ -402,7 +402,7 @@ comfy --skip-prompt install --nvidia --fast-deps  # uv-based dep resolution
 既定の置き場所は `~/comfy/ComfyUI`（Linux）と `~/Documents/comfy/ComfyUI`
 （macOS/Windows）です。`comfy --workspace /custom/path install` で変えられます。
 
-#### 起動と動作確認 {#launch-verify}
+#### 起動と動作確認 {#launch--verify}
 
 ```bash
 comfy launch --background                       # background daemon on :8188
@@ -412,7 +412,7 @@ curl -s http://127.0.0.1:8188/system_stats      # health check
 
 ---
 
-### 経路 E: 手作業での導入（上級者 / 対応していないハードウェア） {#path-e-manual-install-advanced-unsupported-hardware}
+### 経路 E: 手作業での導入（上級者 / 対応していないハードウェア） {#path-e-manual-install-advanced--unsupported-hardware}
 
 Ascend NPU、Cambricon MLU、Intel Arc など、対応していないハードウェア向けです。
 
@@ -481,7 +481,7 @@ python scripts/run_workflow.py \
   --output-dir ./test-outputs
 ```
 
-## 画像のアップロード（img2img / 部分描き直し） {#image-upload-img2img-inpainting}
+## 画像のアップロード（img2img / 部分描き直し） {#image-upload-img2img--inpainting}
 
 いちばん簡単なのは、`run_workflow.py` に `--input-image` を付ける方法です。
 
@@ -537,7 +537,7 @@ curl -X POST "https://cloud.comfy.org/api/upload/image" \
 - **同時に流せるジョブ数:** Free/Standard は 1、Creator は 3、Pro は 5 です。あふれた分は
   自動で待ち行列に並びます。契約の上限まで使い切るには `run_batch.py --parallel N` を使います。
 
-## 待ち行列とシステムの管理 {#queue-system-management}
+## 待ち行列とシステムの管理 {#queue--system-management}
 
 ```bash
 # Local

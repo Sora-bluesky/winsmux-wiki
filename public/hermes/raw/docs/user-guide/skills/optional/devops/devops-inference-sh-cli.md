@@ -138,7 +138,7 @@ infsh app run falai/wan-2-5-i2v --input '{"image": "/path/to/image.png", "prompt
 infsh app run bytedance/omnihuman-1-5 --input '{"audio": "/path/to/audio.mp3", "image": "/path/to/face.jpg"}' --json
 ```
 
-### 検索と調べもの {#search-research}
+### 検索と調べもの {#search--research}
 
 ```bash
 infsh app list --search search

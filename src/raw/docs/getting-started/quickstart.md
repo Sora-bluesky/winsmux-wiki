@@ -53,7 +53,7 @@ Hermes Desktop なしでコマンドラインだけを入れるには、次を�
 
 aarch64 の Android 端末では、別の [Termux APT の案内](/hermes/docs/getting-started/termux/)を使ってください。
 
-#### Linux / macOS / WSL2 {#linux-macos-wsl2}
+#### Linux / macOS / WSL2 {#linux--macos--wsl2}
 ```bash
 curl -fsSL https://hermesagent.com/install.sh | bash
 ```

@@ -53,7 +53,7 @@ MOD 入りの Minecraft サーバーを立てます（CurseForge、Modrinth）�
 
 ## 手順 {#steps}
 
-### 1. パックを取得して中身を見る {#1-download-inspect-the-pack}
+### 1. パックを取得して中身を見る {#1-download--inspect-the-pack}
 ```bash
 mkdir -p ~/minecraft-server
 cd ~/minecraft-server
@@ -112,7 +112,7 @@ view-distance=8
 simulation-distance=4
 ```
 
-### 6. JVM の引数を調整する（user_jvm_args.txt） {#6-tune-jvm-args-userjvmargstxt}
+### 6. JVM の引数を調整する（user_jvm_args.txt） {#6-tune-jvm-args-user_jvm_argstxt}
 RAM は人数と MOD の数に合わせます。MOD 入りの目安はこれくらいです。
 - MOD 100〜200 個: 6〜12GB
 - MOD 200〜350 個以上: 12〜24GB

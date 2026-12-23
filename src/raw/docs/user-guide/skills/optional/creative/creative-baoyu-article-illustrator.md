@@ -148,7 +148,7 @@ sources:
 
 詳しい手順: [references/workflow.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/workflow.md#step-3-confirm-settings)。
 
-### 手順 4: 構成を作る → `outline.md` {#step-4-generate-outline-outlinemd}
+### 手順 4: 構成を作る → `outline.md` {#step-4-generate-outline--outlinemd}
 
 `write_file` で `{output-dir}/outline.md` を保存します。先頭に設定（type、density、style、palette、image_count）を置き、挿絵ごとに一項目ずつ書きます。
 

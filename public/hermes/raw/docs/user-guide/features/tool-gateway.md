@@ -232,7 +232,7 @@ web:
 
 ツール全体として **Nous Subscription** を選ぶと（または `hermes tools` を実行すると）、機能ごとのキーは両方とも消え、検索も本文抽出もゲートウェイ経由に戻ります。
 
-### 旧来の `use_gateway` フラグ（非推奨） {#legacy-usegateway-flag-deprecated}
+### 旧来の `use_gateway` フラグ（非推奨） {#legacy-use_gateway-flag-deprecated}
 
 古い Hermes では、ツールごとの `use_gateway: true` という真偽値でゲートウェイ経由にしていました。このフラグは**旧来のもの**です。今は書き込まれることがなく、`hermes tools` のピッカーが選択を書き直すときに、その分類の設定から取り除きます。`use_gateway: true` がまだ残っている古い設定は、読み込み時に `nous` の選択として解釈されるので、既存の環境はそのまま動きます。新しい設定に `use_gateway` を書かないでください。代わりに `hermes tools` でプロバイダーを選んでください。
 
@@ -259,7 +259,7 @@ CONNECTOR_GATEWAY_URL=http://127.0.0.1:3009 # pin the connectors origin exactly
 
 ## よくある質問 {#faq}
 
-### Telegram や Discord など、他のメッセージ連携でも動きますか {#does-it-work-with-telegram-discord-the-other-messaging-gateways}
+### Telegram や Discord など、他のメッセージ連携でも動きますか {#does-it-work-with-telegram--discord--the-other-messaging-gateways}
 
 動きます。Tool Gateway は CLI ではなく、ツール実行の層で働きます。ツールを呼べるすべての窓口（CLI、Telegram、Discord、Slack、IRC、Teams、API サーバー、そのほか何でも）が、意識しないまま恩恵を受けます。
 

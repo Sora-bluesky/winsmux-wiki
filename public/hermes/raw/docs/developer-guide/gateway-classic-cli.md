@@ -98,7 +98,7 @@ stream-json`、`-z ... --usage-file`、値なしの `-c`（このターミナル
 `--compact` は `hermes chat` のオプションではありません（argparse が拒否します）。`cli.main` から直接
 引き渡した場合も拒否され、代わりに `display.compact` が示されます。
 
-## 現時点での対応の限界 — 従来の CLI とは完全には同等でありません {#current-parity-limits-not-full-classic-cli-parity}
+## 現時点での対応の限界 — 従来の CLI とは完全には同等でありません {#current-parity-limits--not-full-classic-cli-parity}
 
 従来どおりの表示の完全な再現、スラッシュコマンド登録の同等性、対話的な
 履歴編集、自動再接続、ACK を失ったときに備えるクライアント側の永続ジャーナル、リモートログインの

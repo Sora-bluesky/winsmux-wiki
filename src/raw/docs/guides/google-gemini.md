@@ -408,7 +408,7 @@ hermes gateway start
 - 月ごとの利用枠が持ち回りでリセットされるのを待つ
 - **`Gemini API key`**（[aistudio.google.com/apikey](https://aistudio.google.com/apikey)）に切り替えて、中断せずに続ける（Google AI Ultra の契約者は、[Google AI Studio で毎月の Gemini API クレジットを受け取る](https://aistudio.google.com/learn/use-google-ai-plan-credits-in-ai-studio)こともできます）
 
-### プランが対象外（`403` / `402`） {#plan-not-eligible-403-402}
+### プランが対象外（`403` / `402`） {#plan-not-eligible-403--402}
 
 Google AI Ultra プランでのサインインには、サインインした個人の Google アカウントで **Google AI Ultra** を契約中であることが必要です。契約が別のプランだったり、切れていたり、7 日分の許可の途中で下位プランになったりした場合は、[https://ai.dev/ultra](https://ai.dev/ultra) から上位プランにするか、代わりに **`Gemini API key`** を設定してください。
 

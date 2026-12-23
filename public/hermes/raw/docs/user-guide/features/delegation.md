@@ -63,7 +63,7 @@ delegate_task(tasks=[
 ])
 ```
 
-## 出力の型を決める（`output_schema`） {#structured-output-outputschema}
+## 出力の型を決める（`output_schema`） {#structured-output-output_schema}
 
 タスクにはそれぞれ、任意で `output_schema` を持たせられます。子の最終的な回答が満たすべき JSON Schema のオブジェクトです。子は最初にこのスキーマを出力の約束（「最終的な応答は、この JSON Schema を満たす JSON の値だけにすること」）として受け取り、回答が返ってきたときに親が検証します。検証に失敗した場合、親は子に、検証エラーをそのまま載せた 1 回きりの修正のターンを渡し、出力の約束とそのスキーマももう一度添えます。そのタスクの結果には `schema_valid`（true / false）が加わり、失敗したときは `schema_errors` も付きます。
 
@@ -175,7 +175,7 @@ delegate_task(tasks=[
 ])
 ```
 
-### レビューして直す {#code-review-fix}
+### レビューして直す {#code-review--fix}
 
 レビューと修正の流れを、まっさらな文脈に任せます。
 
@@ -598,7 +598,7 @@ TUI には `/agents` のオーバーレイ（別名 `/tasks`）があり、再�
 
 再開できる子の worktree（止まったときにターミナルがあった場所と、子が作った worktree）は、その記録が残っている間、起動時の worktree の片付けから外されます。期間は `delegation.resumable_ttl_hours`（既定は 48）で、件数はエージェントごとに最大 `delegation.max_resumable`（既定は 32）件です。上限を超えると、いちばん古いものから固定が外れます。固定が外れると、通常の片付けがそのツリーを `refs/hermes/archive/` に保管してから削除します。完了した子と、あなたが止めた子は固定されません。`delegation.auto_resume: true`（既定は `false`。後述）で有効にしないかぎり、ひとりでに再開するものはありません。
 
-### 自動の再開（`delegation.auto_resume`、選んで有効に） {#automatic-resume-delegationautoresume-opt-in}
+### 自動の再開（`delegation.auto_resume`、選んで有効に） {#automatic-resume-delegationauto_resume-opt-in}
 
 `delegation.auto_resume: true` にすると、止まったバックグラウンドの子をゲートウェイが自分で続けます。`action='continue'` と同じ引き受けと `continue` の経路を通り、子自身の会話と worktree の上で、本当の原因を示すメッセージ（"Your run was stopped by a provider limit (rate_limit); continue where you left off."）を添えて続けます。ゲートウェイは、受け持っているすべてのエージェントを 15 秒ごとに確かめます。そのときは、エージェントごとに、そのエージェント自身の設定、資格情報、`state.db` を使います。
 
@@ -618,7 +618,7 @@ TUI には `/agents` のオーバーレイ（別名 `/tasks`）があり、再�
 - **回数に上限があります:** 自動の試行は子 1 つにつき最大 2 回で、各試行が動く前に数えます。そのため、再開するたびにゲートウェイを落としてしまう子も、2 回起動したところで止まり、記録にその理由が残ります。再開した子がまた上限に当たると、試行を 1 回数えたうえで待ちに戻ります。再開はそのエージェント自身の `delegation.max_concurrent_children` の範囲に収まり（数えるのは、そのエージェントで動いているバックグラウンドの単位だけです）、委任の起動が一時停止されている間は待ち、親の会話自身のモデルの振り分け（その `/model` の選択、チャンネルの上書き、起動時の方針）で動きます。同じリセットを待っている子どうしは、一度に全部ではなく、1 回の見回りにつきプロバイダの接続先ごとに 1 つずつ（15 秒おきに）起動されます。
 - **費用:** 再開した子は誰も見ていないところでトークンを使い、その結果が始める親のターンも同じです。無人での出費を望まない環境では、無効のままにしておいてください。
 
-### TUI / ゲートウェイから（セッション向け） {#from-the-tui-gateway-session-facing}
+### TUI / ゲートウェイから（セッション向け） {#from-the-tui--gateway-session-facing}
 
 `agent/subagents/registry.py` の `steer_subagent(subagent_id, text)` は、`interrupt_subagent()` の、向きを変える側の対になるものです。[`/steer`](/hermes/docs/reference/slash-commands/) と同じ仕組みで、動いている子にテキストを積みます。テキストは子のいまのツールの一束が終わったあとに利用者のメッセージとして届き、実行中のツールの呼び出しが断ち切られることはなく、子はそれを外から届いた利用者のメッセージとして受け取ります。プログラムから使うホストは、セッションに閉じたゲートウェイの RPC `subagent.steer` から届きます。これは `subagent.interrupt` の隣にあります。
 
@@ -819,7 +819,7 @@ git ではないディレクトリ、docker / ssh / modal のバックエンド�
 失敗した場合、この設定は静かに、いまの作業ディレクトリを共有する動きへ落ちます。エラーには
 なりません。
 
-## delegate_task と execute_code の使い分け {#delegation-vs-executecode}
+## delegate_task と execute_code の使い分け {#delegation-vs-execute_code}
 
 | 観点 | delegate_task | execute_code |
 |--------|--------------|-------------|

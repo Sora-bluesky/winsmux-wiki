@@ -71,7 +71,7 @@ Hermes の Web ダッシュボード（`hermes dashboard`）は、コードを�
 
 テーマは `~/.hermes/dashboard-themes/` に置く YAML ファイルです。ファイル名は何でもかまいませんが（システムが見ているのはテーマの `name:` の値です）、慣例としては `<name>.yaml` にします。どの項目も省略できて、書かれていないものは組み込みの `default` テーマの値になります。ですから、色1つだけのテーマでも成り立ちます。
 
-### 手早く試す — 最初のテーマ {#quick-start-your-first-theme}
+### 手早く試す — 最初のテーマ {#quick-start--your-first-theme}
 
 ```bash
 mkdir -p ~/.hermes/dashboard-themes
@@ -375,7 +375,7 @@ customCSS: |
 
 プラグインは React や UI の部品を同梱しません。`window.__HERMES_PLUGIN_SDK__` に出ている **プラグイン SDK** を使います。おかげでプラグインのバンドルはとても小さく（ふつうは数 KB）、版の食い違いも起きません。
 
-### 手早く試す — 最初のプラグイン {#quick-start-your-first-plugin}
+### 手早く試す — 最初のプラグイン {#quick-start--your-first-plugin}
 
 ディレクトリの骨組みを作ります。
 
@@ -862,7 +862,7 @@ Tailwind のクラスや `style=` の直書きでは足りない見た目が必�
 
 ダッシュボードは shadcn のトークンをすべて `--color-*` として出しているほか、テーマ由来のもの（`--theme-asset-*`、`--component-<bucket>-*`、`--radius`、`--spacing-mul`）も出しています。これらを参照しておけば、プラグインの見た目はいま有効なテーマに合わせて自動で変わります。
 
-### プラグインの見つけ方と読み直し {#plugin-discovery-reload}
+### プラグインの見つけ方と読み直し {#plugin-discovery--reload}
 
 ダッシュボードは、`dashboard/manifest.json` を探して3つのディレクトリを見ます。
 
@@ -909,7 +909,7 @@ curl http://127.0.0.1:9119/api/dashboard/plugins/rescan
 
 ---
 
-## テーマとプラグインを組み合わせたデモ {#combined-theme-plugin-demo}
+## テーマとプラグインを組み合わせたデモ {#combined-theme--plugin-demo}
 
 [`strike-freedom-cockpit`](https://github.com/NousResearch/hermes-example-plugins/tree/main/strike-freedom-cockpit) というプラグイン（別リポジトリ `hermes-example-plugins`）は、見た目の塗り替えをひととおり見せるデモです。テーマの YAML とスロットだけのプラグインを組み合わせて、ダッシュボードを分岐させずにコックピット風の計器盤を作っています。
 

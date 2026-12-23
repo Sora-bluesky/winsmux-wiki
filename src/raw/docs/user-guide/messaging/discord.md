@@ -404,13 +404,13 @@ discord:
 group_sessions_per_user: true     # Isolate sessions per user in shared channels
 ```
 
-#### `discord.require_mention` {#discordrequiremention}
+#### `discord.require_mention` {#discordrequire_mention}
 
 **型:** 真偽値 — **既定値:** `true`
 
 有効にすると、サーバーのチャンネルでは直接 `@mentioned` されたときだけ応答します。DM はこの設定に関係なく必ず応答します。
 
-#### `discord.thread_require_mention` {#discordthreadrequiremention}
+#### `discord.thread_require_mention` {#discordthread_require_mention}
 
 **型:** 真偽値 — **既定値:** `false`
 
@@ -424,7 +424,7 @@ discord:
   thread_require_mention: true    # multi-bot setup
 ```
 
-#### `discord.free_response_channels` {#discordfreeresponsechannels}
+#### `discord.free_response_channels` {#discordfree_response_channels}
 
 **型:** 文字列またはリスト — **既定値:** `""`
 
@@ -448,7 +448,7 @@ discord:
 
 自由応答チャンネルでもスレッド化したい場合は、`discord.free_response_auto_thread: true`（または `DISCORD_FREE_RESPONSE_AUTO_THREAD=true`）を設定します。この場合、自由応答チャンネルの新しいトップレベルのメッセージごとにスレッドが作られますが、チャンネル自体は @mention 不要のままです。`discord.auto_thread: true` が必要です。
 
-#### `discord.free_response_auto_thread` {#discordfreeresponseautothread}
+#### `discord.free_response_auto_thread` {#discordfree_response_auto_thread}
 
 **型:** 真偽値 — **既定値:** `false`
 
@@ -466,7 +466,7 @@ discord:
 
 両方が設定されている場合は `DISCORD_FREE_RESPONSE_AUTO_THREAD` が `config.yaml` の項目より優先されます。他のすべての `discord.*` の橋渡しと同じく、YAML の値は環境変数が未設定のときにその初期値を与えるだけです。
 
-#### `discord.auto_thread` {#discordautothread}
+#### `discord.auto_thread` {#discordauto_thread}
 
 **型:** 真偽値 — **既定値:** `true`
 
@@ -485,7 +485,7 @@ discord:
 
 リアクションが気になる場合や、ボットのロールに **Add Reactions** の権限がない場合は無効にしてください。
 
-#### `discord.ignored_channels` {#discordignoredchannels}
+#### `discord.ignored_channels` {#discordignored_channels}
 
 **型:** 文字列またはリスト — **既定値:** `[]`
 
@@ -505,7 +505,7 @@ discord:
 
 スレッドの親チャンネルがこの一覧にある場合、そのスレッド内のメッセージも無視されます。
 
-#### `discord.no_thread_channels` {#discordnothreadchannels}
+#### `discord.no_thread_channels` {#discordno_thread_channels}
 
 **型:** 文字列またはリスト — **既定値:** `[]`
 
@@ -519,7 +519,7 @@ discord:
 
 ボットとのやり取り専用のチャンネルなど、スレッドがかえって雑音になる場所に向いています。
 
-#### `discord.channel_prompts` {#discordchannelprompts}
+#### `discord.channel_prompts` {#discordchannel_prompts}
 
 **型:** マッピング — **既定値:** `{}`
 
@@ -541,7 +541,7 @@ discord:
 - メッセージがスレッドやフォーラムの投稿に届き、そのスレッドに該当する項目がない場合、Hermes は親のチャンネル / フォーラムの ID を参照します。
 - プロンプトは実行時に一時的に適用されるので、書き換えれば過去のセッション履歴を手直しすることなく、以降のやり取りにすぐ反映されます。
 
-#### `discord.history_backfill` {#discordhistorybackfill}
+#### `discord.history_backfill` {#discordhistory_backfill}
 
 **型:** 真偽値 — **既定値:** `true`
 
@@ -570,7 +570,7 @@ discord:
 
 > **補足:** ボットが処理している*最中*に届いたメッセージ（きっかけとなったメッセージから応答までの間のもの）は取り込まれません。これは割り切りで、利用者が送り直すか、もう一度タグを付ければ済みます。
 
-#### `discord.history_backfill_limit` {#discordhistorybackfilllimit}
+#### `discord.history_backfill_limit` {#discordhistory_backfill_limit}
 
 **型:** 整数 — **既定値:** `50`
 
@@ -582,7 +582,7 @@ discord:
   history_backfill_limit: 50
 ```
 
-#### `discord.missed_message_backfill` {#discordmissedmessagebackfill}
+#### `discord.missed_message_backfill` {#discordmissed_message_backfill}
 
 **型:** オブジェクト — **既定値:** 無効
 
@@ -603,7 +603,7 @@ discord:
 
 `max_dispatches` は 1 回の走査の上限で、`max_attempts`（既定 3）は 1 つのメッセージが再び流される回数の生涯の上限です。やり取りが失敗し続けるメッセージが再接続のたびに再実行されることはありません。`window_seconds` は常に守られます。チャンネルごとの走査位置は範囲を狭めることはあっても、この期間より過去にさかのぼることはありません。
 
-#### `group_sessions_per_user` {#groupsessionsperuser}
+#### `group_sessions_per_user` {#group_sessions_per_user}
 
 **型:** 真偽値 — **既定値:** `true`
 
@@ -617,7 +617,7 @@ group_sessions_per_user: true
 
 それぞれのモードが何を意味するかは、上の [セッションモデル](#session-model-in-discord) の節を参照してください。
 
-#### `display.tool_progress` {#displaytoolprogress}
+#### `display.tool_progress` {#displaytool_progress}
 
 **型:** 文字列 — **既定値:** `"all"` — **値:** `off`、`new`、`all`、`verbose`
 
@@ -633,7 +633,7 @@ display:
 - `all` — すべてのツール呼び出しを出す（ゲートウェイのメッセージでは 40 文字に切り詰めます）
 - `verbose` — ツール呼び出しの詳細をすべて出す（長いメッセージになることがあります）
 
-#### `display.tool_progress_command` {#displaytoolprogresscommand}
+#### `display.tool_progress_command` {#displaytool_progress_command}
 
 **型:** 真偽値 — **既定値:** `false`
 
@@ -644,7 +644,7 @@ display:
   tool_progress_command: true
 ```
 
-#### `display.reasoning_style` {#displayreasoningstyle}
+#### `display.reasoning_style` {#displayreasoning_style}
 
 **型:** 文字列 — **既定値（Discord）:** `"subtext"` — **値:** `code`、`blockquote`、`subtext`
 
@@ -849,7 +849,7 @@ Hermes Agent は Discord のボイスメッセージに対応しています。
 - [音声モード](/hermes/docs/user-guide/features/voice-mode/)
 - [Hermes で音声モードを使う](/hermes/docs/guides/use-voice-mode-with-hermes/)
 
-### ボイスチャンネルの音の演出（環境音 + 音声での相づち） {#voice-channel-audio-effects-ambient-verbal-acks}
+### ボイスチャンネルの音の演出（環境音 + 音声での相づち） {#voice-channel-audio-effects-ambient--verbal-acks}
 
 ボットがボイスチャンネルにいるとき、より会話らしい雰囲気を出せます。作業を始める前に短い相づち（「ちょっと調べてみますね」）を返し、ツールが動いている間はうっすらと「考え中」の環境音を流します。話すときは環境音が下がり、話し終えると戻ります。Grok の音声モードに似た感じです。
 
@@ -925,7 +925,7 @@ No Discord access policy configured; inbound Discord messages will be denied by 
 
 Hermes 0.18 は、外部から到達できるアダプターについて意図的に閉じる側へ倒します。`DISCORD_ALLOWED_USERS` も `DISCORD_ALLOWED_ROLES` も `DISCORD_ALLOWED_CHANNELS` もなく、全員許可の明示もない Discord ボットは、接続には成功しますが、通常のメッセージ処理の前に受信した利用者を拒否します。
 
-### 起動時の「Privileged intents」/ `PrivilegedIntentsRequired` エラー {#privileged-intents-privilegedintentsrequired-error-on-startup}
+### 起動時の「Privileged intents」/ `PrivilegedIntentsRequired` エラー {#privileged-intents--privilegedintentsrequired-error-on-startup}
 
 **原因**: Hermes が要求した特権ゲートウェイインテントが、開発者ポータルでそのボットに対して有効になっていません。Discord はその場合 WebSocket の接続を拒否します。Hermes は常に **Message Content Intent** を要求します。許可一覧に（数値の ID ではなく）ユーザー名を使っている場合や `DISCORD_ALLOWED_ROLES` を設定している場合は、**Server Members Intent** も要求します。Presence Intent は不要です。
 
@@ -961,7 +961,7 @@ Messages**、**Create Public Threads**、**Send Messages in Threads** です。�
 
 **対処**: `hermes gateway` が動いていることを確かめます。`.env` の `DISCORD_BOT_TOKEN` を確認してください。最近トークンをリセットしたなら、更新してください。
 
-### 「User not allowed」/ ボットに無視される {#user-not-allowed-bot-ignores-you}
+### 「User not allowed」/ ボットに無視される {#user-not-allowed--bot-ignores-you}
 
 **原因**: 自分のユーザー ID が `DISCORD_ALLOWED_USERS` に入っていません。
 

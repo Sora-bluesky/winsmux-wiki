@@ -82,7 +82,7 @@ ASD-STE100 簡易技術英語の決まりに沿って技術文書を書きます
 
 9 つの節に 53 の決まりがあります。ASD-STE100 Issue 9 を言い換え、ソフトウェアの例を添えたものです。公式の言い回しは asd-ste100.org にある無償の規格に載っています。
 
-### 第 1 節 — 語（Rules 1.1-1.14） {#section-1-words-rules-11-114}
+### 第 1 節 — 語（Rules 1.1-1.14） {#section-1--words-rules-11-114}
 
 | 決まり | 指示 |
 |---|---|
@@ -106,7 +106,7 @@ ASD-STE100 簡易技術英語の決まりに沿って技術文書を書きます
 **修正前:** You can webhook the event, then do a deploy.
 **修正後:** Send the event to the webhook. Then deploy the service.
 
-### 第 2 節 — 複数語の名詞（Rules 2.1-2.2） {#section-2-multi-word-nouns-rules-21-22}
+### 第 2 節 — 複数語の名詞（Rules 2.1-2.2） {#section-2--multi-word-nouns-rules-21-22}
 
 | 決まり | 指示 |
 |---|---|
@@ -118,7 +118,7 @@ ASD-STE100 簡易技術英語の決まりに沿って技術文書を書きます
 **修正前:** the connection pool timeout configuration value
 **修正後:** the timeout value for the connection pool
 
-### 第 3 節 — 動詞（Rules 3.1-3.7） {#section-3-verbs-rules-31-37}
+### 第 3 節 — 動詞（Rules 3.1-3.7） {#section-3--verbs-rules-31-37}
 
 | 決まり | 指示 |
 |---|---|
@@ -142,7 +142,7 @@ ASD-STE100 簡易技術英語の決まりに沿って技術文書を書きます
 **修正前:** The temperature must be adjusted.
 **修正後:** Adjust the temperature.
 
-### 第 4 節 — 文（Rules 4.1-4.5） {#section-4-sentences-rules-41-45}
+### 第 4 節 — 文（Rules 4.1-4.5） {#section-4--sentences-rules-41-45}
 
 | 決まり | 指示 |
 |---|---|
@@ -157,7 +157,7 @@ Rule 4.2 は、そっけなくしすぎないための決まりです。STE は�
 **まずい短縮:** Ensure file exists before running.
 **STE:** Make sure that the file exists before you run the command.
 
-### 第 5 節 — 手順を書く（Rules 5.1-5.5） {#section-5-procedural-writing-rules-51-55}
+### 第 5 節 — 手順を書く（Rules 5.1-5.5） {#section-5--procedural-writing-rules-51-55}
 
 | 決まり | 指示 |
 |---|---|
@@ -170,7 +170,7 @@ Rule 4.2 は、そっけなくしすぎないための決まりです。STE は�
 **修正前:** You'll want to grab the API key from the dashboard before configuring the client, which you can do under Settings.
 **修正後:** Get the API key from the dashboard, under Settings. Then configure the client with this key.
 
-### 第 6 節 — 説明を書く（Rules 6.1-6.6） {#section-6-descriptive-writing-rules-61-66}
+### 第 6 節 — 説明を書く（Rules 6.1-6.6） {#section-6--descriptive-writing-rules-61-66}
 
 | 決まり | 指示 |
 |---|---|
@@ -183,7 +183,7 @@ Rule 4.2 は、そっけなくしすぎないための決まりです。STE は�
 
 説明の文章に命令形は使いません。説明は説き、手順は指示します。
 
-### 第 7 節 — 安全に関する指示（Rules 7.1-7.3） {#section-7-safety-instructions-rules-71-73}
+### 第 7 節 — 安全に関する指示（Rules 7.1-7.3） {#section-7--safety-instructions-rules-71-73}
 
 | 決まり | 指示 |
 |---|---|
@@ -196,7 +196,7 @@ Rule 4.2 は、そっけなくしすぎないための決まりです。STE は�
 **修正前:** Note that data loss may occur in some circumstances if the destructive flag happens to be enabled when running against production.
 **修正後:** CAUTION: Do not use the `--force` flag against production. The flag deletes rows that do not match the source.
 
-### 第 8 節 — 句読点と語数（Rules 8.1-8.7） {#section-8-punctuation-and-word-count-rules-81-87}
+### 第 8 節 — 句読点と語数（Rules 8.1-8.7） {#section-8--punctuation-and-word-count-rules-81-87}
 
 | 決まり | 指示 |
 |---|---|
@@ -210,7 +210,7 @@ Rule 4.2 は、そっけなくしすぎないための決まりです。STE は�
 
 Rule 8.6 はソフトウェアの文章で効いてきます。バッククォートで囲んだ `sqlpipe run --config sqlpipe.yaml` は引用された文字列なので 1 語です。長い識別子が語数の枠を食いつぶすことはありません。
 
-### 第 9 節 — 書き方の作法（Rules 9.1-9.4、GR-1 から GR-8） {#section-9-writing-practices-rules-91-94-gr-1-to-gr-8}
+### 第 9 節 — 書き方の作法（Rules 9.1-9.4、GR-1 から GR-8） {#section-9--writing-practices-rules-91-94-gr-1-to-gr-8}
 
 | 決まり | 指示 |
 |---|---|

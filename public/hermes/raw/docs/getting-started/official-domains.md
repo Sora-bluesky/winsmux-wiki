@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/official-domains
 ---
 
-# 公式ドメインとフィッシング対策 {#official-domains-phishing-safety}
+# 公式ドメインとフィッシング対策 {#official-domains--phishing-safety}
 
 Hermes Agent の人気に便乗したなりすましが出てきています。偽の「Hermes」サイト、短縮リンクを付けてコントリビューターに一斉にメンションする GitHub アカウント、よく似た名前の製品の「クレジット」を勧める見知らぬ相手からのメールなどです。このページでは公式の提供元をまとめています。Hermes Agent を名乗るものに出会ったら、ここで照らし合わせて確かめてください。
 

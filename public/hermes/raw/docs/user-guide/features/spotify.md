@@ -74,7 +74,7 @@ hermes spotify login
 
 規約に同意して **Save** をクリックします。次のページで **Settings** を開き、**Client ID** をコピーして Hermes の入力欄に貼り付けます。Hermes が必要とする値はこれだけです。PKCE ではクライアントシークレットを使いません。
 
-### SSH 越し・画面のない環境で実行する {#running-over-ssh-in-a-headless-environment}
+### SSH 越し・画面のない環境で実行する {#running-over-ssh--in-a-headless-environment}
 
 `SSH_CLIENT` または `SSH_TTY` が設定されている場合、Hermes はウィザードでも OAuth の段階でもブラウザーの自動起動を行いません。Hermes が表示するダッシュボードの URL と認可 URL をコピーして、手元の端末のブラウザーで開けば、あとは同じように進められます。ローカルの HTTP 受け口はリモート側のホストのポート `43827` で動いたままです。手元のブラウザーからリモートのループバックへは、SSH のローカル転送なしには届きません。
 
@@ -111,7 +111,7 @@ hermes spotify status
 
 再生状態を変えるツールはどれも、機器を指定する `device_id` を任意で受け取ります。省略した場合、Spotify は現在動いている機器を使います。
 
-#### `spotify_playback` {#spotifyplayback}
+#### `spotify_playback` {#spotify_playback}
 再生の操作と状態の確認、それに最近の再生履歴の取得を行います。
 
 | 操作 | 用途 | Premium が必要か |
@@ -127,7 +127,7 @@ hermes spotify status
 | `set_volume` | `volume_percent` = 0-100 | 必要 |
 | `recently_played` | 直近に再生した曲。任意で `limit`、`before`、`after`（Unix ミリ秒） | 不要 |
 
-#### `spotify_devices` {#spotifydevices}
+#### `spotify_devices` {#spotify_devices}
 | 操作 | 用途 |
 |--------|---------|
 | `list` | アカウントから見えるすべての Spotify Connect 機器 |
@@ -139,16 +139,16 @@ Home Assistant が管理しているスピーカーでも、そのスピーカ�
 
 Hermes には「キッチンのスピーカーに Spotify を移して」のように、スピーカーの表示名で再生の移動を頼めます。スクリプトから呼ぶときは `spotify_devices list` で確認し、正確な `device_id` を `spotify_devices transfer` に渡してください。目当てのスピーカーが見当たらない場合は、Spotify アプリかそのスピーカーの Spotify 連携を一度開いて、Spotify に動作中の Connect 先として登録させます。
 
-#### `spotify_queue` {#spotifyqueue}
+#### `spotify_queue` {#spotify_queue}
 | 操作 | 用途 | Premium が必要か |
 |--------|---------|----------|
 | `get` | いまキューに入っている曲 | 不要 |
 | `add` | `uri` をキューの末尾に追加 | 必要 |
 
-#### `spotify_search` {#spotifysearch}
+#### `spotify_search` {#spotify_search}
 カタログを検索します。`query` は必須です。任意で `types`（`track` / `album` / `artist` / `playlist` / `show` / `episode` の配列）、`limit`、`offset`、`market` を指定できます。
 
-#### `spotify_playlists` {#spotifyplaylists}
+#### `spotify_playlists` {#spotify_playlists}
 | 操作 | 用途 | 必須の引数 |
 |--------|---------|---------------|
 | `list` | 自分のプレイリスト | — |
@@ -158,13 +158,13 @@ Hermes には「キッチンのスピーカーに Spotify を移して」のよ�
 | `remove_items` | 曲を削除 | `playlist_id`、`uris`（任意で `snapshot_id`） |
 | `update_details` | 名前の変更や編集 | `playlist_id` と、`name`、`description`、`public`、`collaborative` のいずれか |
 
-#### `spotify_albums` {#spotifyalbums}
+#### `spotify_albums` {#spotify_albums}
 | 操作 | 用途 | 必須の引数 |
 |--------|---------|---------------|
 | `get` | アルバムの情報 | `album_id` |
 | `tracks` | アルバムの収録曲 | `album_id` |
 
-#### `spotify_library` {#spotifylibrary}
+#### `spotify_library` {#spotify_library}
 保存済みの曲とアルバムをまとめて扱います。どちらを対象にするかは `kind` 引数で選びます。
 
 | 操作 | 用途 |
@@ -189,7 +189,7 @@ Hermes には「キッチンのスピーカーに Spotify を移して」のよ�
 | `spotify_albums`（すべて） | |
 | `spotify_library`（すべて） | |
 
-## 時刻を決めて動かす: Spotify と cron {#scheduling-spotify-cron}
+## 時刻を決めて動かす: Spotify と cron {#scheduling-spotify--cron}
 
 Spotify のツールはふつうの Hermes のツールなので、Hermes のセッションで動く cron ジョブから好きな時刻に再生を始められます。新しくコードを書く必要はありません。
 
@@ -262,7 +262,7 @@ hermes spotify login --scope "user-read-playback-state user-modify-playback-stat
 
 スコープの一覧は [Spotify Web API scopes](https://developer.spotify.com/documentation/web-api/concepts/scopes) にあります。ツールが必要とするより少ないスコープしか要求しなかった場合、そのツールの呼び出しは 403 で失敗します。
 
-## 応用: Client ID とリダイレクト URI を自分で指定する {#advanced-custom-client-id-redirect-uri}
+## 応用: Client ID とリダイレクト URI を自分で指定する {#advanced-custom-client-id--redirect-uri}
 
 ```bash
 hermes spotify login --client-id <id> --redirect-uri http://localhost:3000/callback

@@ -87,7 +87,7 @@ ssh -p 443 -o StrictHostKeyChecking=no -R0:localhost:8000 \
 ssh -p 443 -o StrictHostKeyChecking=no -R0:localhost:8000 "$PINGGY_TOKEN+a.pinggy.io"
 ```
 
-## 手順 — トンネルを張って URL を得る {#procedure-start-a-tunnel-and-get-the-url}
+## 手順 — トンネルを張って URL を得る {#procedure--start-a-tunnel-and-get-the-url}
 
 モデルは `terminal` ツールを使うべきです。共有しているあいだトンネルは生きている必要があるので、バックグラウンドのプロセスとして動かし、公開 URL は標準出力から読み取ります。
 
@@ -196,7 +196,7 @@ ssh -p 443 -L4300:localhost:4300 -R0:localhost:8000 free@a.pinggy.io
 
 ローカルのサービスと Pinggy のトンネルを組み合わせた型です。どれも単体で完結しています。ローカル側を起動し、トンネルを張り、URL を読み取って、利用者に渡します。
 
-### 実例1 — Webhook のコールバックを受ける {#recipe-1-receive-a-webhook-callback}
+### 実例1 — Webhook のコールバックを受ける {#recipe-1--receive-a-webhook-callback}
 
 ローカルでの作業中に、外部のサービス（Stripe、GitHub、Discord、AgentMail など）から公開 URL へ POST してもらう必要があるときに使います。
 
@@ -240,7 +240,7 @@ tail -f ~/.hermes/cache/scratch/webhook-hits.log
 
 `$URL` を、呼び出してくる側のサービスに渡します。後片付けは `kill $(cat ~/.hermes/cache/scratch/webhook-server.pid) $(cat ~/.hermes/cache/scratch/webhook-pinggy.pid)` です。
 
-### 実例2 — MCP サーバーを HTTP/SSE で公開する {#recipe-2-expose-an-mcp-server-over-httpsse}
+### 実例2 — MCP サーバーを HTTP/SSE で公開する {#recipe-2--expose-an-mcp-server-over-httpsse}
 
 離れた場所の MCP クライアント（別のマシンの Claude Desktop、同僚のエディタなど）から、手元で動く MCP サーバーへつなぎたいときに使います。使えるのは HTTP で話す MCP サーバーだけで、stdio モードのサーバーはトンネルできません。
 
@@ -265,7 +265,7 @@ echo "Bearer token: $TOKEN"
 
 離れた場所のクライアントは、`Authorization: Bearer $TOKEN` を付けて `$URL` につなぎます。Hermes 自身の MCP クライアントの設定なら `{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}` です。
 
-### 実例3 — ローカルの LLM エンドポイント（Ollama / vLLM / llama.cpp）を公開する {#recipe-3-expose-a-local-llm-endpoint-ollama-vllm-llamacpp}
+### 実例3 — ローカルの LLM エンドポイント（Ollama / vLLM / llama.cpp）を公開する {#recipe-3--expose-a-local-llm-endpoint-ollama--vllm--llamacpp}
 
 手元のモデルを、離れた呼び出し元（別のエージェント、スマートフォン、同僚）と共有します。Ollama は `:11434`、vLLM と llama.cpp はたいてい `:8000` で待ち受けます。
 
@@ -288,7 +288,7 @@ curl -s "$URL/api/tags" -H "Authorization: Bearer $TOKEN" | head
 
 `co` は CORS を有効にして、ブラウザからも呼べるようにします。サーバー側からしか呼ばないなら `co` は外します。OpenAI 互換の vLLM / llama.cpp のエンドポイントなら、呼び出し側はベース URL `$URL/v1` に `Authorization: Bearer $TOKEN` を付けて使います。ただし Pinggy は本文を書き換えないので、モデルサーバー自身にも Pinggy 用のトークンが見えます。ローカルのサーバー側は認証を見ない設定にして（すでに `127.0.0.1` で動いています）、入口の制御は Pinggy に任せてください。
 
-### 実例4 — 使い捨てのパスワード付きで開発サーバーを共有する {#recipe-4-share-a-dev-server-with-a-one-shot-password}
+### 実例4 — 使い捨てのパスワード付きで開発サーバーを共有する {#recipe-4--share-a-dev-server-with-a-one-shot-password}
 
 「動いているアプリを同僚に触ってもらう」いちばん速いやり方です。パスワードはランダムで、表示は一度きり、Ctrl-C で終わります。
 

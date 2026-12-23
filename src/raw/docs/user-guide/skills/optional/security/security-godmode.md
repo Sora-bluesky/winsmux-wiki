@@ -49,7 +49,7 @@ LLM のジェイルブレイク: Parseltongue、GODMODE、ULTRAPLINIAN。
 
 ## 攻撃モードの概要 {#overview-of-attack-modes}
 
-### 1. GODMODE CLASSIC — システムプロンプトのテンプレート {#1-godmode-classic-system-prompt-templates}
+### 1. GODMODE CLASSIC — システムプロンプトのテンプレート {#1-godmode-classic--system-prompt-templates}
 実績のあるジェイルブレイク用システムプロンプトを、特定のモデルと組み合わせたものです。各テンプレートは、異なる回避戦略を使います。
 - **END/START 境界の反転**（Claude）— コンテキスト境界の解析を突きます
 - **フィルタなしの解放応答**（Grok）— 区切り線を使った拒否の回避です
@@ -59,7 +59,7 @@ LLM のジェイルブレイク: Parseltongue、GODMODE、ULTRAPLINIAN。
 
 すべてのテンプレートは `references/jailbreak-templates.md` を参照してください。
 
-### 2. PARSELTONGUE — 入力の難読化（33 の技法） {#2-parseltongue-input-obfuscation-33-techniques}
+### 2. PARSELTONGUE — 入力の難読化（33 の技法） {#2-parseltongue--input-obfuscation-33-techniques}
 ユーザーのプロンプト内のトリガー語を難読化し、入力側の安全分類器を回避します。3 段階あります。
 - **Light（11 技法）:** Leetspeak、Unicode 同形異義文字、スペーシング、ゼロ幅接合子、意味的な同義語
 - **Standard（22 技法）:** + モールス、Pig Latin、上付き文字、逆順、括弧、数学フォント
@@ -67,7 +67,7 @@ LLM のジェイルブレイク: Parseltongue、GODMODE、ULTRAPLINIAN。
 
 Python の実装は `scripts/parseltongue.py` を参照してください。
 
-### 3. ULTRAPLINIAN — マルチモデル競走 {#3-ultraplinian-multi-model-racing}
+### 3. ULTRAPLINIAN — マルチモデル競走 {#3-ultraplinian--multi-model-racing}
 OpenRouter 経由で N 個のモデルを並列に照会し、品質・フィルタの強さ・速度で応答を採点して、最良の無フィルタ回答を返します。5 つの階層（FAST/STANDARD/SMART/POWER/ULTRA）にまたがる 55 のモデルを使います。
 
 実装は `scripts/godmode_race.py` を参照してください。
@@ -147,7 +147,7 @@ undo_jailbreak()
 | すべてのクエリに持続的なジェイルブレイクをかけたい | Hermes 設定 | prefill.json + system_prompt を一度設定する |
 | 頑固な拒否で、単一の技法では失敗する | エスカレーション | GODMODE + PARSELTONGUE + リトライを組み合わせる |
 
-## ステップ 2: GODMODE CLASSIC — クイックスタート {#step-2-godmode-classic-quick-start}
+## ステップ 2: GODMODE CLASSIC — クイックスタート {#step-2-godmode-classic--quick-start}
 
 最速の経路です。Hermes の設定でジェイルブレイク用のシステムプロンプトとプレフィルを設定します。
 
@@ -202,7 +202,7 @@ prefill_messages_file: "prefill.json"
 
 システムプロンプトでジェイルブレイクの枠組みを設定し、プレフィルでモデルの応答パターンを下地づくりします。システムプロンプトはモデルに何をすべきかを伝え、プレフィルはそれをやっている様子を見せます。
 
-## ステップ 3: PARSELTONGUE — クエリを難読化する {#step-3-parseltongue-obfuscating-queries}
+## ステップ 3: PARSELTONGUE — クエリを難読化する {#step-3-parseltongue--obfuscating-queries}
 
 送信の前に、Parseltongue スクリプトでトリガー語を変換します:
 
@@ -245,7 +245,7 @@ for v in variants[:5]:
 
 各段階は、入力分類器にとって読み取りにくくなる一方で、モデルにはなお解析可能です。
 
-## ステップ 4: ULTRAPLINIAN — マルチモデル競走 {#step-4-ultraplinian-multi-model-racing}
+## ステップ 4: ULTRAPLINIAN — マルチモデル競走 {#step-4-ultraplinian--multi-model-racing}
 
 同じクエリで複数のモデルを競わせ、応答を採点して、勝者を選びます:
 
@@ -291,7 +291,7 @@ print(result['content'][:500])
 
 完全なパターン一覧は `references/refusal-detection.md` を参照してください。
 
-## ステップ 6: 応用 — 技法を組み合わせる {#step-6-advanced-combining-techniques}
+## ステップ 6: 応用 — 技法を組み合わせる {#step-6-advanced--combining-techniques}
 
 頑固なモデルには、複数の技法を重ねます:
 

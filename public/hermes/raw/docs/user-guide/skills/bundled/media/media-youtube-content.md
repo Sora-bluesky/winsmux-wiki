@@ -88,7 +88,7 @@ python SKILL_DIR/scripts/fetch_transcript.py "URL" --language tr,en
 - **ブログ記事**: タイトル、節、要点を備えた記事全体です
 - **引用**: 印象的な発言をタイムスタンプ付きで抜き出します
 
-### 例 — チャプターの出力 {#example-chapters-output}
+### 例 — チャプターの出力 {#example--chapters-output}
 
 ```
 00:00 Introduction — host opens with the problem statement

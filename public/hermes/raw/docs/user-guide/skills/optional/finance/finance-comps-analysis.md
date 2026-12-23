@@ -92,7 +92,7 @@ Excel で類似企業比較の評価ブックを作ります。
 
 ---
 
-## ⚠️ 重要: べた書きではなく数式で + 一段階ずつの確認 {#critical-formulas-over-hardcodes-step-by-step-verification}
+## ⚠️ 重要: べた書きではなく数式で + 一段階ずつの確認 {#critical-formulas-over-hardcodes--step-by-step-verification}
 
 **べた書きではなく数式で:**
 - 計算で出る値（マージン、倍率、統計量）は、入力セルを参照する Excel の数式にします。計算済みの数値を貼り付けてはいけません
@@ -109,7 +109,7 @@ Excel で類似企業比較の評価ブックを作ります。
 
 ---
 
-## セクション1: 資料の構造と初期設定 {#section-1-document-structure-setup}
+## セクション1: 資料の構造と初期設定 {#section-1-document-structure--setup}
 
 ### ヘッダーのブロック（1〜3行目） {#header-block-rows-1-3}
 ```
@@ -165,7 +165,7 @@ Row 3: As of [Period] | All figures in [USD Millions/Billions] except per-share 
 
 ---
 
-## セクション2: 事業指標と財務指標 {#section-2-operating-statistics-financial-metrics}
+## セクション2: 事業指標と財務指標 {#section-2-operating-statistics--financial-metrics}
 
 ### 中心となる列（まずはここから） {#core-columns-start-with-these}
 1. **Company** - 表記をそろえた企業名
@@ -227,7 +227,7 @@ Rule of 40: =[Growth %]+[FCF Margin %]
 
 ---
 
-## セクション3: 評価倍率と投資指標 {#section-3-valuation-multiples-investment-metrics}
+## セクション3: 評価倍率と投資指標 {#section-3-valuation-multiples--investment-metrics}
 
 ### 中心となる評価の列（まずはここから） {#core-valuation-columns-start-with-these}
 1. **Company** - 事業指標の区画と同じ並び順
@@ -268,7 +268,7 @@ PEG Ratio: =[P/E]/[Growth Rate %]
 
 ---
 
-## セクション4: 注記と手法の記録 {#section-4-notes-methodology-documentation}
+## セクション4: 注記と手法の記録 {#section-4-notes--methodology-documentation}
 
 ### 必ず入れる要素 {#required-components}
 
@@ -348,7 +348,7 @@ PEG Ratio: =[P/E]/[Growth Rate %]
 
 ---
 
-## セクション6: 良い進め方と品質チェック {#section-6-best-practices-quality-checks}
+## セクション6: 良い進め方と品質チェック {#section-6-best-practices--quality-checks}
 
 ### 始める前に {#before-you-start}
 1. **比較対象を決める** - 本当に比較できる企業だけを選びます（事業モデル、規模、地域が近いこと）
@@ -435,7 +435,7 @@ Revenue Growth (YoY) % | EBITDA Margin | FCF Margin | Rule of 40
 
 ---
 
-## セクション7: 進め方と実務のコツ {#section-7-workflow-practical-tips}
+## セクション7: 進め方と実務のコツ {#section-7-workflow--practical-tips}
 
 ### 手順 {#step-by-step-process}
 1. **構造を組む**（30分）
@@ -561,7 +561,7 @@ Revenue Growth (YoY) % | EBITDA Margin | FCF Margin | Rule of 40
 
 ---
 
-## セクション10: 危険信号 {#section-10-red-flags-warning-signs}
+## セクション10: 危険信号 {#section-10-red-flags--warning-signs}
 
 ### データの品質の問題 {#data-quality-issues}
 🚩 期間がそろっていない（四半期と通期の混在）  
@@ -666,7 +666,7 @@ Debt/Equity = Total Debt / Shareholders' Equity
 
 良い比較分析は、回を重ねるごとに育ちます。テンプレートを残し、もらった意見から学び、意思決定者が実際に使うものに合わせて構造を磨いてください。
 
-## データの取得先 — まず MCP、なければ Web {#data-sources-mcp-first-web-fallback}
+## データの取得先 — まず MCP、なければ Web {#data-sources--mcp-first-web-fallback}
 
 以下の記述には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」という箇所が多く出てきます。これらは元の Cowork プラグインの文脈にあった商用の金融データ MCP です。Hermes では次のように扱ってください。
 

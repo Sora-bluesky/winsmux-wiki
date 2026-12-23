@@ -142,7 +142,7 @@ mcp_servers:
 
 Portal の組織に複数所属しています。この接続から管理したい Hermes Cloud のインスタンスを持っている組織を選んでください。迷ったら、Portal の `/agents` のページに見えているインスタンスの持ち主の組織です。あとからサーバーを削除して追加し直せば、選び直せます。
 
-### 接続時に「invalid_client」や「unknown client」と出る {#invalidclient-or-unknown-client-on-connect}
+### 接続時に「invalid_client」や「unknown client」と出る {#invalid_client-or-unknown-client-on-connect}
 
 保存されているクライアント登録が、サーバー側と合わなくなっています（たとえば以前に別の環境へつないだ場合など）。このサーバーの OAuth の状態を消してから、追加し直してください。
 
@@ -170,7 +170,7 @@ Tell me which MCP-backed tools are available right now.
 
 OAuth のトークンは自動で更新されますが、Portal 側でセッションが無効になると（パスワードの変更、取り消し、期限切れなど）、次の呼び出しで許可のやり直しを求められます。`hermes mcp add` のコマンドをもう一度実行すれば、ブラウザでの手順を通してトークンが作り直されます。
 
-### 画面のない環境・SSH・リモートのホスト {#headless-ssh-remote-host}
+### 画面のない環境・SSH・リモートのホスト {#headless--ssh--remote-host}
 
 OAuth のブラウザからの戻りは、Hermes が動いている端末で受け取ります。リモートのホストでは、ほかの OAuth のログインと同じように、ループバックのポートを SSH で転送してください。[SSH 越しの OAuth / リモートのホスト](/hermes/docs/guides/oauth-over-ssh/) を参照してください。
 

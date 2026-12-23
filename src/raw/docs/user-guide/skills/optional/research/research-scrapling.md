@@ -146,7 +146,7 @@ with FetcherSession(impersonate='chrome') as session:
         print(sub.css('h1::text').get())
 ```
 
-### POST / PUT / DELETE {#post-put-delete}
+### POST / PUT / DELETE {#post--put--delete}
 
 ```python
 page = Fetcher.post('https://api.example.com/data', json={"key": "value"})

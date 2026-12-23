@@ -211,7 +211,7 @@ Hermes の内部は、2026年9月（PR #102117）に `<stem>_<topic>` という�
 [`COMPAT_MANIFEST.md`](https://github.com/NousResearch/hermes-agent/blob/5912ed81ed9/COMPAT_MANIFEST.md)
 です。
 
-### `hermes_state` は非推奨: ストレージインターフェースを使う {#hermesstate-deprecated-use-the-storage-interface}
+### `hermes_state` は非推奨: ストレージインターフェースを使う {#hermes_state-deprecated-use-the-storage-interface}
 
 セッションの保存は、ストレージインターフェースの裏側に置かれています。`persistence/` にある型付きの契約と、ただ1つの入口である `persistence_assembly` です。`SessionDB` クラスと `hermes_state_*` モジュールは削除されました。外部のプラグイン向けには、`hermes_state` と `hermes_state_registry` が、上の[廃止方針](#deprecation-policy)に従う一時的な互換モジュールとして残っています。これらは下の表にある名前をストレージインターフェースへ転送するだけで、独自の SQL やデータベース接続は持ちません。
 
@@ -1801,7 +1801,7 @@ kanban のライフサイクルフックは、board の DB 変更がコミット
 | `post_curator_run` | `agent/curator.py` `_notify_post_curator_run` |
 | `pre_background_review` | `agent/background_review.py` `_plugin_skips_skill_review`。呼び出し元は `_run_review_fork` |
 
-### `pre_llm_call` のコンテキスト注入 {#prellmcall-context-injection}
+### `pre_llm_call` のコンテキスト注入 {#pre_llm_call-context-injection}
 
 `pre_llm_call` のコールバックが `"context"` キーを持つ dict（または単純な文字列）を返すと、Hermes はそのテキストを**現在のターンのユーザーメッセージ**に注入します。これは、メモリプラグイン、RAG インテグレーション、ガードレール、そしてモデルに追加のコンテキストを提供する必要のあるあらゆるプラグインのための仕組みです。
 
@@ -2307,7 +2307,7 @@ def canvas_tool(args, *, session_id=None, **_):
 メソッドごとに呼び出し元を確かめません（`SECURITY.md` §2.6、ルール 4）。プラグインのメソッドはプラグインのツールと同じように扱い、
 パラメータを検証し、プラグイン自身のデータと操作を超えるものをメソッド経由で公開しないでください。
 
-### ユーザーの自己学習のペースに合わせる（`review_signals`） {#follow-the-users-self-learning-cadence-reviewsignals}
+### ユーザーの自己学習のペースに合わせる（`review_signals`） {#follow-the-users-self-learning-cadence-review_signals}
 
 ターンが成功するたびに、`post_llm_call` には `review_signals` が渡されます。これには、Hermes 自身がバックグラウンドで行うメモリとスキルの見直しの元になるカウンター（`skills.creation_nudge_interval`、`memory.nudge_interval`）と、このターンでその見直しを行う時期に来ているか、見直しが有効になっているかが入っています。ターンのあとに独自の処理を行うプラグイン（たとえば、そのターンで使われたスキルを評価するもの）は、ツール呼び出しを自分で数えなくても、ユーザーがすでに調整したのと同じペースで動けます。
 
@@ -2324,7 +2324,7 @@ def register(ctx):
 
 このフックは Hermes が見直しを行うかどうかを決める前に発火し、時期を示すフラグにはその判断に使われる値がそのまま入っています。キーと意味は [`post_llm_call`](/hermes/docs/user-guide/features/hooks/#review_signals) を参照してください。Hermes 自身の見直しと同じやり方（セッションのエージェントのコピーを、使えるツールを絞ってバックグラウンドで動かす方法）でその処理を行うには、このシグナルを [`ctx.fork_session`](/hermes/docs/developer-guide/plugin-llm-access/#forking-the-sessions-own-agent-ctxfork_session) と組み合わせてください。
 
-### Hermes が待機中のときにジョブを実行する（`ctx.register_idle_task`） {#run-a-job-when-hermes-is-idle-ctxregisteridletask}
+### Hermes が待機中のときにジョブを実行する（`ctx.register_idle_task`） {#run-a-job-when-hermes-is-idle-ctxregister_idle_task}
 
 実験的な機能です。シグネチャは今後のリリースで変わる可能性があります（[詳細](/hermes/docs/developer-guide/plugin-llm-access/#idle-tasks-ctxregister_idle_task)）。
 
@@ -2639,7 +2639,7 @@ def register(ctx):
 - `ctx.on_unload(callback)` は、プラグインのアンロード時や再読み込み時に動く、引数なしの呼び出し可能オブジェクトを登録します。コールバックは登録と逆の順に、プラグインのほかの登録の片付けと入り交じって実行されます。例外はログに記録され、残りの片付けは止まりません。
 - `ctx.spawn_task(coro, *, name=None)` は、`coro` を asyncio のタスクとして開始し、そのタスクを返します。タスクは、アンロード時や強制的な再読み込み時に Hermes がキャンセルします。動作中のイベントループが必要です（ゲートウェイフックや、非同期のスラッシュコマンドハンドラーなど）。ループがない状態で呼び出すと `RuntimeError` になります。
 
-### `@` コンテキスト参照を追加する {#add-an-context-reference}
+### `@` コンテキスト参照を追加する {#add-an--context-reference}
 
 ユーザーは、`@file:` や `@url:` のような参照を使って、メッセージに内容を取り込めます。プラグインは、`agent.context_references` の `ContextReferenceProvider`（[公開プラグイン API](/hermes/docs/developer-guide/plugins/public-api/) の一部）を継承して、独自のプレフィックスを追加します。
 
@@ -2726,7 +2726,7 @@ CLI からインストールしたときは、動いているダッシュボー�
 
 Hermes には、一般的なプラグインの範囲を超えた、5つの専門化されたプラグインの種類があります。それぞれ `plugins/<category>/<name>/`（同梱）または `~/.hermes/plugins/<category>/<name>/`（ユーザー）の下にディレクトリとして出荷されます。契約はカテゴリごとに異なります — 必要なものを選び、その完全なガイドを読んでください。
 
-### モデルプロバイダープラグイン — LLM バックエンドを追加する {#model-provider-plugins-add-an-llm-backend}
+### モデルプロバイダープラグイン — LLM バックエンドを追加する {#model-provider-plugins--add-an-llm-backend}
 
 `plugins/model-providers/<name>/` にプロファイルを置きます。
 
@@ -2759,7 +2759,7 @@ description: Acme Inference — OpenAI-compatible direct API
 
 **完全なガイド:** [Model Provider Plugins](/hermes/docs/developer-guide/model-provider-plugin/) — フィールド一覧、上書き可能なフック（`prepare_messages`、`build_extra_body`、`build_api_kwargs_extras`、`fetch_models`）、api_mode の選択、認証タイプ、テスト方法。
 
-### プラットフォームプラグイン — ゲートウェイチャネルを追加する {#platform-plugins-add-a-gateway-channel}
+### プラットフォームプラグイン — ゲートウェイチャネルを追加する {#platform-plugins--add-a-gateway-channel}
 
 `plugins/platforms/<name>/` にアダプタを置きます。
 
@@ -2820,7 +2820,7 @@ optional_env:
 
 **完全なガイド:** [Adding Platform Adapters](/hermes/docs/developer-guide/adding-platform-adapters/) — `BasePlatformAdapter` の完全な契約、メッセージのルーティング、認証のゲート、セットアップウィザードとの統合。実際に動く stdlib のみの例は `plugins/platforms/irc/` を見てください。
 
-### メモリプロバイダープラグイン — セッションをまたぐ知識バックエンドを追加する {#memory-provider-plugins-add-a-cross-session-knowledge-backend}
+### メモリプロバイダープラグイン — セッションをまたぐ知識バックエンドを追加する {#memory-provider-plugins--add-a-cross-session-knowledge-backend}
 
 `plugins/memory/<name>/` に `MemoryProvider` の実装を置きます。
 
@@ -2860,7 +2860,7 @@ def register(ctx):
 
 **完全なガイド:** [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/) — `MemoryProvider` ABC の全体、スレッドの契約、エージェントの分離、`cli.py` による CLI コマンドの登録。
 
-### コンテキストエンジンプラグイン — コンテキスト圧縮器を置き換える {#context-engine-plugins-replace-the-context-compressor}
+### コンテキストエンジンプラグイン — コンテキスト圧縮器を置き換える {#context-engine-plugins--replace-the-context-compressor}
 
 ```python
 # plugins/context_engine/my-engine/__init__.py
@@ -3004,7 +3004,7 @@ computer_use:
 
 Hermes は、Python プラグインではない拡張も受け入れます。これらは [Pluggable interfaces table](/hermes/docs/user-guide/features/plugins/#pluggable-interfaces--where-to-go-for-each) に示されています。以下の節では、それぞれの執筆スタイルを簡単に概観します。
 
-### MCP サーバー — 外部ツールを登録する {#mcp-servers-register-external-tools}
+### MCP サーバー — 外部ツールを登録する {#mcp-servers--register-external-tools}
 
 Model Context Protocol（MCP）サーバーは、Python のプラグインを一切必要とせずに、自身のツールを Hermes に登録します。`~/.hermes/config.yaml` で宣言します。
 
@@ -3023,7 +3023,7 @@ mcp_servers:
 
 Hermes は起動時に各サーバーへ接続し、そのツールを列挙し、組み込みのツールと並べて登録します。LLM からは、他のどのツールとも同じように見えます。**完全なガイド:** [MCP](/hermes/docs/user-guide/features/mcp/)。
 
-### ゲートウェイイベントフック — ライフサイクルイベントで発火する {#gateway-event-hooks-fire-on-lifecycle-events}
+### ゲートウェイイベントフック — ライフサイクルイベントで発火する {#gateway-event-hooks--fire-on-lifecycle-events}
 
 マニフェストとハンドラーを `~/.hermes/hooks/<name>/` に置きます。プラグインとは異なり `plugins.enabled` の手順はありません — ゲートウェイは起動時にすべての有効なフックディレクトリを import するため、ファイルを置くこと**自体**がオプトインになります（[trust model](/hermes/docs/user-guide/features/hooks/#gateway-hook-trust)）。
 
@@ -3047,7 +3047,7 @@ async def handle(event_type: str, context: dict) -> None:
 
 **完全なガイド:** [Gateway Event Hooks](/hermes/docs/user-guide/features/hooks/#gateway-event-hooks)。
 
-### シェルフック — ツール呼び出し時にシェルコマンドを実行する {#shell-hooks-run-a-shell-command-on-tool-calls}
+### シェルフック — ツール呼び出し時にシェルコマンドを実行する {#shell-hooks--run-a-shell-command-on-tool-calls}
 
 ツールが発火したときにスクリプトを実行するだけでよい場合（通知、監査ログ、デスクトップアラート、自動フォーマッタなど）は、`config.yaml` のシェルフックを使ってください — Python は不要です。
 
@@ -3063,7 +3063,7 @@ Python プラグインのフックと同じイベント（`pre_tool_call`、`pos
 
 **完全なガイド:** [Shell Hooks](/hermes/docs/user-guide/features/hooks/#shell-hooks)。
 
-### スキルソース — カスタムスキルレジストリを追加する {#skill-sources-add-a-custom-skill-registry}
+### スキルソース — カスタムスキルレジストリを追加する {#skill-sources--add-a-custom-skill-registry}
 
 スキルの GitHub リポジトリを保持している場合（あるいは組み込みのソースを超えてコミュニティのインデックスから取得したい場合）は、**tap** として追加します。
 
@@ -3077,7 +3077,7 @@ hermes skills install myorg/skills-repo/my-workflow
 
 **完全なガイド:** [Skills Hub](/hermes/docs/user-guide/features/skills/#skills-hub) ・ [Publishing a custom tap](/hermes/docs/user-guide/features/skills/#publishing-a-custom-skill-tap)（リポジトリのレイアウト、最小の例、既定でないパス、trust level）。
 
-### コマンドテンプレート経由の TTS / STT {#tts-stt-via-command-templates}
+### コマンドテンプレート経由の TTS / STT {#tts--stt-via-command-templates}
 
 音声やテキストを読み書きする任意の CLI は、`config.yaml` を通じてプラグインできます — Python コードは不要です。
 

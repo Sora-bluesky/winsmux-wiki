@@ -164,7 +164,7 @@ If no vulnerabilities, respond with [SILENT]." \
 
 ---
 
-## 運用と監視 {#devops-monitoring}
+## 運用と監視 {#devops--monitoring}
 
 ### デプロイの確認 {#deploy-verification}
 
@@ -277,7 +277,7 @@ hermes cron create "every 30m" \
 
 ---
 
-## 調査と情報収集 {#research-intelligence}
+## 調査と情報収集 {#research--intelligence}
 
 ### 競合リポジトリの偵察 {#competitive-repository-scout}
 

@@ -75,7 +75,7 @@ Home Assistant が、ほかのメッセージングサービス（Telegram、Dis
 
 プラグインは、スマートホームを操作するための 4 つのツールを `homeassistant` ツールセットに登録します。
 
-### `ha_list_entities` {#halistentities}
+### `ha_list_entities` {#ha_list_entities}
 
 Home Assistant のエンティティを一覧します。ドメインやエリアで絞り込めます。
 
@@ -90,7 +90,7 @@ List all lights in the living room
 
 エンティティの ID、状態、表示名を返します。
 
-### `ha_get_state` {#hagetstate}
+### `ha_get_state` {#ha_get_state}
 
 1 つのエンティティの詳しい状態を取得します。明るさ、色、設定温度、センサーの測定値といった属性もすべて含みます。
 
@@ -104,7 +104,7 @@ What's the current state of climate.thermostat?
 
 状態、すべての属性、最後に変化・更新した時刻を返します。
 
-### `ha_list_services` {#halistservices}
+### `ha_list_services` {#ha_list_services}
 
 機器を操作するために使えるサービス（アクション）を一覧します。機器の種類ごとに、どんな操作ができて、どんな引数を受け付けるかがわかります。
 
@@ -116,7 +116,7 @@ What's the current state of climate.thermostat?
 What services are available for climate devices?
 ```
 
-### `ha_call_service` {#hacallservice}
+### `ha_call_service` {#ha_call_service}
 
 Home Assistant のサービスを呼んで、機器を操作します。
 

@@ -32,7 +32,7 @@ Hermes Agent には、ただのチャットにとどまらない多彩な機能�
 - **[イベントフック](/hermes/docs/user-guide/features/hooks/)** — 節目となる場面で独自のコードを走らせます。ゲートウェイ側のフックはログ・通知・webhook を、プラグイン側のフックはツールの横取り・計測・安全策を担います。
 - **[一括処理](/hermes/docs/user-guide/features/batch-processing/)** — 数百から数千のプロンプトに対して Hermes エージェントを並列で走らせ、学習データの生成や評価に使える ShareGPT 形式の軌跡データを出力します。
 
-## メディアとウェブ {#media-web}
+## メディアとウェブ {#media--web}
 
 - **[音声モード](/hermes/docs/user-guide/features/voice-mode/)** — CLI とメッセージングのプラットフォーム全体で声のやり取りができます。マイクで話しかけ、返答を音声で聞き、Discord のボイスチャンネルではその場で会話できます。
 - **[ウェイクワード](/hermes/docs/user-guide/features/wake-word/)** — CLI・TUI・デスクトップアプリで使える「Hey Hermes」の呼びかけです。端末上で動く待ち受けが合図の言葉を聞き取り、音声セッションを始めます。

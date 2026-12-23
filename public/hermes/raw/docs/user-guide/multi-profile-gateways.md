@@ -1117,7 +1117,7 @@ hermes gateway restart
 ゲートウェイのプロセスは一日中動けますが、OS のほうは手すきになると眠ろうとします。
 やり方は 2 つあります。
 
-### macOS — `caffeinate` {#macos-caffeinate}
+### macOS — `caffeinate` {#macos--caffeinate}
 
 `caffeinate` は macOS に最初から入っていて、動いている間はスリープを止めます。
 入れる作業は要りません。
@@ -1152,7 +1152,7 @@ pkill caffeinate
 設定を変えるか、別のツールを使ってください。
 :::
 
-### Linux — `systemd-inhibit` か `loginctl` {#linux-systemd-inhibit-or-loginctl}
+### Linux — `systemd-inhibit` か `loginctl` {#linux--systemd-inhibit-or-loginctl}
 
 ```bash
 # Inhibit suspend while a command runs
@@ -1204,7 +1204,7 @@ hermes gateway migrate --multiplex             # apply (asks for confirmation on
 でホストのゲートウェイから外れます（[エージェントごとのゲートウェイは新しく作らない](#no-new-per-profile-gateways)
 を見てください）。`hermes gateway migrate --multiplex` はこの設定を尊重します。
 
-### Docker / Hermes Cloud（s6 が監視するコンテナ） {#docker-hermes-cloud-s6-supervised-container}
+### Docker / Hermes Cloud（s6 が監視するコンテナ） {#docker--hermes-cloud-s6-supervised-container}
 
 公式のイメージのなかでは、どのエージェントにも s6 の枠
 （`/run/hermes-service/gateway-<profile>`）があります。コンテナの起動処理は *名前付きの* 枠をすべて

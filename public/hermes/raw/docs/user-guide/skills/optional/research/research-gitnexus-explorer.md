@@ -190,7 +190,7 @@ node "$GITNEXUS_DIR/proxy.mjs" "$GITNEXUS_DIR/gitnexus-web/dist" 8888 &
 
 確認: `curl -s http://127.0.0.1:8888/api/repos` を叩くと、索引済みのリポジトリが返るはずです。
 
-### 6. Cloudflare でトンネルする（任意 — 外から見たいとき） {#6-tunnel-with-cloudflare-optional-for-remote-access}
+### 6. Cloudflare でトンネルする（任意 — 外から見たいとき） {#6-tunnel-with-cloudflare-optional--for-remote-access}
 
 ```bash
 # Install cloudflared if needed (no sudo)

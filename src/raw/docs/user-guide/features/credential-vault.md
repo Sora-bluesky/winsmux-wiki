@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-vault
 ---
 
-# パスワードとログイン {#passwords-logins}
+# パスワードとログイン {#passwords--logins}
 
 **「GitHub にログインして」** と頼めば、エージェントが代わりにサインインします。ログイン情報のないサインインページに初めてたどり着いたときは、その場で入力内容が伏せられるプロンプトを出して尋ねてきます。それ以降は何もしなくても動きます。パスワードはこのマシン上で暗号化され、ページへ直接入力されます。モデルがパスワードを目にすることはありません。
 

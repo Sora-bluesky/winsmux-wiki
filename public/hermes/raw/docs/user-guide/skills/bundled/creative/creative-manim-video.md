@@ -230,7 +230,7 @@ manim -ql --format=png -s script.py Scene2_CoreConcept  # preview still
 MathTex(r"\frac{1}{2}")
 ```
 
-### 画面端の文字は buff を 0.5 以上に {#buff-05-for-edge-text}
+### 画面端の文字は buff を 0.5 以上に {#buff--05-for-edge-text}
 ```python
 label.to_edge(DOWN, buff=0.5)  # never < 0.5
 ```

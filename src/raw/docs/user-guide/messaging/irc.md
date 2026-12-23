@@ -26,7 +26,7 @@ IRC は素のテキストだけの世界なので、音声・画像・ファイ�
 
 IRC の設定は 2 通りあります。環境変数だけで手早く済ませる方法と、`~/.hermes/config.yaml` の `gateway` ブロックに書く方法です。
 
-### 方法 A — config.yaml {#option-a-configyaml}
+### 方法 A — config.yaml {#option-a--configyaml}
 
 ```yaml
 gateway:
@@ -45,7 +45,7 @@ gateway:
         max_message_length: 450   # IRC line limit (safe default)
 ```
 
-### 方法 B — 環境変数 {#option-b-environment-variables}
+### 方法 B — 環境変数 {#option-b--environment-variables}
 
 | 変数 | 必須 | 説明 |
 |----------|:--------:|-------------|

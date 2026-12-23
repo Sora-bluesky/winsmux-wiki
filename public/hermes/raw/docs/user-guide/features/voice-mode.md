@@ -396,7 +396,7 @@ Whisper は、無音や周囲の雑音から、ありもしない文章（「Tha
 
 ---
 
-## ゲートウェイ経由の音声返信（Telegram と Discord） {#gateway-voice-reply-telegram-discord}
+## ゲートウェイ経由の音声返信（Telegram と Discord） {#gateway-voice-reply-telegram--discord}
 
 メッセージ用のボットをまだ用意していない場合は、それぞれの手引きをご覧ください。
 - [Telegram の設定手引き](/hermes/docs/user-guide/messaging/telegram/)

@@ -85,7 +85,7 @@ python my_cli.py
 
 ## フックの一覧 {#hook-reference}
 
-### `_get_extra_tui_widgets()` {#getextratuiwidgets}
+### `_get_extra_tui_widgets()` {#_get_extra_tui_widgets}
 
 TUI のレイアウトへ差し込む prompt_toolkit ウィジェットのリストを返します。ウィジェットは **スペーサーとステータスバーのあいだ** に出ます。つまり入力欄より上、メインの出力より下です。
 
@@ -109,7 +109,7 @@ def _get_extra_tui_widgets(self):
     ]
 ```
 
-### `_register_extra_tui_keybindings(kb, *, input_area)` {#registerextratuikeybindingskb-inputarea}
+### `_register_extra_tui_keybindings(kb, *, input_area)` {#_register_extra_tui_keybindingskb--input_area}
 
 Hermes が自前のキーバインドを登録したあと、レイアウトが組み立てられる前に呼ばれます。自分のキーバインドは `kb` に足してください。
 
@@ -137,7 +137,7 @@ def _register_extra_tui_keybindings(self, kb, *, input_area):
 
 組み込みのキーバインドとは **ぶつからないように** してください。`Enter` (送信)、`Escape Enter` (改行)、`Ctrl-C` (中断)、`Ctrl-D` (終了)、`Tab` (入力候補の確定) が使われています。F2 以降のファンクションキーと Ctrl の組み合わせなら、だいたい安全です。
 
-### `_build_tui_layout_children(**widgets)` {#buildtuilayoutchildrenwidgets}
+### `_build_tui_layout_children(**widgets)` {#_build_tui_layout_childrenwidgets}
 
 ウィジェットの並び順を全部自分で決めたいときだけ、これを上書きしてください。たいていの拡張は `_get_extra_tui_widgets()` で足ります。
 

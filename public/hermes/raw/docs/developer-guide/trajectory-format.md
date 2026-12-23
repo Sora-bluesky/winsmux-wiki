@@ -33,7 +33,7 @@ Hermes Agent は会話の軌跡を ShareGPT 互換の JSONL 形式で保存し�
 
 ファイルの各行が、それだけで完結した JSON オブジェクトです。形は 2 種類あります。
 
-### CLI・対話時の形式（`_save_trajectory` から） {#cliinteractive-format-from-savetrajectory}
+### CLI・対話時の形式（`_save_trajectory` から） {#cliinteractive-format-from-_save_trajectory}
 
 ```json
 {
@@ -44,7 +44,7 @@ Hermes Agent は会話の軌跡を ShareGPT 互換の JSONL 形式で保存し�
 }
 ```
 
-### バッチ実行の形式（`batch_runner.py` から） {#batch-runner-format-from-batchrunnerpy}
+### バッチ実行の形式（`batch_runner.py` から） {#batch-runner-format-from-batch_runnerpy}
 
 ```json
 {

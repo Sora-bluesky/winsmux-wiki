@@ -315,7 +315,7 @@ pytest tests/test_module.py::test_regression -v
 pytest tests/ -q
 ```
 
-### 4. 修正が効かないとき — 3 回の掟 {#4-if-fix-doesnt-work-the-rule-of-three}
+### 4. 修正が効かないとき — 3 回の掟 {#4-if-fix-doesnt-work--the-rule-of-three}
 
 - **止まります。**
 - 数えます。ここまでいくつ修正を試しましたか
@@ -343,7 +343,7 @@ pytest tests/ -q
 
 ---
 
-## 危険なサイン — 止まって手順に戻る {#red-flags-stop-and-follow-process}
+## 危険なサイン — 止まって手順に戻る {#red-flags--stop-and-follow-process}
 
 自分がこう考えていることに気づいたら、要注意です。
 
@@ -396,7 +396,7 @@ pytest tests/ -q
 - **`terminal`** — テストを走らせ、git の履歴を確かめ、不具合を再現します
 - **`web_search`/`web_extract`** — エラーメッセージやライブラリの資料を調べます
 
-### delegate_task と組み合わせる {#with-delegatetask}
+### delegate_task と組み合わせる {#with-delegate_task}
 
 部品が絡み合った込み入ったデバッグでは、調査用のサブエージェントを送り出します。
 

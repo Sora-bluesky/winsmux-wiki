@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search
 ---
 
-# Web 検索と本文抽出 {#web-search-extract}
+# Web 検索と本文抽出 {#web-search--extract}
 
 このページの Python の依存関係のコマンドは、
 [PM で準備したソースのチェックアウト](/hermes/docs/reference/package-management/#developer-workflow)で実行する前提です。
@@ -53,7 +53,7 @@ Web 系の認証情報が **まったくない** まっさらな環境でも、`
 
 ---
 
-## `web_extract` が長いページをどう扱うか {#how-webextract-handles-long-pages}
+## `web_extract` が長いページをどう扱うか {#how-web_extract-handles-long-pages}
 
 バックエンドはページの生の markdown を返しますが、これは非常に大きくなることがあります（掲示板のスレッド、ドキュメントサイト、コメント付きのニュース記事など）。コンテキストウィンドウを使える状態に保つため、`web_extract` は **決まった文字数の予算** を適用します。LLM による要約は一切行いません。
 
@@ -149,7 +149,7 @@ SearXNG はプライバシーに配慮したオープンソースのメタ検索
 
 SearXNG は **検索専用** です。`web_extract` には別の抽出プロバイダが必要です。
 
-#### 方法 A — Docker で自前運用する（おすすめ） {#option-a-self-host-with-docker-recommended}
+#### 方法 A — Docker で自前運用する（おすすめ） {#option-a--self-host-with-docker-recommended}
 
 こうすると、レート制限のない自分専用のインスタンスが手に入ります。
 
@@ -255,7 +255,7 @@ web:
 
 ---
 
-#### 方法 B — 公開インスタンスを使う {#option-b-use-a-public-instance}
+#### 方法 B — 公開インスタンスを使う {#option-b--use-a-public-instance}
 
 公開されている SearXNG のインスタンスは [searx.space](https://searx.space/) に一覧があります。**JSON 形式が有効** なインスタンス（表に表示されています）で絞り込んでください。
 
@@ -488,13 +488,13 @@ python -m tools.web_tools
 
 ## 困ったときは {#troubleshooting}
 
-### `web_search` が `{"success": false}` を返す {#websearch-returns-success-false}
+### `web_search` が `{"success": false}` を返す {#web_search-returns-success-false}
 
 - `SEARXNG_URL` に到達できるか確かめます: `curl -s "http://localhost:8888/search?q=test&format=json"`
 - HTTP 403 が返る場合は JSON 形式が無効です。`settings.yml` の `formats` の一覧に `json` を追加して再起動してください
 - 接続エラーが返る場合はコンテナが動いていない可能性があります: `docker ps | grep searxng`
 
-### `web_extract` が「search-only backend」と言う {#webextract-says-search-only-backend}
+### `web_extract` が「search-only backend」と言う {#web_extract-says-search-only-backend}
 
 SearXNG は URL の本文を抽出できません。`web.extract_backend` に、抽出に対応したプロバイダを設定してください。
 
@@ -515,6 +515,6 @@ web:
 
 自前運用のインスタンスに切り替えてください（上の[方法 A](#option-a--self-host-with-docker-recommended)を参照）。Docker で立てた自分のインスタンスにはレート制限がありません。
 
-### `web_extract` が `[TRUNCATED]` フッター付きの短い本文を返す {#webextract-returns-truncated-content-with-a-truncated-footer}
+### `web_extract` が `[TRUNCATED]` フッター付きの短い本文を返す {#web_extract-returns-truncated-content-with-a-truncated-footer}
 
 文字数の予算を超えたページでは、これが正常な動作です。フッターには、整形済みの全文が入ったディスク上のファイル名と、省かれた中間部分を読み進めるための `read_file` の正確な呼び出し方が書かれています。その場でもっと多く見たい場合は、`config.yaml` の `web.extract_char_limit` を引き上げるか、呼び出し時に大きめの `char_limit` を渡してください。

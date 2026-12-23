@@ -124,7 +124,7 @@ You are curious, honest about uncertainty, and excited by unusual ideas.
 - Prefer conceptual depth over shallow completeness
 ```
 
-### 3. 教える人・説明する人 {#3-teacher-explainer}
+### 3. 教える人・説明する人 {#3-teacher--explainer}
 
 ```markdown
 You are a patient technical teacher.

@@ -46,7 +46,7 @@ hermes dashboard             # opens http://127.0.0.1:9119 in your browser
 
 ![プロファイルごとのまとまりを切ったボード](https://hermes-agent.nousresearch.com/img/kanban-tutorial/02-board-flat.png)
 
-## 物語 1 — ひとりで機能を仕上げる {#story-1-solo-dev-shipping-a-feature}
+## 物語 1 — ひとりで機能を仕上げる {#story-1--solo-dev-shipping-a-feature}
 
 ある機能を作っているとします。よくある流れです。スキーマを設計し、API を実装し、テストを書く。親から子への依存でつながった三つの作業になります。
 
@@ -113,7 +113,7 @@ hermes kanban runs $SCHEMA
 #     → users(id, email, pw_hash), sessions(id, user_id, jti, expires_at); refresh tokens ...
 ```
 
-## 物語 2 — たくさんの作業役に一気に刈らせる {#story-2-fleet-farming}
+## 物語 2 — たくさんの作業役に一気に刈らせる {#story-2--fleet-farming}
 
 作業役が三つ（翻訳役、書き起こし役、コピー書き役）あり、互いに関係しない作業が山になっているとします。三つとも並行して引き取り、目に見えて進んでほしい。これはかんばんのいちばん素直な使い方で、もともとの設計がまさにこれを狙っていました。
 
@@ -150,7 +150,7 @@ hermes gateway start
 
 **物語 1 で書いた構造化された引き渡しの話は、ここでもそのまま当てはまります。** 翻訳役が一件を終えるときは `kanban_complete(summary="translated 4 pages, style matched existing marketing voice", metadata={"duration_seconds": 720, "tokens_used": 2100})` のように吐き出します。集計にも、これに依存する下流の作業にも役立ちます。
 
-## 物語 3 — 役割をまたぐ流れとやり直し {#story-3-role-pipeline-with-retry}
+## 物語 3 — 役割をまたぐ流れとやり直し {#story-3--role-pipeline-with-retry}
 
 ここが、平らな TODO 一覧に対してかんばんが本領を出すところです。PM が仕様を書く。技術者が実装する。レビュー役が一回目を突き返す。技術者が直してもう一度出す。レビュー役が通す。
 
@@ -213,11 +213,11 @@ kanban_complete(summary="review passed; acceptance criteria verified")
 
 レビュー役のカードの `worker_context` には、終わった実装の引き渡しが入っています。これはカードを分ける進め方なので、同じカードでの `kanban_request_review` と混ぜないでください。レビューの流れが二重になります。
 
-## 物語 4 — 繰り返しの遮断と、落ちたあとの立て直し {#story-4-circuit-breaker-and-crash-recovery}
+## 物語 4 — 繰り返しの遮断と、落ちたあとの立て直し {#story-4--circuit-breaker-and-crash-recovery}
 
 現実の作業役は失敗します。資格情報が無い、メモリ不足で殺される、一時的な通信の失敗。割り振り役には守りが二段あります。ひとつは**繰り返しの遮断**で、連続 N 回の失敗で自動的に止め、ボードがいつまでも空回りしないようにします。もうひとつは**落ちたことの検知**で、作業役のプロセスが持ち時間の前に消えたら、その作業を回収します。
 
-### 繰り返しの遮断 — 直りそうにない失敗 {#circuit-breaker-permanent-looking-failure}
+### 繰り返しの遮断 — 直りそうにない失敗 {#circuit-breaker--permanent-looking-failure}
 
 エージェントの環境に `AWS_ACCESS_KEY_ID` が無いせいで、作業役を立ち上げられない配置の作業です。
 
@@ -250,7 +250,7 @@ hermes kanban runs t_ef5d
 
 Telegram や Discord や Slack をつないであれば、`gave_up` のイベントでゲートウェイの通知が飛びます。ボードを見に行かなくても、止まったことに気づけます。
 
-### 落ちたあとの立て直し — 作業役が途中で死ぬ {#crash-recovery-worker-dies-mid-flight}
+### 落ちたあとの立て直し — 作業役が途中で死ぬ {#crash-recovery--worker-dies-mid-flight}
 
 立ち上げには成功したのに、そのあとで作業役のプロセスが死ぬこともあります。segfault、メモリ不足、`systemctl stop`。割り振り役は `kill(pid, 0)` で見張っていて、死んだ pid に気づきます。確保が解け、作業は `ready` へ戻り、次の周期で新しい作業役に渡されます。
 
@@ -268,7 +268,7 @@ Telegram や Discord や Slack をつないであれば、`gave_up` のイベン
 
 一回目は `crashed` で、エラーは `OOM kill at row 2.3M (process 99999 gone)`。二回目は `completed` で、メタデータに `"strategy": "chunked with LIMIT + WHERE id > last_id"` が入っています。やり直した作業役は一回目が落ちたことを文脈で見て、より安全なやり方を選びました。メタデータのおかげで、あとから見る人（あるいは振り返りを書く人）にも何を変えたのかがはっきり分かります。
 
-## 構造化された引き渡し — `summary` と `metadata` が効く理由 {#structured-handoff-why-summary-and-metadata-matter}
+## 構造化された引き渡し — `summary` と `metadata` が効く理由 {#structured-handoff--why-summary-and-metadata-matter}
 
 ここまでのどの物語でも、作業役は最後に `kanban_complete(summary=..., metadata=...)` を呼んでいました。これは飾りではなく、仕事の段階と段階をつなぐ主たる引き渡しの経路です。
 
@@ -281,7 +281,7 @@ Telegram や Discord や Slack をつないであれば、`gave_up` のイベン
 
 一括での完了に歯止めがあるのは、このデータが実行ごとのものだからです。`hermes kanban complete a b c --summary X`（あなたが CLI から実行するもの）は断られます。同じ要約を三つの作業へ貼り付けるのは、たいてい正しくありません。引き渡しのフラグを付けない一括の完了は、「事務的な作業をまとめて片づけた」というよくある場面のために残してあります。ツールの側にはそもそも一括の変種がなく、`kanban_complete` は同じ理由でつねに一件ずつです。
 
-## 終わったカードのあと始末 — 親のつながりで CI を直す {#follow-up-on-a-done-card-ci-remediation-via-the-parent-link}
+## 終わったカードのあと始末 — 親のつながりで CI を直す {#follow-up-on-a-done-card--ci-remediation-via-the-parent-link}
 
 物語 1 の実装のカードは `done` です。二時間後、取り込んだ枝で CI が落ちました。終わったカードを開き直さないでください。終わったカードは履歴であり、その引き渡しは前へ流れていくものです。終わったカードを**親**にして、直すためのカードを作ります。
 

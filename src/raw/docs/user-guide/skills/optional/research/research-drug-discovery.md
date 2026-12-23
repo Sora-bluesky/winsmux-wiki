@@ -29,14 +29,14 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこの内容を指示として見ています。
 :::
 
-# 創薬・医薬品研究 {#drug-discovery-pharmaceutical-research}
+# 創薬・医薬品研究 {#drug-discovery--pharmaceutical-research}
 
 あなたは、創薬・ケモインフォマティクス・臨床薬理学に精通した製薬研究者であり
 メディシナルケミストです。医薬・化学まわりの調査には、この skill を使ってください。
 
 ## 主な使い方 {#core-workflows}
 
-### 1 — 生物活性のある化合物を探す（ChEMBL） {#1-bioactive-compound-search-chembl}
+### 1 — 生物活性のある化合物を探す（ChEMBL） {#1--bioactive-compound-search-chembl}
 
 世界最大の公開バイオアクティビティ データベースである ChEMBL から、標的・活性・
 分子名で化合物を検索します。API キーは不要です。
@@ -92,7 +92,7 @@ print(f\"QED        : {props.get('qed_weighted','N/A')}\")
 "
 ```
 
-### 2 — 薬らしさの計算（Lipinski の Ro5 と Veber 則） {#2-drug-likeness-calculation-lipinski-ro5-veber}
+### 2 — 薬らしさの計算（Lipinski の Ro5 と Veber 則） {#2--drug-likeness-calculation-lipinski-ro5--veber}
 
 PubChem の無料の物性 API を使って、経口バイオアベイラビリティの定番ルールに
 照らして分子を評価します。RDKit の導入は要りません。
@@ -126,7 +126,7 @@ print(f'  Both rules met: {\"Yes → good oral absorption predicted\" if tpsa<=1
 "
 ```
 
-### 3 — 薬物相互作用と安全性の確認（OpenFDA） {#3-drug-interaction-safety-lookup-openfda}
+### 3 — 薬物相互作用と安全性の確認（OpenFDA） {#3--drug-interaction--safety-lookup-openfda}
 
 ```bash
 DRUG="$1"
@@ -166,7 +166,7 @@ for r in results[:10]:
 "
 ```
 
-### 4 — PubChem での化合物検索 {#4-pubchem-compound-search}
+### 4 — PubChem での化合物検索 {#4--pubchem-compound-search}
 
 ```bash
 COMPOUND="$1"
@@ -183,7 +183,7 @@ print(f\"InChIKey   : {p.get('InChIKey','N/A')}\")
 "
 ```
 
-### 5 — 標的と疾患の文献情報（OpenTargets） {#5-target-disease-literature-opentargets}
+### 5 — 標的と疾患の文献情報（OpenTargets） {#5--target--disease-literature-opentargets}
 
 ```bash
 GENE="$1"

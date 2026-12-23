@@ -88,7 +88,7 @@ Hermes はたくさんのものを出荷しています。マージの大半は�
   エントリーポイント）として出荷し、Nous Research の Discord の `#plugins-skills-and-skins` で紹介してください。これは
   品質の基準ではなく結合度の判断です。こうした PR は、公開先を案内して閉じます。
 
-### バグと呼ぶ前に前提を確かめる（そして閉じてはいけないとき） {#before-you-call-it-a-bug-verify-the-premise-and-when-not-to-close}
+### バグと呼ぶ前に前提を確かめる（そして閉じてはいけないとき） {#before-you-call-it-a-bug--verify-the-premise-and-when-not-to-close}
 
 よく書けた PR が閉じられる理由で最も多いのは、**前提が誤っている**ことと、
 **意図した設計を欠落と見なしている**ことです。次のパターンは、レビュアーには何を精査すべきかを示し、

@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh
 ---
 
-# SSH / リモートホスト越しの OAuth {#oauth-over-ssh-remote-hosts}
+# SSH / リモートホスト越しの OAuth {#oauth-over-ssh--remote-hosts}
 
 Hermes のプロバイダーのうち、**Spotify**（カタログにある `spotify` プラグイン）と**リモートの MCP サーバー**（Linear、Sentry、Atlassian、Asana、Figma など）は、*ループバックへ戻ってくる* 方式の OAuth を使います。認証サーバーがブラウザを `http://127.0.0.1:<port>/callback` へ転送し、Hermes が立ち上げた小さな HTTP の待ち受けが認可コードを受け取るしくみです。
 

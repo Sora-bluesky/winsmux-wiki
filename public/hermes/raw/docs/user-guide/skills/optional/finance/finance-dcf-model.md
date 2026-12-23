@@ -1283,7 +1283,7 @@ DCF モデルを渡す前に確かめます。
 - 税率が 21〜28%
 - ファイル名が `[Ticker]_DCF_Model_[Date].xlsx` になっている
 
-## データ源 — まず MCP、無ければ Web {#data-sources-mcp-first-web-fallback}
+## データ源 — まず MCP、無ければ Web {#data-sources--mcp-first-web-fallback}
 
 以下の記述の多くには「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」とあります。これらは元になった Cowork プラグインの文脈にあった商用の財務データ MCP です。Hermes では次のようにします。
 

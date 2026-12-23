@@ -124,7 +124,7 @@ Appearance → Redesigned interface** を切り替えると、そのウィンド
 値と一緒に一覧し、共通の基本部品をそれぞれの変種で描画します。どちらもアプリ自身のソースから作られています。
 このページのパスは組み込みのルートなので、`routes` のコントリビューションで横取りすることはできません。
 
-## 手早く試す — 最初のプラグイン {#quick-start-your-first-plugin}
+## 手早く試す — 最初のプラグイン {#quick-start--your-first-plugin}
 
 `$HERMES_HOME/desktop-plugins/hello/plugin.js` を作ります（既定では `~/.hermes/...` です）。
 デスクトップのプラグインはアプリ単位です。ウィンドウがつなぐエージェント、手元や
@@ -275,7 +275,7 @@ interface Contribution {
 
 どの領域かによって、`render`、`data`、またはその両方を渡します。
 
-## コントリビューションの領域 — 実例集 {#contribution-areas-the-cookbook}
+## コントリビューションの領域 — 実例集 {#contribution-areas--the-cookbook}
 
 領域の定数は SDK から読み込みます。領域ごとに `data` の中身が違います。
 
@@ -482,7 +482,7 @@ host.onEvent('gateway.ready', () => {
 [Accent Picker](https://github.com/NousResearch/hermes-official-plugins/tree/main/accent-picker) の
 プラグインが、その実例です（そのままインストールできる完成したディスク型のプラグインでもあります）。
 
-#### チャット切り替えの見た目を整える — `data-session-switching` {#styling-the-chat-switch-data-session-switching}
+#### チャット切り替えの見た目を整える — `data-session-switching` {#styling-the-chat-switch--data-session-switching}
 
 チャットを開くと、会話の記録は段階を踏んで配置されます。セッションが読み込まれ、行が並び、
 復元されたスクロール位置が数フレーム後に落ち着きます。その途中を隠したい（またはフェードさせたい）
@@ -664,7 +664,7 @@ Chromium 自身の編集コマンドで置き換え、使えるのは 1 回き�
 外へは送られません。`ctx.register` で登録した行は、プラグインを読み込み解除したり無効にしたりすると
 消えます。そのとき開いているメニューからも消えます。
 
-#### スペルチェックの辞書 — `host.spellcheck` {#spell-check-dictionary-hostspellcheck}
+#### スペルチェックの辞書 — `host.spellcheck` {#spell-check-dictionary--hostspellcheck}
 
 ```ts
 host.spellcheck.addWord(word: string): Promise<boolean>
@@ -677,7 +677,7 @@ host.spellcheck.removeWord(word: string): Promise<boolean>
 それ以外は辞書に触れずに `false` で解決します。古いデスクトップのシェルでも同じです。
 辞書を一覧したり読んだりする方法はありません。
 
-### 入力欄の下書き API — 今の入力を読み書きする {#composer-draft-api-read-and-write-the-live-input}
+### 入力欄の下書き API — 今の入力を読み書きする {#composer-draft-api--read-and-write-the-live-input}
 
 入力欄の領域ではできないこと — 入力欄に文字を**入れる**、中身を置き換える、今の下書きを読む、
 送信する — には、`host.composer` を使ってください。これが正式な窓口です。ProseMirror の DOM に
@@ -799,7 +799,7 @@ const { holds } = useActiveComposerClaim(surfaceRef, {
 ポッパーの層が開いている間、アプリが処理を控えるために使っているセレクターです。`isEditableTarget` は
 テキスト欄とほかの対象を見分け、`isImeComposing` は IME の変換中のキーかどうかを示します。
 
-### セッションの行 — 装飾とセッション一覧の API {#session-rows-decorations-the-session-list-api}
+### セッションの行 — 装飾とセッション一覧の API {#session-rows--decorations--the-session-list-api}
 
 `SESSION_ROW_AREAS`（`leading`、`trailing`）を使うと、サイドバーのセッションの行を飾れます。
 `render({ sessionId })` を持つ `data` のコントリビューションを登録し、小さな要素（バッジ、
@@ -1243,7 +1243,7 @@ Webapp では枠が新しく作り直されます（`ref.current` が新しく�
 という連鎖を、作業領域のページの中の `<SandboxedFrame src={article.url} title={article.title} />` に
 置き換えます。残っている `.rss-browser-frame-host webview` の CSS は消してください。
 
-### 会話の中の指示子 — モデルが呼び出すインラインのコンポーネント {#transcript-directives-inline-components-the-model-addresses}
+### 会話の中の指示子 — モデルが呼び出すインラインのコンポーネント {#transcript-directives--inline-components-the-model-addresses}
 
 `TRANSCRIPT_DIRECTIVE_AREA` は、会話そのものをコントリビューションの領域にします。名前を付けた
 指示子を登録すると、エージェントが `::name{key="value"}` という形の段落を出すことで、アシスタントの
@@ -1445,7 +1445,7 @@ jsx(WorkspacePageHeaderControl, {
 読み込めなくなります。古いビルドでも動かす必要があるプラグインは、名前空間 import（`import * as sdk from '@hermes/plugin-sdk'` のあと
 `sdk.WorkspacePageHeaderControl ?? …`）で機能の有無を確かめるか、上の素の `Contribute` の形を使い続けてください。
 
-### サイドバーのナビの表示と並び順（`SIDEBAR_NAV_PREFS_AREA`） {#sidebar-nav-visibility-and-order-sidebarnavprefsarea}
+### サイドバーのナビの表示と並び順（`SIDEBAR_NAV_PREFS_AREA`） {#sidebar-nav-visibility-and-order-sidebar_nav_prefs_area}
 
 プラグインがサイドバーの上部のナビの行を隠したり並べ替えたりするときは、設定を書き込むのでは
 なく、**好みをコントリビューションとして出します**。中核は描画のときにすべての `sidebarNav.prefs`
@@ -2064,7 +2064,7 @@ await ctx.preview.executeJavaScript(code)
 カタログの `desktop surface` の lint（`preview guest
 reach`）で失敗します。別ウィンドウに切り出したブラウザーはつながっていません。
 
-### デスクトップの外観の設定 — `host.settings` {#desktop-appearance-settings-hostsettings}
+### デスクトップの外観の設定 — `host.settings` {#desktop-appearance-settings--hostsettings}
 
 `host.settings` は、Desktop のローカルな外観の好みのうち、プラグインがネイティブの Settings の
 ページと共有してよい少数の項目のための正式な窓口です。どのキーも、Settings のページ自身が使う
@@ -2154,7 +2154,7 @@ host.settings.set('intro-splash.v1', mode !== 'off') // replaces clicking #setti
 行にあたります。既定の割り当ては `KEYBINDS_AREA` から出し、利用者による上書きはアプリの表ではなく
 `ctx.storage` に持ってください。
 
-### 型付きの機能の橋渡し — `host.skills`、`host.toolsets`、`host.profiles`、`host.pluginDecisions` {#typed-capabilities-bridge-hostskills-hosttoolsets-hostprofiles-hostplugindecisions}
+### 型付きの機能の橋渡し — `host.skills`、`host.toolsets`、`host.profiles`、`host.pluginDecisions` {#typed-capabilities-bridge--hostskills-hosttoolsets-hostprofiles-hostplugindecisions}
 
 ```ts
 type ProfileScope = undefined | null | string | { connectionId?: null | string; profile?: null | string }
@@ -2233,7 +2233,7 @@ ctx.i18n.register(
 `ctx.i18n.t` は呼んだ時点のシェルを読みます。Agents プラグイン（`src/plugins/hermes-bots`、
 `redesign-wording.ts`）が、手本となる利用例です。
 
-### 言語パック — `host.i18n.registerAppLocale` / `ctx.i18n.registerAppLocale` {#language-packs-hosti18nregisterapplocale-ctxi18nregisterapplocale}
+### 言語パック — `host.i18n.registerAppLocale` / `ctx.i18n.registerAppLocale` {#language-packs--hosti18nregisterapplocale--ctxi18nregisterapplocale}
 
 `ctx.i18n.register` は、自分のプラグインの文字列を翻訳するためのものです。**言語パック**はその逆で、
 アプリ全体に言語を追加（または拡張）します。中核のラベル、ダイアログ、ヒントのすべてが対象になるので、
@@ -2284,7 +2284,7 @@ validate` は、パックの `<lang>.desktop.yaml` をこの一覧と照らし�
 アプリはそれを同じ登録先に取り込み（source は `backend`）、
 エージェントを切り替えると取り込み直します。
 
-## データの層 — React Query と nanostores {#data-layer-react-query-nanostores}
+## データの層 — React Query と nanostores {#data-layer--react-query--nanostores}
 
 プラグインはアプリと同じ 1 つの `QueryClient` を共有します。そのためプラグインの問い合わせも、
 中核の画面とまったく同じようにキャッシュされ、重複が省かれ、定期取得され、無効化されます。

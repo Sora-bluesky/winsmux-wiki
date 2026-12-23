@@ -56,7 +56,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent 、スター 17,000 �
 - OpenAI 互換の LLM の接続先。Qwen（DashScope）、OpenAI、Ollama、OpenRouter、あるいは `/v1/chat/completions` を話せるものなら何でも構いません
 - 開発者ツールが使えるブラウザ（調べもの用）
 
-## 方法 1 — CDN を使って 30 秒で試す（導入なし） {#path-1-30-second-demo-via-cdn-no-install}
+## 方法 1 — CDN を使って 30 秒で試す（導入なし） {#path-1--30-second-demo-via-cdn-no-install}
 
 いちばん早く動きを見られる方法です。alibaba が無償で公開している評価用の LLM 中継を使います。**評価だけに使ってください**。先方の規約が適用されます。
 
@@ -74,7 +74,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent 、スター 17,000 �
 javascript:(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/page-agent@1.8.0/dist/iife/page-agent.demo.js';document.head.appendChild(s);})();
 ```
 
-## 方法 2 — 自分の Web アプリに npm で入れる（本番向け） {#path-2-npm-install-into-your-own-web-app-production-use}
+## 方法 2 — 自分の Web アプリに npm で入れる（本番向け） {#path-2--npm-install-into-your-own-web-app-production-use}
 
 既にある Web プロジェクトの中で（React / Vue / Svelte / 素の JavaScript、どれでも）:
 
@@ -118,7 +118,7 @@ await agent.execute('Click submit button, then fill username as John')
 
 **安全のために。** 実際に公開するなら、`apiKey` をブラウザ側のコードに置かないでください。LLM の呼び出しは自分のサーバー経由にして、`baseURL` をそちらに向けます。評価用の CDN があるのは、その中継を alibaba が評価向けに動かしているからです。
 
-## 方法 3 — 元のリポジトリを取ってくる（開発に加わる、あるいは手を入れる） {#path-3-clone-the-source-repo-contributing-or-hacking-on-it}
+## 方法 3 — 元のリポジトリを取ってくる（開発に加わる、あるいは手を入れる） {#path-3--clone-the-source-repo-contributing-or-hacking-on-it}
 
 page-agent そのものを直したい、手元でまとめた IIFE 版を使って好きなサイトで試したい、ブラウザ拡張を開発したい、というときに使います。
 

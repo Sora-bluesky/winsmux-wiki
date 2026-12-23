@@ -65,7 +65,7 @@ What tools do you have available?
 
 ## ステップ 2: 必要な追加機能を入れる {#step-2-install-the-right-extras}
 
-### CLI のマイク入力と再生 {#cli-microphone-playback}
+### CLI のマイク入力と再生 {#cli-microphone--playback}
 
 ```bash
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
@@ -108,7 +108,7 @@ brew install portaudio ffmpeg opus
 brew install espeak-ng
 ```
 
-### Ubuntu / Debian {#ubuntu-debian}
+### Ubuntu / Debian {#ubuntu--debian}
 
 ```bash
 sudo apt install portaudio19-dev ffmpeg libopus0
@@ -125,7 +125,7 @@ sudo apt install espeak-ng
 
 Hermes はローカルとクラウドの両方の音声処理に対応しています。
 
-### いちばん手軽で安上がりな構成 {#easiest-cheapest-setup}
+### いちばん手軽で安上がりな構成 {#easiest--cheapest-setup}
 
 ローカルの STT と無料の Edge TTS を使います。
 - STT プロバイダ: `local`
@@ -279,14 +279,14 @@ I keep getting a docker permission error. Help me debug it.
 - 「根本の原因をもっと平たい言葉で説明して」
 - 「では、直し方をそのまま教えて」
 
-#### 調査・発想 {#research-brainstorming}
+#### 調査・発想 {#research--brainstorming}
 
 次のような場面に向いています。
 - 考えごとをしながら歩き回る
 - まとまっていない思いつきを口に出す
 - 考えを Hermes にその場で整理してもらう
 
-#### アクセシビリティ・入力を減らしたいとき {#accessibility-low-typing-sessions}
+#### アクセシビリティ・入力を減らしたいとき {#accessibility--low-typing-sessions}
 
 入力しづらい状況では、音声モードは Hermes のやり取りに入り続けるための最速の手段のひとつです。
 
@@ -422,7 +422,7 @@ Hermes が Discord のボイスチャンネルに参加し、参加者の発話�
 - STT: ローカルの `large-v3` または Groq の `whisper-large-v3`
 - TTS: ElevenLabs
 
-### 速さと手軽さを優先する構成 {#best-speed-convenience-setup}
+### 速さと手軽さを優先する構成 {#best-speed--convenience-setup}
 
 - STT: ローカルの `base` または Groq
 - TTS: Edge

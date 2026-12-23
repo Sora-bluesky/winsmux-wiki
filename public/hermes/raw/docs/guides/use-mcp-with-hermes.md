@@ -376,7 +376,7 @@ Look up customer ACME Corp and summarize recent invoice activity.
 
 こうした用途こそ、除外リストより厳格な許可リストのほうがはるかに向いています。
 
-### 構成 4: ドキュメントや知識のサーバー {#pattern-4-documentation-knowledge-servers}
+### 構成 4: ドキュメントや知識のサーバー {#pattern-4-documentation--knowledge-servers}
 
 MCP サーバーのなかには、直接の操作というより共有の知識資産に近いプロンプトやリソースを公開しているものがあります。
 

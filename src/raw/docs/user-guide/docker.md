@@ -274,7 +274,7 @@ docker exec hermes hermes config get dashboard.public_url                # 3
 docker exec hermes hermes config set webapp.public_url https://dashboard.example.com   # the first one found
 ```
 
-### `dashboard` の枠（`HERMES_DASHBOARD=1`） {#the-dashboard-slot-hermesdashboard1}
+### `dashboard` の枠（`HERMES_DASHBOARD=1`） {#the-dashboard-slot-hermes_dashboard1}
 
 1. Webapp をダッシュボードのアドレスに向けます。コンテナに `HERMES_DASHBOARD_HOST` と `HERMES_DASHBOARD_PORT` を設定していたなら、その値を使ってください。以下はそれぞれの既定値です。
 
@@ -829,13 +829,13 @@ Docker を実行の場として使うとき（上で説明した使い方では�
 
 公式のイメージには選りすぐりの道具が入っていますが（[Dockerfile が何をしているか](#what-the-dockerfile-does)を参照してください）、エージェントが使いたがるすべての道具が最初から入っているわけではありません。手間と長持ちの度合いが増える順に、勧められる方法が 5 つあります。
 
-### npm や Python の道具 — `npx` か `uvx` を使う {#npm-or-python-tools-use-npx-or-uvx}
+### npm や Python の道具 — `npx` か `uvx` を使う {#npm-or-python-tools--use-npx-or-uvx}
 
 npm や PyPI で公開されている道具なら、`npx`（npm）か `uvx`（Python）で実行するよう Hermes に伝え、そのコマンドを記憶に残させてください。設定ファイルや資格情報が要る道具なら、それらを `/opt/data` の下（たとえば `/opt/data/<tool>/config.yaml`）に置くよう指示します。
 
 依存は必要になったときに取ってきて、コンテナが生きているあいだキャッシュされます。`/opt/data` の下に書いた設定は、マウントされたホストのディレクトリにあるので、コンテナを再起動しても残ります。パッケージのキャッシュそのものは `docker rm` のあとに作り直されますが、`npx` と `uvx` は次に道具を動かすときに黙って取り直します。
 
-### そのほかの道具（apt のパッケージ、実行ファイル） — 入れて覚えさせる {#other-tools-apt-packages-binaries-install-and-remember}
+### そのほかの道具（apt のパッケージ、実行ファイル） — 入れて覚えさせる {#other-tools-apt-packages-binaries--install-and-remember}
 
 実行時のユーザーは、システムの APT パッケージを入れられません。たまに使う道具なら、
 運用する人が意図して root のシェルを使うことはできます。ただし、その変更はコンテナを入れ替えるまでしか残りません。
@@ -844,7 +844,7 @@ npm や PyPI で公開されている道具なら、`npx`（npm）か `uvx`（Py
 
 これは、すぐ入れられて、たまに使う道具に向いています。いつも使う道具には、次の方法のほうが向きます。
 
-### 長持ちさせる — 派生イメージを作る {#durable-installs-build-a-derived-image}
+### 長持ちさせる — 派生イメージを作る {#durable-installs--build-a-derived-image}
 
 コンテナが立ち上がるたびに、入れ直しの待ち時間なしですぐ使えなければならない道具は、`nousresearch/hermes-agent` を継いだ新しいイメージを作り、その道具を層として入れてください。
 
@@ -872,7 +872,7 @@ docker run -d \
 
 入口のスクリプトと `/opt/data` の扱いはそのまま受け継がれるので、このページの残りもそのまま当てはまります。上流の `nousresearch/hermes-agent` の新しい版を取ってきたら、イメージを作り直すのを忘れないでください。
 
-### 込み入った道具や、複数のサービスの組み合わせ — サイドカーのコンテナを動かす {#complex-tools-or-multi-service-stacks-run-a-sidecar-container}
+### 込み入った道具や、複数のサービスの組み合わせ — サイドカーのコンテナを動かす {#complex-tools-or-multi-service-stacks--run-a-sidecar-container}
 
 自分のサービスを連れてくる道具（データベース、Web サーバー、キュー、画面のないブラウザの群れ）や、Hermes のコンテナに置くには重すぎる道具は、共有の Docker のネットワークの上で別のコンテナとして動かしてください。Hermes は、ローカルの推論サーバーへ届くのと同じやり方で、コンテナ名を使ってサイドカーへ届きます（[ローカルの推論サーバーにつなぐ](#connecting-to-local-inference-servers-vllm-ollama-etc)を参照してください）。
 
@@ -904,7 +904,7 @@ networks:
 
 Hermes のコンテナの中からは、サイドカーへ `http://my-tool:<port>`（あるいはそれが話すプロトコル）で届きます。この形なら、サービスごとに一生も資源の上限も更新の周期も別々に保てますし、1 つの道具にしか要らない依存で Hermes のイメージをふくらませずに済みます。
 
-### 広く役に立つ道具 — issue か pull request を出す {#broadly-useful-tools-open-an-issue-or-pull-request}
+### 広く役に立つ道具 — issue か pull request を出す {#broadly-useful-tools--open-an-issue-or-pull-request}
 
 多くの Hermes Agent の利用者に役立ちそうな道具なら、私的な派生イメージで抱え込まず、上流へ寄せることを考えてください。[hermes-agent のリポジトリ](https://github.com/NousResearch/hermes-agent)に issue か pull request を出し、その道具と使いどころを説明します。公式のイメージに取り込まれた道具はすべての利用者の役に立ち、分家を抱え続ける手間も避けられます。
 

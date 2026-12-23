@@ -250,7 +250,7 @@ model:
 移し替えのときの純正プラグインの検出、そして長く動き続ける app-server のサブプロセスです。
 値は実行ファイルのパスひとつで、シェルのコマンドではありません。引用符や追加の引数は付けないでください。
 
-## 自己改善のループ（記憶とスキルの促し） {#self-improvement-loop-memory-skill-nudges}
+## 自己改善のループ（記憶とスキルの促し） {#self-improvement-loop-memory--skill-nudges}
 
 Hermes の裏側の自己改善は、回数のしきい値で動きます。
 

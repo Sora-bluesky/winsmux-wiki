@@ -82,7 +82,7 @@ hermes teams-pipeline show <job-id>         # full detail of one job
 hermes teams-pipeline subscriptions         # current Graph webhook subscriptions
 ```
 
-### もう一度実行する・調べる {#re-running-debugging}
+### もう一度実行する・調べる {#re-running--debugging}
 
 ```bash
 hermes teams-pipeline run <job-id>          # re-fetch + re-summarize a stored job (delivers nowhere)

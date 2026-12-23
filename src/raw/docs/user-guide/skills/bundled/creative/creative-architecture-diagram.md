@@ -78,7 +78,7 @@ open ./my-architecture.html
 xdg-open ./my-architecture.html
 ```
 
-## 設計ルールと見た目の決まり {#design-system-visual-language}
+## 設計ルールと見た目の決まり {#design-system--visual-language}
 
 ### 配色（意味との対応） {#color-palette-semantic-mapping}
 
@@ -94,7 +94,7 @@ xdg-open ./my-architecture.html
 | **メッセージバス** | `rgba(251, 146, 60, 0.3)` | `#fb923c` (orange-400) |
 | **外部** | `rgba(30, 41, 59, 0.5)` | `#94a3b8` (slate-400) |
 
-### 文字と背景 {#typography-background}
+### 文字と背景 {#typography--background}
 - **フォント:** JetBrains Mono（等幅）。Google Fonts から読み込みます
 - **文字の大きさ:** 12px（名前）、9px（補助ラベル）、8px（注記）、7px（ごく小さいラベル）
 - **背景:** slate-950（`#020617`）に、40px の控えめなグリッド模様
@@ -121,7 +121,7 @@ xdg-open ./my-architecture.html
   - *セキュリティグループ:* 破線（`4,4`）、rose 色
   - *リージョン:* 大きめの破線（`8,4`）、amber 色、`rx="12"`
 
-### 間隔と配置の考え方 {#spacing-layout-logic}
+### 間隔と配置の考え方 {#spacing--layout-logic}
 - **標準の高さ:** 60px（サービス）、80〜120px（大きい要素）
 - **縦の間隔:** 要素どうしは最低 40px あける
 - **メッセージバス:** サービスに重ねず、サービスとサービスの*あいだ*に置くこと

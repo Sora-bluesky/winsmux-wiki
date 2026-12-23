@@ -232,7 +232,7 @@ curl -s "https://web.archive.org/cdx/search/cdx?url=github.com/OWNER/REPO/wiki/*
 
 ---
 
-### 調査担当 4: GH Archive / BigQuery 調査担当 {#investigator-4-gh-archive-bigquery-investigator}
+### 調査担当 4: GH Archive / BigQuery 調査担当 {#investigator-4-gh-archive--bigquery-investigator}
 
 **役割の境界**: あなたは **BigQuery 経由で GitHub Archive のみ** を照会します。これは、すべての公開 GitHub イベントの改ざん不能な記録です。
 

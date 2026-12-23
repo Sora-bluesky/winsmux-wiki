@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/guides/xai-grok-oauth
 ---
 
-# xAI Grok OAuth（SuperGrok / X Premium+） {#xai-grok-oauth-supergrok-x-premium}
+# xAI Grok OAuth（SuperGrok / X Premium+） {#xai-grok-oauth-supergrok--x-premium}
 
 Hermes Agent は、[accounts.x.ai](https://accounts.x.ai) に対するブラウザ経由のデバイスコード方式の OAuth ログインで xAI Grok に対応しています。使えるのは **SuperGrok のサブスクリプション**（[grok.com](https://x.ai/grok)）か、**X Premium+ のサブスクリプション**（連携した X アカウント）のどちらかです。`XAI_API_KEY` は要りません。一度ログインすれば、Hermes が裏でセッションを自動的に更新し続けます。2 つの製品を比べたい場合は、[Hermes Agent と Grok Bot の比較](https://hermesagent.com/compare/grok-bot) をご覧ください。モデルの選び方、対応プラットフォーム、料金を出典付きでまとめています。
 
@@ -67,7 +67,7 @@ hermes
 hermes auth add xai-oauth
 ```
 
-### リモートやヘッドレスのセッション {#remote-headless-sessions}
+### リモートやヘッドレスのセッション {#remote--headless-sessions}
 
 サーバー、コンテナ、ブラウザだけのコンソール（Cloud Shell、Codespaces、EC2 Instance Connect）、あるいは SSH のセッションなど、Hermes が手元でブラウザを開けない場面では、Hermes が xAI の確認用 URL とユーザーコードを表示します。手元のノート PC やクラウドのコンソールでその URL を開き、求められたらコードを入力してください。Hermes は xAI がログインを承認するまで問い合わせを続けます。SSH のトンネルもローカルのコールバック待ち受けも必要ありません。
 
@@ -130,7 +130,7 @@ hermes chat --provider x-ai-oauth       # alias
 hermes chat --provider xai-grok-oauth   # alias
 ```
 
-## xAI へ直接つながるツール（読み上げ / 画像 / 動画 / 文字起こし / X 検索） {#direct-to-xai-tools-tts-image-video-transcription-x-search}
+## xAI へ直接つながるツール（読み上げ / 画像 / 動画 / 文字起こし / X 検索） {#direct-to-xai-tools-tts--image--video--transcription--x-search}
 
 OAuth でログインしていれば、xAI へ直接つながるツールはすべて同じベアラートークンを自動で使い回します。API キーを使いたい場合を除き、**別の設定は要りません**。
 
@@ -187,7 +187,7 @@ xAI を使うプロバイダーにするには、`config.yaml` に `model.provid
 
 ## うまくいかないとき {#troubleshooting}
 
-### トークンが切れたのに自動で再ログインしない {#token-expired-not-re-logging-in-automatically}
+### トークンが切れたのに自動で再ログインしない {#token-expired--not-re-logging-in-automatically}
 
 Hermes はセッションのたびにトークンを更新し、401 が返ったときにもその場で更新します。更新が `invalid_grant` で失敗した場合（更新トークンが取り消された、アカウントが入れ替わった、など）は、Hermes はクラッシュせずに再認証を促すメッセージを出します。
 
@@ -211,7 +211,7 @@ hermes auth add xai-oauth --no-browser
 
 ループバックへ戻ってくる方式のプロバイダー（Spotify や MCP サーバー）については、[SSH / リモートホスト越しの OAuth](/hermes/docs/guides/oauth-over-ssh/) を参照してください。
 
-### ログインは成功したのに HTTP 403 になる（階層・利用資格） {#http-403-after-a-successful-login-tier-entitlement}
+### ログインは成功したのに HTTP 403 になる（階層・利用資格） {#http-403-after-a-successful-login-tier--entitlement}
 
 ブラウザでの OAuth は完了してトークンも保存されているのに、推論やトークンの更新が *「The caller does not have permission to execute the specified operation」* のようなメッセージとともに `HTTP 403` を返す状態です。
 

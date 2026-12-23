@@ -30,7 +30,7 @@ xurl CLI で X/Twitter を扱います。投稿の生データ検索、投稿、
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# xurl — 公式 CLI から X（Twitter）API を使う {#xurl-x-twitter-api-via-the-official-cli}
+# xurl — 公式 CLI から X（Twitter）API を使う {#xurl--x-twitter-api-via-the-official-cli}
 
 `xurl` は、X の開発者プラットフォームが公式に提供する X API 用の CLI です。よく使う操作のショートカットコマンドに加えて、v2 のどのエンドポイントにも curl のように直接アクセスできます。どのコマンドも結果を JSON で標準出力に返します。
 
@@ -198,7 +198,7 @@ xurl quote 1234567890 "Adding my thoughts"
 xurl delete 1234567890
 ```
 
-### 読む・検索する {#reading-search}
+### 読む・検索する {#reading--search}
 
 `xurl search` は、認証したアカウントとして X の索引を検索し、投稿オブジェクトをそのまま返します。ID、投稿者、本文が揃うので、返信・いいね・リポスト・引用にすぐつなげられます。話題についての要約ではなく実際の投稿が必要なときに使ってください。
 

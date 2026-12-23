@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup
 ---
 
-# Nix と NixOS のセットアップ {#nix-nixos-setup}
+# Nix と NixOS のセットアップ {#nix--nixos-setup}
 
 :::warning Tier 2 のプラットフォームです
 Nix と NixOS は [Tier 2 のプラットフォーム](/hermes/docs/getting-started/platform-support/#tier-2)です。ここで説明する flake と NixOS モジュールは、できる範囲での対応にとどまります。`main` へのコミットによって、これらのパッケージがいつ壊れてもおかしくありません。
@@ -438,7 +438,7 @@ hermes-env: |
 }
 ```
 
-### OAuth と認証情報の初期投入 {#oauth-auth-seeding}
+### OAuth と認証情報の初期投入 {#oauth--auth-seeding}
 
 OAuth が必要なプラットフォーム（Discord など）では、`authFile` を使って最初の配置時に認証情報を入れておけます。
 
@@ -1113,7 +1113,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `settings` | `attrs`（深くマージされます） | `{}` | `config.yaml` として書き出される宣言的な設定。任意の入れ子に対応し、複数の定義は `lib.recursiveUpdate` でマージされます |
 | `configFile` | `null` または `path` | `null` | 既存の `config.yaml` へのパス。設定すると `settings` を完全に上書きします |
 
-### シークレットと環境変数 {#secrets-environment}
+### シークレットと環境変数 {#secrets--environment}
 
 | オプション | 型 | 既定値 | 説明 |
 |---|---|---|---|
@@ -1158,7 +1158,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `restart` | `str` | `"always"` | systemd の `Restart=` の方針。macOS では使われません。 |
 | `restartSec` | `int` | `5` | systemd の `RestartSec=` の値。macOS では使われません。 |
 
-### バックエンド（`hermes serve` / `hermes dashboard`） {#backend-hermes-serve-hermes-dashboard}
+### バックエンド（`hermes serve` / `hermes dashboard`） {#backend-hermes-serve--hermes-dashboard}
 
 このオプションは、Hermes Desktop のリモート接続とブラウザのダッシュボードがつなぐプロセスを、ゲートウェイと一緒に動かします。`container.enable` とは併用できません。
 

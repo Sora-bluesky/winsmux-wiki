@@ -127,7 +127,7 @@ SPECIFIC COMPLAINTS:
 VERDICT: "[one-line persona quote summarizing their experience]"
 ```
 
-## 手順 4: 現実的かどうかの層（ここが肝心。飛ばさないこと） {#step-4-the-pragmatism-filter-critical-do-not-skip}
+## 手順 4: 現実的かどうかの層（ここが肝心。飛ばさないこと） {#step-4-the-pragmatism-filter-critical--do-not-skip}
 
 人物像から抜け出します。ひとつひとつの不満を、製品を作る側として見直します。
 

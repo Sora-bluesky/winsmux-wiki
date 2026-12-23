@@ -118,7 +118,7 @@ class MyBackendProvider(BrowserProvider):
 
 `external_call_id` というキーを足すと、ゲートウェイ経由の課金に対応できます。
 
-### `get_setup_schema()` — `hermes tools` の選択肢に出す {#getsetupschema-the-hermes-tools-picker-row}
+### `get_setup_schema()` — `hermes tools` の選択肢に出す {#get_setup_schema--the-hermes-tools-picker-row}
 
 これを実装しておくと、Browser Automation の選択肢に正式な項目として並び、API キーの入力欄も付けられます（任意の `post_setup` キーには、選ばれたあとに走らせるインストール処理の名前を書きます）。
 

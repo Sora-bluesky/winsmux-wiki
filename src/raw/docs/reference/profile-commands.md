@@ -496,7 +496,7 @@ distribution_owned:   # optional; defaults to SOUL.md, config.yaml,
 
 版を切って配るときは git のタグを使ってください。`HEAD` を取得した人にはいまの状態が届きますし、定義ファイルの `version:` はいつでも上げられます。
 
-## `hermes -p` / `hermes --profile` {#hermes--p-hermes---profile}
+## `hermes -p` / `hermes --profile` {#hermes--p--hermes---profile}
 
 ```bash
 hermes -p <name> <command> [options]

@@ -31,7 +31,7 @@ sources:
 以下は、この skill が呼び出されたときに Hermes が読み込む定義の全文です。skill が有効なあいだ、エージェントはこれを指示として受け取ります。
 :::
 
-# Simplify Code — 並行レビューと片づけ {#simplify-code-parallel-review-cleanup}
+# Simplify Code — 並行レビューと片づけ {#simplify-code--parallel-review--cleanup}
 
 観点を絞った 4 人のレビュー役を同時に走らせて直近のコード変更を見てもらい、出てきた指摘を
 まとめて、直す価値のあるものを反映します。
@@ -69,7 +69,7 @@ sources:
 
 ## 進め方 {#the-process}
 
-### フェーズ 1 — 変更を特定する {#phase-1-identify-the-changes}
+### フェーズ 1 — 変更を特定する {#phase-1--identify-the-changes}
 
 レビュー対象の差分を取ります。利用者の言い方に応じて、既定では次の順に選びます。
 
@@ -95,7 +95,7 @@ git diff -- src/foo.py            # specific file(s)
 くらい）は、4 人のサブエージェントがそれぞれ全文を抱えるとトークンを食うことを伝え、
 先に範囲を絞る（ディレクトリ単位、コミット単位）ことを提案します。
 
-### フェーズ 2 — 4 人のレビュー役を並行して立てる {#phase-2-launch-four-reviewers-in-parallel}
+### フェーズ 2 — 4 人のレビュー役を並行して立てる {#phase-2--launch-four-reviewers-in-parallel}
 
 `delegate_task` の**バッチモード**を使い、4 つのタスクを 1 つの `tasks` 配列で渡して
 同時に走らせます。この形では 4 人がちょうどよい数で、既定のまま入れた環境なら
@@ -195,7 +195,7 @@ git diff -- src/foo.py            # specific file(s)
 > sometimes a deliberate boundary (compat shims, staged migrations,
 > vendored-code isolation). Don't flag those.
 
-### フェーズ 3 — まとめて反映する {#phase-3-aggregate-and-apply}
+### フェーズ 3 — まとめて反映する {#phase-3--aggregate-and-apply}
 
 4 人全員の結果を待ちます（バッチモードなら、まとめて返ってきます）。
 

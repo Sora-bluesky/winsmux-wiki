@@ -119,7 +119,7 @@ Hermes がアダプターを持つプラットフォームは、どれも宛先�
 
 ## 実際の使いどころ {#real-world-examples}
 
-### 監視: メモリやディスクの警告 {#monitoring-memory-disk-alerts}
+### 監視: メモリやディスクの警告 {#monitoring-memory--disk-alerts}
 
 監視スクリプトに書いていた場当たりな `curl https://api.telegram.org/...`
 の呼び出しを、持ち運びの利く 1 行に置き換えられます。
@@ -144,7 +144,7 @@ fi
 はずです。
 :::
 
-### CI / CD: ビルドとテストの結果 {#ci-cd-build-and-test-results}
+### CI / CD: ビルドとテストの結果 {#ci--cd-build-and-test-results}
 
 ```bash
 # In .github/workflows/deploy.yml or any CI script

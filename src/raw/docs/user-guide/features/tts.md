@@ -7,7 +7,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tts
 ---
 
-# 音声と読み上げ {#voice-tts}
+# 音声と読み上げ {#voice--tts}
 
 このページの Python 依存関係のコマンドは、
 [PM で準備したソースのチェックアウト](/hermes/docs/reference/package-management/#developer-workflow)で実行する前提です。
@@ -201,7 +201,7 @@ tts:
 
 効くのは正の整数だけです。0 や負の数、数値でないもの、真偽値は提供元の既定に落ちるので、設定を書き損じても提供元のリクエスト上限をうっかり越えることはありません。
 
-### Telegram のボイスの吹き出しと ffmpeg {#telegram-voice-bubbles-ffmpeg}
+### Telegram のボイスの吹き出しと ffmpeg {#telegram-voice-bubbles--ffmpeg}
 
 Telegram のボイスの吹き出しには、Opus/OGG 形式の音声が要ります。
 
@@ -564,7 +564,7 @@ HF_HUB_DISABLE_XET=1
 
 **手元のコマンドを使う受け皿** — Hermes に手元の文字起こしコマンドを直接呼ばせたいなら `HERMES_LOCAL_STT_COMMAND` を設定します。コマンドの雛形では `{input_path}`、`{output_dir}`、`{language}`、`{model}` の置き換え文字を使えます。Hermes は組み立てた雛形を引数の並びに分解し、シェルを通さずに実行します。だから `|`、`>`、`&&`、`;` といった記号は、そのままの文字として引数に渡ります。コマンドは `{output_dir}` の下のどこかに `.txt` の文字起こしを書かなければなりません。
 
-#### 例：Doubao / Volcengine の音声認識 {#example-doubao-volcengine-asr}
+#### 例：Doubao / Volcengine の音声認識 {#example-doubao--volcengine-asr}
 
 Doubao の読み上げで [`doubao-speech`](https://pypi.org/project/doubao-speech/) を使っているなら（[上](#example-doubao-chinese-seed-tts-20)を参照）、同じパッケージが手元コマンドの経路で音声から文字への変換も引き受けます。
 

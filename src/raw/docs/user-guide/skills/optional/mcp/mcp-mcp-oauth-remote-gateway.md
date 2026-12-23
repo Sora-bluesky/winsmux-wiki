@@ -155,7 +155,7 @@ echo "$DISPLAY $WAYLAND_DISPLAY $SSH_CLIENT"
 `tools/mcp/oauth.py::_can_open_browser()` も同じ環境変数を見ているので、Hermes 自身の判定が
 「画面なし」と言うなら、組み込みの流れは動きません。
 
-### 2. HERMES_HOME と設定ファイルの場所を調べる {#2-find-hermeshome-and-the-config-path}
+### 2. HERMES_HOME と設定ファイルの場所を調べる {#2-find-hermes_home-and-the-config-path}
 
 ```bash
 HERMES_HOME=$(python3 -c 'from hermes_constants import get_hermes_home; print(get_hermes_home())')
@@ -339,7 +339,7 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 書き込んでおいたトークンを見つけ、ブラウザを使う手順を飛ばして `mcp_<name>_*` のツールを
 登録します。更新は `expires_in` が切れる前に自動で行われます。
 
-## つまずきやすいところと学んだこと {#pitfalls-lessons-learned}
+## つまずきやすいところと学んだこと {#pitfalls--lessons-learned}
 
 1. **「画面がない = OAuth は無理」と決めつけないでください。** 手元の CLI なら組み込みの流れで問題なく動きます。問題になるのは、利用者のブラウザと Hermes のプロセスが別の端末にあるリモートの構成だけです。OAuth は使えないと言い切る前に、動いている環境を確かめてください。
 

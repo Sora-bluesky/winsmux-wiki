@@ -240,7 +240,7 @@ node inspect ws://127.0.0.1:9229/<uuid>
 
 TUI をそのまま操作しても（その画面で入力しても）実行は進みます。デバッガ側は、`sb(...)` を置いたところでいつでも止められます。
 
-### `_SlashWorker` と PTY の子プロセスをデバッグする {#debugging-slashworker-pty-child-processes}
+### `_SlashWorker` と PTY の子プロセスをデバッグする {#debugging-_slashworker--pty-child-processes}
 
 これらは Node ではなく Python なので、`python-debugpy` の skill を使ってください。この skill が対象にするのは Node の部分だけです（Ink の UI、tui_gateway のクライアント、`ui-tui/` 配下の tsx で動くテスト）。
 
@@ -256,7 +256,7 @@ node --inspect-brk ./node_modules/vitest/vitest.mjs run --no-file-parallelism sr
 
 ワーカーが1つだけになるよう `--no-file-parallelism`（vitest）か `--runInBand`（jest）を使ってください。並列で動くものをデバッグするのは骨が折れます。
 
-## ヒープスナップショットと CPU プロファイル（対話なし） {#heap-snapshots-cpu-profiles-non-interactive}
+## ヒープスナップショットと CPU プロファイル（対話なし） {#heap-snapshots--cpu-profiles-non-interactive}
 
 先ほどの CDP のスクリプトで、Debugger の代わりに `HeapProfiler` / `Profiler` を使います。
 

@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/guides/local-ollama-setup
 ---
 
-# Ollama で Hermes をローカルで動かす — API 料金ゼロ {#run-hermes-locally-with-ollama-zero-api-cost}
+# Ollama で Hermes をローカルで動かす — API 料金ゼロ {#run-hermes-locally-with-ollama--zero-api-cost}
 
 :::tip デスクトップ版にはワンクリックの近道があります
 Hermes のデスクトップアプリなら、**設定 → プロバイダ → ローカルモデル** から

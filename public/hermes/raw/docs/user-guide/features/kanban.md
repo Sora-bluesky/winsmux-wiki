@@ -104,7 +104,7 @@ SQLite のロックの下で行われます。回収されたワーカーが、�
 対象外です。関連する公開 / ライフサイクルの作業: #91230、#84254、#52311。
 ローカルでの検証と公開だけでは、リモートでの受理にはなりません。
 
-## カンバンと `delegate_task` の違い {#kanban-vs-delegatetask}
+## カンバンと `delegate_task` の違い {#kanban-vs-delegate_task}
 
 似て見えますが、同じ部品ではありません。
 
@@ -417,7 +417,7 @@ home ごとに固有のエージェント名を付けて、共有の盤では `d
 起動されず、ディスパッチャーの `skipped_nonspawnable` に入り、ゲートウェイの
 起き上がりの確認でも起動できる作業として数えられなくなります。
 
-### 冪等な作成（自動処理 / Webhook 向け） {#idempotent-create-for-automation-webhooks}
+### 冪等な作成（自動処理 / Webhook 向け） {#idempotent-create-for-automation--webhooks}
 
 ```bash
 # First call creates the task. Any subsequent call with the same key
@@ -1432,7 +1432,7 @@ Telegram のフォーラムのトピックや Slack の DM のスレッドは、
 取り掛かりで防がれます。中継も、資格情報の共有も、追加のディスパッチャーも
 要りません。各エージェントのゲートウェイがそれぞれ自分のアダプターで届けるだけです。
 
-## 実行（run） — 試みごとに 1 行 {#runs-one-row-per-attempt}
+## 実行（run） — 試みごとに 1 行 {#runs--one-row-per-attempt}
 
 正規のワーカーは、割り当てられたエージェントのゲートウェイの持ち主を通して実行されます。ローカルの
 通信路は、ディスパッチャーが使っている盤のデータベースのパスをそのまま運びます。独自のパスや、別のエージェントに割り当てられた共有の盤も同じです。

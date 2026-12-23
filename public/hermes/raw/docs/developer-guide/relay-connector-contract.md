@@ -8,7 +8,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-connector-contract
 ---
 
-# Relay ↔ Connector 契約（v1、実験的） {#relay-connector-contract-v1-experimental}
+# Relay ↔ Connector 契約（v1、実験的） {#relay--connector-contract-v1-experimental}
 
 > **ステータス:** 実験的です。実際の Class-1 プラットフォーム（Discord と Telegram）の少なくとも2つで
 > 検証が済むまで、この契約は非推奨期間を設けずに変わることがあります。実験段階での変更は
@@ -224,7 +224,7 @@ Python のアダプターが作るのと同じキーを作らなければなり�
 どのトークン、ソケット、プロセスが届けたかから決めることは**ありません**。これにより、共有する1つの bot が多数の
 テナントの前段に立てます（Phase 6）。既存のフィールドに意味を詰め込む必要もありません。
 
-### 書いた人を先に見る解決と、アカウント連携（DM）の経路（Phase 7） {#author-first-resolution-the-account-link-dm-path-phase-7}
+### 書いた人を先に見る解決と、アカウント連携（DM）の経路（Phase 7） {#author-first-resolution--the-account-link-dm-path-phase-7}
 
 Phase 7 では、**共有 bot に対してユーザーが自分で1人ずつ登録できる仕組み**が加わります。これにより、
 振り分けられる受信メッセージのインスタンスを*どの*識別子で決めるかが変わり、
@@ -296,7 +296,7 @@ Later）で閉じることができます。するとゲートウェイは1段�
 制御用のリクエストは、この再接続を待ちません。トランスポートが、
 一度書き込みを試みたフレームを再送することはありません。
 
-### 3.2 アイドル移行とバッファー切り替えの基本機能（§5.3） {#32-going-idle-buffered-flip-primitive-53}
+### 3.2 アイドル移行とバッファー切り替えの基本機能（§5.3） {#32-going-idle--buffered-flip-primitive-53}
 
 ゼロまでスケールするための基本機能です（振る舞いそのものではありません — ここには、スリープを決めたり
 マシンを停止したりするものは何もありません。これらのフレームは、後の作業で使われます）。gateway が
@@ -633,7 +633,7 @@ gateway は capability の材料を何も持っていません）。正本は
 
 ---
 
-## 6. 信頼の境界と署名付き本文の扱い（A2） {#6-trust-boundary-signed-body-handling-a2}
+## 6. 信頼の境界と署名付き本文の扱い（A2） {#6-trust-boundary--signed-body-handling-a2}
 
 **暗号と ID の境界は connector だけです。gateway は何も検証し直しません。**
 
@@ -695,7 +695,7 @@ enroll・ローテーション・緊急停止の設計は `docs/connector-gatewa
 
 ---
 
-## 7. インスタンスごとの配送と管理面（Phase 6） {#7-per-instance-delivery-the-management-plane-phase-6}
+## 7. インスタンスごとの配送と管理面（Phase 6） {#7-per-instance-delivery--the-management-plane-phase-6}
 
 Phase 1〜5 では、connector を単一テナントの前段として扱います。あるテナント宛ての受信イベントは、
 そのテナントの gateway のソケットへ広がって届きます。**Phase 6 では配送を

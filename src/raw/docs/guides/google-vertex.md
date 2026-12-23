@@ -121,7 +121,7 @@ Gemini 3.x のプレビューモデルと Gemini 4 のモデルは `global` の�
 
 `/model` は、すでに設定済みのプロバイダーとモデルの間で切り替えるものです。新しい認証情報を聞いてはくれません。先に `hermes model` で Vertex を設定しておいてください。
 
-## 推論・思考 {#reasoning-thinking}
+## 推論・思考 {#reasoning--thinking}
 
 Vertex は Gemini の思考予算を OpenAI 互換の形で公開しています。Hermes は推論の強さの設定を `extra_body.google.thinking_config` へ自動的に対応づけるので、`reasoning_effort` はほかの Gemini 系と同じように働きます。Gemini Helium、Gemini 4 Hydrogen、Gemini 4 Neon では、`xhigh`・`max`・`ultra` のどれを指定しても `xhigh` の思考レベルが送られます。Gemini 4 Argon と Carbon は `high` が上限です。Gemini Helium は下限として `minimal` にも対応しています（`none` と `minimal` のときに使われ、`none` では思考を表示しません）。Argon、Carbon、Hydrogen、Neon の下限は `low` のままです。なお、長い出力（64K を超える出力）はこの経路では使えません。
 
@@ -147,7 +147,7 @@ Vertex プロバイダーを初めて選んだときに、Hermes が遅延イン
 
 おそらくリージョン指定のエンドポイントを使っています。`config.yaml` の `vertex:` の節で `region: global` を設定するか、`VERTEX_REGION` を解除してください。
 
-### 403 や権限エラーになる {#403-permission-denied}
+### 403 や権限エラーになる {#403--permission-denied}
 
 サービスアカウント（または ADC の ID）に、そのプロジェクトでの `roles/aiplatform.user` ロールが必要です。あわせて、そのプロジェクトで Vertex AI API が有効になっている必要があります。
 

@@ -50,7 +50,7 @@ hermes model
 
 選んだモデルのコンテキスト長は、Hermes の標準的なメタデータの経路（`models.dev`、プロバイダーのメタデータ、モデルファミリーごとの固定値）で解決され、`config.yaml` に保存されます。これによりモデルは自分のコンテキストウィンドウの大きさを正しく扱えます。
 
-## Microsoft Entra ID（キーなし・RBAC）— おすすめ {#microsoft-entra-id-keyless-rbac-recommended}
+## Microsoft Entra ID（キーなし・RBAC）— おすすめ {#microsoft-entra-id-keyless-rbac--recommended}
 
 Microsoft は、本番の Foundry 利用には [Microsoft Entra ID によるキーなし認証](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/configure-entra-id)を推奨しています。Hermes は**両方**の API 形式で Entra ID に対応しています。
 
@@ -262,7 +262,7 @@ model:
 - **OAuth トークンの更新は無効になります。** Azure のデプロイは固定の API キーを使います。Anthropic Console 向けに動く `~/.claude/.credentials.json` の OAuth トークン更新処理は、Azure のエンドポイントでは明示的に飛ばされます。Claude Code の OAuth トークンが、会話の途中で Azure のキーを上書きしてしまうのを防ぐためです。
 - **`hermes doctor` も同じ経路を確認します。** `/anthropic` の経路には `GET /models` がないため、接続の確認では、実行時と同じベアラー認証と `api-version` のクエリを付けて 1 トークンぶんの `POST /v1/messages` を送ります。200 が返れば（あるいは Messages API から 400 が返っても）エンドポイントは正常、401/403 なら認証の問題として報告されます。
 
-## 別のやり方: `provider: anthropic` と Azure のベース URL {#alternative-provider-anthropic-azure-base-url}
+## 別のやり方: `provider: anthropic` と Azure のベース URL {#alternative-provider-anthropic--azure-base-url}
 
 すでに `provider: anthropic` を設定していて、Claude のために Microsoft Foundry を指すだけにしたい場合は、`azure-foundry` プロバイダーを使わずに済ませられます。
 

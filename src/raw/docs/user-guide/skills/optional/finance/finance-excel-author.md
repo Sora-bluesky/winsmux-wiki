@@ -79,7 +79,7 @@ export PY
 
 ## 中心となる作法（ここは譲れません） {#core-conventions-non-negotiable}
 
-### 青 / 黒 / 緑でセルを塗り分ける {#blue-black-green-cell-color}
+### 青 / 黒 / 緑でセルを塗り分ける {#blue--black--green-cell-color}
 - **青**（`Font(color="0000FF")`）— 人が手で入れた値です。売上のドライバー、WACC の入力、永久成長率、市場データなど。
 - **黒**（既定）— 数式です。計算で求まるセルはすべて生きた Excel 数式にします。
 - **緑**（`Font(color="006100")`）— 別シートや外部ファイルへの参照です。

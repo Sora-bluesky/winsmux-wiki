@@ -854,11 +854,11 @@ You → /reload
 
 環境変数を取り除きます。中身は `{"key": "VAR_NAME"}` です。
 
-### GET /api/sessions/\{session_id\} {#get-apisessionssessionid}
+### GET /api/sessions/\{session_id\} {#get-apisessionssession_id}
 
 1つのセッションに付帯する情報を返します。
 
-### GET /api/sessions/\{session_id\}/messages {#get-apisessionssessionidmessages}
+### GET /api/sessions/\{session_id\}/messages {#get-apisessionssession_idmessages}
 
 メッセージの履歴を、ツール呼び出しと時刻も含めて、区切って返します。既定では最新の500件を古い順に返します。はっきり区切りたいときは `limit`（最大500）、`offset`、`order=oldest|latest` を使います。
 
@@ -870,7 +870,7 @@ You → /reload
 
 エージェントをまたいだ（`profile=<name>` を付ければ1つの）セッションの一覧を、区切って返します。`limit`、`offset`、`archived`、`order`、`min_messages`、そして出どころの絞り込みは `/api/sessions` と同じです。次の4つの絞り込みはサーバーの側で行を絞るので、クライアントはすべてのページを読まずに、一致したものだけを区切って受け取れます。`search`（題名、最初のメッセージの冒頭、ID の中の文字。大文字と小文字は区別しません）、`active_before`（エポック秒。最後に動いたのがそれより前の行）、`max_messages`、`exclude_pinned`（消すとピン留めしたセッションのどれかまで消えてしまう行を除きます。そのセッション自身、会話の前の区切りや並びの区切り、委任した子のいずれかがピン留めされている場合です）。どれかを指定している間は `total` が一致した数を数え、答えには適用した `search` が `search` としてそのまま返ります。
 
-### DELETE /api/sessions/\{session_id\} {#delete-apisessionssessionid}
+### DELETE /api/sessions/\{session_id\} {#delete-apisessionssession_id}
 
 セッションとそのメッセージの履歴を消します。リクエストには、クライアントが `GET /api/sessions/{id}/mutation-snapshot` から読み取った変更用の識別情報（`request_id`、
 `expected_revision`、`expected_generation`）を付ける必要があります。一部だけ付いている場合は `409
@@ -914,19 +914,19 @@ Drain and stop the gateway, then retry.` を返し、何も変えません。ゲ
 
 定時実行の仕事を新しく作ります。中身は `{"prompt": "...", "schedule": "0 9 * * *", "name": "...", "deliver": "local"}` です。
 
-### POST /api/cron/jobs/\{job_id\}/pause {#post-apicronjobsjobidpause}
+### POST /api/cron/jobs/\{job_id\}/pause {#post-apicronjobsjob_idpause}
 
 定時実行の仕事を休止します。
 
-### POST /api/cron/jobs/\{job_id\}/resume {#post-apicronjobsjobidresume}
+### POST /api/cron/jobs/\{job_id\}/resume {#post-apicronjobsjob_idresume}
 
 休止している定時実行の仕事を再開します。
 
-### POST /api/cron/jobs/\{job_id\}/trigger {#post-apicronjobsjobidtrigger}
+### POST /api/cron/jobs/\{job_id\}/trigger {#post-apicronjobsjob_idtrigger}
 
 決まった時刻を待たずに、定時実行の仕事をその場で走らせます。
 
-### DELETE /api/cron/jobs/\{job_id\} {#delete-apicronjobsjobid}
+### DELETE /api/cron/jobs/\{job_id\} {#delete-apicronjobsjob_id}
 
 定時実行の仕事を消します。
 
@@ -1075,7 +1075,7 @@ pnpm run dev
 
 `hermes update` を実行すると、Hermes が用意する Node と pnpm を使って、画面側が自動で組み立て直されます。これで管理画面がコードの更新に付いていきます。更新の際にそれらを用意できない場合（たとえば遅延インストールを無効にしているとき）は、画面側の組み立てを飛ばし、`hermes dashboard` が最初の起動時に組み立てます。
 
-## 見た目と差し込み {#themes-plugins}
+## 見た目と差し込み {#themes--plugins}
 
 管理画面には8つの見た目が組み込まれていて、自分で作った見た目、差し込みのタブ、後ろ側の API の経路で広げられます。どれも置くだけで使え、リポジトリを写してくる必要はありません。
 

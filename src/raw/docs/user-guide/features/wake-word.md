@@ -226,7 +226,7 @@ Porcupine は代わりに設定したキーワード（既定は「jarvis」）�
 別の言葉で呼びたいときは、対応している環境なら、語彙の縛りがない
 エンジンを使うのがいちばん手軽です。
 
-### 案A — sherpa（どんな言葉でも、学習なし） {#option-a-sherpa-any-phrase-zero-training}
+### 案A — sherpa（どんな言葉でも、学習なし） {#option-a--sherpa-any-phrase-zero-training}
 
 使いたい言葉を打ち込むだけです。その場で分解されるので、「hey coder」でも
 「computer」でも「wake up neo」でも構いません。
@@ -277,7 +277,7 @@ is also set for b; it opens a" や "The wake model can't recognise 'Hey José' (
 2語の言葉がいちばんうまくいきます。とても短い名前、英語らしくない発音、似た響きの名前を持つエージェントが2つある場合は
 精度が落ちるので、必要ならエージェントごとに `sensitivity` を調整してください。
 
-### 案B — openWakeWord（無料、学習済みモデル） {#option-b-openwakeword-free-trained-model}
+### 案B — openWakeWord（無料、学習済みモデル） {#option-b--openwakeword-free-trained-model}
 
 別の言葉を使うには、openWakeWord 対応の TFLite モデルを手に入れるか学習させてください。
 そのモデルの絶対パスを設定に書きます。`hey_jarvis` のような組み込みの名前を Hermes が
@@ -302,7 +302,7 @@ wake_word:
 （「hermes」はこれに当てはまります）は、「hello」や「stop」のようなありふれた言葉より優れています。
 :::
 
-### 案C — Porcupine（自作のキーワードをすぐ作る） {#option-c-porcupine-custom-keyword-in-seconds}
+### 案C — Porcupine（自作のキーワードをすぐ作る） {#option-c--porcupine-custom-keyword-in-seconds}
 
 [Picovoice Console](https://console.picovoice.ai/) で「Hey Hermes」のキーワードを作り、
 `.ppn` を落として、次のように設定します。
@@ -366,7 +366,7 @@ hermes config set wake_word.input_device "Microphone Array"
 hermes config set wake_word.input_device null
 ```
 
-## 注意と限界 {#notes-limits}
+## 注意と限界 {#notes--limits}
 
 - **手元の場所だけ。** ウェイクワードが動くのは CLI、TUI、デスクトップの画面 —
   つまり手元のマイクがある場所です。マイクを持たないメッセージの窓口（Telegram、Discord など）では動きません。

@@ -77,7 +77,7 @@ M&A 取引の EPS 増加・希薄化分析を作ります。プロフォーマ�
 | 含意される EV / EBITDA | |
 | 含意される PER | |
 
-### ステップ 3: Sources & Uses {#step-3-sources-uses}
+### ステップ 3: Sources & Uses {#step-3-sources--uses}
 
 | Sources | $ | Uses | $ |
 |---------|---|------|---|
@@ -87,7 +87,7 @@ M&A 取引の EPS 増加・希薄化分析を作ります。プロフォーマ�
 | | | 資金調達費用 | |
 | **合計** | | **合計** | |
 
-### ステップ 4: プロフォーマ EPS（増加 / 希薄化） {#step-4-pro-forma-eps-accretion-dilution}
+### ステップ 4: プロフォーマ EPS（増加 / 希薄化） {#step-4-pro-forma-eps-accretion--dilution}
 
 1 年目から 3 年目まで、年ごとに計算します。
 
@@ -146,7 +146,7 @@ M&A 取引の EPS 増加・希薄化分析を作ります。プロフォーマ�
 - 支出した現金の逸失利息と、調達した負債の支払利息を忘れないでください
 - シナジーや利息の調整にかける税率は、買い手の限界税率に合わせます
 
-## データの取得元 — まず MCP、なければ Web {#data-sources-mcp-first-web-fallback}
+## データの取得元 — まず MCP、なければ Web {#data-sources--mcp-first-web-fallback}
 
 以下の箇所には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」と書かれています。これらは元になった Cowork プラグインが前提としていた、商用の金融データ MCP です。Hermes では次のようにします。
 
