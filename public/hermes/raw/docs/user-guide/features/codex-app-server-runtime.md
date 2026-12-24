@@ -170,7 +170,7 @@ Codex のイベントの流れを、既定のランタイムと同じ表示の�
    ```
    Hermes 側の `hermes auth add openai-codex` が書くのは `~/.hermes/auth.json` で、これは別のセッションです。まだなら **`codex login` を別途実行してください**。
 
-   **または、名前付きのカスタムプロバイダ。** Hermes の設定にある `providers.<name>` の項目は、Codex 側に**同じ名前**の提供元が定義されていれば、このランタイムで使えます。Hermes の設定は次のとおりです。
+   <a id="named-custom-providers"></a>**または、名前付きのカスタムプロバイダ。** Hermes の設定にある `providers.<name>` の項目は、Codex 側に**同じ名前**の提供元が定義されていれば、このランタイムで使えます。Hermes の設定は次のとおりです。
 
    ```yaml
    providers:

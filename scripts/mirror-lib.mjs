@@ -124,17 +124,14 @@ ${body.trim()}
   // styled div wrappers left around a converted link -> unwrap
   s = s.replace(/<div[^>]*>\s*(\[[^\]]*\]\([^)]*\))\s*<\/div>/g, '$1');
   s = s.replace(/<div[^>]*>\s*<\/div>/g, '');
-  // empty anchor targets (<a id="x"></a>): our renderer escapes raw HTML, so
-  // they would show as literal text. Drop them; the page still renders.
-  s = s.replace(/<a id="[\w-]+"><\/a>/g, '');
-
   // Remaining tags: MDX components (Capitalized) and structural HTML we do not
   // render must fail loud. Other lowercase tags are prose placeholders
   // (<profile>, <timestamp>, <service-user>) that render safely as escaped text.
   const structural = /^<\/?(div|span|iframe|video|img|table|thead|tbody|tr|td|th|section|figure|picture|source|script|style|form|input|button|a|p|ul|ol|li|h[1-6])(?![A-Za-z-])/i;
   const component = /^<\/?[A-Z]/;
   // bold-wrapped single tags (**<Step>**) are placeholder text, not markup
-  const masked = s.replace(/`[^`\n]*`/g, '').replace(/\*\*<[A-Za-z][^>\n]*>\*\*/g, '');
+  // empty anchor targets (<a id="x"></a>) are link destinations: keep them, the renderer passes exactly this form
+  const masked = s.replace(/`[^`\n]*`/g, '').replace(/<a id="[\w-]+"><\/a>/g, '').replace(/\*\*<[A-Za-z][^>\n]*>\*\*/g, '');
   for (const m of masked.matchAll(/<[A-Za-z\/][^>\n]*>/g)) {
     // prose placeholders like <Workflow 1> or <Anything ...>: contain a space,
     // carry no attributes (=) and are not self-closing — rendered as text

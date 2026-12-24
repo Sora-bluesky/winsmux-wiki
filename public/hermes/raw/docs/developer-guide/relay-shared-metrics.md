@@ -269,6 +269,7 @@ Hermes が中断した場合（`/stop`、Ctrl+C、割り込み、終了処理）
 補助の行の `ttft_bucket` は `unknown` になります。補助の呼び出しの多くはストリーミングされないためです。
 以前の `hermes.model_call.count` の取り決めは、古いビルドで作られた未送出のローカルカウンターをデータを失わずに出力できるよう、読み取り専用で残しています。
 
+<a id="model-route-truth"></a>
 **実際の経路の記録（v4、追加のみ）。** `hermes.model_route.count` と
 `hermes.model_tokens.sum` には `route_class` も入ります。値は `welcome`（Nous の
 無料枠用の welcome ホスト）、`portal`（Nous Portal の推論ホスト）、`other`

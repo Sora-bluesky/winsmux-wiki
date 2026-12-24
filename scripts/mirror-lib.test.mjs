@@ -80,6 +80,12 @@ test('画像は /img/ でも /docs/img/ でも公式サイトの /docs/img/ を�
   assert.doesNotMatch(body, /\.com\/img\/|docs\/docs/);
 });
 
+test('空の <a id> はリンク先として残し、ほかの a タグは止める', () => {
+  const { body } = english('# T\n\n<a id="review_signals"></a>\n**x**\n');
+  assert.match(body, /<a id="review_signals"><\/a>\n\*\*x/);
+  assert.equal(transform(REL, '# T\n\n<a href="/x">y</a>\n').problems.length > 0, true);
+});
+
 const state = (n) =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}.md`, { blob: 'old', status: 'translated' }]));
 const upstreamOf = (files) => new Map(Object.entries(files).map(([rel, f]) => [rel, f.blob]));

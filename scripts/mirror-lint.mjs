@@ -22,6 +22,7 @@ function parts(md) {
   return {
     fences: fences(md),
     headings: [...noFence.matchAll(/^(#{1,4}) .*\{#([^}]+)\}\s*$/gm)].map((m) => `${m[1]} ${m[2]}`),
+    anchors: [...noFence.matchAll(/<a id="([\w-]+)"><\/a>/g)].map((m) => m[1]),
     links: [...noFence.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]),
     // Pair backticks per paragraph (blank-line blocks, newlines flattened) so
     // spans survive different wrap points while a stray bare backtick only
@@ -84,6 +85,7 @@ for (const rel of process.argv.slice(2)) {
 
   if (!eq(e.fences, j.fences)) errors.push(`code fences differ (${e.fences.length} vs ${j.fences.length}, must be byte-identical in order)`);
   if (!eq(e.headings, j.headings)) errors.push(`heading level/anchor sequence differs`);
+  if (!eq(e.anchors, j.anchors)) errors.push('anchor target sequence differs');
   if (!eq(e.links, j.links)) errors.push(`link URL sequence differs (${e.links.length} vs ${j.links.length})`);
   if (!eq(e.inlineCode, j.inlineCode)) errors.push(`inline code set differs (${e.inlineCode.length} vs ${j.inlineCode.length})`);
   if (e.admOpen !== j.admOpen || e.admClose !== j.admClose) errors.push('admonition open/close mismatch');
