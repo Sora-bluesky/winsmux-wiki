@@ -2,7 +2,7 @@
 title: "このコンピューターでの実行"
 description: "リモートや Hermes Cloud のエージェントに、Hermes Desktop アプリを開いているコンピューター上でコマンドを実行させたり、ファイルを読んだり編集させたりできます。"
 upstream_path: user-guide/features/execution-on-this-computer.md
-upstream_blob: 3b2b04b169d485f685e7955de50e32fba5e5695c
+upstream_blob: 04efa8677afc8b090e180f103c96a459c59b5a40
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/execution-on-this-computer
 ---
@@ -135,7 +135,7 @@ Windows ユーザーのコンピューターは Windows として伝えられ、
 
 エージェントに「添付ファイルを自分のコンピューターの `./invoices` に保存して」「自分のコンピューターの `./report.pdf` を添付して」のように頼めます。対応しているツールでは、エージェントが `device="user"` を指定します。相対パスの起点は、あなたのコンピューターでのチャットの作業ディレクトリです。そのコンピューターの Hermes CLI が `hermes connector-transfer` に対応している必要があります。
 
-ダウンロードでは、`pull_to` にフォルダーを指定します。添付ファイルは、既存のフォルダーにファイルを置き換えずに入れられます。ディレクトリを丸ごと受け取るときは、まだ無いフォルダーか、空のフォルダーが必要です。2 つ目のコピーをダウンロードするには、別のフォルダーを選んでください。Hermes は同期の記録を残しません。
+ダウンロードでは、`pull_to` にフォルダーを指定します。添付ファイルは、既存のフォルダーにファイルを置き換えずに入れられます。ディレクトリを丸ごと受け取るときは、まだ無いフォルダーか、空のフォルダーが必要です。Hermes のホームの中でダウンロードを受け取れるのは、その `workspace` フォルダーだけです。2 つ目のコピーをダウンロードするには、別のフォルダーを選んでください。Hermes は同期の記録を残しません。
 
 あなたが断った場合、接続が切れた場合、対応する CLI が無い場合は、転送が止まります。Hermes がエージェントのマシンで代わりにやり直すことはありません。`device="user"` が無ければ、コネクターはエージェントのローカルのファイルか、マウントした Docker のパスを使います。ローカルのエージェントでの自動ダウンロードは、そのプロファイルの下の `downloads/connectors` に入り、7 日で期限切れになります。
 

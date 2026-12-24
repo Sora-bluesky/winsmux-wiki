@@ -2,13 +2,13 @@
 title: "モデルプロバイダーと CLI ログイン"
 description: "Python プラグイン SDK のモデルプロバイダーと CLI ログインです。"
 upstream_path: developer-guide/plugins/sdk/models.md
-upstream_blob: 6073fb7853a17fa019b1d862fc2891f7c82d06c9
+upstream_blob: 9e978f55f39a47ac9b18b44dedb27cde17326516
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/models
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

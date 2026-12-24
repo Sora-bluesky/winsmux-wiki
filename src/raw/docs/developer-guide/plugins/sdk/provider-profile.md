@@ -2,13 +2,13 @@
 title: "モデルプロバイダーのプロファイル"
 description: "Python プラグイン SDK のモデルプロバイダーのプロファイルです。"
 upstream_path: developer-guide/plugins/sdk/provider-profile.md
-upstream_blob: 28de89d13ae9db2e821f1f9a011f5e0939e6214a
+upstream_blob: 36256f94adaa5354ead98a0ed9bff80c6fd3a233
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/provider-profile
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

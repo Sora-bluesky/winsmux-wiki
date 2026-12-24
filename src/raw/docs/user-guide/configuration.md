@@ -2,7 +2,7 @@
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.mdx
-upstream_blob: a575505c65f5a6f5fe66fe006408f063432bae26
+upstream_blob: bec6a1953affa2c9ae909739454562edf4489deb
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -1281,7 +1281,7 @@ auxiliary:
 
 **プロンプトキャッシュの期限が切れる前の圧縮**は、プロンプトキャッシュのライフサイクルの手順2にあたります。下記の[プロンプトキャッシュを有効なまま保つ](#keeping-the-prompt-cache-warm)を参照してください。
 
-`prepare_ahead`（既定は `true`。すべての要約を圧縮の実行時に書かせるには `false` を設定します）は、セッションが圧縮の発動条件に近づくと、ツールの実行中やターンの合間に、次の圧縮の要約をバックグラウンドで書いておきます。用意する要約は、圧縮1回につき1つです。自動の圧縮が発動したとき、または引数なしの `/compress` を入力したとき、要約の対象のメッセージがまだ同じであれば（プラグインによる文章の編集は問題ありませんが、メッセージが削られたり巻き戻されたりした場合は同じとはみなしません）、その時点で要約を呼び出す代わりに用意しておいた要約を使い、それより新しいメッセージはすべて要約に含めず、圧縮しない末尾部分に残します。圧縮が発動した時点で、用意する要約をまだ書いている途中なら、圧縮は書き直さずに、その完了を待ちます（待つのは通常の圧縮の制限時間内です）。用意した要約がない場合や、もう対象と合わなくなった場合は、このオプションがないときとまったく同じように圧縮が動きます。使っても会話が小さくならない要約も、同じように使われません。書き終えた要約は、チャットを閉じても別のチャットに切り替えても残ります。セッションと一緒に保存され、戻ってきたあとの次の圧縮で使われます。一方、`/new` と `/reset` では破棄されます。`/compress <focus>` と `/compress here [N]` は別の要約を求めるものなので、常に新しい要約を書きます。使われずに終わるかもしれない補助の要約呼び出しを1回分使うことになり、プラグインのコンテキストエンジンや、ネイティブ／アプリサーバー側の圧縮には適用されません。圧縮の要約にコンテキストを書き足すメモリープロバイダーを使っている場合は、用意した要約がすべて捨てられることになるため、最初の圧縮のあとで自動的に無効になります。
+`prepare_ahead`（既定は `true`。すべての要約を圧縮の実行時に書かせるには `false` を設定します）は、セッションが圧縮の発動条件に近づくと、ツールの実行中やターンの合間に、次の圧縮の要約をバックグラウンドで書いておきます。用意する要約は、圧縮1回につき1つです。自動の圧縮が発動したとき、または引数なしの `/compress` を入力したとき、要約の対象のメッセージがまだ同じであれば（プラグインによる文章の編集は問題ありませんが、メッセージが削られたり巻き戻されたりした場合は同じとはみなしません）、その時点で要約を呼び出す代わりに用意しておいた要約を使い、それより新しいメッセージはすべて要約に含めず、圧縮しない末尾部分に残します。自動の圧縮が発動した時点で、用意する要約をまだ書いている途中なら、次のリクエストが返信の分の余裕を含めてコンテキストウィンドウに収まる限り、要約を待たずにそのリクエストを送ります。収まらない場合と、引数なしの `/compress` の場合は、圧縮は要約を書き直さずに、その完了を待ちます（待つのは通常の圧縮の制限時間内です）。用意した要約がない場合や、もう対象と合わなくなった場合は、このオプションがないときとまったく同じように圧縮が動きます。使っても会話が小さくならない要約も、同じように使われません。書き終えた要約は、チャットを閉じても別のチャットに切り替えても残ります。セッションと一緒に保存され、戻ってきたあとの次の圧縮で使われます。一方、`/new` と `/reset` では破棄されます。`/compress <focus>` と `/compress here [N]` は別の要約を求めるものなので、常に新しい要約を書きます。使われずに終わるかもしれない補助の要約呼び出しを1回分使うことになり、プラグインのコンテキストエンジンや、ネイティブ／アプリサーバー側の圧縮には適用されません。圧縮の要約にコンテキストを書き足すメモリープロバイダーを使っている場合は、用意した要約がすべて捨てられることになるため、最初の圧縮のあとで自動的に無効になります。
 
 `proactive_prune_tokens` は、古いツールの結果の中身を刈り込む処理を有効にします。この処理は `threshold` とは独立して動き、LLM を使わず、毎回同じ規則で行われます。コンテキストウィンドウの大きいモデルでは、`threshold` による圧縮（ウィンドウの約50%）はめったに発動しません。そのため、かさばるツールの出力（ターミナルに出た大量の出力、読み込んだファイル、Web から抜き出した内容）が履歴に残ったまま、以降のターンのたびに送り直されます。送り直す履歴が `proactive_prune_tokens`（既定は `0` = 無効）を超えると、この処理は同一の結果を1つにまとめ、古くて大きすぎるツールの結果を要約します。直近の `protect_last_n` 件のメッセージには手を付けず、モデルも呼び出しません。ツール呼び出しの引数は実行の記録なので、刈り込みで書き換えられることはありません。要約を作るモデルには、プロンプトに含める写しのために、上限付きの別の書き出し処理があります。*圧迫*時の処理も同じく、簡略化するのはツールの結果の本文だけです。意味を踏まえた完全な圧縮の最中も、引き継がれる先頭部分・末尾部分の行ではツールの結果の簡略化がそのまま保たれ（そのため大きすぎる末尾部分も圧縮できます）、一方でツール呼び出しの引数は1バイトも変わりません。刈り込みを確定するたびに送信済みの履歴が書き換わり、プロンプトキャッシュが途切れます。そのため `proactive_prune_min_reclaim_tokens`（既定は `4096`）によって、こうした確定がときどきに抑えられます。`proactive_prune_min_result_chars`（既定は `8000`。200以上に制限）は、これより小さいツールの結果には手を付けない、というサイズを決めます。
 
@@ -3450,6 +3450,8 @@ delegation:
   #       sort: throughput
   max_iterations: null                      # Tool-calling turns per child; null = unlimited (default), same values as agent.max_turns, a positive int caps.
   max_concurrent_children: 10               # Parallel children per batch and concurrent background units (floor 1, no ceiling).
+  max_tasks_per_call: 0                     # Longest tasks list per call; above max_concurrent_children the rest queue and start as slots free. 0 = max_concurrent_children (longer lists refused).
+  max_cost_usd_per_call: 0                  # Stop starting a call's queued children once its finished ones spent this much (USD, estimated). 0 = no ceiling.
   prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when their cache group's first child's response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
   worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
   max_spawn_depth: 1                        # Delegation tree depth cap (floor 1, no ceiling). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
@@ -3490,7 +3492,7 @@ delegation:
 
 **単発実行:** 1回で終わる `hermes chat -q` / `--oneshot` のセッションには、委任の結果を受け取るあとのターンも、学んだことを生かすあとのセッションもありません。そのため、使う機能を絞って動きます。システムプロンプトのスキルの節は、作業の進め方に関するスキルではなく、分野の知識に関するスキルだけを読み込むよう求めます（`skill_manage` は引き続き使えるので、その実行でもスキルを書けます）。さらに `oneshot_max_children` が、その実行で起動できるサブエージェントの合計数を制限します（既定は `2`、`0` なら無制限）。バッチの数が残りの枠を超えると、そのバッチの子は1つも起動しません。エラーで残りの枠数を伝えるので、エージェントは小さくしたバッチを要求し直せます。枠がなくなったあとは、エージェントが委任せず自分で作業を終えます。単発実行には途中で答えたり方向を変えたりする人もいないので、`clarify` ツールを外し、システムプロンプトにある「ターンの途中で方向を変える」ことについての注意書きも外して動きます。さらに `delegate_task` のスキーマから、動いている子を操作するための引数（`action` の list/steer/stop、`subagent_id`、`message`）を除きます。子はその呼び出しの中で終わるまで待ち合わせるので、操作すべき動作中の子が存在することはないからです。
 
-**幅と深さ:** `max_concurrent_children` は、1回のバッチで並列に動かすサブエージェントの数の上限です（既定は `10`。最小は1で、最大はありません）。モデルがこの上限より長い `tasks` 配列を渡すと、`delegate_task` は黙って切り詰めるのではなく、上限を説明するツールのエラーを返します。`max_spawn_depth` は委任のツリーの深さを決めます（最小は1で、最大はありません）。既定の `1` では、委任は平らです。子は孫を起動できません。`2` に上げると子が末端（leaf）の孫を起動でき、`3` にすると3階層のツリーになります。どの子が委任できるかは、実行時に深さから決まります（`delegate_task` に `role` 引数はありません）。`orchestrator_enabled: false` にすると、それに関係なく、すべての子が末端になります。費用は掛け算で増えます。`max_spawn_depth: 3` と `max_concurrent_children: 3` の組み合わせなら、ツリーは 3×3×3 = 27 の末端エージェントが同時に動くところまで広がります。使い方のパターンは [サブエージェントへの委任 → 深さの上限と入れ子の取りまとめ](/hermes/docs/user-guide/features/delegation/#depth-limit-and-nested-orchestration) を参照してください。
+**幅と深さ:** `max_concurrent_children` は、1回のバッチで並列に動かすサブエージェントの数の上限です（既定は `10`。最小は1で、最大はありません）。モデルがこの上限より長い `tasks` 配列を渡すと、`delegate_task` は黙って切り詰めるのではなく、上限を説明するツールのエラーを返します。ただし、`max_tasks_per_call` をこの上限より大きくした場合は別です。その数までのタスクを受け付け、同時に動かすのは最大 `max_concurrent_children` 個までにして順に実行します。`max_cost_usd_per_call` で費用の上限を決めておき、そこで止めることもできます（[サブエージェントへの委任 → 多数のタスクに広げる](/hermes/docs/user-guide/features/delegation/#large-fan-outs) を参照）。`max_spawn_depth` は委任のツリーの深さを決めます（最小は1で、最大はありません）。既定の `1` では、委任は平らです。子は孫を起動できません。`2` に上げると子が末端（leaf）の孫を起動でき、`3` にすると3階層のツリーになります。どの子が委任できるかは、実行時に深さから決まります（`delegate_task` に `role` 引数はありません）。`orchestrator_enabled: false` にすると、それに関係なく、すべての子が末端になります。費用は掛け算で増えます。`max_spawn_depth: 3` と `max_concurrent_children: 3` の組み合わせなら、ツリーは 3×3×3 = 27 の末端エージェントが同時に動くところまで広がります。使い方のパターンは [サブエージェントへの委任 → 深さの上限と入れ子の取りまとめ](/hermes/docs/user-guide/features/delegation/#depth-limit-and-nested-orchestration) を参照してください。
 
 **子プロセスの通知:** サブエージェントが起動したバックグラウンドプロセスの完了通知と監視通知は、親の会話に送られますが、既定では親の側で**抑制されます**。成果物は、子がまとめた結果だからです。これらの通知も届けるには（どのサブエージェントからのものかを添えて届きます）、`delegation.surface_child_process_notifications: true` を設定します。委任の結果そのものが抑制されることはありません。[サブエージェントへの委任 → 子のバックグラウンドプロセスの通知](/hermes/docs/user-guide/features/delegation/#child-background-process-notifications) を参照してください。
 

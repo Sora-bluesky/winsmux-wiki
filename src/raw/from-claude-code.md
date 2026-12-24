@@ -18,7 +18,7 @@ sources:
   - https://code.claude.com/docs/en/memory
   - https://code.claude.com/docs/en/mcp
   - https://code.claude.com/docs/en/settings
-hermes_version: "1.1.0"
+hermes_version: "1.1.1"
 confidence: medium
 raw: /hermes/raw/from-claude-code.md
 ---

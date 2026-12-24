@@ -2,13 +2,13 @@
 title: "プロファイルのサービスとメディア"
 description: "Python プラグイン SDK の、プロファイルのサービスとメディアです。"
 upstream_path: developer-guide/plugins/sdk/services.md
-upstream_blob: 5730a4e5e5917669843b7e537df8f96d43ea1b9a
+upstream_blob: 6e819b1ca87fca3edc93541c4dedb67879c52e56
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/services
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

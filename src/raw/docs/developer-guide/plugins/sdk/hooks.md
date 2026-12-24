@@ -2,13 +2,13 @@
 title: "フックのターゲット"
 description: "Python プラグイン SDK のフックのターゲットです。"
 upstream_path: developer-guide/plugins/sdk/hooks.md
-upstream_blob: 97e4cb004c02db0278a3bb6406c599a059f5a4bb
+upstream_blob: 020fe81a424ba3fede148800eb2c82c835a15da4
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/hooks
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

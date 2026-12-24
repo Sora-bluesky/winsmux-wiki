@@ -2,13 +2,13 @@
 title: "フックのイベントと結果"
 description: "Python プラグイン SDK のフックのイベントと結果です。"
 upstream_path: developer-guide/plugins/sdk/hook-types.md
-upstream_blob: c3056e2ae3c16046d1a4da8dac161644a478c8ce
+upstream_blob: 72aef7ee281c1e8d443ad56b469e72d3ec6f26a5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/hook-types
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

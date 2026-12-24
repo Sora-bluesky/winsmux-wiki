@@ -3,13 +3,13 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインのコア API"
 description: "Python プラグイン SDK のプラグインのコア API です。"
 upstream_path: developer-guide/plugins/sdk/plugin.md
-upstream_blob: 3a778893a1ff46f952ca078280804d1cb3d1ea25
+upstream_blob: 1a712eeef2bf85b932501f725a3d6839b3233bea
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/plugin
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

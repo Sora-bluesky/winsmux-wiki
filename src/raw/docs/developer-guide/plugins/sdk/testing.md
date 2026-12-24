@@ -2,13 +2,13 @@
 title: "プラグインをオフラインでテストする"
 description: "Python プラグイン SDK で、プラグインをオフラインでテストする方法です。"
 upstream_path: developer-guide/plugins/sdk/testing.md
-upstream_blob: a139bdb18653c3031d47fb68e4afb935d182e836
+upstream_blob: 7925b1a452200545a86552d978b36c6a00ad28d8
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/testing
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

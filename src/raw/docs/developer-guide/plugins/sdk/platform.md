@@ -2,13 +2,13 @@
 title: "ゲートウェイのプラットフォーム"
 description: "Python プラグイン SDK のゲートウェイのプラットフォームです。"
 upstream_path: developer-guide/plugins/sdk/platform.md
-upstream_blob: 00a78f4921ba925d78873585242a49288c3eda14
+upstream_blob: 4f93a365d6822231302f2f82f170a535a1d4b12e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/platform
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

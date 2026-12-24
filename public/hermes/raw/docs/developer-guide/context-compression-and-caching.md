@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキストの圧縮とキャッシュ"
 description: ""
 upstream_path: developer-guide/context-compression-and-caching.md
-upstream_blob: 43711582248f56b3ef0e4a30146bf7bbafbcb414
+upstream_blob: d19bccab984fbb3d4958eb764837949452a035d6
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching
 ---
@@ -681,7 +681,10 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 なります。要約モデルが失敗してメインモデルで立て直した処理は、その代替の状態を引き継ぎ（以降の圧縮はメインモデルを使い、
 利用者にはモデルが壊れているという警告が出ます）、試行ごとの記録にはこの処理の補助呼び出しが `prepared_summary: true` 付きで入ります。
 
-完成した候補はどれも合わないものの、まだ動いている処理なら合う、という場合は、同じ要約をもう一度書くのではなく
+完成した候補はどれも合わないものの、まだ動いている処理なら合う、という場合、次のリクエストがその出力の上限と合わせてもまだ
+ウィンドウに収まるなら、ターンのループは今回の圧縮を見送ります。ここでいう出力の上限とは、設定した `max_tokens` だけを
+指すのではなく、同じモデルと設定で組み立てた直前のリクエストに使われた上限か、プラグインがそれより高くした上限のことです。
+組み立てたリクエストは、送信する前にもう一度確認します。収まらない場合、圧縮は同じ要約をもう一度書くのではなく
 その処理を待ちます。処理がストリームで返す断片ごとに、待っている圧縮の進捗フックが呼ばれるので、ホストのアイドル監視は
 この待ち時間をその場での要約のストリームと同じように扱います。また、llama.cpp のサーバーがこの処理のプロンプトを
 読み込むのにかかる時間は、その場で呼んだときと同じようにホストの期限を後ろへずらします。待つのは、ホストの期限

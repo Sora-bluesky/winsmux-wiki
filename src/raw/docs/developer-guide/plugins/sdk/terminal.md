@@ -2,13 +2,13 @@
 title: "ターミナル環境"
 description: "Python プラグイン SDK のターミナル環境です。"
 upstream_path: developer-guide/plugins/sdk/terminal.md
-upstream_blob: ddd6241b595ff57ccd629e0748fd4d1154e28d55
+upstream_blob: 679bf08ea2dc3650479868744829a3f0114b05b0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/terminal
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

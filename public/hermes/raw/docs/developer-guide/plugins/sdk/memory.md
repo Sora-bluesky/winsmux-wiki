@@ -3,13 +3,13 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メモリプロバイダー"
 description: "Python プラグイン SDK のメモリプロバイダーです。"
 upstream_path: developer-guide/plugins/sdk/memory.md
-upstream_blob: 11cf6b91f85898a63de80be2430aedae176358df
+upstream_blob: c4ec3080633979bbf88a6922878a8ad527daba04
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/memory
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

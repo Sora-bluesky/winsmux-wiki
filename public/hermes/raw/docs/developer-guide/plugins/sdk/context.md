@@ -3,13 +3,13 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキストエンジン"
 description: "Python プラグイン SDK のコンテキストエンジンです。"
 upstream_path: developer-guide/plugins/sdk/context.md
-upstream_blob: 7bcba9735bb6c0d439b50c0761eb089754d01629
+upstream_blob: 8f3ff60c199a947af8ba70088ab7502a7588f6a0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/context
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

@@ -3,13 +3,13 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ミドルウェア"
 description: "Python プラグイン SDK のミドルウェアです。"
 upstream_path: developer-guide/plugins/sdk/middleware.md
-upstream_blob: dc68c7ef84c28eae8e033d11d37d2091617b49d6
+upstream_blob: 273add9c7be1a444fc95dbd6286b2e7d3270cb68
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/middleware
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

@@ -2,13 +2,13 @@
 title: "コマンドと RPC"
 description: "Python プラグイン SDK のコマンドと RPC です。"
 upstream_path: developer-guide/plugins/sdk/commands.md
-upstream_blob: 5391d77c0e702a9c22626e9f7a90337a814994aa
+upstream_blob: ed2f4324d69ba8dea805ed06411e1885b90b655b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/commands
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。

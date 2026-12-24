@@ -3,13 +3,13 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "承認、プロンプト、セッションの設定"
 description: "Python プラグイン SDK の承認、プロンプト、セッションの設定です。"
 upstream_path: developer-guide/plugins/sdk/surface.md
-upstream_blob: c961e9750b5cf3036a7bfffcd8190678f049c884
+upstream_blob: d17617ef08806f3f4af3066094015228539269e5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/surface
 ---
 
-:::note 未リリース
-対応する Hermes Agent の最低バージョンは、まだ発表されていません。
+:::note ベータ
+Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API が変わることがあります。
 :::
 
 このページは [Python プラグイン SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)の一部です。
