@@ -2,7 +2,7 @@
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: 246afc8ec165ac528b4092bf51dcb24b025cd159
+upstream_blob: 1a7cc674c16f95f2b348a9c4f5487ee22e4509ab
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -164,7 +164,17 @@ Claude のモデルを Anthropic API 経由で直接使います。OpenRouter �
 借りてきたログインが控えとして使われます。ただし `auth.adopt_external_logins: false` を設定した
 場合は別で、このとき Hermes は Claude Code の認証情報を読むことも更新することもしません
 （[借りてきた CLI のログイン](/hermes/docs/user-guide/security/#borrowed-cli-logins) を参照して
-ください）。補助的な認証の復旧処理は、失敗したリクエストで使った
+ください）。
+
+macOS では、Claude Code のキーチェーン項目に MCP のログインなどの追加データが入っていると、
+大きすぎて Hermes が安全に更新できないことがあります。その場合、Hermes は保存できない
+使い切りのトークンを消費してしまわないよう、項目に手を加えずそのまま残します。この確認の最中に
+Claude Code がログインを更新した場合は、新しい認証情報が同じアカウントのものだと確かめられれば、
+Hermes はそれを使えます。そうでない場合は、Hermes を動かしている Mac の Claude Code でログインを
+更新してから、メッセージを送り直してください。別のログインを使いたい場合は、Hermes で Anthropic に
+サインインするか、`hermes auth add anthropic` を実行してください。
+
+補助的な認証の復旧処理は、失敗したリクエストで使った
 認証情報を更新するだけで、無関係な周辺のログインには触りません。借りてきたログインを回すと、
 その持ち主のリフレッシュトークンを無効にしてしまうおそれがあるからです。
 

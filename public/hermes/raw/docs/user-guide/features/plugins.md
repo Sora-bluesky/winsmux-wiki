@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグイン"
 description: "プラグインの仕組みで、独自のツール・フック・連携を Hermes に足す"
 upstream_path: user-guide/features/plugins.md
-upstream_blob: 50d8fd69d7832f7bf701e41c793e3ea26413cbd1
+upstream_blob: d72e68937b75c70d3b8daa7d9dbc8d24340aefd6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins
 ---
@@ -207,6 +207,9 @@ plugins:
   # stuck thread is abandoned. Default 10; set 0 to disable; values above 600
   # are clamped.
   load_timeout_seconds: 10
+  # Optional: characters all plugin system-prompt sections share in one prompt.
+  # Default 0: the limit a context file such as AGENTS.md gets for the session's model.
+  system_prompt_sections_max_chars: 0
 ```
 
 状態を切り替える方法は3つあります。
@@ -1372,7 +1375,7 @@ else:
 
 **書き方:** `ctx.call_mcp(server: str, tool: str, arguments: dict | None = None, timeout: float = 30) -> dict`
 
-戻り値の形は決まっています。`{"ok": True, "result": ...}`（サーバーが返す場合は `structuredContent` も付きます）か、`{"ok": False, "error": "..."}` です。おおよそ 64 KB を超える結果は切り詰められ、`"truncated": True` の印が付きます。
+戻り値の形は決まっています。`{"ok": True, "result": ...}`（サーバーが返す場合は `structuredContent` も付きます）か、`{"ok": False, "error": "..."}` です。JSON の結果や `structuredContent` は、必ず欠けることなく、そのまま解析できる形で届きます。100,000 文字を超えるテキストの結果やエラーは、切り詰めたことが分かる目印を入れて短くされ、`"truncated": True` の印が付きます。
 
 ### セキュリティ: 既定はオフ、サーバーごとの許可リスト {#security-default-off-per-server-allowlist}
 

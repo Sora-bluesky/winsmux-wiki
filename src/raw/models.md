@@ -12,7 +12,6 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 |---|---|---|---|---|---|
 | Anthropic: Claude Opus 5.6 (batch) `anthropic/claude-opus-5.6:batch` | text | 1000K | 入 $2 / 出 $10 | 入 - / 出 - | - |
 | Anthropic: Claude Sonnet 5.6 (batch) `anthropic/claude-sonnet-5.6:batch` | text | 1000K | 入 $1 / 出 $5 | 入 - / 出 - | - |
-| Subquadratic: SubQ Savant 1.5 `subquadratic/subq-savant-1.5` | text | 4194K | 入 $0.05 / 出 $0.25 | 入 - / 出 - | - |
 | Prime Intellect: INTELLECT-4 `prime-intellect/intellect-4` | text | 1049K | 入 $0.1 / 出 $0.4 | 入 - / 出 - | - |
 | Meta: Muse Glimmer 1.5 `meta/muse-glimmer-1.5` | text | 1049K | 入 $0.3 / 出 $1.2 | 入 - / 出 - | - |
 | Google: Gemini Helium Latest `~google/gemini-helium-latest` | text | 1049K | 入 $1.5 / 出 $7.5 | 入 - / 出 - | - |
@@ -20,8 +19,9 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | Google: Gemini Helium (batch) `google/gemini-helium:batch` | text | 1049K | 入 $0.75 / 出 $3.75 | 入 - / 出 - | - |
 | Mistral: Mistral 5 Flash `mistralai/mistral-5-flash` | text | 1049K | 入 $0.084 / 出 $0.24 | 入 - / 出 - | - |
 | Mistral: Mistral 5 Nano `mistralai/mistral-5-nano` | text | 1049K | 入 $0.042 / 出 $0.12 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek V4.1 Flash 1214 (batch) `deepseek/deepseek-v4.1-flash-1214:batch` | text | 1049K | 入 $0.035 / 出 $0.133 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek V4.1 Flash 1214 (TEE) `deepseek/deepseek-v4.1-flash-1214:tee` | text | 1049K | 入 $0.55 / 出 $1.4 | 入 - / 出 - | - |
+| ScaleDown: Toolcall Fast `scaledown/toolcall-fast` | text | 100K | 入 $0.04 / 出 $0 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek V4.1 Flash 1214 (batch) `deepseek/deepseek-v4.1-flash-1214:batch` | text | 1049K | 入 $0.024 / 出 $0.088 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek V4.1 Flash 1214 (TEE) `deepseek/deepseek-v4.1-flash-1214:tee` | text | 1049K | 入 $0.21 / 出 $1.1 | 入 - / 出 - | - |
 | OpenAI: GPT-6.3 Astra (batch) `openai/gpt-6.3-astra:batch` | text | 1050K | 入 $4 / 出 $20 | 入 - / 出 - | - |
 | Google: Nano Banana 3 `google/gemini-nano-banana-3` | text | 131K | 入 $1.5 / 出 $7.5 | 入 - / 出 - | - |
 | Google: Nano Banana 3 (batch) `google/gemini-nano-banana-3:batch` | text | 131K | 入 $0.75 / 出 $3.75 | 入 - / 出 - | - |
@@ -33,7 +33,7 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | Cohere: Embed English v3 `cohere/embed-english-v3.0` | embeddings | 1K | 入 $0.1 / 出 $0 | 入 - / 出 - | - |
 | MiniMax: MiniMax M4 `minimax/minimax-m4` | text | 1049K | 入 $0.8 / 出 $3.1 | 入 - / 出 - | - |
 | Z.ai: GLM 5.4 `z-ai/glm-5.4` | text | 1049K | 入 $1.4 / 出 $4.4 | 入 - / 出 - | - |
-| Amazon Ergo (batch) `amazon/ergo-1.0:batch` | text | 1049K | 入 $0.448 / 出 $1.357 | 入 - / 出 - | - |
+| Amazon Ergo (batch) `amazon/ergo-1.0:batch` | text | 1049K | 入 $0.485 / 出 $1.466 | 入 - / 出 - | - |
 | Amazon Ergo (TEE) `amazon/ergo-1.0:tee` | text | 1049K | 入 $0.85 / 出 $2.65 | 入 - / 出 - | - |
 | Google: Gemini Carbon Latest `~google/gemini-carbon-latest` | text | 1049K | 入 $4 / 出 $20 | 入 - / 出 - | - |
 | Google: Gemini Neon Latest `~google/gemini-neon-latest` | text | 1049K | 入 $3 / 出 $15 | 入 - / 出 - | - |
@@ -44,7 +44,7 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | inclusionAI: Ling 3.2 Air `inclusionai/ling-3.2-air` | text | 262K | 入 $0.5 / 出 $1 | 入 - / 出 - | - |
 | Upstage: Solar Mini 4.5 `upstage/solar-mini-4-5` | text | 524K | 入 $0.03 / 出 $0.12 | 入 $0.1 / 出 $0.4 | 70% |
 | Xiaomi: MiMo-V2.6-Flash-MOPD `xiaomi/mimo-v2.6-flash-mopd` | text | 1049K | 入 $0.5 / 出 $1 | 入 - / 出 - | - |
-| Thinking Machines: Inkling 2 Mini `thinkingmachines/inkling-2-mini` | text | 1049K | 入 $0.06 / 出 $0.24 | 入 - / 出 - | - |
+| Thinking Machines: Inkling 2 Mini `thinkingmachines/inkling-2-mini` | text | 1049K | 入 $0.0247 / 出 $0.099 | 入 - / 出 - | - |
 | Thinking Machines: Inkling 2 Mini (TEE) `thinkingmachines/inkling-2-mini:tee` | text | 262K | 入 $0.06 / 出 $0.24 | 入 - / 出 - | - |
 | RadixArk: DaisyRose 27B `radixark/daisyrose-27b` | text | 262K | 入 $0.2 / 出 $2.5 | 入 - / 出 - | - |
 | Perplexity: Embed V2 Context 0.6B `perplexity/pplx-embed-v2-context-0.6b` | embeddings | 32K | 入 $0.02 / 出 $0 | 入 - / 出 - | - |
@@ -84,9 +84,9 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | MoonshotAI: Kimi K3.1 Pro (batch) `moonshotai/kimi-k3.1-pro:batch` | text | 1049K | 入 $0.372 / 出 $5.583 | 入 - / 出 - | - |
 | MoonshotAI: Kimi K3.1 Pro (TEE) `moonshotai/kimi-k3.1-pro:tee` | text | 1049K | 入 $4 / 出 $20 | 入 - / 出 - | - |
 | NVIDIA: Nemotron 3.5 Embed 1B `nvidia/nemotron-3.5-embed-1b` | embeddings | 33K | 入 $0.015 / 出 $0 | 入 - / 出 - | - |
-| MiniMax: MiniMax M3.1 Flash `minimax/minimax-m3.1-flash` | text | 1049K | 入 $0.15 / 出 $0.6 | 入 - / 出 - | - |
+| MiniMax: MiniMax M3.1 Flash `minimax/minimax-m3.1-flash` | text | 1049K | 入 $0.075 / 出 $0.3 | 入 - / 出 - | - |
 | DeepSeek: DeepSeek V4.1 Flash 1017 (batch) `deepseek/deepseek-v4.1-flash-1017:batch` | text | 1049K | 入 $0.035 / 出 $0.149 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek V4.1 Flash 1017 (TEE) `deepseek/deepseek-v4.1-flash-1017:tee` | text | 1049K | 入 $0.3 / 出 $1.2 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek V4.1 Flash 1017 (TEE) `deepseek/deepseek-v4.1-flash-1017:tee` | text | 1049K | 入 $0.21 / 出 $1.1 | 入 - / 出 - | - |
 | Reflection: Beam 1.0 501B A23B `reflection/beam-1.0-501b-a23b` | text | 1049K | 入 $0.125 / 出 $0.4 | 入 - / 出 - | - |
 | PrismML: Ternary Bonsai 2 9B `prism-ml/ternary-bonsai-2-9b` | text | 262K | 入 $0.08 / 出 $0.13 | 入 - / 出 - | - |
 | Meta: Muse Spark Open `meta/muse-spark-open` | text | 1049K | 入 $1.25 / 出 $4.25 | 入 - / 出 - | - |
@@ -122,9 +122,9 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | Qwen: Qwen3.8 Omni Flash `qwen/qwen3.8-omni-flash` | text | 1000K | 入 $0.15 / 出 $0.47 | 入 - / 出 - | - |
 | PrismML: Ternary Bonsai 2 27B `prism-ml/ternary-bonsai-2-27b` | text | 262K | 入 $0.075 / 出 $0.5 | 入 - / 出 - | - |
 | Z.ai: GLM 5.3 FlashX `z-ai/glm-5.3-flashx` | text | 1049K | 入 $0.37 / 出 $1.25 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek Pro Latest `~deepseek/deepseek-pro-latest` | text | 1049K | 入 $1.32 / 出 $3.96 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek Flash Latest `~deepseek/deepseek-flash-latest` | text | 1049K | 入 $0.019 / 出 $0.13 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek Flash Latest (TEE) `~deepseek/deepseek-flash-latest:tee` | text | 1049K | 入 $0.55 / 出 $1.4 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek Pro Latest `~deepseek/deepseek-pro-latest` | text | 1049K | 入 $0.66 / 出 $1.98 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek Flash Latest `~deepseek/deepseek-flash-latest` | text | 1049K | 入 $0.01 / 出 $0.12 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek Flash Latest (TEE) `~deepseek/deepseek-flash-latest:tee` | text | 1049K | 入 $0.21 / 出 $1.1 | 入 - / 出 - | - |
 | OpenAI: GPT Astra Latest `~openai/gpt-astra-latest` | text | 1050K | 入 $8 / 出 $40 | 入 - / 出 - | - |
 | OpenAI: GPT Sol Latest `~openai/gpt-sol-latest` | text | 1050K | 入 $2 / 出 $10 | 入 - / 出 - | - |
 | OpenAI: GPT Terra Latest `~openai/gpt-terra-latest` | text | 1050K | 入 $1 / 出 $5 | 入 - / 出 - | - |
@@ -159,7 +159,7 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | VoyageAI by MongoDB: voyage-code-4 `mongodb/voyage-code-4` | embeddings | 32K | 入 $0.12 / 出 $0 | 入 - / 出 - | - |
 | ByteDance Seed: Seed 2.1 Turbo `bytedance-seed/seed-2-1-turbo` | text | 262K | 入 $0.5 / 出 $2.5 | 入 - / 出 - | - |
 | Qwen: Qwen3.8 2.4T A95B `qwen/qwen3.8-2.4t-a95b` | text | 1000K | 入 $2 / 出 $6 | 入 - / 出 - | - |
-| DeepSeek: DeepSeek V4 Pro 0813 `deepseek/deepseek-v4-pro-0813` | text | 1049K | 入 $1.32 / 出 $3.96 | 入 - / 出 - | - |
+| DeepSeek: DeepSeek V4 Pro 0813 `deepseek/deepseek-v4-pro-0813` | text | 1049K | 入 $0.66 / 出 $1.98 | 入 - / 出 - | - |
 | SpaceXSI: Grok 4.6 (batch) `x-ai/grok-4.6:batch` | text | 500K | 入 $1.6 / 出 $4.8 | 入 - / 出 - | - |
 | NVIDIA: Nemotron 3.5 Lightning `nvidia/nemotron-3.5-lightning` | text | 262K | 入 $0.025 / 出 $0.1 | 入 - / 出 - | - |
 | Upstage: Solar Pro 4 `upstage/solar-pro4` | text | 524K | 入 $0.15 / 出 $0.6 | 入 $0.3 / 出 $1.2 | 50% |
@@ -232,9 +232,9 @@ Nous Portal で使える全 430 モデル（TEXT 387 / EMBEDDINGS 43 / OTHER 0�
 | MoonshotAI: Kimi K2.6 `moonshotai/kimi-k2.6` | text | 262K | 入 $0.65 / 出 $3.41 | 入 - / 出 - | - |
 | Google: Gemini Embedding 2 Preview `google/gemini-embedding-2-preview` | embeddings | 8K | 入 $0.2 / 出 $0 | 入 - / 出 - | - |
 | Anthropic: Claude Opus 4.7 `anthropic/claude-opus-4.7` | text | 1000K | 入 $5 / 出 $25 | 入 - / 出 - | - |
-| Z.ai: GLM 5.1 `z-ai/glm-5.1` | text | 203K | 入 $0.966 / 出 $3.036 | 入 - / 出 - | - |
+| Z.ai: GLM 5.1 `z-ai/glm-5.1` | text | 203K | 入 $1.25 / 出 $4 | 入 - / 出 - | - |
 | Z.ai: GLM 5.1 (TEE) `z-ai/glm-5.1:tee` | text | 203K | 入 $1.25 / 出 $4 | 入 - / 出 - | - |
-| Google: Gemma 4 26B A4B  `google/gemma-4-26b-a4b-it` | text | 262K | 入 $0.075 / 出 $0.225 | 入 - / 出 - | - |
+| Google: Gemma 4 26B A4B  `google/gemma-4-26b-a4b-it` | text | 262K | 入 $0.0637 / 出 $0.1912 | 入 - / 出 - | - |
 | Google: Gemma 4 26B A4B  (TEE) `google/gemma-4-26b-a4b-it:tee` | text | 262K | 入 $0.032 / 出 $0.117 | 入 - / 出 - | - |
 | Google: Gemma 4 31B `google/gemma-4-31b-it` | text | 262K | 入 $0.2 / 出 $0.4 | 入 - / 出 - | - |
 | Google: Gemma 4 31B (TEE) `google/gemma-4-31b-it:tee` | text | 262K | 入 $0.096 / 出 $0.296 | 入 - / 出 - | - |

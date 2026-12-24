@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "定期実行タスク（cron）"
 description: "自然な言葉で自動タスクを予約し、ひとつの cron ツールで管理して、1 つ以上のスキルをひも付けます"
 upstream_path: user-guide/features/cron.md
-upstream_blob: 0cb36c75651f062e4a4bb3e34a369c4301271856
+upstream_blob: 6e201355c6569013a61d37dd47b22e4e24c30265
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 ---
@@ -1257,6 +1257,8 @@ cronjob_manage(
 ```
 
 最初の実行には前の出力が無いので、プロンプトはそのまま走ります。文脈を選ぶときには、静かな監視の tick（`no_change`）、空の出力、`wakeAgent=false` の監査記録は飛ばされるので、静かな時期があっても、直近の中身のある出力が残ります。監査のファイルはディスクに残ります。エラーの記録は、次の実行へ復旧の文脈を渡すため、引き続き対象になります。成功だけを残す履歴の絞り込みではありません。2 回目以降の実行では、前の出力が継続の枠組み（「すでに報告したことを繰り返さないように」）とともに先頭へ付きます。上流のジョブとも自由に組み合わせられ（`context_from=["<other_job_id>"]` と `continuity=true` の併用）、更新のときに `continuity=false` にすると、ほかの `context_from` の項目を残したまま継続だけを切れます。内部では、このフラグは `context_from` の予約済みの項目 `self` として保存されます。
+
+**長いテキスト:** つなぎ元のジョブの出力、事前チェックのスクリプトの出力、監視の変更ブロックは、100,000 文字までならそのままプロンプトに入ります（`context_from` のつなぎ元が複数ある場合は、この上限を分け合い、それぞれに少なくとも 8,000 文字が割り当てられます）。それを超えると、プロンプトにはテキストの一部だけが残り、全文が入っているファイルの名前が示されます。ジョブに `file` と `terminal` のどちらのツールセットも無い場合、スクリプトの出力は省略されずに全文が入ります。
 
 CLI からは `hermes cron create "every 6h" "Scan for news" --continuity`、既存のジョブで切り替えるには `hermes cron edit <job_id> --continuity` / `--no-continuity` です。同じ切り替えは、ダッシュボードの cron 編集画面と、デスクトップの Agents ペインにあるルーチンのダイアログにもあります。
 

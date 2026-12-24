@@ -2,7 +2,7 @@
 title: "スキルを使いこなす"
 description: "スキルの探し方、入れ方、使い方、作り方をまとめます。スキルは Hermes に新しい進め方を教える、必要なときだけ読み込まれる知識です。"
 upstream_path: guides/work-with-skills.md
-upstream_blob: 42b07ec3b4e25142736aff4a21932637689d6589
+upstream_blob: 6f6c09cc6d9c3d4e28bea557df43443480a78648
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/work-with-skills
 ---
@@ -138,7 +138,7 @@ skill_view("superpowers:writing-plans")
 skill_view("writing-plans")
 ```
 
-プラグインのスキルはシステムプロンプトには載らず、`skills_list` にも現れ**ません**。使うかどうかは自分で決める形なので、そのプラグインが持っていると分かっているときに明示的に読み込んでください。読み込むと、同じプラグインにある兄弟スキルの案内がエージェントに示されます。
+プラグインが有効になっている間、そのスキルは `skills_list` とシステムプロンプトに `plugin:skill` の形の名前で現れます。ただし、スキルの `platforms`、`environments`、`requires_apps` の項目が、お使いの端末や設定に合わない場合は現れません。`requires_tools` など `metadata.hermes` の下に書かれた条件は、システムプロンプトからだけスキルを隠します。読み込むと、同じプラグインにある兄弟スキルの案内がエージェントに示されます。
 
 自分のプラグインにスキルを載せる方法は、[Hermes のプラグインを作る → スキルを同梱する](/hermes/docs/developer-guide/plugins/#bundle-skills) を見てください。
 

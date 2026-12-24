@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロバイダーのインターフェース"
 description: "Python プラグイン SDK のプロバイダーのインターフェースです。"
 upstream_path: developer-guide/plugins/sdk/providers.md
-upstream_blob: 839da298a9a5bad45519abb729ddd3901e9d0c1f
+upstream_blob: 80ad84b4063fc46edd3a17a1cc0b65226e9f99fd
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers
 ---
@@ -500,6 +500,8 @@ ModelProvider(
     usage_cost: Callable[[str, CallUsage], UsageCost | None] | None = None,
     account_usage: Callable[[ClientOptions], AccountUsage | None] | None = None,
     request_options: Callable[[RequestContext], Mapping[str, object]] | None = None,
+    request_timeout_seconds: float | None = None,
+    stale_timeout_seconds: float | None = None,
 )
 ```
 

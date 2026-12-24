@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コンテキストエンジンのプラグイン"
 description: "組み込みの ContextCompressor を置き換えるコンテキストエンジンのプラグインを作る方法"
 upstream_path: developer-guide/context-engine-plugin.md
-upstream_blob: cc96afd631a9d31c998ccea39db8afbd36f44854
+upstream_blob: 9b276ffe387b5f8efb4d1dcd91003ffdda5781ab
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-engine-plugin
 ---
@@ -130,7 +130,7 @@ Hermes は、各エージェントのエンジンのインスタンスに対し�
 - `bind_session_state(session_db, session_id, persistence=None)` は、エンジンがこれを定義している場合、エージェントがセッションをエンジンに結びつけるたびに呼ばれます。具体的には、エージェントの起動時、`/new`・`/resume`・`/branch` のあと、ゲートウェイの定期的な整理処理のとき、そして動いているエージェントが無いセッションで `/compress` を実行し、その場限りのエンジンが作られたときです。最初の 2 つの引数は位置引数として渡されることがあります。
 - `on_session_start(session_id, **kwargs)` の `kwargs` に `session_db` と `persistence` が入るのは、別の圧縮処理がすでに作った続きのセッションをエージェントが引き継ぐときだけです。エージェント自身の圧縮のあとの通知や、エージェントの起動時と `/new` のあとの呼び出しには、どちらも含まれません。そのため、`bind_session_state` で受け取ったハンドルを保持しておいてください。
 
-`persistence` は、エージェントのストレージインターフェースのハンドル（`persistence_assembly.Persistence`）です。`persistence.sessions.get(session_id)` や `persistence.messages.read_transcript(session_id)` のほか、[プラグインガイドの置き換え対応表](/hermes/docs/developer-guide/plugins/#hermes_state-deprecated-use-the-storage-interface)に載っている各リポジトリを使えます。Hermes がこれを渡すのは、シグネチャに `persistence` という名前の引数があるか、`**kwargs` を受け取るフックだけです。そのため、2 つの引数だけを受け取る結びつけ処理を持つエンジンも、そのまま動き続けます。`session_db` は同じ保存先を扱う非推奨の `hermes_state.SessionDB` で、v0.27.0 で `hermes_state` とともに削除されます。代わりに `persistence` から読み取ってください。`persistence` を受け取れないセッションフックを持つエンジンには、そのクラス名を示す `DeprecationWarning` が、プロセスごとに 1 回出ます。
+`persistence` は、エージェントのストレージインターフェースのハンドル（`persistence_assembly.Persistence`）です。`persistence.sessions.get(session_id)` や `persistence.messages.read_transcript(session_id)` のほか、[プラグインガイドの置き換え対応表](/hermes/docs/developer-guide/plugins/#hermes_state-deprecated-use-the-storage-interface)に載っている各リポジトリを使えます。Hermes がこれを渡すのは、シグネチャに `persistence` という名前の引数があるか、`**kwargs` を受け取るフックだけです。そのため、2 つの引数だけを受け取る結びつけ処理を持つエンジンも、そのまま動き続けます。`session_db` は同じ保存先を扱う非推奨の `hermes_state.SessionDB` で、v1.3.0 で `hermes_state` とともに削除されます。代わりに `persistence` から読み取ってください。`persistence` を受け取れないセッションフックを持つエンジンには、そのクラス名を示す `DeprecationWarning` が、プロセスごとに 1 回出ます。
 
 ## ターンごとのコンテキスト選択と観測 {#per-turn-context-selection-and-observation}
 

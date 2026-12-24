@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ターミナル環境"
 description: "Python プラグイン SDK のターミナル環境です。"
 upstream_path: developer-guide/plugins/sdk/terminal.md
-upstream_blob: f492129c2cf81d423262864239369f253daca758
+upstream_blob: ddd6241b595ff57ccd629e0748fd4d1154e28d55
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/terminal
 ---
@@ -175,6 +175,47 @@ TerminalEnvironmentProvider.create_environment(*, cwd: str, timeout: int, task_i
 
 [`TerminalEnvironment`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment) も参照してください。
 
+## DEFAULT_SANDBOX_IMAGE {#default-sandbox-image}
+
+ユーザーが特定のイメージを固定していない場合に、コンテナ系のバックエンドが使うイメージです。
+
+`from hermes_sdk.terminal import DEFAULT_SANDBOX_IMAGE`
+
+```python
+DEFAULT_SANDBOX_IMAGE: str
+```
+
+## SCRATCH_DIR_MARKER_ENV {#scratch-dir-marker-env}
+
+Hermes がコマンドに渡す作業用ディレクトリを示す変数の名前です。
+
+`from hermes_sdk.terminal import SCRATCH_DIR_MARKER_ENV`
+
+```python
+SCRATCH_DIR_MARKER_ENV: str
+```
+
+## SCRATCH_TMP_ENV_VARS {#scratch-tmp-env-vars}
+
+Hermes がその作業用ディレクトリを指すように設定する、一時ディレクトリ用の変数です。
+
+`from hermes_sdk.terminal import SCRATCH_TMP_ENV_VARS`
+
+```python
+SCRATCH_TMP_ENV_VARS: tuple[str, ...]
+```
+
+## EnvironmentConnectionError {#environment-connection-error}
+
+バックエンドに接続できないことを示します。`create_environment` から送出すると、エージェントは `reason` と
+`retry_hint` を機能が制限された状態の結果として受け取り、次のコマンドで環境が作り直されます。
+
+`from hermes_sdk.terminal import EnvironmentConnectionError`
+
+```python
+EnvironmentConnectionError(reason: str, *, retry_hint: str = '')
+```
+
 ## HostLaunch {#host-launch}
 
 起動に関するメタデータだけを持ちます。引き渡しが有効な場合、プレフィックスは継承したディスクリプターを維持しなければなりません。
@@ -192,7 +233,9 @@ HostLaunch(cwd: str, kind: Literal['login', 'command', 'service'], secret_handof
 `from hermes_sdk.terminal import HostSandbox`
 
 ```python
-class HostSandbox(ShellPolicy, abc.ABC): ...
+class HostSandbox(ShellPolicy, abc.ABC):
+    supports_background: bool = True
+    background_refusal: str = 'This sandbox ends with each command, so it cannot run background processes.'
 ```
 
 [`ShellPolicy`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-policy) も参照してください。
@@ -351,6 +394,63 @@ ScriptBackend.open(*, cwd: str, timeout: int, scratch: str, persistent: bool = T
 
 [`TerminalEnvironment`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment) も参照してください。
 
+## ShellBackend {#shell-backend}
+
+コンテナの `exec` のような、ローカルのコマンドを通じて接続するサンドボックスの中で Bash を実行します。
+
+`from hermes_sdk.terminal import ShellBackend`
+
+```python
+class ShellBackend(ShellPolicy, abc.ABC):
+    passwordless_sudo_probe: bool = False
+```
+
+[`ShellPolicy`](/hermes/docs/developer-guide/plugins/sdk/terminal/#shell-policy) も参照してください。
+
+### ShellBackend.prepare {#shell-backend-prepare}
+
+コマンドの本体を変換します。本体は、シェルの状態を復元したあとに実行されます。
+
+```python
+ShellBackend.prepare(command: str, cwd: str) -> str
+```
+
+### ShellBackend.accept_cwd {#shell-backend-accept-cwd}
+
+検出したディレクトリを、次のコマンドの既定の場所にしてよいかどうかです。
+
+```python
+ShellBackend.accept_cwd(cwd: str) -> bool
+```
+
+### ShellBackend.close {#shell-backend-close}
+
+バックエンドのリソースを解放します。終了処理で繰り返し呼んでも安全です。
+
+```python
+ShellBackend.close() -> None
+```
+
+### ShellBackend.exec_prefix {#shell-backend-exec-prefix}
+
+後ろに続く部分をサンドボックスの中で実行する、ローカルの argv です。サンドボックスが動いていない間は `None` です。`interactive` を指定すると、stdin を開いたままにします。バックエンドがアカウントを切り替えられない場合は、`user` を無視してください。
+
+サブクラスで必ず実装します。
+
+```python
+ShellBackend.exec_prefix(*, user: str | None = None, interactive: bool = True) -> tuple[str, ...] | None
+```
+
+### ShellBackend.open {#shell-backend-open}
+
+`scratch` は、サンドボックスの中にある書き込み可能なディレクトリです。プラグインの分離モードのどちらでも動作します。Hermes がシェルを実行し、このバックエンドに argv を問い合わせます。
+
+```python
+ShellBackend.open(*, cwd: str, timeout: int, scratch: str, persistent: bool = True) -> TerminalEnvironment
+```
+
+[`TerminalEnvironment`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment) も参照してください。
+
 ## ShellPolicy {#shell-policy}
 
 1つの環境の中で適用されるサンドボックスの規則です。最初のシェルにも適用されます。
@@ -442,6 +542,16 @@ TerminalEnvironment.get_temp_dir() -> str
 
 ```python
 TerminalEnvironment.cleanup() -> None
+```
+
+## sanitize_task_id_for_path {#sanitize_task_id_for_path}
+
+本体のバックエンドが、タスクのサンドボックスに使うディレクトリ名です。書き換えられた ID には、ほかと重ならないようにダイジェストが付きます。
+
+`from hermes_sdk.terminal import sanitize_task_id_for_path`
+
+```python
+sanitize_task_id_for_path(task_id: str) -> str
 ```
 
 ## transform_output {#transform_output}

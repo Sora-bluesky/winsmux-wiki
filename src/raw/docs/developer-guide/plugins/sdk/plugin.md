@@ -2,7 +2,7 @@
 title: "プラグインのコア API"
 description: "Python プラグイン SDK のプラグインのコア API です。"
 upstream_path: developer-guide/plugins/sdk/plugin.md
-upstream_blob: 5bbc1561fdc3e5b8cacda48134adc9836aa1cc0e
+upstream_blob: 3a778893a1ff46f952ca078280804d1cb3d1ea25
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/plugin
 ---
@@ -80,8 +80,12 @@ Plugin.include(group: Plugin) -> None
 モデルのパッケージで、範囲の狭い ModelServices を使う場合は `model_provider` を、
 セッションが所有するメモリーには `memory` を使ってください。`__call__` を実装したインスタンスも、インスタンスとして扱われます。
 
+Hermes は、インストール元やプラグインの分離を理由に一部のプロバイダーを拒否します。その場合、プラグイン全体が
+読み込まれなくなります。`optional=True` を指定すると、警告をログに残してそのプロバイダーだけを飛ばし、残りを
+読み込みます。ファクトリー自体がエラーを送出した場合は、この指定があってもプラグインは読み込まれません。
+
 ```python
-Plugin.provider(instance: Provider | ProviderFactory) -> None
+Plugin.provider(instance: Provider | ProviderFactory, *, optional: bool = False) -> None
 ```
 
 ### Plugin.providers {#plugin-providers}
@@ -98,6 +102,14 @@ Plugin.providers: tuple[Provider, ...]
 
 ```python
 Plugin.provider_factories: tuple[ProviderFactory, ...]
+```
+
+### Plugin.optional_providers {#plugin-optional-providers}
+
+`optional=True` を付けて宣言された、プロバイダーのインスタンスとファクトリーです。
+
+```python
+Plugin.optional_providers: tuple[Provider | ProviderFactory, ...]
 ```
 
 ### Plugin.model_provider {#plugin-model-provider}
@@ -175,9 +187,13 @@ Plugin.command(name: str, description: str = '', *, args_hint: str = '', argumen
 空白を含む名前はサブコマンドの宣言になります。`"fish speak"` は
 `hermes fish speak` として実行されます。ハンドラーは、それぞれの
 親コマンドで宣言されたオプションも受け取ります。サブコマンドを持つコマンドが受け付けるのはオプションだけです。
+`aliases` には、`name` の最後の単語の代わりに使える別名を、それぞれ1単語で指定します。
+`"fish list"` に `aliases=("ls",)` を付けると、`hermes fish ls` としても実行できます。
+最上位のコマンドの別名が、Hermes や別のプラグインですでに使われている名前と重なる場合、Hermes は警告を出して
+その別名を飛ばします。別のプラグインに同じ名前のコマンドがあれば、別名ではなくそのコマンドが使われます。
 
 ```python
-Plugin.cli_command(name: str, description: str = '', *, arguments: tuple[CliArgument, ...] = ()) -> Callable[[CliHandler], CliHandler]
+Plugin.cli_command(name: str, description: str = '', *, arguments: tuple[CliArgument, ...] = (), aliases: Sequence[str] = ()) -> Callable[[CliHandler], CliHandler]
 ```
 
 [`CliArgument`](/hermes/docs/developer-guide/plugins/sdk/commands/#cli-argument) も参照してください。
@@ -326,12 +342,16 @@ Plugin.approval_transport(name: str, present: surface.Presenter) -> None
 
 ### Plugin.system_prompt_section {#plugin-system-prompt-section}
 
-テキスト、または PromptSession を受け取るレンダラーを追加します。大きすぎるセクションは読み飛ばされます。
+テキスト、または PromptSession を受け取るレンダラーを追加します。
+
+すべてのセクションは、セッションのコンテキストウィンドウに合わせて決まる1つの上限を共有します。`max_chars` は、
+このセクションだけに適用する、より低い上限です。どちらかの上限を超えたセクションは、全文を収めたファイルの名前を示す
+短い代替テキストに置き換えられます。
 
 `services` 引数を宣言したレンダラーは、この有効化の Services も受け取ります。
 
 ```python
-Plugin.system_prompt_section(id: str, content: surface.PromptContent, *, max_chars: int = 4000) -> None
+Plugin.system_prompt_section(id: str, content: surface.PromptContent, *, max_chars: int | None = None) -> None
 ```
 
 [`PromptContent`](/hermes/docs/developer-guide/plugins/sdk/surface/#prompt-content) も参照してください。
@@ -536,17 +556,19 @@ Handler = Callable[[HookContext, _Event], _Answer]
 RpcHandler = Callable[[RpcContext, Mapping[str, object]], object]
 _SHORT_OPTION = re.compile('-[A-Za-z]')
 _HOST_SHORT_OPTIONS = frozenset({'-h', '-p', '-c', '-r'})
+_HOST_OPTIONS = _HOST_SHORT_OPTIONS | {'--help', '--profile', '--continue', '--resume'}
 CliScalar = str | int | float | bool
 CliValue = CliScalar | tuple[CliScalar, ...] | None
+CliStyle = Literal['info', 'success', 'warning', 'error', 'header']
 SlashHandler = Callable[[CommandContext, str], str | None | Awaitable[str | None]]
 CliHandler = Callable[[CliContext, Mapping[str, CliValue]], str | CliResult | None]
 IdleHandler = Callable[[Services, 'IdleTaskRun'], str | None]
 Extension = SlashCommand | CliCommand | Skill | AuxiliaryTask | Rpc | LocaleDir | IdleTask
-_GATEWAY_ADAPTER_EXPORTS = frozenset({'ApprovalCard', 'Attachment', 'Authorized', 'ButtonPress', 'ChatInfo', 'ClarifyCard', 'Dispatch', 'EditTransport', 'HomeChat', 'Inbound', 'Media', 'Outbound', 'PlatformAdapter', 'PlatformSettings', 'ProcessingTransport', 'Receipt', 'ReportFailure', 'ReportStatus', 'RouteRequest', 'RouteResponse', 'TypingTransport', 'VoiceTransport'})
+_GATEWAY_ADAPTER_EXPORTS = frozenset({'ApprovalCard', 'Attachment', 'Authorized', 'ButtonPress', 'ChatInfo', 'ClarifyCard', 'DeleteTransport', 'Dispatch', 'EditTransport', 'HomeChat', 'Inbound', 'IntakeAllowed', 'Media', 'Outbound', 'PlatformAdapter', 'PlatformSettings', 'ProcessingTransport', 'Receipt', 'ReportFailure', 'ReportStatus', 'ResumeTransport', 'RouteRequest', 'RouteResponse', 'TypingTransport', 'VoiceTransport'})
 _PLUGIN_ADAPTER_EXPORTS = frozenset({'PluginAdapter', 'CardAdapter'})
 _ENV_NAME = re.compile('[A-Z][A-Z0-9_]*')
 _ENV_FIELDS = ('home_channel_env', 'allowed_users_env', 'allow_all_env', 'allow_bots_env', 'group_allowed_chats_env', 'dm_policy_env', 'group_policy_env')
-_CALLBACK_FIELDS = ('available', 'create', 'configured', 'seed', 'credential', 'standalone_send', 'parse_target', 'setup')
+_CALLBACK_FIELDS = ('available', 'create', 'configured', 'seed', 'credential', 'standalone_send', 'parse_target', 'target_ref_syntax', 'config_connected', 'binds_port', 'setup')
 ButtonHandler = Callable[[Services, 'ButtonPress'], str | None | Awaitable[str | None]]
 RouteHandler = Callable[[Services, 'RouteRequest'], 'RouteResponse | Awaitable[RouteResponse]']
 HttpMethod = Literal['GET', 'POST', 'PUT', 'PATCH', 'DELETE']

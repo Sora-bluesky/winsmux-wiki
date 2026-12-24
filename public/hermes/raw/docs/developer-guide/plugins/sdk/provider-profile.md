@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーのプロファイル"
 description: "Python プラグイン SDK のモデルプロバイダーのプロファイルです。"
 upstream_path: developer-guide/plugins/sdk/provider-profile.md
-upstream_blob: 6d8503c7b9a69599d00f0e59324f24cb7a72b78b
+upstream_blob: 28de89d13ae9db2e821f1f9a011f5e0939e6214a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/provider-profile
 ---
@@ -79,6 +79,8 @@ ProviderProfile(
     single_use_refresh_token: bool = False,
     model_setup_flow: Callable[[Any, str, Any], Any] | None = None,
     setup_reasoning_efforts: Callable[[str], Any] | None = None,
+    request_timeout_seconds: float | None = None,
+    stale_timeout_seconds: float | None = None,
     hostnames: tuple = (),
     metadata_hostnames: tuple = (),
     models_dev_id: str = '',
@@ -124,8 +126,10 @@ ProviderProfile.supports_callable_usage_key: bool = False
 取得できる場合に、このプロバイダーのアカウント使用量のスナップショットを返します。
 
 ```python
-ProviderProfile.fetch_account_usage(*, base_url: str | None = None, api_key: str | None = None) -> AccountUsageSnapshot | None
+ProviderProfile.fetch_account_usage(*, base_url: str | None = None, api_key: str | None = None) -> AccountUsageSnapshot | AccountUsage | None
 ```
+
+[`AccountUsage`](/hermes/docs/developer-guide/plugins/sdk/models/#account-usage) も参照してください。
 
 ### ProviderProfile.account_usage_policy {#provider-profile-account-usage-policy}
 
@@ -209,7 +213,7 @@ ProviderProfile.get_model_context_length(model: str) -> int | None
 
 ### ProviderProfile.get_usage_cost {#provider-profile-get-usage-cost}
 
-正規化された使用量から求める、省略可能な CostResult です。見積もりと請求額を区別してください。
+正規化された使用量から求める、省略可能な `hermes_sdk.models.UsageCost` または `CostResult` です。見積もりと請求額を区別してください。
 
 ```python
 ProviderProfile.get_usage_cost(model: str, usage: Any) -> Any | None

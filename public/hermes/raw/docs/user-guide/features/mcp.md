@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP（Model Context Protocol）"
 description: "MCP で Hermes Agent を外部の道具サーバーにつなぎ、Hermes が読み込む MCP の道具を細かく選びます"
 upstream_path: user-guide/features/mcp.md
-upstream_blob: 2a2b945c07e178b57da77a5b846e00d3fe3d8a5a
+upstream_blob: 0e94ccf8c23c87b6f0ca8142ae53d524b04d990f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 ---
@@ -1040,8 +1040,8 @@ platforms:
 失敗は、間を空けながら再試行します。webhook のダッシュボードでルートを止めると
 購読は期限切れのまま放っておかれ、戻すと購読し直します。サーバーが購読を終わらせた場合は、
 Hermes がルートを消し、`deliver` の送り先に知らせます。出来事が届くのは
-`hermes gateway run` が動いている間だけです。出来事の中身は、JSON で 32,000 文字までなら
-そのまま実行に渡り、切り詰めたときはその旨の注記が付きます。出来事の中身は外から来たデータなので、イベントによる実行は
+`hermes gateway run` が動いている間だけです。出来事の中身は省略されずに実行へ渡ります。1 回の道具の結果に
+収まらない大きさ（100,000 文字超）のときは、冒頭などの抜粋と、全体を収めたファイルのパスに置き換わります。出来事の中身は外から来たデータなので、イベントによる実行は
 ほかの webhook のルートと同じ、制限付きの webhook 用の道具の組み合わせで動きます。
 受け口のルートごとの回数制限（`platforms.webhook.extra.rate_limit`、既定は 1 分に 30 回）は
 出来事の配達にもかかります。サーバーは断られた配達を再送しないことがあるので、頻繁に起きる出来事の種類では

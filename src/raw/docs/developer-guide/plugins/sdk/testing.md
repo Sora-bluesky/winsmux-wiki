@@ -2,7 +2,7 @@
 title: "プラグインをオフラインでテストする"
 description: "Python プラグイン SDK で、プラグインをオフラインでテストする方法です。"
 upstream_path: developer-guide/plugins/sdk/testing.md
-upstream_blob: c17f40e76641279777340421cc2df83b979b6fb7
+upstream_blob: a139bdb18653c3031d47fb68e4afb935d182e836
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/testing
 ---
@@ -431,10 +431,10 @@ FakeServices.dispose() -> None
 `from hermes_sdk.testing import FakeSession`
 
 ```python
-FakeSession(session_id: str = '', *, cwd: str | Path = '', surface: str = 'test', key: str = '', origin: SessionOrigin | None = None)
+FakeSession(session_id: str = '', *, cwd: str | Path = '', surface: str = 'test', key: str = '', origin: SessionOrigin | None = None, source: str = '', platform: str = '', fork_origin: str = '', turn_origin: str | None = None, turn_client: ClientInfo | None = None, viewers: Sequence[ClientPresence] = (), webhook_delivery_platforms: Sequence[str] | None = None, delegated_child: bool = False, kanban_task_id: str | None = None)
 ```
 
-[`SessionOrigin`](/hermes/docs/developer-guide/plugins/sdk/services/#session-origin) も参照してください。
+[`SessionOrigin`](/hermes/docs/developer-guide/plugins/sdk/services/#session-origin)、[`ClientInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#client-info)、[`ClientPresence`](/hermes/docs/developer-guide/plugins/sdk/services/#client-presence) も参照してください。
 
 ### FakeSession.posts {#fake-session-posts}
 

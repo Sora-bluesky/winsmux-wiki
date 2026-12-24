@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: 61e2b05816f4e92f167a17625b5197ad450f6910
+upstream_blob: 41b9e1b79efc42119c5482dded60e93a12a16626
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
@@ -332,6 +332,8 @@ class AcmeProfile(ProviderProfile):
 | `save_device_login` | 承認された資格情報を保存します（中核はセッションのエージェントの範囲でこれを呼びます） | `None` |
 | `model_setup_flow` | そのプロバイダー独自の `hermes model` の手順です（資格情報の入力、一覧、保存） | `None`（`auth_type` に応じた共通の流れ） |
 | `setup_reasoning_efforts` | 初期設定の選択画面がモデルごとに示す推論の強度です。`()` なら推論の制御はありません | `None`（共通の段階） |
+| `request_timeout_seconds` | `providers.<name>.request_timeout_seconds` の既定値です。利用者の設定が優先されます | `None` |
+| `stale_timeout_seconds` | `providers.<name>.stale_timeout_seconds` の既定値です。利用者の設定が優先され、実行全体の時間の上限があれば、それを超えない値に抑えられます | `None` |
 | `fetch_account_usage()` | 組み込みの利用状況の取得処理がそのプロバイダーを受け持っていないときに返す `/usage` のスナップショットです | `None` |
 | `resolve_aux_model()` | 補助的な作業に使う安いモデルの ID を、その時点の情報から返します。結果はキャッシュされ、例外は投げません | `""`（`default_aux_model` を使う） |
 | `get_hostname()` | URL からの判定に使うプロバイダーのホスト名です | `hostname`、無ければ `base_url` から |
@@ -342,7 +344,7 @@ class AcmeProfile(ProviderProfile):
 | `build_client_kwargs_extras()` | OpenAI クライアントの kwargs の既定値です（明示的な設定が優先されます。I/O はしません） | `{}` |
 | `default_vision_model()` | そのプロバイダーの既定の画像認識モデルの ID です | `None` |
 | `get_model_context_length()` | プロバイダーが根拠を持って示すコンテキストの上限です。利用者の明示的な上書きが優先されます | `None` |
-| `get_usage_cost()` | 正規化された利用量から求める `CostResult` です（見積もりは決して `actual` にしません） | `None` |
+| `get_usage_cost()` | 正規化された利用量から求める `hermes_sdk.models.UsageCost`（または `CostResult`）です（見積もりは決して `actual` にしません） | `None` |
 | `get_max_tokens()` | 利用者が何も設定していないときの、モデルごとの max_tokens の上限です | `default_max_tokens` |
 | `supported_reasoning_efforts()` | モデルの推論の強度の語彙です。`None` は不明、`()` はなし、タプルならその範囲に収めます。I/O はしません | `None` |
 | `api_mode_for_model()` | このプロバイダーがそのモデルを提供する通信方式です。`api_key` は解決のときにだけ渡されます | `None`（固定の `api_mode`） |
@@ -425,8 +427,9 @@ class AcmeProfile(ProviderProfile):
 ## アカウントの利用状況 {#account-usage}
 
 モデルプロバイダーのプラグインは、`ProviderProfile.fetch_account_usage` を
-上書きすることで、アカウントやプランの利用状況を `/usage` に出せます。共通の
-`agent.account_usage.AccountUsageSnapshot` を読み込んで返してください（必要なら
+上書きすることで、アカウントやプランの利用状況を `/usage` に出せます。
+`hermes_sdk.models.AccountUsage` か、共通の
+`agent.account_usage.AccountUsageSnapshot` を返してください（後者には、必要なら
 `AccountUsageWindow` の項目も添えます）。表示の整形をプラグイン側でやってはいけません。
 `None` を返すか例外を投げた場合は、利用状況を持たないプロバイダーと同じように
 `/usage` は空のままになります。組み込みの取得処理が常に優先されるので、このフックで
@@ -546,7 +549,7 @@ models.dev が知らない一覧のために、`model_aliases`（`{"sonnet": "cl
 
 プロバイダーは `get_model_context_length(model)` を上書きして、根拠のある正のトークン数の上限を返すか、従来の参照の連鎖に任せるために `None` を返せます。明示的な設定と、エンドポイント単位の上書きが優先されます。プロバイダーが返す上限は、汎用のキャッシュや HTTP での問い合わせよりも先に参照されます。一覧上の最大値を、そのアカウントで実際に使える上限と取り違えないでください。
 
-料金の出し方が標準的でない場合、`get_usage_cost(model, usage)` が `agent.usage_pricing.CostResult` を返せます。通常の料金計算でよければ `None` を返します。`usage` は `CanonicalUsage` で、その `raw_usage` には可能なかぎり応答のメタデータが残ります。ネイティブの定価による合計は `estimated` に分類してください。`actual` や `included` にしてはいけません。請求の情報が無いことは、請求が発生していない証拠にはなりません。既定のフックは `None` を返すので、既存のプロバイダーの挙動は変わりません。
+料金の出し方が標準的でない場合、`get_usage_cost(model, usage)` が `hermes_sdk.models.UsageCost` か `agent.usage_pricing.CostResult` を返せます。通常の料金計算でよければ `None` を返します。`usage` は `CanonicalUsage` で、その `raw_usage` には可能なかぎり応答のメタデータが残ります。ネイティブの定価による合計は `estimated` に分類してください。`actual` や `included` にしてはいけません。請求の情報が無いことは、請求が発生していない証拠にはなりません。既定のフックは `None` を返すので、既存のプロバイダーの挙動は変わりません。
 
 ## フックの実装例 {#hook-reference-examples}
 

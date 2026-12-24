@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "API サーバー"
 description: "hermes-agent を OpenAI 互換の API として公開し、どんなフロントエンドからでも使えるようにします"
 upstream_path: user-guide/features/api-server.md
-upstream_blob: 26e006a0270cee6eddb9a1a5c87dabec06cf784a
+upstream_blob: a0be19a20d69edfa8a4c638d93539ef1eee5c899
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
 ---
@@ -974,6 +974,7 @@ Open WebUI では、それぞれを別のつなぎ先として足します。モ
 
 ## 制限 {#limitations}
 
+- **メッセージの大きさ** — リクエストの本文は最大 10 MB まで送れます。受け付けられたリクエストのなかのメッセージは、途中で切られることなく、まるごとエージェントに届きます。
 - **レスポンスの保存** — 保存されたレスポンス（`previous_response_id` のためのもの）は SQLite に残り、ゲートウェイを再起動しても消えません。保存できるのは最大 100 件です（古いものから捨てられます）。
 - **ファイルのアップロードには対応していません** — `/v1/chat/completions` と `/v1/responses` のどちらでも文中の画像は使えますが、アップロードしたファイル（`file`、`input_file`、`file_id`）と、画像以外の文書の入力は、この API では使えません。
 - **単純な OpenAI のクライアントには、いまも別名が見えます** — `/v1/models` が知らせるのは

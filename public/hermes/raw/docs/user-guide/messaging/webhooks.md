@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
 upstream_path: user-guide/messaging/webhooks.mdx
-upstream_blob: 7f4acea52bf2796e6ec34a516e5d304099bb3c8a
+upstream_blob: 370fc915bac00ff73f1dab90eb16999280f37d97
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -233,9 +233,11 @@ print(json.dumps(payload))
 
 - `{pull_request.title}` は `payload["pull_request"]["title"]` になります
 - `{repository.full_name}` は `payload["repository"]["full_name"]` になります
-- `{__raw__}` — **ペイロード全体**を字下げ付きの JSON として書き出す特別な記号です（4000 文字で切られます）。監視のアラートや、エージェントに全体の状況が要る汎用の webhook で役に立ちます。
+- `{__raw__}` — **ペイロード全体**を字下げ付きの JSON として書き出す特別な記号です。監視のアラートや、エージェントに全体の状況が要る汎用の webhook で役に立ちます。
 - 見つからないキーは `{key}` という文字列のまま残ります（エラーにはなりません）
-- 入れ子の辞書やリストは JSON にしたうえで 2000 文字で切られます
+- 入れ子の辞書やリストは JSON に変換されます
+- **大きなペイロード:** エージェントが読むプロンプトは、100,000 文字までは全文がそのまま入ります。それを超えると、JSON の書き出しのうち大きいもの（`{__raw__}`、`{data}`、入れ子のオブジェクト）から、先頭と末尾だけのプレビューと、全文を収めたファイルのパスに置き換わります。テキストの項目と、テンプレートに自分で書いた指示が切られることはありません。1 つの `batch` に入ったイベントは、この上限を全体で分け合います。既定の webhook 用ツールセットではファイルを開けないので、とても大きなペイロードをエージェントにすべて読ませる必要があるなら、ルートの `toolsets` に `file` を足してください
+- **`deliver_only` のメッセージ**は人に届くものなので、短く保たれます。`{__raw__}` は 4,000 文字、入れ子の値は 2,000 文字で切られ、切られたことが分かる `[cut: …]` という注記が付きます
 
 `{__raw__}` は通常のテンプレート変数と混ぜて使えます。
 
@@ -243,7 +245,7 @@ print(json.dumps(payload))
 prompt: "PR #{pull_request.number} by {pull_request.user.login}: {__raw__}"
 ```
 
-ルートに `prompt` テンプレートを設定していない場合は、ペイロード全体が字下げ付きの JSON として書き出されます（4000 文字で切られます）。
+ルートに `prompt` テンプレートを設定していない場合は、ペイロード全体が字下げ付きの JSON として書き出されます。大きさの扱いは上と同じです。
 
 同じドット記法のテンプレートは `deliver_extra` の値でも使えます。
 
