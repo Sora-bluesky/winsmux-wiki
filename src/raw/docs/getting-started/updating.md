@@ -2,7 +2,7 @@
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: 369a980e1e654cfe7c2e10d20b1265ae9f9ab8f3
+upstream_blob: 597e8b994e61ff09b10d32de0e68118972011135
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -90,6 +90,11 @@ Linux の AppImage、macOS の Squirrel/Zip、Windows の `.appinstaller` の MS
 ステージが終わると、更新ボタンの表示が **Update now** から **Restart to update** に変わります。Microsoft Store のインストールと
 ソースのチェックアウトでは、バックグラウンドでの事前準備は使いません。
 
+Linux では、ステージの際に新しいバージョンのランタイムも現在のものの隣に展開しておくので、
+再起動のときはそちらへ切り替えるだけで済みます。古いバージョンのコピーが削除されるまでは、
+このために約 2.8 GB のディスク容量を使います。空き容量がおよそ 4 GB を下回る場合は、代わりに新しい
+バージョンが初回の起動時に展開を行うため、開くまでの時間が長くなります。
+
 この機能を使わない場合（**Update now** を押すまでダウンロードとステージを先送りする場合）は、
 **Settings → About → Prepare updates in the background** をオフにするか、デスクトップアプリの
 Electron の `userData` フォルダーにある `updates.json` で `"backgroundPrestage": false` を設定します（省略した場合の既定は `true` です）。
@@ -103,9 +108,9 @@ Linux では、AppImage のビルドが自分のチャンネルの配信フィ�
 `electron-updater`（`AppImageUpdater`）経由で確認します。適用を選ぶと、まず AppImage が置かれたフォルダーに書き込めるかを確かめます。
 書き込めない場合は適用を止め、新しい AppImage を自分でダウンロードしてファイルを置き換えるよう案内します。書き込める場合は更新をダウンロードし
 （フィードの項目に `blockMapSize` が載っていれば AppImage に埋め込まれた blockmap に対する差分ダウンロード、載っていないか差分ダウンロードに失敗した場合はイメージ全体）、
-アプリが持っているバックエンドを止め、新しい AppImage を同じフォルダーへ移して、新しいバージョンで起動し直します（新しいバージョンは
-FUSE マウントから動くとき、自分の `agent-payload` を新しい `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
-ディレクトリに展開し、CLI のリンクを更新します）。
+その `agent-payload` を新しい `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` ディレクトリに展開します
+（Hermes が FUSE マウントから動いている場合）。そのあとアプリが持っているバックエンドを止め、新しい AppImage を同じフォルダーへ移して、
+新しいバージョンで起動し直します。CLI のリンクは、起動した新しいバージョンが更新します。
 `HermesBundled-<version>-linux-x86_64.AppImage` のようにバージョン番号の入ったファイル名は新しいバージョンのファイル名に置き換わり、
 新しいファイルが置かれた時点で古いファイルは削除されます。バージョン番号のないファイル名はそのまま残ります。
 普通に終了しただけでは、ダウンロード済みの更新はインストールされません。配信フィードの URL が焼き込まれていないローカルビルドは、外部から置き換えます。

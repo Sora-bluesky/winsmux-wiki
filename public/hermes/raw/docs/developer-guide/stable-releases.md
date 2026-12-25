@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: 831104370b5835ef187c516b2915843a7d24fcde
+upstream_blob: f80008bb3a53366c4d2c3cf234f03e39bdebe984
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -151,6 +151,7 @@ python scripts/release.py release --commit "$(git rev-parse origin/main)" --with
 | `macos-arm64` | オン | macOS Apple Silicon の DMG と ZIP |
 | `termux` | オフ | Termux（Android aarch64）の APT パッケージ |
 | `linux` | オフ | 診断用の Linux x64 + arm64 AppImage ビルド、インストールとチャットのスモークテスト、アップデーター用フィード（関門にはならず、カナリアではオン、安定版ではオプトイン） |
+| `light` | オフ | リモート接続専用のデスクトップアプリ Hermes Light の macOS 版、Windows 版（この2つは署名済み）、Linux 版。ビルド、インストールとチャットのスモークテスト、アップデーター用フィード（関門にはならず、カナリア専用で、安定版のクレームでは拒否されます） |
 | `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | オン | 単独のテストスイート |
 | `termux-checks` | オン | Termux の検証。`termux` がオンのときだけ実行されます |
 | `smoke` | オン | ビルドした各デスクトップパッケージのネイティブインストールとチャットのスモークテスト |
@@ -484,6 +485,12 @@ python scripts/release.py retry --version 1.0.2 --from failed --test-ref main \
   署名済みパッケージの系統）。そのため、スモークテストが、自分でインストールしていないバイト列を保証することはありません。
 - 移行ジョブ、`candidate-manifest`、Docker、関門、公開は、必ず
   実行されます。負荷が軽く、変更できないアーカイブに対して何度実行しても結果は同じです。
+- 診断用のビルド（`candidates-linux-*`、`candidates-light`）が合格していなかった場合は、やり直しを拒否せずに
+  もう一度実行します。これを関門の条件にしているものが無いからです。合格と数えるのは、
+  その中のインストールのスモークテストがすべて実行され、合格した場合だけです
+  （`resume.DIAGNOSTIC_SMOKES`）。その場合、カナリアのフィードのジョブが、ステージング済みのものを公開します。
+  ビルドし直すときは、以前の実行がステージングしたパッケージを残し（`handoff stage
+  --keep-staged`）、それらに対してスモークテストをもう一度実行します。
 
 受付は、`jobs` 出力で再利用するジョブをオフにし、それらを
 `reused` に一覧で示します。受け入れの関門、最終関門、`candidate-manifest` は、
@@ -616,7 +623,14 @@ Store の突き合わせは、フィードとエイリアスがすでに最新�
 を付けた安定版のクレームでは、同じ条件で `stage-linux-evidence` が `releases/tag/<archive>/linux-evidence.json`
 を記録し、`scripts/releases/sequencer.py` は公開が成功したあとにだけ、それをもとに
 `releases/linux/stable/` を突き合わせます（証跡の受領証が無いリリースでは、
-安定版のフィードは変わりません）。Mac のアーキテクチャと Windows のバンドルは
+安定版のフィードは変わりません）。`light` レーンは、
+`candidates-light`（`desktop-release-light.yml`）を、同じ関門の外側で実行します。その
+ファイルは、カナリアのアーカイブを通常版のデスクトップと共有します。通常版も同じ名前のフィードと
+メタデータをそこに書き込むので、`scripts/releases/light.py` は Light のものを
+`light-` という接頭辞の下にステージングします。`publish-canary` のあと、`publish-light` が
+`releases/{darwin,win32,linux}/light/canary/` をプラットフォームごとに1つずつ動かします。動かすのは、
+そのプラットフォームのパッケージがステージングされ、実際のゲートウェイに対するインストールのスモークテストに合格した場合だけです。
+さらに、カナリアのダウンロードページに Hermes Light の表を加えます。Mac のアーキテクチャと Windows のバンドルは
 受領証をステージングし、各インストール系統は、自分のバイト列がステージングされた時点で
 自分の受領証から開始します。公開をブロックする合流点は `acceptance` ただ1つです。
 
@@ -937,7 +951,7 @@ R2 だけを読むソースの読み手を出荷する前に、明示的で保�
   該当するソース CI のジョブは、変更されたパスにかかわらずすべて実行されます。
 - OSV の脆弱性検出は、既存の勧告扱いのポリシーを保ちます。必須の
   スキャナーの実行失敗は失敗であり、勧告扱いの検出ではありません。
-- Linux デスクトップの AppImage（カナリアと、オプトインの `--with linux` による安定版のビルド）は、
+- Linux デスクトップの AppImage（カナリアと、オプトインの `--with linux` による安定版のビルド）と Hermes Light（カナリアのみ）は、
   `DIAGNOSTIC_LANES` から外されて昇格するまでは、診断用のままで関門にはなりません。
   ネイティブ Linux の PM バンドル、Docker、Nix、インストール/更新の確認は引き続き必須です。
 - ハウスキーピング、自動修正、コメント、スキル索引/デプロイのワークフローは、

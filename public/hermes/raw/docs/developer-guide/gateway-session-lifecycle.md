@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのセッションライフサイクル"
 description: "ゲートウェイにおける SessionSource・SessionEntry・SessionStore、セッションキーの規則、マルチユーザーの分離"
 upstream_path: developer-guide/gateway-session-lifecycle.md
-upstream_blob: 6340aae12d50148299d7c9f4e825148a575fff61
+upstream_blob: a771875e887febbdee48dbae869063e7e15cfa6b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-session-lifecycle
 ---
@@ -375,9 +375,24 @@ Gateway starts
   内部のターンに対する沈黙の印だけの返事（`[SILENT]`、`NO_REPLY` など）や、チャットの方針が消音に
   している診断用の起こしへの返事には、届けるべきものがありません（印を外し、何も送らず、再開も
   しません）。人間のターンに対する沈黙の印だけの返事は、通常の経路が送るのと同じ「沈黙の印しか
-  返さなかった」という知らせになります。
+  返さなかった」という知らせになります。`gateway.delivery_ledger: false` のときは、返事を引き渡す台帳が
+  ありません。印を見ても、クラッシュの前に送信が届いていたかどうかは分からないため、保存された返事を
+  送り直すことはありません。届けられる内容の返事は印が付いたまま残り、次の項目と同じように扱われます。
+  この再開は、保存された返事がすでに含まれる履歴の上で動く、モデルの新しいターンです。そのためチャットには、
+  何の断り書きもない2つ目の返事が届くことがあります。依頼にはもう答えたとモデルが判断すれば、何も届かないこともあります。
 - **返事が保存されていなかった。** `recover_interrupted_turns()` が `resume_pending=True`、
-  `resume_reason="restart_interrupted"` を設定し、そのターンは1回だけ自動で再開します。
+  `resume_reason="restart_interrupted"` を設定し、そのターンは1回だけ自動再開を試みる対象になります。
+
+再開はできる範囲で試みるもので、返事を保証するものではありません。`crash_turn_max_age()`
+（1時間と、`HERMES_AGENT_TIMEOUT` の2倍のうち、長いほう）より古い印は外され、何も再開せず、何も
+送りません。`_schedule_resume_pending_sessions()` が1つの中断を引き受けるのは、プロセスごとに最大1回です
+（`_resume_interruption_claims`）。また、次の場合は再開を見送ります。プラットフォームのアダプターが接続されていないとき
+（再接続の監視役が、自動継続を認める鮮度の窓の中で再試行します。窓は既定で、中断を見つけてから
+1時間です）、持ち主がもう認可されていないとき、正規の受け入れや、キューに積まれた人間のメッセージが
+その再開に取って代わるとき、再起動ループの遮断器（`gateway.restart_loop_guard`）が
+作動しているときです。試みが失敗した場合や、アダプターの未接続、持ち主の認可切れ、遮断器の作動によって
+見送られた場合は、`resume_pending` が立ったまま残ります。そのため、鮮度の窓の中で次に起動したときに、
+もう一度試みることがあります。
 
 印の開始時刻はタイムゾーン付きの UTC で保存し、エポック秒で比べます。そのため、別のローカルの
 タイムゾーンで再起動しても（夏時間の切り替え、コンテナとユニットの `TZ` の違い）、新しい印を古いと

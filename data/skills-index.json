@@ -1,6 +1,6 @@
 {
-  "sha": "6640608",
-  "date": "2026-12-24",
+  "sha": "2e349e5",
+  "date": "2026-12-26",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -751,7 +751,7 @@
       "name": "Watchers",
       "description": "Poll RSS, JSON APIs, and GitHub with watermark dedup",
       "url": "/hermes/docs/user-guide/skills/optional/devops/devops-watchers/",
-      "date": "2026-11-18",
+      "date": "2026-12-25",
       "source": "optional"
     },
     {
@@ -1295,7 +1295,7 @@
       "name": "Rss Feeds",
       "description": "Read RSS, Atom, JSON feeds; discover feeds behind a page",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-rss-feeds/",
-      "date": "2026-09-20",
+      "date": "2026-12-25",
       "source": "optional"
     },
     {

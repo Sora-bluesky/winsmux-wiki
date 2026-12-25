@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コードの実行"
 description: "RPC でツールを呼べる Python の実行環境。何手もかかる作業を1ターンに畳み込みます"
 upstream_path: user-guide/features/code-execution.md
-upstream_blob: 719b5c5feb189d48a1e55bad982a627ea3353426
+upstream_blob: 1319302adbc4b1fdf58fadcb7f8913b456e8b151
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution
 ---
@@ -183,6 +183,7 @@ code_execution:
 | **標準出力** | 50 KB | 冒頭と末尾を抜き出してその場に出します。全文は `~/.hermes/cache/exec/` に保存され、その置き場所が結果に添えられます |
 | **標準エラー** | サブプロセスの分で 10 KB | 出力に含まれます。上限を超えると冒頭が残され、どれだけ欠けているかの知らせが付きます |
 | **ツールの呼び出し** | 1回の実行につき50回 | 上限に達するとエラーが返ります |
+| **ツールの呼び出しの大きさ** | 1回の呼び出しにつき約 64 MiB | 固定で、設定では変えられません。ローカルのカーネルでは、1回の `hermes_tools` の呼び出しで、JSON に直したリクエスト（ツールの名前と引数）が終わりに達する前にこの大きさを超えると、その先は読み込まれません。その呼び出しは失敗し（たいていは接続エラーになります）、以後の呼び出しは問題なく動きます。大きさはソケットからの読み取りの合間に確かめるため、読み取り1回分（64 KiB）までの超過なら、そのまま処理されることがあります |
 
 表の値は既定値です。ツールの説明には、Hermes がその説明を組み立てた時点で効いている上限が載ります。上限を編集したら、新しいセッションを開始して説明を更新してください。実行時には、いまの設定が使われます。時間切れの値には正の整数を指定してください。ローカルとリモートのカーネルでは、0 の扱いが違うためです。どちらの上限も `config.yaml` で設定します。
 

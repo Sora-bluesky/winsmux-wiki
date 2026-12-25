@@ -10,6 +10,7 @@ raw: /hermes/raw/updates.md
 
 ## 2026-12-25
 
+- [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
 - [コマンドと RPC](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/commands/)
 - [コンテキストエンジン](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/context/)
 - [Gemini ヘルパー](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/gemini/)
@@ -27,6 +28,13 @@ raw: /hermes/raw/updates.md
 - [承認、プロンプト、セッションの設定](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/surface/)
 - [ターミナル環境](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/terminal/)
 - [プラグインをオフラインでテストする](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/testing/)
+- [Hermes Agent の設定](https://wiki.winsmux.dev/hermes/docs/user-guide/configuration/)
+- [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
+- [ブラウザの自動操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/browser/)
+- [コンピュータ操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/computer-use/)
+- [サブエージェントへの委任](https://wiki.winsmux.dev/hermes/docs/user-guide/features/delegation/)
+- [このコンピューターでの実行](https://wiki.winsmux.dev/hermes/docs/user-guide/features/execution-on-this-computer/)
+- [画像の貼り付けと視覚認識](https://wiki.winsmux.dev/hermes/docs/user-guide/features/vision/)
 
 ## 2026-12-24
 

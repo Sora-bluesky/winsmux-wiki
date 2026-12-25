@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `6640608`（2026-12-24）時点。この一覧は上流の docs から機械生成しています。
+上流 `2e349e5`（2026-12-26）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（43）
 
@@ -121,7 +121,7 @@ raw: /hermes/raw/skills.md
 | [Inference Sh Cli](/hermes/docs/user-guide/skills/optional/devops/devops-inference-sh-cli/) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI | 2026-09-20 |
 | [Pinggy Tunnel](/hermes/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel/) | Zero-install localhost tunnels over SSH via Pinggy | 2026-11-18 |
 | [Setup Wizard Generator](/hermes/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator/) | Generate a bash wizard guiding a human through manual setup | 2026-09-20 |
-| [Watchers](/hermes/docs/user-guide/skills/optional/devops/devops-watchers/) | Poll RSS, JSON APIs, and GitHub with watermark dedup | 2026-11-18 |
+| [Watchers](/hermes/docs/user-guide/skills/optional/devops/devops-watchers/) | Poll RSS, JSON APIs, and GitHub with watermark dedup | 2026-12-25 |
 | [Adversarial Ux Test](/hermes/docs/user-guide/skills/optional/dogfood/dogfood-adversarial-ux-test/) | Roleplay a hostile user to find and triage UX pain points | 2026-09-20 |
 | [Agentmail](/hermes/docs/user-guide/skills/optional/email/email-agentmail/) | Use when an agent needs AgentMail CLI email inboxes | 2026-09-20 |
 | [3 Statement Model](/hermes/docs/user-guide/skills/optional/finance/finance-3-statement-model/) | Build integrated IS/BS/CF financial workbooks in Excel | 2026-10-23 |
@@ -189,7 +189,7 @@ raw: /hermes/raw/skills.md
 | [Parallel Cli](/hermes/docs/user-guide/skills/optional/research/research-parallel-cli/) | Agent-native web search, deep research, and enrichment | 2026-12-14 |
 | [Qmd](/hermes/docs/user-guide/skills/optional/research/research-qmd/) | Hybrid local search over notes, docs, and transcripts | 2026-11-18 |
 | [Research Paper Writing](/hermes/docs/user-guide/skills/optional/research/research-research-paper-writing/) | Write ML papers for NeurIPS/ICML/ICLR: design→submit | 2026-11-18 |
-| [Rss Feeds](/hermes/docs/user-guide/skills/optional/research/research-rss-feeds/) | Read RSS, Atom, JSON feeds; discover feeds behind a page | 2026-09-20 |
+| [Rss Feeds](/hermes/docs/user-guide/skills/optional/research/research-rss-feeds/) | Read RSS, Atom, JSON feeds; discover feeds behind a page | 2026-12-25 |
 | [Scrapling](/hermes/docs/user-guide/skills/optional/research/research-scrapling/) | Scrape sites with stealth browsing and Cloudflare bypass | 2026-11-03 |
 | [1Password](/hermes/docs/user-guide/skills/optional/security/security-1password/) | Set up op CLI, sign in, and read or inject secrets | 2026-12-10 |
 | [Godmode](/hermes/docs/user-guide/skills/optional/security/security-godmode/) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN | 2026-11-11 |

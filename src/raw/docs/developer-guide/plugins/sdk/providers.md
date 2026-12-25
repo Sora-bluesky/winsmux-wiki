@@ -2,7 +2,7 @@
 title: "プロバイダーのインターフェース"
 description: "Python プラグイン SDK のプロバイダーのインターフェースです。"
 upstream_path: developer-guide/plugins/sdk/providers.md
-upstream_blob: 4b58d101ed34ebeb111eb1569b766e12d9ea4b65
+upstream_blob: 64278b4ae76da4ce1df56c3909fe050ab138bae0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers
 ---
@@ -29,6 +29,7 @@ class ContextEngine(ABC):
     threshold_tokens: int = 0
     context_length: int = 0
     compression_count: int = 0
+    awaiting_real_usage_after_compression: bool = False
     threshold_percent: float = 0.75
     protect_first_n: int = 3
     protect_last_n: int = 6
@@ -193,6 +194,14 @@ ContextEngine.on_session_start(session_id: str, **kwargs) -> None
 
 ```python
 ContextEngine.on_session_end(session_id: str, messages: list[dict[str, Any]]) -> None
+```
+
+### ContextEngine.discard_pending_compaction_verdict {#context-engine-discard-pending-compaction-verdict}
+
+圧縮済みのスレッドやセッションが置き換えられたとき（Codex スレッドの廃止、プロンプトやプロバイダーの変更、セッションのリセット）に、ホストが呼び出します。保留中の判定（`awaiting_real_usage_after_compression`）は破棄されます。
+
+```python
+ContextEngine.discard_pending_compaction_verdict() -> None
 ```
 
 ### ContextEngine.on_session_reset {#context-engine-on-session-reset}

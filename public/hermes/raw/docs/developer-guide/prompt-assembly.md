@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロンプトの組み立て"
 description: "Hermes がシステムプロンプトをどう組み立て、キャッシュの安定性をどう保ち、その場限りの層をどう差し込むか"
 upstream_path: developer-guide/prompt-assembly.md
-upstream_blob: f51608d4bbb2a8a1c4693788bc52cc84df879c76
+upstream_blob: 1ff1cc70f46aafc8a71f886030c7f4329fa7b3c6
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/prompt-assembly
 ---
@@ -87,9 +87,10 @@ When the user references something from a past conversation or you
 suspect relevant cross-session context exists, use session_search
 to recall it before asking them to repeat themselves.
 
-# Tool-use enforcement (for GPT/Codex models only)
-You MUST use your tools to take action — do not describe what you
-would do or plan to do without actually doing it.
+# Following through (matched model families; shorter where no
+# person asked, such as cron jobs, webhooks and subagents)
+The user wants the outcome, not a report about it. Act in the same
+turn; never end with a promise, a plan or a fix you only describe.
 ...
 
 # Layer 3: Honcho static block (when active)

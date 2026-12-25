@@ -1,11 +1,16 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "entries": [
     {
       "date": "2026-12-25",
-      "sha": null,
-      "upstream": "6640608",
+      "sha": "7cd92e0",
+      "upstream": null,
       "pages": [
+        {
+          "id": "developer-guide/context-compression-and-caching",
+          "title": "コンテキストの圧縮とキャッシュ",
+          "url": "/hermes/docs/developer-guide/context-compression-and-caching/"
+        },
         {
           "id": "developer-guide/plugins/sdk/commands",
           "title": "コマンドと RPC",
@@ -90,6 +95,41 @@
           "id": "developer-guide/plugins/sdk/testing",
           "title": "プラグインをオフラインでテストする",
           "url": "/hermes/docs/developer-guide/plugins/sdk/testing/"
+        },
+        {
+          "id": "user-guide/configuration",
+          "title": "Hermes Agent の設定",
+          "url": "/hermes/docs/user-guide/configuration/"
+        },
+        {
+          "id": "user-guide/desktop",
+          "title": "Hermes Desktop",
+          "url": "/hermes/docs/user-guide/desktop/"
+        },
+        {
+          "id": "user-guide/features/browser",
+          "title": "ブラウザの自動操作",
+          "url": "/hermes/docs/user-guide/features/browser/"
+        },
+        {
+          "id": "user-guide/features/computer-use",
+          "title": "コンピュータ操作",
+          "url": "/hermes/docs/user-guide/features/computer-use/"
+        },
+        {
+          "id": "user-guide/features/delegation",
+          "title": "サブエージェントへの委任",
+          "url": "/hermes/docs/user-guide/features/delegation/"
+        },
+        {
+          "id": "user-guide/features/execution-on-this-computer",
+          "title": "このコンピューターでの実行",
+          "url": "/hermes/docs/user-guide/features/execution-on-this-computer/"
+        },
+        {
+          "id": "user-guide/features/vision",
+          "title": "画像の貼り付けと視覚認識",
+          "url": "/hermes/docs/user-guide/features/vision/"
         }
       ]
     },

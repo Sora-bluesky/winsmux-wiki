@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: b6414601a201fae3e58b6bf4164ca0bdbe1d54e9
+upstream_blob: 4213bee0e6642c5d0d3c45cda5f79513208e7722
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -369,8 +369,14 @@ hermes gateway install --force
 - 送り直しには上限があります。3 回まで、24 時間以内までで、そのあとは
   その行を諦めます。配送済みの行は 7 日後に削除されます。
 
-無効にするには `config.yaml` で `gateway.delivery_ledger: false` を設定します（以前の
-挙動に戻り、送信途中の応答はクラッシュ時に失われます）。
+無効にするには `config.yaml` で `gateway.delivery_ledger: false` を設定します。台帳がないと、
+ゲートウェイはクラッシュの直前に送った応答がプラットフォームに届いたかどうかを判断できず、
+保存した文面を送り直すこともありません。その代わり、中断されたターンが始まってからあまり時間が経っておらず
+（既定では 1 時間以内。`HERMES_AGENT_TIMEOUT` の 2 倍のほうが長ければその時間以内）、そのチャットを再開できる状態
+（プラットフォームが接続済みで、送信者が引き続き許可されていて、ゲートウェイが再起動のループに
+陥っていない）であれば、次の起動時に、エージェントにそのターンの続きをさせる試みを最大 1 回だけ行います。
+これはできる範囲での対応であり、回答を保証するものではありません。チャットには「Recovered reply」の表示がないまま
+2 つ目の回答が届くこともあれば、元の回答が最後まで届かないこともあります。
 
 ### セッションの連続性 {#session-continuity}
 

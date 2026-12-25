@@ -2,7 +2,7 @@
 title: "共有バンドルビルド"
 description: ""
 upstream_path: developer-guide/shared-bundle-builds.md
-upstream_blob: a6813f82ad34b144bdd34edb9644ee99ee51173e
+upstream_blob: 3645978288f0db21c923c53d1bebc020423989ea
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/shared-bundle-builds
 ---
@@ -428,7 +428,8 @@ Linux のデスクトップ版の AppImage は、カナリア版のタグと、`
 カナリア版のフィードは、両方のアーキテクチャーでスモークテストが通った場合にだけ `publish-linux-updater` で公開されます。
 オプトインした安定版の申請でも、同じ条件を満たした場合にだけ `linux-evidence.json` が保存されます。
 これは、公開後に
-`scripts/releases/sequencer.py` でフィードを照合するために使われます。
+`scripts/releases/sequencer.py` でフィードを照合するために使われます。Hermes Light も同じように、
+3つのプラットフォームすべてについてカナリア版のタグでビルドされ、そのフィードは `publish-light` が更新します。
 
 範囲を絞ったヘルパーのテストでは、次の要件をすべて確かめることはできません。
 

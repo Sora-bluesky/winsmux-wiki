@@ -2,7 +2,7 @@
 title: "Rss Feeds — RSS・Atom・JSON のフィードを読み、ページの裏にあるフィードを見つける"
 description: "RSS・Atom・JSON のフィードを読み、ページの裏にあるフィードを見つける"
 upstream_path: user-guide/skills/optional/research/research-rss-feeds.md
-upstream_blob: b58c57398578ab04433a8c7a30bd0d5e3ae62af5
+upstream_blob: 1875f62c8cf19b5309fe041104ce52dd0ab5006e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-rss-feeds
 ---
@@ -58,7 +58,7 @@ RSS 2.0、RSS 1.0/RDF、Atom、JSON Feed のどの URL でも読み込んで、�
 ```bash
 python3 scripts/feed.py read https://hnrss.org/frontpage --limit 10
 python3 scripts/feed.py read https://simonwillison.net/            # page URL → discovers the feed
-python3 scripts/feed.py read URL --since 2026-09-01 --json          # only newer entries, machine-readable
+python3 scripts/feed.py read URL --since 2026-09-01 --json          # on or after this date, machine-readable
 python3 scripts/feed.py discover https://example.com/               # list candidate feed URLs
 ```
 
@@ -83,9 +83,14 @@ python3 scripts/feed.py discover https://example.com/               # list candi
 どの URL を使ったかを `discovered_from` として教えてくれます。宣言されている複数のフィード
 （コメント用と投稿用、カテゴリごとなど）から選びたいときは `discover` を使います。
 
-② 取る範囲を区切ります。「最新の N 件」なら `--limit`、「前回のチェック以降」なら
-`--since YYYY-MM-DD` です。定期的なダイジェストでは、最後に見た `published` の値を残しておき、
-次回それを `--since` に渡します。
+② 最新の N 件を取るときは `--limit` を使います。`--since` は、指定した日時ちょうどの記事も含みます。
+定期的なダイジェストでは、フィードごとに、いちばん新しい `published` の日時と、
+その日時の記事のうち配信済みのものを残しておきます。次回は同じ日時を
+`--since` に渡し、その日時の配信済みの記事だけを飛ばしてください（変わらないリンクどうしを比べます。
+リンクが無い場合や使い回されている場合は、記事全体を比べます）。区切りの日時を 1 秒進めると、
+同じ日時の新しい投稿を取りこぼすことがあります。結果が件数の上限に達したときは、
+期間全体が収まるまで上限を引き上げてから、保存した状態を先へ進めてください。
+状態を更新するのは、配信に成功したあとだけにします。
 
 ③ 本文が要るときは、記事の `link` を `web_extract` に渡してください。フィードの要約は、
 途中で切れていたり最初の段落だけだったりすることがよくあります。

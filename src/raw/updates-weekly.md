@@ -6,7 +6,7 @@ raw: /hermes/raw/updates-weekly.md
 
 # 今週の更新（Hermes Agent Wiki）
 
-生成日 = 2026-12-25、対象期間 = 2026-12-19 〜 2026-12-25（JST）
+生成日 = 2026-12-26、対象期間 = 2026-12-20 〜 2026-12-26（JST）
 
 ## あなたの Hermes への頼み方
 
@@ -16,6 +16,7 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 
 ## 変わったページ
 
+- 2026-12-25 [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
 - 2026-12-25 [コマンドと RPC](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/commands/)
 - 2026-12-25 [コンテキストエンジン](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/context/)
 - 2026-12-25 [Gemini ヘルパー](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/gemini/)
@@ -33,6 +34,13 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-25 [承認、プロンプト、セッションの設定](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/surface/)
 - 2026-12-25 [ターミナル環境](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/terminal/)
 - 2026-12-25 [プラグインをオフラインでテストする](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/testing/)
+- 2026-12-25 [Hermes Agent の設定](https://wiki.winsmux.dev/hermes/docs/user-guide/configuration/)
+- 2026-12-25 [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
+- 2026-12-25 [ブラウザの自動操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/browser/)
+- 2026-12-25 [コンピュータ操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/computer-use/)
+- 2026-12-25 [サブエージェントへの委任](https://wiki.winsmux.dev/hermes/docs/user-guide/features/delegation/)
+- 2026-12-25 [このコンピューターでの実行](https://wiki.winsmux.dev/hermes/docs/user-guide/features/execution-on-this-computer/)
+- 2026-12-25 [画像の貼り付けと視覚認識](https://wiki.winsmux.dev/hermes/docs/user-guide/features/vision/)
 - 2026-12-24 [コンテキストエンジンのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-engine-plugin/)
 - 2026-12-24 [スキルを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/creating-skills/)
 - 2026-12-24 [メモリープロバイダープラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/memory-provider-plugin/)
@@ -43,8 +51,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-24 [LLM とモデルプロバイダ](https://wiki.winsmux.dev/hermes/docs/integrations/providers/)
 - 2026-12-24 [CLIコマンド一覧](https://wiki.winsmux.dev/hermes/docs/reference/cli-commands/)
 - 2026-12-24 [エージェント](https://wiki.winsmux.dev/hermes/docs/user-guide/bot-mode/)
-- 2026-12-24 [Hermes Agent の設定](https://wiki.winsmux.dev/hermes/docs/user-guide/configuration/)
-- 2026-12-24 [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
 - 2026-12-24 [API サーバー](https://wiki.winsmux.dev/hermes/docs/user-guide/features/api-server/)
 - 2026-12-24 [コードの実行](https://wiki.winsmux.dev/hermes/docs/user-guide/features/code-execution/)
 - 2026-12-24 [定期実行タスク（cron）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/cron/)
@@ -70,7 +76,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-23 [ブラウザプロバイダプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-provider-plugin/)
 - 2026-12-23 [ブラウザ保管庫プラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/browser-vault-plugin/)
 - 2026-12-23 [設定バックエンドの境界層](https://wiki.winsmux.dev/hermes/docs/developer-guide/config-backend/)
-- 2026-12-23 [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
 - 2026-12-23 [コントリビュート](https://wiki.winsmux.dev/hermes/docs/developer-guide/contributing/)
 - 2026-12-23 [cron の内部構造](https://wiki.winsmux.dev/hermes/docs/developer-guide/cron-internals/)
 - 2026-12-23 [委任プロバイダーのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/delegation-provider-plugin/)
@@ -151,13 +156,9 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-23 [モデルの設定](https://wiki.winsmux.dev/hermes/docs/user-guide/configuring-models/)
 - 2026-12-23 [Hermes の Docker 設定](https://wiki.winsmux.dev/hermes/docs/user-guide/docker/)
 - 2026-12-23 [エージェントの画面](https://wiki.winsmux.dev/hermes/docs/user-guide/features/bot-screen/)
-- 2026-12-23 [ブラウザの自動操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/browser/)
 - 2026-12-23 [同梱のプラグイン](https://wiki.winsmux.dev/hermes/docs/user-guide/features/built-in-plugins/)
-- 2026-12-23 [コンピュータ操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/computer-use/)
 - 2026-12-23 [認証情報プール](https://wiki.winsmux.dev/hermes/docs/user-guide/features/credential-pools/)
 - 2026-12-23 [パスワードとログイン](https://wiki.winsmux.dev/hermes/docs/user-guide/features/credential-vault/)
-- 2026-12-23 [サブエージェントへの委任](https://wiki.winsmux.dev/hermes/docs/user-guide/features/delegation/)
-- 2026-12-23 [このコンピューターでの実行](https://wiki.winsmux.dev/hermes/docs/user-guide/features/execution-on-this-computer/)
 - 2026-12-23 [ダッシュボードを広げる](https://wiki.winsmux.dev/hermes/docs/user-guide/features/extending-the-dashboard/)
 - 2026-12-23 [フォールバックプロバイダー](https://wiki.winsmux.dev/hermes/docs/user-guide/features/fallback-providers/)
 - 2026-12-23 [続く目標（Goal）](https://wiki.winsmux.dev/hermes/docs/user-guide/features/goals/)
@@ -173,7 +174,6 @@ https://wiki.winsmux.dev/hermes/raw/updates-weekly.md を読んで、私の設�
 - 2026-12-23 [ツール検索](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tool-search/)
 - 2026-12-23 [ツールとツールセット](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tools/)
 - 2026-12-23 [音声と読み上げ](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tts/)
-- 2026-12-23 [画像の貼り付けと視覚認識](https://wiki.winsmux.dev/hermes/docs/user-guide/features/vision/)
 - 2026-12-23 [音声モード](https://wiki.winsmux.dev/hermes/docs/user-guide/features/voice-mode/)
 - 2026-12-23 [ウェイクワード](https://wiki.winsmux.dev/hermes/docs/user-guide/features/wake-word/)
 - 2026-12-23 [Hermes の管理画面](https://wiki.winsmux.dev/hermes/docs/user-guide/features/web-dashboard/)

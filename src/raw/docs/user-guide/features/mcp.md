@@ -2,7 +2,7 @@
 title: "MCP（Model Context Protocol）"
 description: "MCP で Hermes Agent を外部の道具サーバーにつなぎ、Hermes が読み込む MCP の道具を細かく選びます"
 upstream_path: user-guide/features/mcp.md
-upstream_blob: 0e94ccf8c23c87b6f0ca8142ae53d524b04d990f
+upstream_blob: d34d9d4c585f0c740508a3be58acf446168cb995
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 ---
@@ -706,9 +706,10 @@ mcp_single_query_discovery_timeout: 15    # one-shot `hermes -q` / `hermes -z` r
 ```
 
 対話のセッションでは、この時間に間に合わなかったサーバーのツールも、あとから登録され、
-ターンの間に取り込まれます。1 回かぎりの実行にはターンが 1 つしかないので、既定で長めに待ちます。これらのキーが
-制限するのは、起動時のこの待ち時間だけです。サーバーごとの接続の制限時間（`connect_timeout`）や、ツール呼び出しの
-制限時間（`timeout`）ではありません。
+ターンの間に取り込まれます。1 回かぎりの実行にはターンが 1 つしかないので、既定で長めに待ちます。ゲートウェイは、
+MCP サーバーへの接続が済む前から応答を受け付け始めます。ゲートウェイの起動後、各プロファイルの最初の数ターンは、これらのキーの値に
+かかわらず、そのプロファイルのサーバーがすべて接続できるか失敗するまで待ちます（待ち時間の上限は、サーバーごとに `connect_timeout` で決まります）。
+メッセージアプリのチャット、TUI、API のストリームでは待機中であることが表示されますが、Desktop ではまだ表示されません。これらのキーが制限するのは、起動時の待ち時間だけです。サーバーごとの接続の制限時間（`connect_timeout`）や、ツール呼び出しの制限時間（`timeout`）ではありません。
 
 ### 遅延起動 {#lazy-start}
 

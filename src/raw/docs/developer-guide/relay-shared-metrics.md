@@ -2,7 +2,7 @@
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: 393362513944e9e60105a0083c1d2899932c88b8
+upstream_blob: 3660fc87d7c2a41efe5ae576d225fbeeb95ffc9b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -402,6 +402,27 @@ Hermes は、再利用とパッチ世代の連続性を、既存の `skills/.usa
   `HERMES_HOSTING` 環境変数がそう示しているときだけ `nous_cloud` になります（Hermes Cloud は、自分が動かすエージェントにこの変数を設定します）。
   それ以外の値の場合や設定がない場合は `self_hosted` になり、変数の生の値を記録することはありません。
   アカウント、エージェント、マシンの識別子は含みません。
+- `experiment_routine_offer`（`on`、`off`、`none`）: このインストールが機能テストのどちらの半分に入っているかです。
+  [機能テスト](#feature-tests) を参照してください。このフィールドができる前に数えたスナップショットは、この値を持ちません。
+
+### 機能テスト {#feature-tests}
+
+新しい機能の一部は、まず新規インストールのうち無作為に選んだ半分にだけ提供し、2つの半分を比べられるようにします。
+これまでのテストは `routine_offer` だけです。終わったタスクを、スケジュールに沿って繰り返すよう提案するものです。
+
+- **テストの対象になるのは:** メトリクスを共有していて、最初のセッション（どのエージェントのものでも）から1日たっていない
+  マシンです。「No thanks」と答えた人を含め、それ以外はすべてテストの対象外です。`routine_offer` では、
+  対象外の人には、結果が分かるまで提案を出しません。
+- **メトリクスの質問に答える前**は、抽選も書き込みも行いません。また、最初の1日のうちにあるマシンには、
+  その機能を提供しません。
+- **抽選**は、ネットワークリクエストなしで、あなたのマシン上で行う50対50の無作為な選択です。
+  `install_id` などから導くものではありません。`on` か `off` の語を、ルートの Hermes ホームにある `experiments.json` に保存します。
+  これはマシン上のすべてのエージェントで共有し、再起動や更新をまたいでも変わりません。あとで共有をオフにしても
+  変わりません。そのテストが Hermes から取り除かれた時点で終わります。ファイルを読み取れない場合は「テストの対象外」として扱います。
+- **送信するもの:** 1日ごとのスナップショットに載る `on`、`off`、`none` のいずれかです。新しい識別子は加わらず、抽選の時刻も送りません。
+  パッケージのほかの行と同じく、そのパッケージの `install_id` と合わせて読むことができます（付録 A.2）。
+- `hermes.routine_offer.count`（イベント `shown`/`accepted`/`declined`、実行面）は、提案そのものの回数を数えます。
+  タスク、ジョブ、そのスケジュールは決して含めません。
 
 ### 判断材料のメトリクス {#decision-data-metrics}
 
@@ -901,7 +922,7 @@ Termux は OS の種類を `android` として報告します（Termux の Pytho
 既存の outbox ファイルでは、パッケージスキーマ v1、v2、v3 はそのままです。
 新しいパッケージは v4 を使います。
 v4 は `hermes.compression.count` と `hermes.memory.op.count` に `failure_class` を加え、それらの v3 のフィールドの組み合わせも引き続き受け付けます（追加の値だけによるその場での拡張として、v4 が安定版のリリースに出たあとにも、
-`hermes.extension.install.count` / `hermes.update.run` への `failure_class` と、前者への `registry` も加えており、それらの以前の v4 のフィールドの組み合わせも引き続き受け付けます。`hermes.prepared_compaction.count` と、スナップショットの任意の `compression_prepare_ahead`、`group_chat_*` の数、`hosting` も同じ形で加わりました）。
+`hermes.extension.install.count` / `hermes.update.run` への `failure_class` と、前者への `registry` も加えており、それらの以前の v4 のフィールドの組み合わせも引き続き受け付けます。`hermes.prepared_compaction.count` と、スナップショットの任意の `compression_prepare_ahead`、`group_chat_*` の数、`hosting`、`experiment_routine_offer`、そして `hermes.routine_offer.count` も同じ形で加わりました）。
 v3 が `hermes.model_route.count`、`hermes.tool_call.count`、タスクのカウンターについて v2 のフィールドの組み合わせを受け付けたのと同じで、アップグレード前に記録したカウンターを安全に出し切れます。
 リポジトリ内のレジストリから導く語彙（ツール名、プラットフォーム、メモリプロバイダー、エラーの分類）は、JSON スキーマではパターンで範囲を限っています。
 正式な許可リストは `shared_metrics_contract.py` です。Hermes がもう出さなくなった値も、
@@ -1219,3 +1240,14 @@ v1 の取り決めにはリモートでの削除の経路が無く、この付�
 すべての接続の報告数や、すべてのアクティブなエージェントの数では割りません。同じ日に2つのアプリが
 同じエージェントを通して報告しても1回しか数えられないことがあるので、これは報告のあった
 アプリと日の組の数であり、人数ではありません。
+
+### A.12 機能テストのグループ {#a12-feature-test-groups}
+
+グループは、もともと送っていた行に載る3つの語のどれかなので、パッケージ、リクエスト、識別子は増えません。
+ただし、変わることが1つあります。共有するかどうかが、新規インストールが最初の数週間に受け取る機能に影響しうるようになりました。
+同意の文面では、ターミナルでも Desktop でもそのことを伝えています。以前の文面で同意したインストールは、
+このバージョンを受け取る時点で通常は1日以上たっているので、抽選の対象になることはなく、`none` を報告します。例外は、
+最初の1日のうちに同意と更新の両方を済ませたインストールです。
+
+テストの名前は `shared_metrics_experiments.py` にある決まった一覧で、パッケージのスキーマもそれに合わせています。そのため、
+新しいテストは、スキーマの変更とそれに伴うプライバシー審査なしには何も送信できません。

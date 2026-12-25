@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: 31924e05bbd8cab324307b228294cb12fa6528c0
+upstream_blob: 9a6fb2f653650036d5bb3a00cfc875c546c3e42a
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -28,7 +28,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `browser_exec` | あらかじめ import されたヘルパー（`new_tab`、`goto_url`、`wait_for_load`、`page_info`、`js`、`fill_input`、`click_at_xy`、`capture_screenshot`、`cdp`、`ensure_real_tab`）を使う Python を実行して、本物のウェブブラウザを操作します。ブラウザの状態は呼び出しをまたいで残りますが、Python の変数は残りません。`session` で同時に進む作業を分けられます。`timeout_s` の既定は 300 です（最大 1800）。 | `terminal` ツールセット |
+| `browser_exec` | あらかじめ import されたヘルパー（`new_tab`、`goto_url`、`wait_for_load`、`page_info`、`page_list`、`click_ref`、`fill_ref`、`js`、`fill_input`、`click_at_xy`、`capture_screenshot`、`cdp`、`ensure_real_tab`）を使う Python を実行して、本物のウェブブラウザを操作します。ブラウザの状態は呼び出しをまたいで残りますが、Python の変数は残りません。`session` で同時に進む作業を分けられます。`timeout_s` の既定は 300 です（最大 1800）。 | `terminal` ツールセット |
 | `browser_cdp` | Chrome DevTools Protocol のコマンドをそのまま送ります。`browser_exec` のヘルパーでは手が届かないブラウザ操作のための逃げ道です。https://chromedevtools.github.io/devtools-protocol/ を参照してください。 | CDP の接続先 |
 | `browser_dialog` | ページを止めている JavaScript の標準ダイアログ（alert / confirm / prompt / beforeunload）に応答します: `browser_dialog(action='accept'\|'dismiss')`。`prompt()` には `prompt_text` を、複数が順番待ちしているときは `dialog_id` を添えます。 | CDP の接続先 |
 | `browser_vault` | 保存してあるログイン情報、パスワード、カード、住所、ワンタイムコードを、秘密を会話に出さずに現在のページで使います。操作: `list`、`fill`、`save_login`、`enter_code`、`unlock`。 | — |

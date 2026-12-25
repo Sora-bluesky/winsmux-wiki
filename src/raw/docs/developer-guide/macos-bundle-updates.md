@@ -2,15 +2,15 @@
 title: "macOS バンドルの更新"
 description: ""
 upstream_path: developer-guide/macos-bundle-updates.md
-upstream_blob: b64c8a103f49ac5e98ff6de0ae960242c783ff9e
+upstream_blob: e750599d4f539e125400351c8c1801b356605ecf
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/macos-bundle-updates
 ---
 
 # macOS バンドルの更新 {#macos-bundle-updates}
 
-タグ付きの macOS バンドルは `electron-updater` で更新されます。同梱版と Light 版の刻印には、
-その更新の担い手が記されています。Stable と Canary は別々のアプリケーション ID を持ち、それぞれ
+タグ付きの macOS バンドルは `electron-updater` で更新されます。同梱版の刻印と、Light 版の Canary の刻印には、
+その更新の担い手が記されています。それ以外の Light 版のビルドにはフィードがなく、刻印には `external` と記されています。Stable と Canary は別々のアプリケーション ID を持ち、それぞれ
 ビルド時に焼き込まれたチャンネルの中で更新されます。開発用やブートストラップでのインストールは、
 引き続きチェックアウトの更新を使います。
 
@@ -45,8 +45,8 @@ ID に短いコミット SHA が含まれるため、異なるコミットのビ
 オフラインだったプレビュー版が移行できます。移行後の更新は移行先が担います。
 
 現在のワークフローは、同梱版を ARM64 のランナーだけでビルドします。Intel (x64) 向けの
-ビルドはありません。Light 版はクライアントとフィードの振り分けが別になっていますが、
-この変更ではリリースのマトリクスに含まれていません。
+ビルドはありません。Light 版は `desktop-release-light.yml` によって Canary 向けにだけビルドされます。
+Stable 用のフィードのパスは確保されていますが、そこに公開するものはまだありません。
 
 `python -m scripts.releases.r2 finalize` には、`arm64-CHANNEL-mac.yml` という名前の
 メタデータファイルがちょうど1つ必要です。バージョン、

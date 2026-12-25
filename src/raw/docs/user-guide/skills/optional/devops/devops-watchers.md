@@ -2,7 +2,7 @@
 title: "Watchers — RSS・JSON API・GitHub を定期的に見に行き、既読の印で重複を省く"
 description: "RSS・JSON API・GitHub を定期的に見に行き、既読の印で重複を省く"
 upstream_path: user-guide/skills/optional/devops/devops-watchers.md
-upstream_blob: 7e74cae174687d4cc2ce61a83b9cc0d754540f72
+upstream_blob: ff26cfa3d4459e1050eb62d2fc439640492d3984
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-watchers
 ---
@@ -103,14 +103,12 @@ cron のジョブを組んでほしいと、こんなふうにエージェント
 
 ## 状態ファイル {#state-files}
 
-どの見張り役も `$HERMES_HOME/watcher-state/<name>.json` を書きます。中身は
-`read_file` で確認できます（例: `$HERMES_HOME/watcher-state/hn.json`）。
+どの見張り役も、`WATCHER_STATE_DIR` の下の `<name>.json` に基準を保存します
+（既定は `$HERMES_HOME/watcher-state/`）。中身は `read_file` で確認できます。
 
-もう一度最初から流し直したい（次の実行を初回として扱いたい）ときは、こうします。
-
-```bash
-rm $HERMES_HOME/watcher-state/hn.json
-```
+状態ファイルを消すと、元に戻るのは基準であって、フィードでは**ありません**。次に
+取得が成功したとき、見つかった項目は何も通知されずに記録されます。前回の確認より後に
+届いた項目も同じ扱いで、流し直されることはありません。
 
 ## 自分で書く {#writing-your-own}
 
@@ -119,6 +117,6 @@ rm $HERMES_HOME/watcher-state/hn.json
 ## よくつまずくところ {#common-pitfalls}
 
 1. **毎回「新着なし」の見出しを出してしまう。** 呼び出す側は「標準出力が空＝何もなし」と決めてかかっています。差分が空のときに何か出すと、通知先を埋め尽くしてしまいます。同梱のスクリプトは気をつけていますが、自作のものも同じようにしてください。
-2. **初回の実行で項目が出ると思い込む。** 出ません。初回は基準を記録するだけです。最初にまとめて受け取りたいなら、初回の実行後に状態ファイルを消すか、自作のスクリプトに `--prime-with-latest N` のようなフラグを足してください。
+2. **初回の実行で項目が出ると思い込む。** 最初にまとめて受け取りたいなら、今ある項目を別途取得して要約してください。見張り役の状態ファイルはそのまま残しておけば、次回以降の確認では新しい項目だけが報告されます。
 3. **既読の印が際限なく増える。** 共通の部品は 500 件で頭打ちにします。更新の多いフィードでは増やし、容量の厳しいファイルシステムでは減らしてください。
 4. **エージェントのサンドボックスから書けない場所を状態の置き場にする。** `$HERMES_HOME/watcher-state/` なら必ず書けます。Docker や Modal のバックエンドからは、ホスト側の任意のパスが見えないことがあります。

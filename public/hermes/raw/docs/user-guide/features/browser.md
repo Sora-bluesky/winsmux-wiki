@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 8938ce2b7ba2d06ff0ba400f1c128c44b7ba9922
+upstream_blob: 4643f537bbda247093405829fa0b3d9c17de73f9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -54,11 +54,21 @@ Python の変数は残りません。呼び出しのたびに新しいインタ�
 | `wait_for_load()` | ページの読み込みが終わるのを待ちます。 |
 | `page_info()` | 今のページの状態をまとめます。 |
 | `js(expr)` | JavaScript を評価して値を返します（関数の本体は `js('(() => {...})()')` のように包みます）。 |
-| `fill_input(selector, text)` | 入力欄に文字を打ちます。 |
+| `page_list(find='')` | ページに見えている文字と、ボタン・リンク・入力欄を並び順に出します。操作できる部品には、それぞれ `kfdqw12` のような参照（ref）が付きます。 |
+| `click_ref(ref)` | 参照が指す部品をマウスでクリックします。変わったもの（部品、通知、URL、新しいタブ、開いているダイアログ）を返します。 |
+| `fill_ref(ref, text)` | 入力欄の文字を置き換えるか、選択欄の項目を表示名で選びます（複数選べる欄では、すでに選ばれているものに足します）。変わったものを返します。 |
+| `fill_input(selector, text)` | CSS セレクターで指定した入力欄に文字を打ちます。 |
 | `click_at_xy(x, y)` | 表示領域の座標をクリックします。 |
 | `capture_screenshot()` | スクリーンショットを保存して、その場所を print します。 |
-| `cdp('Domain.method', **kwargs)` | 生の CDP です。たとえばアクセシビリティツリーなら `cdp('Accessibility.getFullAXTree')`、クリックする座標なら `cdp('DOM.getBoxModel', backendNodeId=n)` を使います。 |
+| `cdp('Domain.method', **kwargs)` | 生の CDP です。手助け関数が扱わないことに使います。 |
 | `ensure_real_tab()` | 古くなったタブや内部用のタブから立て直します。 |
+
+参照は1つの部品を指し、ページが移動するかその部品を描き直すまで、呼び出しをまたいで使えます。
+そのあとは断られ、別のものに使われることは決してありません。`click_ref` と `fill_ref` は、隠れている部品、
+無効になっている部品、ほかのものに覆われている部品も断ります。クリックが、指定した部品の中にある一覧の別の部品を押すことはなく、
+動いている部品は止まるまで待ちます。入力では、欄が切り詰めたり、丸めたり、捨てたりする値を断り、
+入力したあとにページが値を変えたときはそのことを知らせます。パスワード、カード、ワンタイムコードの欄は `filled` とだけ表示されます。
+別のサイトから来たフレームは、名前は出ますが、中身は一覧に出ません。
 
 モデルは、ひとまとまりの手順（移動、待つ、取り出す、操作する）を、1つの操作ごとに呼び出しを
 使うのではなく、1回の呼び出しにまとめます。
