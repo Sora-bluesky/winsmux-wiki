@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: 3660fc87d7c2a41efe5ae576d225fbeeb95ffc9b
+upstream_blob: 8f7b13171e7324d2cb2e24047d36da64307c4682
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -146,11 +146,8 @@ Relay のエクスポーターは別に設定するので、このマークに�
 `failure_class: session_split_failed` と `split_status: failed_not_indexed` が付きます。
 
 マークの親は、同じセッションで動いている `hermes.turn` です。ターンの外で圧縮が走る場合（ゲートウェイの衛生処理）は `hermes.session` スコープが親になります。
-`compression.in_place: false` のとき、ローテーションする確定はエージェントを子セッションへ移します。
-この子セッションは、後で Relay 管理下の LLM 呼び出しか次のターンがスコープを開くまで、Relay のスコープを持ちません。
-スコープがない間に子セッションで起きた圧縮（2回目のプリフライトのパスや、ターンの終わる前に走るマイクロ圧縮のパス）は、
-エージェントが開始した、動いている `hermes.turn` を親にします。そのときも
-`data.session_id` は子セッションを指します。
+圧縮は常にその場で確定するので、エージェントは圧縮の前後で同じセッション ID と
+Relay のスコープを保ちます。
 Relay が計測しないターン（同じセッションで同時に走る2つ目のターン）や、
 バックグラウンドのレビューのような永続化から切り離されたフォークからはマークを出しません。
 それらの圧縮が書き換えるのは自分のトランスクリプトだけだからです。
@@ -168,7 +165,7 @@ Relay が計測しないターン（同じセッションで同時に走る2つ�
 | `trigger` | `manual`、`turn_start_threshold`、`pre_api`、`post_tool`、`idle`、`engine_preflight`、`overflow`、`gateway_hygiene`、`between_turns`、`proactive_prune`、`provider`、`unknown` |
 | `trigger_class` | `auto`、`manual`、`overflow`、`provider`、`unknown` |
 | `outcome` | `committed`、`aborted`、`failed`、`skipped`、`blocked` |
-| `split_status` | `not_applicable`、`in_place_committed`、`rotated_committed`、`failed_not_indexed`、`aborted`、または `null` |
+| `split_status` | `not_applicable`、`in_place_committed`、`rotated_committed`（廃止済みで、もう出力されません）、`failed_not_indexed`、`aborted`、または `null` |
 | `token_count_method` | `estimate_rough`、または `null` |
 | `overflow_reason` | `context_overflow`、`payload_too_large`、`long_context_tier`（`trigger: overflow` の試行が立て直す元となった、プロバイダーの拒否に対するエラー分類器の理由）。それ以外のきっかけではすべて `null` |
 | `summarizer_provider`, `summarizer_model` | 決まった集合ではない自由形式です。Hermes が要約の呼び出しのために解決したプロバイダーとモデルの識別子で、試行が何も記録しなかった場合は `null` です。マイクロ圧縮のマークには `summarizer_model`（設定された要約モデル）だけが載ります |
@@ -181,7 +178,7 @@ Relay が計測しないターン（同じセッションで同時に走る2つ�
 きっかけのラベルを渡さない自動の呼び出し元は `trigger: unknown` と
 `trigger_class: auto` になります。きっかけがまったくない記録は、
 両方とも `unknown` になります。`in_place` と `session_rotated` は、`split_status` が
-`in_place_committed` か `rotated_committed` のときだけ設定されます。`cache_break` は
+`in_place_committed` のときだけ設定されます（このとき `session_rotated` は常に `false` です）。`cache_break` は
 `scope: provider` では `null` です。
 
 数値のフィールドには効果（`tokens_before`、`tokens_after`、

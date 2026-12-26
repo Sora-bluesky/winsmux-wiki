@@ -2,7 +2,7 @@
 title: "ゲートウェイの内部"
 description: "メッセージングのゲートウェイが起動し、利用者を認可し、セッションを振り分け、メッセージを届けるまで"
 upstream_path: developer-guide/gateway-internals.md
-upstream_blob: 45f03ec9ff1077542059bc6f971e870b1a911d32
+upstream_blob: 0fb80c2693b466b2a61f312aacd41637ff91290a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals
 ---
@@ -471,6 +471,9 @@ Desktop とインストーラーがプログラムから使う窓口です (`--p
 クライアント (Desktop、`hermes chat`、TUI) は、`hermes gateway ensure --json --timeout 60` で
 エージェントのセッションの実行環境を見つけるか起動します。概要は
 [CLI の一覧](/hermes/docs/reference/cli-commands/#local-runtime-discovery-and-startup) にあります。
+Linux と macOS では、Desktop は起動時にまず
+[ローカルの制御ソケット](#local-control-socket-public-client-contract) に問い合わせます。`ensure` を実行するのは、
+導入されているコミットで動いていて準備のできたゲートウェイが、その答えで示されなかったときだけです。
 
 タイムアウトは、秒単位の有限で正の、全体の期限です (既定は `60`。負荷の高いマシンで
 デーモンを冷えた状態から起動するのに足りる長さです)。

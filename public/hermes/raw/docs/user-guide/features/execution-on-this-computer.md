@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "このコンピューターでの実行"
 description: "リモートや Hermes Cloud のエージェントに、Hermes Desktop アプリを開いているコンピューター上でコマンドを実行させたり、ファイルを読んだり編集させたりできます。"
 upstream_path: user-guide/features/execution-on-this-computer.md
-upstream_blob: 04efa8677afc8b090e180f103c96a459c59b5a40
+upstream_blob: da40d17a315b73c5710c16fb99aedf20a82eb798
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/execution-on-this-computer
 ---
@@ -87,8 +87,10 @@ Desktop アプリからエージェントを削除すると、その設定も消
 - `device="agent"`（既定）：エージェントが動いているマシン。
 - `device="user"`：Desktop アプリを通じたあなたのコンピューター。
 
-システムプロンプトには短い **User's computer** セクションが加わり、あなたの OS とそのバージョン、アーキテクチャ、
-ホスト名、ユーザー名、ホームフォルダー、コマンドの実行に使うシェル、開始フォルダーが記載されます。そのため、Linux のクラウドエージェントを使う
+システムプロンプトには短い **User's computer** セクションが加わり、あなたの OS、アーキテクチャ、CPU、コア数、
+メモリ、GPU とそのメモリ、ホスト名、ユーザー名、ホームフォルダー、コマンドの実行に使うシェル、
+開始フォルダーが記載されます。エージェント自身のマシンについても同じハードウェア情報の行が加わるので、エージェントは作業に適したほうを
+選べます。OS のバージョンとインストール済みのソフトウェアは記載されません。そのため、Linux のクラウドエージェントを使う
 Windows ユーザーのコンピューターは Windows として伝えられ、エージェントはそれに合わせたコマンドやパスを
 書きます。
 
@@ -99,6 +101,23 @@ Windows ユーザーのコンピューターは Windows として伝えられ、
 すべてを強制停止するスイッチではありません。すでに承認したバックグラウンドのコマンドは、`nohup` で起動したサーバーと同じように
 あなたのコンピューター上で動き続け、エージェントからはもう状態確認も停止もできません。承認を取り消した後まで動かしておくべきでないものは、
 自分で止めてください（または設定をオフにする前にエージェントに止めるよう頼んでください）。
+
+## SSH でつなぐほかのマシン {#other-machines-over-ssh}
+
+`hermes machines add` で保存したマシン（または **Settings → Machines** で **Allow agent tools** をオンにして保存したマシン）も、
+`device` の値として使えます。値にはマシンの ID を指定します。次のコマンドは、エージェントが動いているマシンで実行してください。
+
+```bash
+hermes machines add gpu-box me@192.168.0.50 --description "Fast GPU box: builds and tests"
+hermes machines describe gpu-box "Training runs only"   # "" removes it
+hermes machines test                                    # check them all and refresh their hardware
+hermes machines list
+```
+
+エージェントには、各マシンのアドレス、OS、アーキテクチャ、CPU、コア数、メモリ、GPU、ホスト名、ユーザー名、
+ホームフォルダーと、あなたが付けた説明が見えます。`add` と `test` はハードウェアの情報を調べます。Settings で保存したマシンの情報は、
+エージェントが初めて使ったあとに調べられます。チャットは開始時の一覧を使い続けるので、変更が反映されるのは新しい
+チャットからです。マシンには、鍵認証での SSH ログインと、`bash` が使える POSIX シェルが必要です。そのマシンに Hermes 自体を入れる必要はありません。
 
 ## あなたのコンピューター上のシェル {#the-shell-on-your-computer}
 

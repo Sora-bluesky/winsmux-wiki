@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: ea8ca940a6748d3e7c64e69f4ed49bbb95f1035f
+upstream_blob: a07f0e620cf613859f9a6bfd1ed2c4784a0337eb
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -92,7 +92,7 @@ async def handle(event_type: str, context: dict):
 | `session:start` | 新しいメッセージングのセッションが作られたとき | `platform`、`user_id`、`session_id`、`session_key` |
 | `session:end` | セッションが終わったとき（作り直しの前） | `platform`、`user_id`、`session_key` |
 | `session:reset` | 利用者が `/new` か `/reset` を実行したとき | `platform`、`user_id`、`session_key` |
-| `session:compress` | セッションの文脈の圧縮が終わったとき | `platform`、`session_id`、`old_session_id`（その場で圧縮した場合は空）、`in_place`（真偽値 — `true` = 同じ id で記録を圧縮、`false` = `old_session_id` から切り替え）、`compression_count` |
+| `session:compress` | セッションの文脈の圧縮が終わったとき | `platform`、`session_id`、`old_session_id`（常に空: 圧縮してもセッション id は変わりません）、`in_place`（`true`: 同じ id のまま記録を圧縮。`false` になるのは Codex app-server 自身による圧縮のときだけで、この場合は代わりにプロバイダー側のスレッドが書き換えられます）、`compression_count` |
 | `agent:start` | エージェントがメッセージの処理を始めたとき | `platform`、`user_id`、`chat_id`、`thread_id`（フォーラムのトピック / スレッドの根の id。スレッドでなければ空）、`chat_type`（`"dm"` \| `"group"` \| `"forum"`。不明なら空）、`session_id`、`message`（500 文字で切られます） |
 | `agent:step` | ツールを呼ぶループの各回 | `platform`、`user_id`、`session_id`、`iteration`、`tool_names` |
 | `agent:end` | エージェントが処理を終えたとき | `agent:start` と同じキーに加えて `response`（500 文字で切られます） |

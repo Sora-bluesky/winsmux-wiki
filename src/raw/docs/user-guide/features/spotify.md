@@ -2,7 +2,7 @@
 title: "Spotify"
 description: ""
 upstream_path: user-guide/features/spotify.md
-upstream_blob: c256fe11122370fa8c5da991c94dbde643532b74
+upstream_blob: 88dfaf646bfabf09cec758e8c695e71e26fd7609
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/spotify
 ---
@@ -221,7 +221,7 @@ hermes cron add \
 - **cron が動く時点で、動作中の機器が要ります。** Spotify のクライアント（スマートフォン、パソコン、Connect 対応スピーカー）がどれも動いていないと、再生系の操作は `403 no active device` を返します。朝のプレイリストなら、スマートフォンではなく常に電源の入っている機器（Sonos、Echo、スマートスピーカー）を狙うのがこつです。
 - **再生を変える操作には Premium が要ります。** 再生、一時停止、スキップ、音量、機器の切り替えが該当します。読み取りだけの cron ジョブ（「最近再生した曲をメールで送って」など）は無料プランでも問題なく動きます。
 - **cron のエージェントは、有効にしているツール群をそのまま引き継ぎます。** cron のセッションから Spotify のツールを見せるには、`hermes tools` で Spotify を有効にしておく必要があります。
-- **cron ジョブは `skip_memory=True` で動きます。** そのため記憶の保存先には書き込みません。
+- **cron ジョブは記憶が有効な状態で動きます。** ほかのセッションと同じなので、Spotify の cron ジョブも記憶の保存先を読み書きできます。
 
 cron の詳しい説明は [Cron Jobs](/hermes/docs/user-guide/features/cron/) にあります。
 

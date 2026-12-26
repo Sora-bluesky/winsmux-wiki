@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "トラブル対処: エージェントが前より賢くなくなった気がするとき"
 description: "Hermes の調子が以前より落ちて見えたり、セッションの途中で物忘れをしたりするときの診断手順。モデルの切り替わり、コンテキストの逼迫、コンテキスト長の誤検出、固定されたメモリのスナップショットを順に確認します"
 upstream_path: guides/troubleshooting-agent-quality.md
-upstream_blob: b2b7ab8a73801405e18a47e7d12e501b9c4aea6a
+upstream_blob: 1e41dc692445ac77e9a68cf613713e94bca38502
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/troubleshooting-agent-quality
 ---
@@ -126,8 +126,8 @@ Ollama を使っている場合、`num_ctx` を独自に設定しているなら
 **意味するところ:** 圧縮は古い会話の履歴を要約に置き換えます。それが目的であり、余裕を作るために細部を手放すのは避けられません。どういう形で行われるかを知っておいてください。
 
 - 直近のメッセージは守られます。既定では最後の20件が圧縮されず（`protect_last_n`）、最初のやり取りも固定されるので（`protect_first_n: 3`）、当初の目的が見えたままになります。
-- 圧縮は破壊的ではありません。既定の `compression.in_place: true` では、セッションは1つの永続的な id を保ち、圧縮前のやり取りはそっと保管されます。削除ではなく、`session_search` で検索でき、取り戻すこともできます。
-- `in_place: false`（以前の動き）にすると、圧縮のたびに**元のセッションと結びついた新しいセッション**へ移ります。題名の付いたセッションは `"my project" → "my project #2" → "my project #3"` と連なっていきます。題名で再開する場合、`hermes -c "my project"` は自動的にいちばん新しいものを選びます。
+- 圧縮は破壊的ではありません。セッションは1つの永続的な id を保ち、圧縮前のやり取りはそっと保管されます。削除ではなく、`session_search` で検索でき、取り戻すこともできます。
+- 以前のリリースで、いまは廃止された `compression.in_place: false` を使って圧縮されたセッションは、結びついた複数のセッションの連なりになっています（`"my project" → "my project #2"`）。題名で再開する場合、`hermes -c "my project"` は今でもいちばん新しいものを選びます。
 - 話題を指定すると、全体を要約するときに何を残すかを絞れます。`/compress focus auth-refactor` とすれば、その筋の細部を残し、そのぶん他が薄くなります。
 
 圧縮で失われた細部がどうしても必要なら、エージェントに検索を頼むか（`session_search` は保管されたやり取りまで届きます）、要点をもう一度会話に貼り直してください。

@@ -2,7 +2,7 @@
 title: "フォールバックプロバイダー"
 description: "メインのモデルが使えなくなったとき、控えの LLM プロバイダーへ自動で切り替わるように設定します。"
 upstream_path: user-guide/features/fallback-providers.md
-upstream_blob: abf53a69fb377bd3a447a4bdfc86aaa2a1003665
+upstream_blob: 42030fab7c6f3b5c80ac77e90cb8284bb13abb23
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers
 ---
@@ -51,6 +51,7 @@ fallback:
 | キー | 初期値 | 効果 |
 |-----|---------|--------|
 | `fallback.min_switch_reset_seconds` | `0`（無効） | レート制限を受けたメインが示した解除までの時間がこの秒数より短い場合、控えには切り替えません。代わりに、再試行の待ち時間でその間をやり過ごします。 |
+| `fallback.on_usage_window` | `false`（無効） | Nous のプランで一定期間ごとの利用上限に達したとき（HTTP 402 `usage_window_and_credits_exhausted`）は、通常そこでターンが終わります。別のモデルを選ぶかどうかは利用者が決めることだからです。`true` にすると、この 402 でもレート制限のときと同じように `fallback_providers` を順にたどります。メインはプランの上限がリセットされるまで使われず、その後また使われるようになります。人が見ていないゲートウェイのチャンネルや cron ジョブで役立ちます。 |
 
 Gemini の控えのエントリーは `gemini`、`google`、`google-gemini`、`google-ai-studio` のどれでも書けます
 （公式の `google` プラグインが提供します。新しく導入した環境には既定で入っています。無ければ

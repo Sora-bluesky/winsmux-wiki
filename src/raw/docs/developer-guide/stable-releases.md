@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: f80008bb3a53366c4d2c3cf234f03e39bdebe984
+upstream_blob: d7caa1b0a87738096acffac717d12cd36b6f27fa
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -75,6 +75,9 @@ Docker Hub、R2、APT、GitHub、Store は、サービスをまたぐ単一の�
 コミットビルドが持つのは自身のクレームアーカイブのページ、
 `releases/tag/commit.<stamp>-v<version>/index.html` だけです。各ページに載るのは、ステージング済みで
 受領証の裏付けがあるオブジェクトだけです。古い実行が保護されたチャンネルを後退させることはできません。
+どちらのチャンネルのページも `scripts/releases/channel_page.py` が描きます。カナリアのページは
+自身のデータを JSON として持っています。そのため、あとから公開する Linux と Hermes Light のジョブは、
+そのデータに自分のダウンロードを加えてページを作り直します。
 安定版を昇格するのは公開用のコントローラーだけです。単体で動かす
 `python -m scripts.bundles.release_artifacts promote` は、公開済みリリースの確認を飛ばすので安定版の候補を拒否します。
 `python -m scripts.releases.channel_releases` も、候補のダイジェストと最終リリースの受領証との照合を飛ばすので、
@@ -82,9 +85,10 @@ Docker Hub、R2、APT、GitHub、Store は、サービスをまたぐ単一の�
 どちらも、直列化された `stable-release` グループの外で動くことにもなります。安定版の公開が途中で止まったら、
 Stable Release Publication をもう一度実行して直します。再実行で繰り返されるのは、終わっていない前進
 （head、候補のポインター、Docker の別名のどれかが遅れている）だけです。終わったリリースを昇格し直すことはないので、
-バージョン番号の付かない DMG やダウンロードページを後から埋めることもありません。DMG が変わるのは、デスクトップアプリ一式を昇格するときだけです。
-ダウンロードページは、`complete` がデスクトップアプリ一式のリリースを描いたときにも変わります。そのため、まだ終わっていない古い前進より
-ページが先に進むことがあります。その場合、その昇格は新しいほうのページをそのまま残します。
+バージョン番号の付かない DMG やダウンロードページを後から埋めることもありません。どちらも変わるのは、デスクトップアプリ一式を昇格するときだけで、
+ページは最後に変わります。`complete` は、Windows の App Installer フィードがそのリリースを配信するまでページに手を付けないので、
+ページが古いアプリにリンクすることはありません。これらのスクリプトの以前のバージョンが、古い前進より先にページをすでに進めていた場合、
+その昇格は新しいほうのページをそのまま残します。
 
 ## 安定版リリースを実行・公開・中止する {#run-publish-or-abandon-a-stable-release}
 
@@ -629,7 +633,7 @@ Store の突き合わせは、フィードとエイリアスがすでに最新�
 `light-` という接頭辞の下にステージングします。`publish-canary` のあと、`publish-light` が
 `releases/{darwin,win32,linux}/light/canary/` をプラットフォームごとに1つずつ動かします。動かすのは、
 そのプラットフォームのパッケージがステージングされ、実際のゲートウェイに対するインストールのスモークテストに合格した場合だけです。
-さらに、カナリアのダウンロードページに Hermes Light の表を加えます。Mac のアーキテクチャと Windows のバンドルは
+さらに、カナリアのダウンロードページに Hermes Light を加えます。Mac のアーキテクチャと Windows のバンドルは
 受領証をステージングし、各インストール系統は、自分のバイト列がステージングされた時点で
 自分の受領証から開始します。公開をブロックする合流点は `acceptance` ただ1つです。
 

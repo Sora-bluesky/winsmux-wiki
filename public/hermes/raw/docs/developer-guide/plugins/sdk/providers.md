@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロバイダーのインターフェース"
 description: "Python プラグイン SDK のプロバイダーのインターフェースです。"
 upstream_path: developer-guide/plugins/sdk/providers.md
-upstream_blob: 64278b4ae76da4ce1df56c3909fe050ab138bae0
+upstream_blob: b1ed563c54e38469ceeb487cf2ddad64903ca5ff
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers
 ---
@@ -195,6 +195,22 @@ ContextEngine.on_session_start(session_id: str, **kwargs) -> None
 
 ```python
 ContextEngine.on_session_end(session_id: str, messages: list[dict[str, Any]]) -> None
+```
+
+### ContextEngine.compaction_session {#context-engine-compaction-session}
+
+このエンジンのためにホストが所有する `CompactionSession` です。そのウィンドウは `context_length` と `threshold_tokens` に従います（`agent.compaction.session_host.engine_policy`）。ホストは、プロバイダーが示したウィンドウに合わせて上限を抑えるためにこれを読み取り、セッションの区切りでリセットします。エンジン側で操作する必要はありません。
+
+```python
+ContextEngine.compaction_session: CompactionSession
+```
+
+### ContextEngine.reset_compaction_session {#context-engine-reset-compaction-session}
+
+セッションの区切りでホストが呼び出します。`compaction_session` のラッチ（一度立つと保持される状態）と、ウィンドウの上限の抑制を解除します。
+
+```python
+ContextEngine.reset_compaction_session() -> None
 ```
 
 ### ContextEngine.discard_pending_compaction_verdict {#context-engine-discard-pending-compaction-verdict}

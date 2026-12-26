@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ウェイクワード"
 description: "手を使わずに済む Hey Hermes のウェイクワード — 話しかけるだけで音声対話が始まる、Hey Siri と同じ感覚で"
 upstream_path: user-guide/features/wake-word.md
-upstream_blob: 1e220e114674fa861ed960ceac1f382fa9124189
+upstream_blob: f41184d2bbf253c007f0df19bd3fb025d4aee7b6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/wake-word
 ---
@@ -281,8 +281,10 @@ is also set for b; it opens a" や "The wake model can't recognise 'Hey José' (
 ### 案B — openWakeWord（無料、学習済みモデル） {#option-b--openwakeword-free-trained-model}
 
 別の言葉を使うには、openWakeWord 対応の TFLite モデルを手に入れるか学習させてください。
-そのモデルの絶対パスを設定に書きます。`hey_jarvis` のような組み込みの名前を Hermes が
-解決したり、そのモデルを代わりに落としてきたりすることはありません。
+そのモデルの絶対パスを設定に書きます。openWakeWord に付属している次の名前は、ファイルがなくても
+使えます: `okay_nabu`、`hey_jarvis`、`hey_mycroft`、`alexa`、`hey_rhasspy`。
+ファイルが見つからないか壊れている場合、ウェイクワードはオフのままになり、
+どのパスを読み込めなかったのかを Hermes が知らせます。
 
 ```yaml
 wake_word:

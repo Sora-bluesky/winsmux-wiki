@@ -2,7 +2,7 @@
 title: "外部プログラムからの連携"
 description: "hermes-agent を外部プログラムから動かすための 3 つのプロトコル: ACP、TUI ゲートウェイの JSON-RPC、OpenAI 互換の HTTP API"
 upstream_path: developer-guide/programmatic-integration.md
-upstream_blob: b4a422ab822075fcc42db52f86149d7974613c5a
+upstream_blob: 7460eac2a5b94a6c992315e71d0694a8796a4c4f
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/programmatic-integration
 ---
@@ -109,6 +109,8 @@ OpenRPC ドキュメントの `x-canonical-methods`（53 個の名前）は、�
 
 `session.active_list`、`session.activate`、`session.close` は、単独で動いている `tui_gateway` プロセス（stdio、またはそのプロセス自身の WebSocket）で、今動いているセッションを操作するためのものです。共有ゲートウェイでは `session.activate` と `session.close` は断られるので、代わりに `session.resume` と `session.detach` を使ってください。保存済みの会話を扱うときは `session.list` を使います。
 
+実行中のターンにどれだけ時間がかかっているかを表示するには、`turn_started_at` を読みます。これはターンが始まった時刻をエポック秒で表したもので、セッションが待機中のときは `null` です。再接続や、動作中であることを知らせるハートビートをはさんでも、ターンの間はずっと同じ値のままです。隣にある `started_at` は、セッションが作られた時刻です。この値は `session.active_list` の各行、`session.resume`（最上位と `info`）、`session.info` に入っていて、`GET /api/sessions`、`GET /api/profiles/sessions`、`GET /api/sessions/{id}` の行にも入っています。項目がない場合や、実行中のセッションなのに `null` の場合は、開始時刻が不明なものとして扱ってください。
+
 共有ゲートウェイの `hermes-gateway-v1` ソケットでは、セッションの選択画面が、セッションに接続しないまま保存済みの会話を読み取れます。`session.list` は `workspace` によるフォルダーの絞り込みを受け付け、`picker: true` を付けると、各行の `preview`、`last_reply`、`cwd`、`git_branch`、`workspace`、`last_active_at`、`pinned` を返します。`scope: "stored"` を付けると `query`（タイトルまたは ID の文字列）も受け付け、`cursor` / `next_cursor` でページ単位に返します（ケイパビリティは `session-list-cursor-v1`）。`session.transcript({session_id, subagent_id?, cursor?, limit?, order?})` は、会話の表示用の行を、圧縮で引き継がれてきた系譜全体にわたって、古いほうからか新しいほうからページ単位で返します。圧縮による引き継ぎの箇所は、それぞれその位置に `row_kind: "compaction"` の行として入ります（返り値は `{rows, next_cursor, reset}`、カーソルの中身は外から読めない形で、1 ページは最大 2 MiB）。古い順のカーソルは、それ以降に書き込まれた行を定期的に確かめるのにも使えます（カーソルが指していた行の形が変わったときは `reset: true` になります）。また `subagent_id` を指定すると、そのセッションから作業を任された子のセッションを読み取れます。どれも呼び出し側をイベントの受け取り手として登録したり、エージェントを起動したりはしません。詳しくは [ゲートウェイのローカルセッション](/hermes/docs/developer-guide/gateway-local-sessions/) を参照してください。
 
 同じ認証済みゲートウェイの中では、動いているセッションを再開したり呼び出したりしても、前の接続が置き換わるのではなく、イベントの受け取り手がもう一つ増えるだけです。ストリーミングと端末のイベントは接続中のすべてのクライアントに届き、片方のクライアントが切断しても、別のクライアントが見ているセッションは終わりません。送信の排他制御と、設定された「実行中の入力の扱い」の方針はそのまま生きています。接続しているクライアントはそのセッションのサブエージェントに指示を差し込めます。これは、別々のゲートウェイのプロセスが同じセッションに書き込めるようになるという意味ではありませんし、持ち主のプロセスを再起動してもプロンプトの受け付けが残るという意味でもありません。
@@ -159,6 +161,12 @@ OpenRPC ドキュメントの `x-canonical-methods`（53 個の名前）は、�
 ### 再接続したときに、進行中のやり取りを組み立て直す {#rebuilding-the-in-flight-turn-on-reconnect}
 
 `session.resume` / `session.activate` の結果には `inflight` が入っています。まだ動いているやり取り（または失敗して保持されているやり取り）のことで、履歴にはまだ入っていないものです。中身は `user`、そこまで配信された `assistant`、`streaming`、やり取りの途中での `corrections`、そしてエラーの項目です。人が入力したのではなくゲートウェイが始めたやり取り（裏で動いていた処理の完了、非同期で任せた作業の結果、表に出さない下準備のプロンプト）の場合、`inflight` には、保存される `messages` の行に付くのと同じ `display_kind` / `display_metadata` も入ります。そのため、やり取りが終わって履歴になったあとの見え方と、いま動いている最中の見え方を、クライアントがぴったり同じにできます。`process_complete` なら `display_metadata.display_text` を使ったタイムラインの印が出て、`hidden` なら何も出ません。本当に利用者が入力したときは、この 2 つの項目はどちらもありません。プロンプトの文面から出どころを推測しないでください（利用者が印の文字列を引用しただけでも、それは利用者の入力です）。
+
+### 再接続後に、配信済みのテキストを再送する {#replaying-streamed-text-after-a-reconnect}
+
+`session.events.since` は、逐次配信されたブロックを、細切れのまま 1 つずつではなく、1 つのフレームにまとめて再送します（`dashboard.replay_coalesce_deltas: false` にすると、細切れの 1 つ 1 つが別々の再送項目になります）。同じブロック（`turn_id` と `segment` が同じもの）の連続する `message.delta` / `reasoning.delta` フレームや、同じ `process_id` の連続する `agent.terminal.output` フレームは、1 つの再送項目になります。再接続したクライアントには、`last_seen` より新しい断片をすべて含んだ差分が、ブロックごとに 1 つ届きます。その `seq` はブロックの最後の断片の seq で、`offset` は含まれている最初の断片の offset です（クライアントがそのブロックをまったく受け取っていなければ `0`）。リアルタイムの配信では今も断片ごとに固有の `seq` が付くため、再送ではブロックの中の番号が飛びます。これは欠落ではなく、`truncated` にも当たりません。テキストのブロックは、必ず全文の入った記録（`message.interim` / `message.complete`）で閉じられます。端末のブロックは、古い断片を捨てることなく、最大 4 KiB ずつのまとまりに分けられます。古い断片が失われるのは、リングバッファーからの通常の追い出しのときだけで、その場合は `snapshot_required` が返ります。`thinking.delta` フレームは状態表示の行を置き換えるもので、1 つずつ再送されます。
+
+`gateway.ready` に `replay_paging: true` が入っている接続では、再送の量に上限を付けられます。使うのは、`client.hello` の `replay_budget_bytes`（空白を省いた UTF-8 の JSON のバイト数で数え、`watermarks` の順に使っていくので、画面に出ているチャットを最初に書いてください）と、`session.events.since` の `max_bytes` です。収まりきらなかった範囲には `more: true` が付くので、最後に受け取った `seq` から `session.events.since` で続きを読んでください。呼び出し側が `max_bytes` か `replay_budget_bytes` を指定していて、読み込み直せば復元できる場合、256 KiB を超える範囲には代わりに `snapshot_required` が返ります。ただし、まだ閉じていない（締めくくりの `message.complete` がない）`message.delta`/`reasoning.delta` のブロックや `agent.terminal.output` を含む範囲と、`max_bytes`/`replay_budget_bytes` を指定しない呼び出しでは、これまでどおりリングバッファーの通常の保持上限まで再送されます。`open_requests` が削られることはありません。まだ答えを待っている質問は、すべて最初の応答に入ります。
 
 ### Pi 方式の RPC との対応 {#pi-style-rpc-mapping}
 

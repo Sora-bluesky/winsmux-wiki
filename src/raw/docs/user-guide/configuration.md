@@ -2,7 +2,7 @@
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.mdx
-upstream_blob: 9a95aa7a5e57a71494987d4afb8df93bc1453304
+upstream_blob: b97d4f94a251f0879a56a52f08ef0cde6a73e35b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -1218,7 +1218,6 @@ compression:
   tail_mode: lean                                   # Tail retention: "lean" (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or "legacy" (0.20×threshold verbatim tail)
   protect_last_n: 20                                # Min recent messages to keep uncompressed
   protect_first_n: 3                                # Non-system head messages pinned across compactions (0 = pin nothing)
-  in_place: true                                    # Compact on the same session id (no rotation) — see below
   idle_compact_after_seconds: 0                     # Opt-in idle compaction (0 = disabled) — see below
   prepare_ahead: true                               # Prepare the next summary in the background — see below
   hygiene_hard_message_limit: 5000                  # Gateway safety valve — see below
@@ -1271,7 +1270,7 @@ auxiliary:
 
 `protect_first_n` は、先頭にある**システム以外の**メッセージのうち、何件をすべての圧縮で固定して残すかを決めます。既定値は `3` です。最初のユーザーとアシスタントのやり取りがどの要約でも残るので、もともとの目的が見えたままになります。圧縮を何度も繰り返しながら長く続くセッションで、最初のターンがもう関係ない場合は、`protect_first_n: 0` にしてください。固定されるのは、システムプロンプト、要約、末尾部分だけになります。システムプロンプト自体は、この設定に関係なく常に残ります。
 
-`in_place`（既定は `true`）は、圧縮が発動したときにセッションの識別をどう扱うかを決めます。`true` のとき、圧縮はメッセージの一覧を書き換え、**セッション ID を切り替えずに**システムプロンプトを作り直します。会話は最初から最後まで1つの ID を持ち続けます（`parent_session_id` の連鎖はなく、セッション一覧で `name #2` / `#3` と番号が振り直されることもありません）。圧縮で何かが消えるわけではありません。使用中のコンテキストは圧縮されますが、圧縮前のターンは同じ ID のままアーカイブ扱いになります（非アクティブ／圧縮済みの印が付きます）。削除はされず、`session_search` で検索でき、元に戻すこともできます。フックは、`session:compress` イベントの `in_place` フィールドでこのモードを確認できます。圧縮のたびに、古い ID にひも付いた新しいセッション ID へ切り替える旧来の動作に戻すには、`in_place: false` にしてください。
+圧縮は常に**その場で**行われます。メッセージの一覧を書き換え、**セッション ID を切り替えずに**システムプロンプトを作り直します。会話は最初から最後まで1つの ID を持ち続けます（`parent_session_id` の連鎖はなく、セッション一覧で `name #2` / `#3` と番号が振り直されることもありません）。圧縮で何かが消えるわけではありません。使用中のコンテキストは圧縮されますが、圧縮前のターンは同じ ID のままアーカイブ扱いになります（非アクティブ／圧縮済みの印が付きます）。削除はされず、`session_search` で検索でき、元に戻すこともできます。`compression.in_place` キーは非推奨で、指定しても無視されます。既存の設定に `in_place: false` が残っていても読み込みは通り、非推奨の警告を1回だけログに出したうえで、その場で圧縮します。警告を出さないようにするには、このキーを削除してください。以前のリリースで ID が切り替わったセッションも、これまでどおり読むことも再開することもできます。
 
 `threshold_tokens` は、圧縮が発動するトークン数に、任意で**絶対値の上限**を設けます。設定すると、圧縮は比率で決まる `threshold` と、この絶対値のうち低いほうで発動します。そのため、どのモデルを使っていても、このトークン数より後に圧縮が遅れることはありません。1回の呼び出しあたりのコストに固定の上限を設けたいときに使います。たとえば `threshold_tokens: 256000` にすると、1M のウィンドウを持つモデルを 500K ではなく 256K で圧縮します。この上限はモデルのコンテキスト長を超えないよう調整されるため、ウィンドウより大きい値を指定しても効果はありません。既定値は `null` です（無効。比率で決まるしきい値だけを使います）。この上限はモデルの切り替えやフォールバックの発動後も維持されます。
 
@@ -2473,7 +2472,7 @@ tool_loop_guardrails:
 
 ### 実行時の停滞防止ガード {#runtime-anti-stall-guards}
 
-上記の失敗にもとづくガードレールを補うものとして、`agent.stall_guards`（既定は `true`）は、無駄なターンを防ぐ控えめな実行時のガードを2つ有効にします。1つ目は**同一呼び出しのループブレーカー**です。同じツールが同じ引数で3回以上連続して呼び出され、*かつ*同じ結果を返した場合、その呼び出しを繰り返さないようモデルに伝える1行の短い通知を、そのツールの結果に追加します。呼び出しをブロックすることはなく、正当に繰り返してよいポーリング用ツール（`process_manage`、`*_get_result`、`*_poll`）は対象外です。同一の呼び出しの連続が `hard_stop_after.idempotent_no_progress` 回に達すると、`idempotent_no_progress` のガードレールが追跡する読み取り専用のツールに限らず**あらゆる**ツールについて、通知は軌道修正の促し（`identical_call_streak_steer`。一連の呼び出しのまとまりが繰り返される場合は `identical_cycle_steer`）に変わります。まったく同じ呼び出しを N 回して同じ結果になったので、やり方を変えるか回答する必要があるとモデルに伝え、どの画面でもターンは続きます。2つ目は**続行の意図からの回復**です。モデルがツールを呼び出さずにターンを終えたのに、短い返信が操作を予告したまま途切れている場合（「では、ファイルを更新します…」）、Hermes は intent-ack の回復と同じ回数制限付きの続行の仕組み（1ターンにつき再プロンプトは最大2回）で、モデルに実行を促し直します。どちらもキャッシュを崩しません（通知は結果を組み立てる時点で追加され、後からさかのぼって追加されることはありません）。両方まとめて無効にするには次のようにします。
+上記の失敗にもとづくガードレールを補うものとして、`agent.stall_guards`（既定は `true`）は、無駄なターンを防ぐ控えめな実行時のガードを2つ有効にします。1つ目は**同一呼び出しのループブレーカー**です。同じツールが同じ引数で3回以上連続して呼び出され、*かつ*同じ結果を返した場合、その呼び出しを繰り返さないようモデルに伝える1行の短い通知を、そのツールの結果に追加します。呼び出しをブロックすることはなく、正当に繰り返してよいポーリング用ツール（`process_manage`、`*_get_result`、`*_poll`）は対象外です。同一の呼び出しの連続が `hard_stop_after.idempotent_no_progress` 回に達すると、`idempotent_no_progress` のガードレールが追跡する読み取り専用のツールに限らず**あらゆる**ツールについて、通知は軌道修正の促し（`identical_call_streak_steer`。一連の呼び出しのまとまりが繰り返される場合は `identical_cycle_steer`）に変わります。まったく同じ呼び出しを N 回して同じ結果になったので、やり方を変えるか回答する必要があるとモデルに伝え、どの画面でもターンは続きます。2つ目は**続行の意図からの回復**です。モデルがツールを呼び出さずにターンを終えたのに、短い返信が操作を予告したまま途切れている場合（「では、ファイルを更新します…」）、Hermes は intent-ack の回復と同じ回数制限付きの続行の仕組み（1ターンにつき再プロンプトは最大2回）で、モデルに実行を促し直します。あなたの返事を待つ返信（質問をしている場合や、承認や開始の合図があれば続けると伝えている場合）は最終的な返信として扱い、促し直すことはありません。どちらもキャッシュを崩しません（通知は結果を組み立てる時点で追加され、後からさかのぼって追加されることはありません）。両方まとめて無効にするには次のようにします。
 
 ```yaml
 agent:
@@ -3607,6 +3606,7 @@ dashboard:
     min_secret_chars: 43      # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
   ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds); null or 0 = off
   ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds); null or 0 = off
+  replay_coalesce_deltas: true # Reconnect replay keeps one entry per streamed block, not per token
   ws_orphan_reap_grace_s: 20.0 # Grace before a WS-detached session is reaped (seconds)
   ssh_isolated_idle_grace_s: 900.0 # Desktop-over-SSH backend exits after this long with no client and no running turn
   ws_orphan_activity_stale_s: 600.0 # Activity idle bound before a detached RUNNING turn is interrupted (seconds)
@@ -3621,6 +3621,7 @@ dashboard:
 - `trusted_proxies` — `X-Forwarded-Proto` と `X-Forwarded-For` を渡してよい IP アドレス、または範囲を限った CIDR ネットワークです。ループバックは設定しなくても信頼されます。TLS のリバースプロキシが別のコンテナやホストから接続してくる場合に設定します。できるだけプロキシの正確な IP を指定し、アドレスが変わる場合にだけ、小さな専用ネットワークを使ってください。ワイルドカードと `/0` のネットワークは受け付けません。ゲートウェイの [Webapp](#webapp) の待ち受け口も、同じリストを読みます。
 - `oauth` / `basic_auth` / `drain_auth` — 同梱のサインイン用プラグインが読む、認証プロバイダーの設定です。対話的なサインインを設定するには、`hermes webapp register` か `hermes webapp password` を使います。drain のシークレット自体は、環境変数 `HERMES_DASHBOARD_DRAIN_SECRET` で渡します。認証の設定手順の全体は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) を参照してください。
 - `ws_ping_interval` / `ws_ping_timeout` — ループバック以外のアドレスで待ち受けるときの WebSocket のキープアライブです。単独で動く `hermes serve` / `hermes dashboard` の待ち受け口と、ゲートウェイの [Webapp](#webapp) の待ち受け口の両方で使われます（ループバックの接続では ping を送りません）。OS に一時停止されたクライアント（バックグラウンドに回したデスクトップアプリや、スリープ中のノートパソコン）は pong を返さないため、以前は pong が1回返らなかっただけで、`interval + timeout`（既定値では40秒）でソケットが切られていました。現在は、pong が1回返らなくても判断を保留し、**2回続けて**返らなかったとき（`interval + 2 × timeout`、既定値では60秒）に初めて接続を失敗として扱います。そのため、その間に復帰したクライアントはソケットを保てます。2回まで待つのは `interval + 2 × timeout` が100秒以下に収まるときだけなので、片側だけ切れた接続は、Cloudflare Tunnel のおよそ100秒のアイドル上限より先に見つけられます。それより間隔の長い設定では、1回の周期で判断するままです。本当に遠くにあるクライアント（Tailscale、遠くへのトンネル）には、`ws_ping_interval: 60` と `ws_ping_timeout: 40` をおすすめします。1回の周期が100秒になり、それでもプロキシの上限より先に検出できます。`0.0.0.0` で待ち受けていても手元のクライアントしか接続しない場合は、どちらかのキーを `null` か `0` にすると、サーバーからの ping を完全に止められます（手元のクライアントが落ちたときは、その TCP 接続が閉じられます）。2回まで待つ仕組みには、既定の WebSocket の通信方式が独自のキープアライブを持つ uvicorn が必要です。古い uvicorn では、サーバーが警告を1回ログに出し、1回で切る動作のままになります。
+- `replay_coalesce_deltas`（既定は `true`）— 再接続した Desktop、ダッシュボード、TUI のクライアントは、受け取り損ねたイベントをサーバーに要求します。サーバーは、セッションごとに512件分あるバッファからそれを返します。1つのテキストブロックの連続した断片は、まとめて1件として扱われます（1つのエージェントターミナルの出力の場合は、ひと続きにつき最大 4 KiB までを1件とし、超えた分は古い断片を捨てずに別の件に分けます）。そのため、クライアントはそのブロックで受け取り損ねた内容のすべてを1つの断片でまとめて受け取れ、長い返信でも、その冒頭が自分自身の続きによってバッファから押し出されることはありません。`false` にすると、ストリーミングされたトークンが1つずつ別の件になります。この場合、長い返信の途中で切断されたクライアントには、バッファに残っている範囲が途中で切れていることが伝えられ、クライアントは会話の記録を読み込み直します。この値は `hermes serve` やゲートウェイの待ち受け口の起動時に読み込まれるので、変更を反映するには再起動してください。
 - `ssh_isolated_idle_grace_s`（既定は `900`）— SSH 経由でつなぐ、Desktop が管理する `hermes serve --isolated` のバックエンドは、わざと SSH セッションから切り離してあります。接続の途中でノートパソコンがスリープしても、バックエンドが止まらないようにするためです。以前は、スリープ中に画面を点けずに一時復帰（dark wake）して再接続するたびに、`state.db` を握ったままのバックエンドが1つずつ増えていました。現在は、クライアントの WebSocket がこの時間ずっと1つも接続されておらず、エージェントのターンも動いていなければ、バックエンドは自分で終了します（ターンが動いていれば生き続けます。ターンの状態が読み取れない場合も生き続けます）。ノートパソコンがスリープしたあとも、切り離されたバックエンドに長い作業を終わらせたい場合は、大きな値にしてください。こうしたバックエンドは、片側だけ切れたトンネルに気づけるように、間隔の長い WebSocket の ping（60秒ごと、タイムアウト10分）も送ります。この待ち時間とは別に、リモートのホスト上にある Desktop の所有ロックが、同じ接続からあとで起動された新しいバックエンドを指すようになった時点で、古いバックエンドは（ターンとターンの合間に）終了します。そのため、再接続が立て続けに起きても、切り離されたバックエンドが積み重なることはありません。これは POSIX の SSH ホストにも、ネイティブの Windows の SSH ホストにも当てはまります。
 - `ws_orphan_reap_grace_s` — WebSocket から切り離されたセッションを、孤立セッションの回収処理が片づけるまでの猶予時間です。クライアントの再接続に時間がかかる場合は、キープアライブの値と一緒に上げてください。定期的なセッションの保守処理も、閉じたソケットの後片付けを最後まで済ませ、なくなった孤立タイマーを張り直します。そのため、最初の後片付けやタイマーが失われたというだけの理由で、切り離されたチャットが所有権のリース（占有権）を持ち続けることはありません。再接続すると、このタイマーは取り消されます。進行中の委任の作業と、正常に動いているターンは、これまでどおり孤立セッションの回収処理の通常のチェックで守られます。（`HERMES_TUI_WS_ORPHAN_REAP_GRACE_S` は、内部向けの上書きとして残っています。）
 - `ws_orphan_activity_stale_s`（既定は `600`）— 切り離された**実行中**のターンについて、活動の時計がどれだけ止まっていたら孤立セッションの回収処理が中断するかを決めます。この時計は `agent.turn_liveness` の監視役が見ているものと同じで、API の待ち、ストリームのトークン、ツールのハートビートで進みます。クライアントがいなくても、まだ活発に出力を生み出しているターンは、切り離されたまま最後まで動き続けます。ノートパソコンを閉じても、モバイルアプリをバックグラウンドに回しても、Desktop を更新しても、正常に動いている長いターンが取り消されることはもうありません。中断されるのは、本当に固まってしまったターンだけです。活動の有無に関係なく、猶予時間が過ぎた時点で中断したい場合は `0` にします（以前の動き）。

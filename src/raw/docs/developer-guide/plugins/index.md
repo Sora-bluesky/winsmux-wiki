@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: d8c1ceaa4cf08c796da35c3b241661adabfc258a
+upstream_blob: d371d120a8f7688f278ced9d7dc7188466aa98f7
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -297,6 +297,8 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 
 | 以前のモジュール | 現在のモジュール |
 |---|---|
+| `agent.compaction_display` | `agent.compaction.compaction_display` |
+| `agent.conversation_compression_manual` | `agent.compaction.conversation_compression_manual` |
 | `tools.ansi_strip` | `utils.text` |
 | `tools.approval_detection` | `approval.detection.patterns` |
 | `tools.approval_floors` | `approval.floors` |
@@ -925,7 +927,8 @@ def unit_convert(args: dict, **kwargs) -> str:
    プラグインの[セッションのフォーク](/hermes/docs/developer-guide/plugin-llm-access/#forking-the-sessions-own-agent-ctxfork_session)の中では、
    ハンドラーは `turn_origin="plugin_fork:<plugin id>"` も受け取ります。通常のターンでの呼び出しには付きません。
 5. **会話ごとの状態は `conversation_id` をキーにして持つ:** `session_id` は、いまのトランスクリプトの区切りを指す名前です。
-   ローテーションする圧縮（`compression.in_place: false`）が働くと、会話の途中で別のものに置き換わります。
+   圧縮しても変わりませんが、圧縮がその場で行う方式だけになる前に保存されたセッションは、
+   ローテーションで分かれた複数の区切りの連なりになっていることがあります。
    `conversation_id` は会話の最初のセッションの ID で、変わることはありません。`/new` と
    `/branch` は新しい会話を始めます。委任されたサブエージェントの呼び出しには、サブエージェント自身の `session_id` と、
    委任元の `conversation_id` が付きます。呼び出しにセッションがない場合（たとえば `execute_code` スクリプトの中から
@@ -1797,7 +1800,7 @@ kanban のライフサイクルフックは、board の DB 変更がコミット
 | `on_kanban_dispatch_tick` | `hermes_cli/kanban_db.py` `_fire_dispatch_tick_hook` |
 | `gateway_platform_event` | `gateway/run_adapters.py` `GatewayAdapterLifecycleMixin._handle_gateway_platform_event`（イベントは Telegram と Discord のアダプターから届く） |
 | `pre_command` | `hermes_cli/plugins.py` `fire_pre_command_hook`。呼び出し元は `cli.py` `HermesCLI.process_command`、`gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_command_hooks`、`gateway/session_commands.py` |
-| `post_compaction` | `agent/compaction_events.py` `fire_post_compaction` |
+| `post_compaction` | `agent/compaction/compaction_events.py` `fire_post_compaction` |
 | `post_curator_run` | `agent/curator.py` `_notify_post_curator_run` |
 | `pre_background_review` | `agent/background_review.py` `_plugin_skips_skill_review`。呼び出し元は `_run_review_fork` |
 

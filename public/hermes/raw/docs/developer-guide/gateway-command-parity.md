@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのコマンド対応状況"
 description: "共有ゲートウェイ上の各スラッシュコマンドを、ローカルクライアントごとにどう扱うか"
 upstream_path: developer-guide/gateway-command-parity.md
-upstream_blob: f6394709da42eff157d33f45419bd69117e770be
+upstream_blob: c34daa0ee4bf9f52437a7f66a351c1ea7ea10fa6
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-command-parity
 ---
@@ -73,7 +73,7 @@ sources:
 | `/login` | control | HermesCLI._handle_login_command | slash.exec | 利用不可: settings | slash.exec |  |
 | `/loop` | control | HermesCLI._handle_loop_command | slash.exec | slash.exec | slash.exec |  |
 | `/mcp` | refused | HermesCLI._cmd_mcp | slash.exec: refused | 利用不可: terminal | slash.exec: refused | client-local (cli_only) |
-| `/memory` | read（引数なし / `pending`） | HermesCLI._handle_memory_command | slash.exec | slash.exec | slash.exec |  |
+| `/memory` | read（引数なし / `pending`） | HermesCLI._handle_memory_command | slash.exec | action: memory | slash.exec |  |
 | `/moa` | control | HermesCLI._cmd_moa | slash.exec | slash.exec | slash.exec |  |
 | `/model` | refused | HermesCLI._handle_model_switch | 正規ルート | picker: model | session.mutate model |  |
 | `/mute` | refused | メッセージング専用: 不明なコマンド | slash.exec: refused | 利用不可: messaging | slash.exec: refused | メッセージング専用 |

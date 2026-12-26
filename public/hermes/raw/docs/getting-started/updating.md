@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: 597e8b994e61ff09b10d32de0e68118972011135
+upstream_blob: 7657a32312704c4534bff1841b260035fad2837d
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -241,7 +241,8 @@ API、ACP、cron、エージェントチャット）をすべて受け持ちま�
   知らない保存状態の機能）でゲートウェイを起動すると、その作業を復旧、再生、実行する前に、
   保存先の引き継ぎを拒否します。起動したプロファイルの場合は、起動が
   `incompatible_saved_state` で失敗し、妨げている機能の名前が示されます。一緒に配信している
-  ほかのプロファイルの場合は、そのプロファイルだけが保留になり、残りは配信されます。新しいほうのリリースに戻って
+  ほかのプロファイルの場合は、そのプロファイルだけが保留になり、残りは配信されます。Desktop、TUI、CLI は、
+  ゲートウェイを起動できないときに、この理由を名前で示します。新しいほうのリリースに戻って
   その作業を終えるか取り消すか、下の手順で更新前の状態を復元してください。
 
 それでも戻したい場合は、更新済みのデータベースの上で古いリリースを動かすのではなく、

@@ -55,7 +55,7 @@ Hermes Agent 本体を拡張したり、上流に貢献したりする人向け�
 - [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/)
 - [macOS bundle updates](/hermes/docs/developer-guide/macos-bundle-updates/)
 - [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/)
-- [Micro-compaction](/hermes/docs/developer-guide/micro-compaction/)
+- [Micro-compaction (deprecated)](/hermes/docs/developer-guide/micro-compaction/)
 - [Middleware](/hermes/docs/developer-guide/middleware/)
 - [Model Provider Plugins](/hermes/docs/developer-guide/model-provider-plugin/)
 - [Multiplexing Gateway Internals](/hermes/docs/developer-guide/multiplexing-gateway/)

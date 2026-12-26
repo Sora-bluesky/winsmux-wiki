@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: 1b0ba3830c0ff0a1a17a0c70af3876aa644d547d
+upstream_blob: 31533fc863763d84f22ec93a7777d0db1df44741
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -2431,6 +2431,9 @@ your edits are not loaded. Refresh it with Capabilities → Plugins → Rescan �
 パッケージは、Plugins のページでデスクトップ側が**利用不可（遠隔のバックエンド）**と表示されます。
 複製待ちではありません。そして説明の吹き出しが、Desktop を選んだ状態の **Install from Git** を
 案内します。
+一度取ってくれば、そのデスクトップ側は、インストールしたときの対象のエージェントに合わせて更新されます。
+向こうのマシンでプラグインが更新されると、アプリは接続したとき、1 時間ごと、またはアプリから更新した直後に、
+手元の複製を同じコミットに揃えます。
 :::
 
 ### インストール用のリンクで配る {#install-link}
