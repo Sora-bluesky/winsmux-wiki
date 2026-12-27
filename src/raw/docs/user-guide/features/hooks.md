@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: a07f0e620cf613859f9a6bfd1ed2c4784a0337eb
+upstream_blob: 3b4834cfa26d13eee445d4a27dec34ffb6abf741
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -484,7 +484,7 @@ def register(ctx):
 | `on_session_finalize` | 観測役 | `finalize_session` を通した CLI / TUI / ゲートウェイの片付け。ゲートウェイの停止では、作り直しなしで締めくくることがあります。戻り値は無視されます。 | 入口によって変わる `session_id`、`platform`、必要に応じて `reason`、`old_session_id`、`new_session_id` | セッションと経路の識別子。 |
 | `on_session_reset` | 観測役 | CLI / TUI のセッションの区切りと、ゲートウェイで置き換えのセッションができたあと。戻り値は無視されます。 | CLI: `session_id`、`platform`、`reason`。TUI: `session_id`、`platform`。ゲートウェイ: それらに加えて `reason`、`old_session_id`、`new_session_id` | セッションと経路の識別子。 |
 | `on_session_delete` | 観測役 | セッションの削除、または意図的なアーカイブが確定したあと（CLI、TUI、デスクトップ / ダッシュボード、ゲートウェイの API、一括の掃除、刈り込み）。戻り値は無視されます。 | `session_id`、`reason`、`profile`、任意で `deleted_ids`（複数の行が消えたときはその全件）、`sessions_dir` | セッションの識別子だけ。メッセージの内容は含みません。 |
-| `post_compaction` | 観測役 | 圧縮が確定するたびに1回。どの経路でも発火します: エージェントのループ内の自動・手動の圧縮（CLI、TUI、デスクトップ、ゲートウェイの整理、あふれからの回復）、ゲートウェイの `/compress`（`session.mutate compress`）、Codex app-server の圧縮、小さな圧縮、ツール結果の先回りの刈り込み。何も変わらなかった試み（中止、阻止、拒否）では発火しません。時間の上限があり、戻り値は無視されます。 | `session_id`、`old_session_id`、`kind`、`reason`、`before_tokens`、`after_tokens`、`messages_removed` | 識別子と件数だけ。 |
+| `post_compaction` | 観測役 | 圧縮が確定するたびに1回。どの経路でも発火します: エージェントのループ内の自動・手動の圧縮（CLI、TUI、デスクトップ、ゲートウェイの整理、あふれからの回復）、ゲートウェイの `/compress`（`session.mutate compress`）、Codex app-server の圧縮、ツール結果の先回りの刈り込み。何も変わらなかった試み（中止、阻止、拒否）では発火しません。時間の上限があり、戻り値は無視されます。 | `session_id`、`old_session_id`、`kind`、`reason`、`before_tokens`、`after_tokens`、`messages_removed` | 識別子と件数だけ。 |
 | `post_curator_run` | 観測役 | キュレーターの 1 回分の処理が、実行ごとの報告（`logs/curator/<run>/run.json` + `REPORT.md`）を書き出したあと、その処理を動かしたプロセスで。戻り値は無視されます。 | `run_dir`、`run_json_path`、`report_md_path`、`dry_run` | 手元のファイルシステムのパス。報告にはスキル名が出ます。 |
 | `pre_background_review` | 指示 / 制御 | メモリやスキルの自動の見直しごとに 1 回（`/refine` では決して呼ばれません）。見直し用の分岐が作られたあと、最初のリクエストの前です。Python プラグイン専用で、失敗しても処理は続きます。 | `model`、`provider`、`routed`、`parent_model`、`parent_provider`、`review_memory`、`session_id`、`platform` | モデルの振り分けの識別子だけです。会話の内容、ベース URL、資格情報は含みません。 |
 | `agent_loop_stopped` | 観測役 | 実際に動いていたエージェントが中断された直後 — ゲートウェイの `_interrupt_and_clear_session` か、TUI / デスクトップの `session.interrupt`。戻り値は無視されます。 | `session_key`、`platform`、`reason`、`invalidation_reason` | セッション / 経路の識別子と中断の理由。メッセージの本文はありません。 |
@@ -1225,7 +1225,7 @@ def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 |-----------|------|-------------|
 | `session_id` | `str` | 圧縮したやり取りの記録をいま持っているセッション。 |
 | `old_session_id` | `str` | 圧縮で新しいセッションへ切り替わった場合の、圧縮を始めたときのセッション。その場で圧縮したときは `""`。 |
-| `kind` | `str` | `"summarize"`（完全な圧縮）、`"micro_summarize"`、`"prune_tool_results"`、`"provider_native"`（Codex app-server）のどれか。 |
+| `kind` | `str` | `"summarize"`（完全な圧縮）、`"prune_tool_results"`、`"provider_native"`（Codex app-server）のどれか。 |
 | `reason` | `str` | きっかけ: `"manual"`（`/compress`）、`"pre_api"`、`"post_tool"`、`"overflow"`、`"gateway_hygiene"`、`"between_turns"`、`"proactive_prune"`、`"provider"`、`"unknown"` のどれか。 |
 | `before_tokens` / `after_tokens` | `int \| None` | やり取りの記録の、圧縮前と圧縮後のおおよそのトークン数。分からないとき（Codex がスレッドを持っているとき）は `None`。 |
 | `messages_removed` | `int \| None` | 圧縮前のメッセージ数から圧縮後の数を引いたもの。分からないときは `None`。 |

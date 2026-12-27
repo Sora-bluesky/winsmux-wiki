@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツール検索"
 description: ""
 upstream_path: user-guide/features/tool-search.md
-upstream_blob: 5391d310e190e1450b272875a7950048b7d4acc3
+upstream_blob: a03e5b5f08faa7363a30fe0ef3de8cdd633d2b0e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search
 ---
@@ -91,6 +91,14 @@ CLI やゲートウェイの実行履歴の表示も同じようにほどかれ�
 なく本来のツールが見えます。モデルが遅延対象のツールを本来の名前で直接
 呼んだ場合も、いったん `tool_call` の形に書き換えてから実行します。そのため
 未知のツールとして失敗することはなく、同じ確認をすべて通ります。
+
+例外は 1 つだけで、デスクトップアプリの [HUD](/hermes/docs/user-guide/desktop/#hud-mode) で入力した、または話しかけたメッセージです。
+`computer_use` が有効で、かつ遅延対象になっている場合、そのターンでは完全なスキーマを
+直接送ります。そのためモデルは、ツールを調べる手順を挟まずに HUD の下にあるアプリを
+操作できます。次にアプリのウィンドウからメッセージを送ると、遅延読み込みの形に戻ります。
+HUD とアプリのウィンドウを行き来するとツール配列が変わるので、切り替えた直後の最初の
+リクエストではプロンプトキャッシュが作り直されます。どちらか一方で送り続けている間は、
+キャッシュはそのまま保たれます。
 
 ## どんなときに有効になるか {#when-does-it-activate}
 

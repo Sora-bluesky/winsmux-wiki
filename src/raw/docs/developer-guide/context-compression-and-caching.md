@@ -2,7 +2,7 @@
 title: "コンテキストの圧縮とキャッシュ"
 description: ""
 upstream_path: developer-guide/context-compression-and-caching.md
-upstream_blob: 8bae4af2c5c63ee5a5b01b0dbe98f5b1ba8dff15
+upstream_blob: ff76a8b828e9d834b7279110825f7580a8a7ae75
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching
 ---
@@ -13,7 +13,7 @@ Hermes Agent は二重の圧縮システムと Anthropic のプロンプトキ�
 長い会話でもコンテキストウィンドウの消費を効率よく管理します。
 
 ソースファイル: `agent/context_engine.py`（ABC）、`agent/context_compressor.py`（既定のエンジン）、
-`agent/prompt_caching.py`、`gateway/run_turn_hygiene.py`（セッションの衛生管理）、`agent/compaction/compression_facade.py`（`_compress_context` を検索してください）
+`agent/prompt_caching.py`、`gateway/run_turn_hygiene.py`（セッションの衛生管理）、`agent/compaction/turn/runtime_bridge.py`（`_compress_context` を検索してください）
 
 ## Bedrock のコンテキストウィンドウのキャッシュ {#bedrock-context-window-cache}
 
@@ -99,7 +99,7 @@ Hermes には、それぞれ独立して動く 2 つの圧縮の層がありま�
 #### トークンの数え方: プロバイダーのアンカーと、明示的な推定値へのフォールバック {#token-accounting-provider-anchors-and-explicit-heuristic-fallbacks}
 
 圧縮の判定を行う場所（ターン開始時の事前チェック、アイドル時、API 呼び出し前の圧力判定、ツール実行後）は
-いずれもまず**使用量アンカー**（`agent/compaction/usage_anchor.py`）に問い合わせます。これはプロバイダーが最後に返した
+いずれもまず**使用量アンカー**（`agent/compaction/context_accounting.py`）に問い合わせます。これはプロバイダーが最後に返した
 プロンプトと出力のトークン数に、そのレスポンス以降に追加されたメッセージ「だけ」のざっくりした推定値を
 足したものです。アンカーは内容のフィンガープリントで課金対象のやり取りを特定するため、ゲートウェイが毎ターン
 DB から履歴を読み直しても壊れません。またセッション行に保存されるので、新しいプロセス（`--resume`、
@@ -131,7 +131,7 @@ DB から履歴を読み直しても壊れません。またセッション行�
 - エージェント手前のゲートウェイ衛生管理は、履歴のざっくりした推定によるフォールバックと、メッセージ数の
   安全弁を持ち続けます。再生ハーネスの `gateway` の形はやり取りの辞書を読み直すだけで、この別建ての
   衛生管理の方針を動かすわけでは**ありません**。
-- ツール実行後に使用量が得られなかった場合のフォールバック、細かい圧縮、要約と末尾の大きさの決定、刈り込み、
+- ツール実行後に使用量が得られなかった場合のフォールバック、要約と末尾の大きさの決定、刈り込み、
   あふれの進捗確認は、今もローカルの推定値を使います。ネイティブの圧縮は、プロバイダー固有の担当範囲と
   チェックポイントのラッチをそのまま持ちます。
 
@@ -155,7 +155,7 @@ DB から履歴を読み直しても壊れません。またセッション行�
 この数が記録されるようになる前に保存された行は、暗号文の長さからプロバイダーごとに見積もった値にフォールバックします。
 
 画像のトークン数は、ベンダーの計算式ではなく**プロバイダーの使用量から学習した**1 枚あたりのコスト
-（`agent/compaction/image_token_cost.py`）で計算します。直前のアンカーからの差分に N 枚の画像が入っているレスポンスでは、
+（`agent/compaction/context_accounting.py`）で計算します。直前のアンカーからの差分に N 枚の画像が入っているレスポンスでは、
 実際の `prompt_tokens` とテキストのみの見積もりとの差が N × そのプロバイダーの単価にあたります。
 この値は `model@host` ごとに `~/.hermes/cache/image_token_costs.json` に保存され、ターンごとに固定されるので、
 発動判定の推定、末尾の予算の計算、ゲートウェイの衛生管理がすべて同じ数字を使います。画像を含む最初のターンより前は、
@@ -256,7 +256,7 @@ DB から履歴を読み直しても壊れません。またセッション行�
 任意で有効にする共有指標 `hermes.compression.count` は、大まかなきっかけ
 （`auto`、`manual`、`overflow`）だけを持ち、手元の圧縮器が実際に動かした試行だけを数えます。
 断られた試行と Codex に回った試行は、ログの行にしか出ません。
-NeMo Relay の実行環境が動いているときは、同じ記録に、細かな圧縮の処理と確定した先回りの削除を加えたものが、
+NeMo Relay の実行環境が動いているときは、同じ記録に、確定した先回りの削除を加えたものが、
 `hermes.compaction` の印としても出力されます
 （[NeMo Relay の共有指標](/hermes/docs/developer-guide/relay-shared-metrics/#compaction-marks)を参照）。
 
@@ -310,7 +310,7 @@ auxiliary:
 | `codex_responses_compact_threshold` | `null` | `null` または正の整数 | サーバー側の圧縮の発動点です。**ネイティブ圧縮が効いているときだけ**読まれ、ローカルの圧縮がいつ走るかは変えません。ローカルの発動点は `threshold`（割合）を `threshold_tokens` で頭打ちにしたものです。`null` の場合は、解決済みのローカルの圧縮発動点に 8,192 トークンの余裕を持たせた値に従います。正の整数を指定すると絶対値として扱われ、必要なときだけ下方向に丸められます。不正な値は自動の挙動になります。使えるローカルの発動点がない場合、自動モードは `200000` にフォールバックします |
 | `prepare_ahead` | `true` | bool | 発動点が近づいたら次の要約をバックグラウンドで書いておき、それがまだ同じメッセージを対象にしていれば、次の自動の圧縮か、引数なしの `/compress` で差し込みます（後述） |
 
-キャッシュの期限際での圧縮は、プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。後述のプロンプトキャッシュを参照）のステップ 2 にあたります。どの圧縮の経路も、先に要約し、そのあとで保管します。`CompactionWindowMixin._plan_compaction_window`（`agent/compaction/context_compressor_window.py`）は何も書き込まず、境界を決めるだけです。`summary_view` は、範囲内のツール結果を元の形に戻して要約役に渡します（`clarify` の結果は絞り込んだ 1 行のままで、古いヘッドレス時代の案内はそこで落ちます）。`_commit_window` は要約ができてから初めて動きます。`tools.results.archive_compaction_drops` が、削除されたり短くされたりした元の結果をそれぞれバイト単位でそのまま `cache/pruned/` に書き出し（短い結果や重複した文字列の結果も含みます）、スタブにそのファイルを指させます。`_offload_window_results` は範囲内の結果を丸ごと保管し、lean モードでは末尾の古くなった結果を縮めます。先回りの処理（`agent/compaction/prepared_compaction.py`）は `summary_view` の行を要約するだけで何も書き込まず、保管は差し込む側の `compress()` が行います。要約が中断した場合は何も保管しません。書き込みに失敗した場合は、その結果を丸ごと残したまま圧縮を進めます。サンドボックス化されたバックエンドでは、スタブにはサンドボックスの側から読めるパスを記します（`tools.results._archive_stub_path`。`cache/pruned` は `credential_files._CACHE_DIRS` に含まれているので、docker ではこのフォルダーがバインドマウントされ、modal/ssh/daytona/vercel_sandbox では同期されます）。ただのスタブを残すのは、このフォルダーを公開しないバックエンド（プラグインやホスト型のスコープで、`_archive_backend()` が None になるもの）だけです。
+キャッシュの期限際での圧縮は、プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。後述のプロンプトキャッシュを参照）のステップ 2 にあたります。どの圧縮の経路も、先に要約し、そのあとで保管します。`CompactionWindowMixin._plan_compaction_window`（`agent/compaction/attempt.py`）は何も書き込まず、境界を決めるだけです。`summary_view` は、範囲内のツール結果を元の形に戻して要約役に渡します（`clarify` の結果は絞り込んだ 1 行のままで、古いヘッドレス時代の案内はそこで落ちます）。`_commit_window` は要約ができてから初めて動きます。`tools.results.archive_compaction_drops` が、削除されたり短くされたりした元の結果をそれぞれバイト単位でそのまま `cache/pruned/` に書き出し（短い結果や重複した文字列の結果も含みます）、スタブにそのファイルを指させます。`_offload_window_results` は範囲内の結果を丸ごと保管し、lean モードでは末尾の古くなった結果を縮めます。先回りの処理（`agent/compaction/prepared_compaction.py`）は `summary_view` の行を要約するだけで何も書き込まず、保管は差し込む側の `compress()` が行います。要約が中断した場合は何も保管しません。書き込みに失敗した場合は、その結果を丸ごと残したまま圧縮を進めます。サンドボックス化されたバックエンドでは、スタブにはサンドボックスの側から読めるパスを記します（`tools.results._archive_stub_path`。`cache/pruned` は `credential_files._CACHE_DIRS` に含まれているので、docker ではこのフォルダーがバインドマウントされ、modal/ssh/daytona/vercel_sandbox では同期されます）。ただのスタブを残すのは、このフォルダーを公開しないバックエンド（プラグインやホスト型のスコープで、`_archive_backend()` が None になるもの）だけです。
 
 ### その場での圧縮（安定した単一のセッション ID） {#in-place-compaction-single-stable-session-id}
 
@@ -664,14 +664,14 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 `/compress` は引き続き動きます。大きな入力が 1 つ加わったために埋まり直した場合（添付ファイルのように、
 1 ステップでしきい値の 25% 以上になるもの）は、一時停止の回数に数えず、
 回数をリセットすることもありません。十分な空きを作れた圧縮があれば、一時停止は解けます。この状態は
-メモリ上にだけあるので、作り直されたエージェントは一時停止していない状態から動きます（`agent/compaction/context_compressor_refill.py`）。
+メモリ上にだけあるので、作り直されたエージェントは一時停止していない状態から動きます（`agent/compaction/attempt.py`）。
 
 ### ターン内で収束しないときの一時停止 {#in-turn-convergence-pause}
 
 1 つのターンで、しきい値に収まる量より多くのツール出力を同時に見なければならないことがあります。たとえば、
 64K のウィンドウで 8K トークンのファイルを 6 つ扱う場合です。すると、要約のたびにそのいくつかが抜け落ち、モデルが
 読み直し、埋まり直したことで次の要約が走るため、そのターンはいつまでも答えにたどり着きません。どの要約も
-空きは十分に作るので、すぐに埋まり直すときの一時停止ではこれを検出できません。そこで `agent/compaction/turn_compaction_guard.py` は、
+空きは十分に作るので、すぐに埋まり直すときの一時停止ではこれを検出できません。そこで `agent/compaction/turn/preflight_flow.py` は、
 進み具合をツール出力で判断します。このターンで見たツール出力を 1 行ずつ正規化してフィンガープリントを取り（保持する数には
 上限があります）、出力のほとんどがすでに見た内容だった周回のあとに、見送ってもよい圧縮（API 呼び出し前またはツール実行後）が
 来ると、1 回の空振りと数えます。引数が同じ、または少し違うだけの読み直しは、同じ行を返すからです。
@@ -685,6 +685,14 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 作業に必要な内容がウィンドウ全体より大きい場合は、この一時停止では解決しません。
 
 ### 先回りして準備する圧縮 {#prepared-compaction}
+
+ツールの結果によって、準備を始める範囲の手前から発動点の先まで一気に増え、ローカルでの退避を行っても
+リクエストが発動点より下に収まらない場合、Hermes はすぐに要約を始め、それが動いているあいだは
+元のコンテキストのまま処理を続けることがあります。新しいバックグラウンドの処理を始めるには、
+キャッシュが温かいことと、報告されたキャッシュの読み込みが次の入力の推定値の 75% 以上を占めることが
+必要です。そうでなければ、その場で圧縮します。この確認は余分な入力の処理を抑えるためのもので、
+キャッシュに必ず当たることを保証するものではありません。リクエストは出力の余地を残して収まる必要があり、
+Hermes は組み立てたリクエストを送信前にもう一度確認します。
 
 `compression.prepare_ahead` が有効なとき（既定で有効です。エージェントの構築時に読まれるので、変更は次のセッションか、
 ゲートウェイのエージェントが作り直されたときから効きます）、`agent/compaction/prepared_compaction.py` が
@@ -752,7 +760,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 増えるとして確定の時点で断られ、空回りを防ぐ遮断機構の回数に数えられてしまうからです。その場合の圧縮は、
 新しく計画した範囲をその場で要約します。処理のログ行には `session=<id>` が付き、任意で有効にする
 共有指標は、採用と、処理と差し込みのすべての結果を数えます（`hermes.prepared_compaction.count`。共有指標のガイドを参照）。
-プラグインのコンテキストエンジン、Codex app-server のセッション、Responses のネイティブ圧縮、細かい圧縮は、
+プラグインのコンテキストエンジン、Codex app-server のセッション、Responses のネイティブ圧縮は、
 先回りの準備の対象外です。
 
 ## 圧縮前後の例 {#beforeafter-example}

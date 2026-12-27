@@ -2,7 +2,7 @@
 title: "コンテキストエンジンのプラグイン"
 description: "組み込みの ContextCompressor を置き換えるコンテキストエンジンのプラグインを作る方法"
 upstream_path: developer-guide/context-engine-plugin.md
-upstream_blob: 9b276ffe387b5f8efb4d1dcd91003ffdda5781ab
+upstream_blob: a38f6d8741f5111bb27ffeaa2f0b128ed287d2c9
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-engine-plugin
 ---
@@ -190,8 +190,8 @@ def on_turn_complete(self, messages, usage=None, **kwargs):
   処理を失敗側に倒さないでください。
 - **統合したときは、先頭の構成要素の ID を残し、残りを記録します。** ホストが保存済みのメッセージを別のメッセージへ
   畳み込むとき（交互の並びを直す処理でのユーザー同士・アシスタント同士の連続の統合、圧縮処理が
-  進行中のタスクを要約の運び手に書き直すこと、本来のユーザーの起点を末尾の足場用のターンへ畳み込むこと、
-  マイクロ圧縮での隣り合うユーザー発言の統合）、統合後のメッセージは、本文が先に来る構成要素の ID を保ち、
+  進行中のタスクを要約の運び手に書き直すこと、本来のユーザーの起点を末尾の足場用のターンへ畳み込むこと）、
+  統合後のメッセージは、本文が先に来る構成要素の ID を保ち、
   ほかの ID を本文の順に `_absorbed_message_uids` へ記録します。このリストは
   残った行（`messages.absorbed_message_uids`）に保存され、行と一緒に復元されます。
   そのため再起動のあとでも、エンジンは `A\n\nB` が新しいメッセージではなく、ホストが `A` と `B` を畳み込んだものだと

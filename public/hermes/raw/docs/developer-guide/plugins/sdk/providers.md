@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロバイダーのインターフェース"
 description: "Python プラグイン SDK のプロバイダーのインターフェースです。"
 upstream_path: developer-guide/plugins/sdk/providers.md
-upstream_blob: b1ed563c54e38469ceeb487cf2ddad64903ca5ff
+upstream_blob: acf952e4d886456434c88e38da1b3edc6d5f1b4b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers
 ---
@@ -199,7 +199,7 @@ ContextEngine.on_session_end(session_id: str, messages: list[dict[str, Any]]) ->
 
 ### ContextEngine.compaction_session {#context-engine-compaction-session}
 
-このエンジンのためにホストが所有する `CompactionSession` です。そのウィンドウは `context_length` と `threshold_tokens` に従います（`agent.compaction.session_host.engine_policy`）。ホストは、プロバイダーが示したウィンドウに合わせて上限を抑えるためにこれを読み取り、セッションの区切りでリセットします。エンジン側で操作する必要はありません。
+このエンジンのためにホストが所有する `CompactionSession` です。そのウィンドウは `context_length` と `threshold_tokens` に従います（`agent.compaction.turn.runtime_bridge.engine_policy`）。ホストは、プロバイダーが示したウィンドウに合わせて上限を抑えるためにこれを読み取り、セッションの区切りでリセットします。エンジン側で操作する必要はありません。
 
 ```python
 ContextEngine.compaction_session: CompactionSession

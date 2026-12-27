@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セッションの保存領域"
 description: ""
 upstream_path: developer-guide/session-storage.md
-upstream_blob: 29f397c5240fd9a77b8b25f01f035059ad3459ae
+upstream_blob: 60af2f8a7547d59d3a58f0f7c7505645ccbfafff
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/session-storage
 ---
@@ -298,7 +298,7 @@ CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, id);
 - `api_content` はバイト単位で忠実さを保つための控えです。このメッセージについて実際に API へ送った内容の文字列が `content` と食い違うとき（一時的なメモリやプラグインの差し込み、persist による上書きなど）に、送ったとおりの文字列を保持します。プロンプトキャッシュを崩さずに再生できるよう通信時のバイト列を残すもので、例外は単独のサロゲートだけです。これは sqlite3 がバインドできず、会話ループが送信内容から常に取り除いています。`NULL` なら `content` をそのまま送ったという意味です。
 - タイムスタンプは Unix エポック秒の浮動小数点数です（`time.time()`）
 - `message_uid` はメッセージごとに長く保たれる ID です（16 進 32 桁、`uuid4().hex`）。行を最初に挿入したときに一度だけ発行し、行の複製（その場での圧縮の世代、ローテーションで生まれる子、並行する末尾の複製、`replace_messages` による再発行、エクスポートとインポート）のたびにそのまま写します。そのため物理的な `id` が変わっても、論理的に同じメッセージは同じ uid を持ち続けます。行を指定しての書き換えでは変わりません。どの投影でも復元され（`get_messages_as_conversation` は常に付け、`_row_id` は指定したときだけ付きます）、プロバイダへのリクエストからは取り除かれます。コンテキストエンジンは、メッセージごとの自前の状態をこの値で引きます。[コンテキストエンジンプラグイン](/hermes/docs/developer-guide/context-engine-plugin/#stable-message-identity-message_uid)を参照してください。
-- `absorbed_message_uids` は統合の記録です。ホストがこの行へ畳み込んだメッセージの `message_uid` を JSON の配列で持ちます（交互の並びを直すときのユーザー同士・アシスタント同士の統合、圧縮器による処理途中の言い直しとアンカーの畳み込み、マイクロ圧縮による隣り合うユーザー発言の統合が対象で、まとめた行は最初の構成要素の uid を引き継ぎます）。残った行を書き出すときに書き込み、その行と一緒に書き直され、実行中の `_absorbed_message_uids` として復元されます。何も取り込んでいない行では `NULL` です。
+- `absorbed_message_uids` は統合の記録です。ホストがこの行へ畳み込んだメッセージの `message_uid` を JSON の配列で持ちます（交互の並びを直すときのユーザー同士・アシスタント同士の統合、圧縮器による処理途中の言い直しとアンカーの畳み込みが対象で、まとめた行は最初の構成要素の uid を引き継ぎます）。残った行を書き出すときに書き込み、その行と一緒に書き直され、実行中の `_absorbed_message_uids` として復元されます。何も取り込んでいない行では `NULL` です。
 - `tool_call_uids`（アシスタントの行）は JSON の `{tool_call_id: uid}` の対応表で、`tool_calls` の各項目に出現ごとの ID を与えます。プロバイダのツール呼び出し ID は重複するためです（1 つの応答の中で同じ ID を繰り返す呼び出しは uid を共有し、2 つのアシスタントのターンを畳み込んだあとは、両方が持つ ID が uid の配列、つまり呼び出し順に出現ごと 1 つずつの uid に対応します）。`tool_call_uid`（ツールの行）は、その結果に対応する値です。`tool_calls` の JSON 自体は変更しません。アシスタントの行を最初に挿入したときに発行し、書き出し時に結果の行へ対にして付けます。列が `NULL` の場合は、復元時に直前のアシスタントの行から導きます。実行中の `_tool_call_uids` / `_tool_call_uid` として復元されます。
 
 ### そのほかのテーブル {#other-tables}

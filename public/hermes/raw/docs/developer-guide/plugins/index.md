@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: d371d120a8f7688f278ced9d7dc7188466aa98f7
+upstream_blob: 34bbd9b82d7f2a26eb40bc4d21b04ec942959058
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -299,7 +299,9 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 | 以前のモジュール | 現在のモジュール |
 |---|---|
 | `agent.compaction_display` | `agent.compaction.compaction_display` |
+| `agent.context_pin` | `agent.compaction.context_accounting` |
 | `agent.conversation_compression_manual` | `agent.compaction.conversation_compression_manual` |
+| `agent.image_token_cost` | `agent.compaction.context_accounting` |
 | `tools.ansi_strip` | `utils.text` |
 | `tools.approval_detection` | `approval.detection.patterns` |
 | `tools.approval_floors` | `approval.floors` |

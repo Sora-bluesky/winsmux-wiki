@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: a5b4dd8869d8b4496fe1950c757495da34eca72f
+upstream_blob: bd2632d613fd863dd02cb1649984b9d5ca60a385
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -333,9 +333,7 @@ Hermes に同梱されているプロバイダーは、どれもチェックポ�
 
 この仕組みは、Hermes の要約機能だけでなく、ホストが動かす圧縮のすべての主体に効きます。
 サーバー側のネイティブ圧縮（`compression.codex_responses_native`）は、仕組みが
-有効な間は抑止されます。ターン後の小刻みな圧縮（`compression.micro_compact`）は
-エージェント初期化時に強制的に無効化されます（古いやり取りを回転する要約に
-吸収してしまい、その経路にはチェックポイントのフックがないためです）。
+有効な間は抑止されます。
 ツールの実行結果を先回りして刈り込む処理（`compression.proactive_prune_tokens`）は、
 呼び出し箇所で抑止されます（既定では無効なので、既定のインストールではここで抑止するものはありません）。
 `codex_app_server` の API モードもエージェント初期化時に拒否されます。codex

@@ -11,7 +11,7 @@ raw: /hermes/raw/all.md
 
 # すべて
 
-公式 docs の全ページ（278 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
+公式 docs の全ページ（277 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
 
 日本語の導線は [Hermes Agentをインストールする](/hermes/docs/getting-started/quickstart/)、よく使うページは [よく使う](/hermes/guide/) にあります。
 
@@ -216,7 +216,7 @@ raw: /hermes/raw/all.md
 - [Automated GitHub PR Comments with Webhooks](/hermes/docs/guides/webhook-github-pr-review/)
 - [xAI Grok OAuth (SuperGrok / X Premium+)](/hermes/docs/guides/xai-grok-oauth/)
 
-## Developer Guide（85）
+## Developer Guide（84）
 
 - [Contributing](/hermes/docs/developer-guide/contributing/)
 - [Architecture](/hermes/docs/developer-guide/architecture/)
@@ -258,7 +258,6 @@ raw: /hermes/raw/all.md
 - [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/)
 - [macOS bundle updates](/hermes/docs/developer-guide/macos-bundle-updates/)
 - [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/)
-- [Micro-compaction (deprecated)](/hermes/docs/developer-guide/micro-compaction/)
 - [Middleware](/hermes/docs/developer-guide/middleware/)
 - [Model Provider Plugins](/hermes/docs/developer-guide/model-provider-plugin/)
 - [Multiplexing Gateway Internals](/hermes/docs/developer-guide/multiplexing-gateway/)

@@ -79,7 +79,6 @@ Hermes Agent 1.1.1
 - [developer-guide/image-gen-provider-plugin（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/image-gen-provider-plugin/)
 - [developer-guide/macos-bundle-updates（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/macos-bundle-updates/)
 - [developer-guide/memory-provider-plugin（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/memory-provider-plugin/)
-- [developer-guide/micro-compaction（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
 - [developer-guide/middleware（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/middleware/)
 - [developer-guide/model-provider-plugin（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/model-provider-plugin/)
 - [developer-guide/multiplexing-gateway（日本語版）](https://wiki.winsmux.dev/hermes/docs/developer-guide/multiplexing-gateway/)
@@ -560,7 +559,6 @@ Hermes Agent 1.1.1
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/image-gen-provider-plugin.md
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/macos-bundle-updates.md
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/memory-provider-plugin.md
-- https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/micro-compaction.md
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/middleware.md
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/model-provider-plugin.md
 - https://wiki.winsmux.dev/hermes/raw/docs/developer-guide/multiplexing-gateway.md

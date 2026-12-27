@@ -1365,9 +1365,6 @@
               "id": "developer-guide/context-compression-and-caching"
             },
             {
-              "id": "developer-guide/micro-compaction"
-            },
-            {
               "id": "developer-guide/gateway-internals"
             },
             {
@@ -2046,7 +2043,6 @@
     "developer-guide/agent-loop",
     "developer-guide/prompt-assembly",
     "developer-guide/context-compression-and-caching",
-    "developer-guide/micro-compaction",
     "developer-guide/gateway-internals",
     "developer-guide/gateway-session-lifecycle",
     "developer-guide/gateway-local-sessions",

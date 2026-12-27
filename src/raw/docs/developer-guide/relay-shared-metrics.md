@@ -2,7 +2,7 @@
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: 8f7b13171e7324d2cb2e24047d36da64307c4682
+upstream_blob: e018d94d0150cb376e0b7f7c791468ac2ab0f44b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -124,7 +124,6 @@ Relay のランタイムが動いているとき、Hermes は次の発生源ご�
 
 - 戻ってきた `compress_context` の試行ごと（ブロックされたもの、
   Codex に回されたもの、中断されたものを含みます）
-- マイクロ圧縮の各パス
 - 確定した、先回りのツール結果の刈り込みごと
 - Codex が自分で行い、Hermes が観測した Codex app-server の
   スレッド圧縮ごと
@@ -157,7 +156,7 @@ Relay が計測しないターン（同じセッションで同時に走る2つ�
 
 | フィールド | v1 の値 |
 |---|---|
-| `kind` | `summarize`、`micro_summarize`、`prune_tool_results`、`provider_native` |
+| `kind` | `summarize`、`prune_tool_results`、`provider_native` |
 | `scope` | `history`、`provider` |
 | `official` | `compress_context` の試行でだけ `true` |
 | `method` | `llm_summary`、`aux_fallback_main`、`deterministic_fallback`、`deterministic_prune`、`provider`、`none` |
@@ -167,13 +166,13 @@ Relay が計測しないターン（同じセッションで同時に走る2つ�
 | `split_status` | `not_applicable`、`in_place_committed`、`rotated_committed`（廃止済みで、もう出力されません）、`failed_not_indexed`、`aborted`、または `null` |
 | `token_count_method` | `estimate_rough`、または `null` |
 | `overflow_reason` | `context_overflow`、`payload_too_large`、`long_context_tier`（`trigger: overflow` の試行が立て直す元となった、プロバイダーの拒否に対するエラー分類器の理由）。それ以外のきっかけではすべて `null` |
-| `summarizer_provider`, `summarizer_model` | 決まった集合ではない自由形式です。Hermes が要約の呼び出しのために解決したプロバイダーとモデルの識別子で、試行が何も記録しなかった場合は `null` です。マイクロ圧縮のマークには `summarizer_model`（設定された要約モデル）だけが載ります |
+| `summarizer_provider`, `summarizer_model` | 決まった集合ではない自由形式です。Hermes が要約の呼び出しのために解決したプロバイダーとモデルの識別子で、試行が何も記録しなかった場合は `null` です。 |
 
 決まった集合の外の値は `other` になります。`failure_class` には、
 `hermes.compression.count` の分類に加えて試行だけの分類（`blocked:cooldown` のようなガードによる終了、
 `codex_auto_native` のような Codex への経路による終了、リースによる終了の `session_ownership_lost`、`session_ownership_unreadable`、
 `cooldown_state_unreadable`、`empty_transcript`（コンテキストエンジンがメッセージを1つも返さなかった）、
-`summary_model_benched`、マイクロ圧縮の結果）を使います。分類がないときは `none`、それ以外は `other` です。
+`summary_model_benched`）を使います。分類がないときは `none`、それ以外は `other` です。
 きっかけのラベルを渡さない自動の呼び出し元は `trigger: unknown` と
 `trigger_class: auto` になります。きっかけがまったくない記録は、
 両方とも `unknown` になります。`in_place` と `session_rotated` は、`split_status` が
