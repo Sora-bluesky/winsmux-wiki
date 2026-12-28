@@ -2,7 +2,7 @@
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
 upstream_path: user-guide/messaging/webhooks.mdx
-upstream_blob: 370fc915bac00ff73f1dab90eb16999280f37d97
+upstream_blob: 282ef3b830cf874c6e8b3ed25e7b28d3c02d1577
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -575,7 +575,20 @@ hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "
 
 ## ルートごとのツールセット {#per-route-toolsets}
 
-webhook から始まるエージェント実行は、既定でわざと狭いツールセット（`web_search`、`web_extract`、`vision_analyze`、`clarify`）になります。webhook のペイロードには第三者が書いた信用できない内容が混ざりうるからです。公開 PR のタイトルや issue のコメントが、プロンプトへの注入を通じてターミナルに手を伸ばせてはいけません。
+webhook から始まるエージェント実行で使える組み込みツールは、既定でわざと狭い範囲（`web_search`、`web_extract`、`vision_analyze`、`clarify`）に絞られています。webhook のペイロードには第三者が書いた信用できない内容が混ざりうるからです。公開 PR のタイトルや issue のコメントが、プロンプトへの注入を通じてターミナルに手を伸ばせてはいけません。
+
+**MCP サーバーはこの制限の対象外です。** ツールセットのリストで特定のサーバーを名指ししない限り、有効にしている MCP サーバーはすべて webhook の実行でも使えます。コマンドの実行、ファイルの読み取り、データの変更ができるサーバーがあれば、webhook のペイロードがそれを使おうとするおそれがあります。MCP サーバーをすべて外すには、次のように書きます。
+
+```yaml
+platform_toolsets:
+  webhook: [hermes-webhook, no_mcp]
+```
+
+一部だけを許可するには、代わりにサーバー名を書きます: `webhook: [hermes-webhook, github]`。ルート自身の `toolsets` のリストにも同じ決まりが当てはまります。
+
+サーバー名を書いて webhook の実行を制限できるのは、その名前が `memory`、`browser`、`debugging` のようなツールセット名と重なっていない場合だけです。重なっていると、実行にはそのツールセットの組み込みツールも与えられ、有効にしているほかのサーバーもすべて使えるままになります。`mcp-memory` と書いても、組み込みツールは外れません。先に `mcp_servers` の下でサーバーの名前を、たとえば `memory-server` に変えてください。
+
+**`hermes tools` は `platform_toolsets.webhook` から `no_mcp` を取り除きます。** チェックリストで webhook 用のツールを保存したり、`--platform webhook` を付けてツールセットに `hermes tools enable` や `hermes tools disable` を実行したりすると、この項目は何の表示もなく消え、webhook の実行で有効な MCP サーバーがすべて再び使えるようになります。そのあとで `no_mcp` を書き戻してください。リストにあるサーバー名は、ツールセット名と重なっていなければ残ります。
 
 localhost の監視デーモンがシステムのアラートを送ってくる、社内の CI から送る、といった**信用できる**ルートに限っては、他の webhook ルートを広げずに、そのルートだけ広いツールセットを与えられます。
 
@@ -604,6 +617,8 @@ platforms:
   }
 }
 ```
+
+**動的な購読を更新すると、このキーは消えます。** 同じ名前で `hermes webhook subscribe` をもう一度実行する、ダッシュボードから同じ名前で保存し直す、同じ [MCP イベント](/hermes/docs/user-guide/features/mcp/)をもう一度購読する、のいずれかを行うと、ルートは `toolsets` なしで書き直され、その実行はプラットフォーム側の webhook 用リストに戻ります。更新したあとは、このキーを足し直してください。MCP サーバーを外すといった制限を、購読を更新しても消えないようにするには、上で示した `platform_toolsets.webhook` を使います。これは、自分の `toolsets` のリストを持たないすべての webhook ルートに適用されます。
 
 挙動と安全面の性質は次のとおりです。
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Spike — 作り込む前に、使い捨ての試作で見込みを確かめます"
 description: "作り込む前に、使い捨ての試作で見込みを確かめます"
 upstream_path: user-guide/skills/bundled/software-development/software-development-spike.md
-upstream_blob: 3e5b66f2b2099c9f45fb4b427fcded9ed0a64a65
+upstream_blob: c599557624b57b63040c7412b8f08ee581f7dec3
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-spike
 ---
@@ -40,7 +40,7 @@ sources:
 ## 使わないほうがよい場面 {#when-not-to-use-this}
 
 - ドキュメントを読むかコードを追えば答えが出る場合。作らずに調べるだけにします
-- 本番向けの作業である場合。`plan` skill を使います
+- 本番向けの作業である場合。代わりに `/plan` を使います
 - すでに見込みが立っている場合。そのまま実装に進みます
 
 ## GSD 一式が入っている場合 {#if-the-user-has-the-full-gsd-system-installed}

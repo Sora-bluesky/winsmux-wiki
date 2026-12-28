@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 description: "画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す"
 upstream_path: user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-upstream_blob: fcaaecfe7924bcb9165db562acbd27dfb165a941
+upstream_blob: d1d3f269da284dd4a0bcbb2d3cd3a16c40975224
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway
 ---
@@ -389,5 +389,5 @@ Hermes は httpx を使うので通るのに、こちらだけ Cloudflare に 40
 
 ## 関連 {#related}
 
-- `native-mcp` — Hermes で MCP を設定するときの全体的な案内です。設定の詳しい仕様はそちらにあります。
+- `skill_view("hermes-agent", file_path="references/native-mcp.md")` — Hermes で MCP を設定するときの全体的な案内です。設定の詳しい仕様はそちらにあります。
 - `mcporter` — 外部の CLI からつなぐ橋渡しです。Hermes の設定の外で MCP をその場で叩きたいときに使います。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スキルの仕組み"
 description: "必要なときだけ読み込む知識の文書 — 段階的な開示、エージェント管理のスキル、スキルのハブ"
 upstream_path: user-guide/features/skills.md
-upstream_blob: 81633925cb3bc34cd985fd38b61ad468f93af6a4
+upstream_blob: 5954a4500a2f65ced00a647467a2e17b002d68c1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/skills
 ---
@@ -639,6 +639,10 @@ issue の番号、日付、引用したチャットは、スキルの中身で�
 `references-sprawl`（参照するファイルが60本を超えている）、`oversized-body`（`SKILL.md` の
 本文がおよそ 24k 文字を超えている。`skill_view` はファイル全体を読み込み、その後のセッションの
 あいだ文脈に残り続けます）です。これらは警告するだけで、書き込みを止めることはありません。
+
+`scripts/` の下の `.py` ファイルを保存したり手直ししたりしたときは、Python がそれをコンパイルできるかどうかも
+確かめます。できない場合は、ファイルと行を示す `syntax_error` が結果に付くので、エージェントは補助の
+スクリプトをすぐに直せます。その場合もファイルは保存され、スクリプトが実行されることはありません。
 
 ### 操作 {#actions}
 

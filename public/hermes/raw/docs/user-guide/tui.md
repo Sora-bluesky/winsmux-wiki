@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "TUI"
 description: "Hermes の新しいターミナル画面を起動する — マウスが使えて、表示が豊かで、入力を待たせない"
 upstream_path: user-guide/tui.mdx
-upstream_blob: 74fc4a9af6c249c37193f76bfbd344dda8165f41
+upstream_blob: 6e53c255fcce140ab9b4b3182afc303e9f992242
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/tui
 ---
@@ -136,8 +136,8 @@ macOS では、`F7` は物理的な F7 ファンクションキーを指しま�
 | `/model` | プロバイダーごとにまとめたモーダルのモデル選択画面。費用の目安付き |
 | `/skin` | その場でプレビュー — 見て回るあいだ、テーマがそのまま適用されます |
 | `/verbose details` | ツール呼び出しの詳細表示を切り替える（全体または区画ごと） |
-| `/usage` | トークン / 費用 / コンテキストの詳しいパネル |
-| `/agents`（別名 `/tasks`） | 観測用の重ね表示 — サブエージェントの系統図をリアルタイムに示し、停止や一時停止、枝ごとの費用 / トークン / ファイルの集計、やり取りごとの履歴を見られます |
+| `/usage` | トークン / コンテキストの詳しいパネル |
+| `/agents`（別名 `/tasks`） | 観測用の重ね表示 — サブエージェントの系統図をリアルタイムに示し、停止や一時停止、枝ごとのトークン / ファイルの集計、やり取りごとの履歴を見られます |
 | `/connectors` | コネクタのアカウント一覧です。アカウントの名前変更・追加・再接続・削除ができ、使われなくなった（retired）アカウントも表示できます。キー操作は [Slash Commands](/hermes/docs/reference/slash-commands/#tools--skills) を参照してください |
 | `/reload` | 動いている TUI のプロセスに `~/.hermes/.env` を読み直させ、追加した API キーを再起動なしで反映します |
 | `/mouse [on\|off\|toggle\|wheel\|buttons\|all]` | マウス追跡の設定をその場で選びます（`config.yaml` の `display.mouse_tracking` にも保存されます）。`wheel`（1000+1006）はホイールのスクロールを残しつつ、tmux が入力行に「No image in clipboard」を連発する原因になるホバーのイベントを止めます。`buttons` はドラッグ選択を加えます。`all` が既定で、ホバーを使う表示まで含みます。 |
@@ -295,7 +295,7 @@ TUI は、やり取りを記号の壁ではなく生きた記録として流す�
 
 ## TUI とゲートウェイのやり取り {#how-the-tui-talks-to-its-gateway}
 
-既定では、TUI はエージェントで共有しているゲートウェイにつながります。`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームを受け持っているのと同じプロセスです。ゲートウェイが動いていなければ TUI が起動し、こうして起動したゲートウェイは、しばらく使われないと自分で止まります。TUI は、`hermes-gateway-v1` プロトコルで通信するローカルの WebSocket（`/api/ws`）を通じて、接続の手続きで受け取った使い捨てのチケットを使ってつながります。設定するものは何もありません。ほかのローカルのプログラムも、[`hermes gateway attach --json`](/hermes/docs/reference/cli-commands/#local-runtime-discovery-and-startup) で同じようにつなげます。
+既定では、TUI はエージェントで共有しているゲートウェイにつながります。`hermes chat`、デスクトップアプリ、メッセージングのプラットフォームを受け持っているのと同じプロセスです。ゲートウェイが動いていなければ TUI が起動し、こうして起動したゲートウェイは、しばらく使われないと自分で止まります。また、[起動元のシェルの環境をそのまま保ちます](/hermes/docs/user-guide/configuration/#gateway-starting-shell)。TUI は、`hermes-gateway-v1` プロトコルで通信するローカルの WebSocket（`/api/ws`）を通じて、接続の手続きで受け取った使い捨てのチケットを使ってつながります。設定するものは何もありません。ほかのローカルのプログラムも、[`hermes gateway attach --json`](/hermes/docs/reference/cli-commands/#local-runtime-discovery-and-startup) で同じようにつなげます。
 
 コードやログの中で `HERMES_TUI_GATEWAY_URL` という環境変数を見かけることがあります。これは **Web ダッシュボードの内部的な配線** であって、利用者が遠隔接続に使うためのつまみではありません。ダッシュボードの「Chat」タブ（`hermes dashboard` → `/chat`）を開くと、ダッシュボードの Web サーバーが TUI を子プロセスとして起動し、`HERMES_TUI_GATEWAY_URL` を差し込みます。その子プロセスは、ループバックの WebSocket（`/api/ws`）を通じて、ダッシュボード自身のプロセス内 `tui_gateway` につながります。このエンドポイントはダッシュボードのサーバー（`hermes_cli/web_server.py`）の中にあり、そのプロセスの寿命と認証に結び付いています。
 

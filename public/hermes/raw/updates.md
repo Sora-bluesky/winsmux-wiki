@@ -8,6 +8,23 @@ raw: /hermes/raw/updates.md
 
 公式 docs への追随記録。
 
+## 2026-12-28
+
+- [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
+- [コンテキストエンジンのプラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-engine-plugin/)
+- [メモリープロバイダープラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/memory-provider-plugin/)
+- [developer-guide/micro-compaction](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
+- [Hermes プラグインを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/)
+- [プロバイダーのインターフェース](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/providers/)
+- [Relay 共有メトリクス](https://wiki.winsmux.dev/hermes/docs/developer-guide/relay-shared-metrics/)
+- [セッションの保存領域](https://wiki.winsmux.dev/hermes/docs/developer-guide/session-storage/)
+- [Hermes Desktop](https://wiki.winsmux.dev/hermes/docs/user-guide/desktop/)
+- [コンピュータ操作](https://wiki.winsmux.dev/hermes/docs/user-guide/features/computer-use/)
+- [イベントフック](https://wiki.winsmux.dev/hermes/docs/user-guide/features/hooks/)
+- [ツール検索](https://wiki.winsmux.dev/hermes/docs/user-guide/features/tool-search/)
+- [Slack](https://wiki.winsmux.dev/hermes/docs/user-guide/messaging/slack/)
+- [セキュリティ](https://wiki.winsmux.dev/hermes/docs/user-guide/security/)
+
 ## 2026-12-27
 
 - [コンテキストの圧縮とキャッシュ](https://wiki.winsmux.dev/hermes/docs/developer-guide/context-compression-and-caching/)
@@ -15,7 +32,7 @@ raw: /hermes/raw/updates.md
 - [デスクトップのプラグイン SDK（@hermes/plugin-sdk）](https://wiki.winsmux.dev/hermes/docs/developer-guide/desktop-plugin-sdk/)
 - [ゲートウェイのコマンド対応状況](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-command-parity/)
 - [ゲートウェイの内部](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-internals/)
-- [マイクロ圧縮（非推奨）](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
+- [developer-guide/micro-compaction](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
 - [Hermes プラグインを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/)
 - [プロバイダーのインターフェース](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/sdk/providers/)
 - [外部プログラムからの連携](https://wiki.winsmux.dev/hermes/docs/developer-guide/programmatic-integration/)
@@ -2473,7 +2490,7 @@ raw: /hermes/raw/updates.md
 - [デスクトップのプラグイン SDK（@hermes/plugin-sdk）](https://wiki.winsmux.dev/hermes/docs/developer-guide/desktop-plugin-sdk/)
 - [ゲートウェイのセッションライフサイクル](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-session-lifecycle/)
 - [メモリープロバイダープラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/memory-provider-plugin/)
-- [マイクロ圧縮（非推奨）](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
+- [developer-guide/micro-compaction](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
 - [Hermes プラグインを作る](https://wiki.winsmux.dev/hermes/docs/developer-guide/plugins/)
 - [実行時のプロバイダー解決](https://wiki.winsmux.dev/hermes/docs/developer-guide/provider-runtime/)
 - [セッションの保存領域](https://wiki.winsmux.dev/hermes/docs/developer-guide/session-storage/)
@@ -3406,7 +3423,7 @@ raw: /hermes/raw/updates.md
 - [ゲートウェイの監視](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-monitoring/)
 - [ゲートウェイのセッションライフサイクル](https://wiki.winsmux.dev/hermes/docs/developer-guide/gateway-session-lifecycle/)
 - [メモリープロバイダープラグイン](https://wiki.winsmux.dev/hermes/docs/developer-guide/memory-provider-plugin/)
-- [マイクロ圧縮（非推奨）](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
+- [developer-guide/micro-compaction](https://wiki.winsmux.dev/hermes/docs/developer-guide/micro-compaction/)
 - [ミドルウェア](https://wiki.winsmux.dev/hermes/docs/developer-guide/middleware/)
 - [Multiplexing Gateway の内部構造](https://wiki.winsmux.dev/hermes/docs/developer-guide/multiplexing-gateway/)
 - [オブザーバーフック](https://wiki.winsmux.dev/hermes/docs/developer-guide/observer-hooks/)

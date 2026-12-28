@@ -2,7 +2,7 @@
 title: "Discord"
 description: "Hermes Agent を Discord のボットとして設定する"
 upstream_path: user-guide/messaging/discord.md
-upstream_blob: 4e461081783dc2b7aa971e941f6c88edde7cf207
+upstream_blob: d3b8db93fc37ee027cc977b7841da2417776dc77
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord
 ---
@@ -693,9 +693,9 @@ gateway:
 
 - ある範囲（DM またはサーバーのチャンネル）の `allow_admin_from` に入っている利用者は、登録されている**すべて**のスラッシュコマンドを、組み込みのものもプラグインが登録したものも含めて、実行時のコマンド一覧を通じて実行できます。
 - `allow_admin_from` に入っていない利用者が実行できるのは、`user_allowed_commands` に挙げたコマンドと、常に許可されている最低限の `/help` と `/whoami` だけです。
-- 別のコマンドにまとめられた使い方には、それぞれ専用のキーがあります。そのため、親のコマンドだけを許可しても、これらは使えるようになりません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の外部通信の欄）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。
+- 別のコマンドにまとめられた使い方には、それぞれ専用のキーがあります。そのため、親のコマンドだけを許可しても、これらは使えるようになりません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の外部通信の欄）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。`/memory approval on|off` と `/skills approval on|off` はプロファイルの設定を変更します。そのため、`memory` や `skills` を許可すると、保留中の書き込みの確認はできますが、この切り替えはできません。切り替えも許可するには、`memory approval` または `skills approval` を一覧に書きます。
 - ふつうの会話（スラッシュでないメッセージ）は影響を受けません。管理者でない利用者もこれまでどおりエージェントと会話できます。任意のコマンドを起動できないだけです。
-- **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。既存の環境は何も変えずに動き続けます。
+- **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。このキーがない既存の環境は、何も変えずに動き続けます。空のリスト（`allow_admin_from: []`）は、設定済みとして扱われます。この場合、その範囲は管理者が 1 人もいない状態で制限されるため、全員が `/help`、`/whoami`、`user_allowed_commands` に挙げたコマンドだけを使えます。キーだけがあって値がない場合は、設定していないものとして扱われます。
 - DM の管理者であることは、サーバーのチャンネルでの管理者であることを意味しません。範囲ごとに別の管理者一覧を持ちます。
 
 `/whoami` を使うと、いまの範囲、自分の区分（管理者 / 利用者 / 制限なし）、実行できるスラッシュコマンドが分かります。

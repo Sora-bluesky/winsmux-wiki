@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.mdx
-upstream_blob: b97d4f94a251f0879a56a52f08ef0cde6a73e35b
+upstream_blob: a7c276991ce5e62c25b09bd38863bfffab882e6f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -458,6 +458,45 @@ Linux でゲートウェイが systemd のサービスとして動き、ゲー�
 
 バックグラウンドのワーカーに割り当てる量を減らすには、`.env` ファイルで `TERMINAL_LOCAL_MEMORY_MAX_MB`（MiB 単位の整数で、
 64 以上）を設定します。この設定で上限を下げることはできますが、上げることはできません。
+
+#### ゲートウェイが起動元のシェルから引き継ぐ変数 {#gateway-starting-shell}
+
+ゲートウェイが動いておらず、サービスもインストールされていない場合は、最初に実行した `hermes chat` か
+`hermes --tui` が、バックグラウンドでゲートウェイを起動します。そのゲートウェイは、起動元のシェルの環境の大部分を
+停止するまで持ち続けます。**それ以降のすべてのセッション**のローカルコマンドは、その環境をもとに実行されます。
+これにはメッセージング、cron、Desktop のセッションも含まれます。たとえば最初のシェルで
+`DEPLOY_TARGET=staging` を export していると、別のシェルから開いたチャットでも `staging` が見えます。
+そのシェルで別の値を設定していても、何も設定していなくても同じです。
+
+| 起動元のシェルにある変数 | 以降のセッションの `terminal` コマンドから既定で見えるもの |
+|---|---|
+| `PATH`、`VIRTUAL_ENV`、`GOPATH`、`GOROOT`、`CARGO_HOME`、`RUSTUP_HOME`、`JAVA_HOME`、`CONDA_*`、`NODE_*`、`NVM_*`、`PYENV_*` | 同じマシン上の CLI や TUI のセッションでは、そのセッション自身のシェルの値を使います。ほかのセッションではゲートウェイの値を使います。有効化した virtualenv は `PATH` を通じて `terminal` に届きます。`VIRTUAL_ENV` と `CONDA_PREFIX` は、そこでは設定されません。 |
+| プロバイダーのキー、bot のトークンなど、Hermes が名前を知っている認証情報 | 取り除かれます（例外は[環境変数の受け渡し](/hermes/docs/user-guide/security/#environment-variable-passthrough)を参照してください）。ゲートウェイ自体は引き続き使えます。 |
+| `HERMES_YOLO_MODE` のような、1回の起動だけを対象にした設定 | 引き継がれません。 |
+| `HTTPS_PROXY`、`SSH_AUTH_SOCK`、自分で決めた `MYAPP_DB_PASSWORD` など、そのほかの大部分 | 起動元のシェルの値になります。`GIT_DIR` や `PYTHONHOME` のように、コマンドの対象を誤らせるおそれのある一部の変数は取り除かれます。 |
+
+Hermes は、利用者が独自に決めたシークレットの名前までは知りません。そのため、起動元のシェルで export したシークレットは、
+これらすべてのセッションの `terminal` コマンドから読み取れます。セッションから見えるものを制御するには、次の方法があります。
+
+- **シェルごとの値を使う:** 変数の名前を `terminal.client_env_passthrough` に列挙します。以後、同じマシン上で新しく開いた CLI と
+  TUI のセッションは、起動したシェルからその値を受け取ります。そのシェルでもエージェントの `.env` でも設定されていなければ、
+  その変数は未設定になります。認証情報のように見える名前（`KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`AUTH` などを含むもの）と
+  `HERMES_*` の名前は、このリストに書いても無視されます。
+- **エージェントごとに決まった値を使う:** そのエージェントの `.env`（既定のエージェントでは `~/.hermes/.env`）に値を設定し、
+  ゲートウェイを再起動します。この値は起動元のシェルの値より優先されます。
+- **起動元のシェルに左右されないようにする:** systemd のある Linux か macOS では、`hermes gateway install` で
+  サービスをインストールして起動します。サービスはターミナルの環境をコピーしません。ただし、`PATH` などの検索パスは
+  インストール時に記録されます。コマンドの実行時には、これまでどおり
+  [ログインシェルのプロファイル](#persistent-shell)が読み込まれます。
+- **引き継いだ変数を捨てる:** 実行中の作業がないときに `hermes gateway stop` を実行し、その変数がないシェルから
+  Hermes を起動し直します。この方法で起動したゲートウェイは、接続中のクライアントも作業もない状態が10分（既定値）続くと、
+  自動的に停止します。メッセージングプラットフォームが有効な場合や、スケジュールされた
+  cron ジョブがある場合は、動き続けます。
+
+```yaml
+terminal:
+  client_env_passthrough: ["DEPLOY_TARGET"]
+```
 
 #### `terminal.home_mode` {#terminalhome_mode}
 
@@ -1829,6 +1868,12 @@ $ hermes model
 `auxiliary.title_generation.enabled: false` を設定します。手動でのタイトル付けは、その場合も
 `/title` と `hermes sessions rename` で行えます。
 
+リンクやスクリーンショットに「これを調べて」と添えただけのように、最初のメッセージが何かを指し示しているだけの場合は、
+タイトルにできる話題がまだありません。Hermes はチャットに仮のタイトルを付け、そのターンでエージェントが話した内容をもとに
+付け直します。使うのは最大3件の途中経過の報告と、そのあとの回答で、最終的なタイトルは回答をもとに決まります。
+これらのリクエストでは、その文章の冒頭部分がタイトル用モデルに送られます。最初のメッセージの内容が明確なチャットでは、
+タイトルのリクエストは1回だけです。自分で付けたタイトルが置き換えられることはありません。
+
 すぐに自動で作られるタイトル（最初のメッセージの1行目）はそのまま使い、モデルを呼び出して
 改善することはしない場合は、`auxiliary.title_generation.model_upgrade_enabled: false` を設定します。
 バックグラウンドの `auto-title` スレッドは起動せず、タイトル用モデルへの自動のリクエストも送られません。ただし、
@@ -1842,7 +1887,7 @@ OpenAI 互換サーバー）の場合、タイトル用モデルの呼び出し�
 リクエストを受け取り、返答の代わりに `{"title": ...}` を返してしまうことがあります。
 その内容はアシスタントのターンとして保存され、以降のリクエストでも会話の履歴として送り直されてしまいます。
 
-Hermes Desktop では、3,000文字を超えるプレーンテキストを貼り付けると、自動で作られた `.txt`
+Hermes Desktop では、10,000文字を超えるプレーンテキストを貼り付けると、自動で作られた `.txt`
 の添付ファイルになります。その貼り付けの先頭約1,000文字は、タイトル付けにだけ使うヒントとしてタイトル生成の各段階に
 渡されます（エージェントのターンから見えるのは、これまでどおり添付ファイルへの参照だけです）。そのため「これを要約して」と
 大量の貼り付けを一緒に送ると、貼り付けた内容の話題にちなんだタイトルが付きます。自分で添付したファイルが
@@ -2525,10 +2570,11 @@ tts:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"   # or gemini-3.1-flash-tts-preview
+    model: "gemini-3.8-flash-tts"   # or gemini-3.8-flash-lite-tts
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
     audio_tags: false           # Hidden Gemini 3.1 TTS audio-tag insertion
     persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    style: ""                    # Gemini 3.8: optional speech_metadata.style; overrides persona file
   xai:
     voice_id: "eve"             # xAI TTS voice
     language: "en"              # ISO 639-1
@@ -2575,7 +2621,6 @@ display:
                           # terminals can restore the active Hermes session across restarts; cleared on explicit exit
   show_reasoning: true    # Show model reasoning/thinking above each response (default: true; toggle with /reasoning show|hide). On a gateway reply that was streamed, it follows the answer as its own message
   streaming: false        # Stream tokens to terminal as they arrive (real-time output)
-  show_cost: false        # Show estimated $ cost in the CLI status bar
   vim_mode: false         # CLI only: vi/vim keybindings in the input composer (Esc → NORMAL, i → INSERT). The live NORMAL/INSERT/REPLACE mode shows at the right of the status bar. Config-only, read at startup.
   timestamps: false       # When true, prefixes user and assistant labels with timestamps in the CLI / TUI transcript
   timestamp_format: "%H:%M"  # strftime format for those timestamps (e.g. "%b-%d %H:%M" for month-day)
@@ -2712,7 +2757,7 @@ Telegram/Discord/Slack の返信に付くフッターの例:
 — claude-opus-4.7 · 12 tool calls · 2m 14s · $0.042
 ```
 
-フッターが付くのはターンの**最後の**メッセージだけです。途中の更新にはフッターが付きません。その最後のメッセージがフッターだけになってしまう場合（本文がすでに画面に出ているストリーミングの返信や、`MEDIA:` の写真だけの返信）は、写真にキャプションを付けられるプラットフォーム（Telegram）であれば、フッターを最後の写真のキャプションに入れます。ただし、キャプションの文字数の上限（Telegram では1,024文字）に収まる場合に限ります。それ以外の場合は、これまでどおり、フッターを短いメッセージとして単独で送ります。
+フッターが付くのはターンの**最後の**メッセージだけです。途中の更新にはフッターが付きません。Desktop アプリと Webapp では、フッターは返信の本文には含まれず、返信の下に表示されます。チャットを開き直しても表示されたままです。その最後のメッセージがフッターだけになってしまう場合（本文がすでに画面に出ているストリーミングの返信や、`MEDIA:` の写真だけの返信）は、写真にキャプションを付けられるプラットフォーム（Telegram）であれば、フッターを最後の写真のキャプションに入れます。ただし、キャプションの文字数の上限（Telegram では1,024文字）に収まる場合に限ります。それ以外の場合は、これまでどおり、フッターを短いメッセージとして単独で送ります。
 
 ### プラットフォームごとの進行状況表示の上書き {#per-platform-progress-overrides}
 
@@ -3355,7 +3400,7 @@ approvals:
 
 ### 拒否のサーキットブレーカー {#denial-circuit-breaker}
 
-`approvals.denial_breaker_threshold`（既定は `3`）は、スマート承認の審査役が拒否し続けているコマンドを、エージェントが形を変えて再試行し続けるのを防ぎます。再試行のたびに、審査役の LLM の呼び出しがもう1回分消費されるからです。1つのセッションでこの回数だけ続けて拒否されると、拒否のメッセージは強制停止の指示に格上げされます。この指示は、作業を止めること、ブロックされた操作を報告すること、ユーザーに手動での実行か `/approve` を頼むことをエージェントに求めます。一度でも承認されると回数はリセットされます。`0` にすると無効になります。
+`approvals.denial_breaker_threshold`（既定は `3`）は、スマート承認の審査役が拒否し続けているコマンドを、エージェントが形を変えて再試行し続けるのを防ぎます。再試行のたびに、審査役の LLM の呼び出しがもう1回分消費されるからです。1つのセッションでこの回数だけ続けて拒否されると、拒否のメッセージは強制停止の指示に格上げされます。この指示は、作業を止めること、ブロックされた操作を報告すること、ユーザーに手動での実行か `/approve` を頼むことをエージェントに求めます。一度でも承認されると回数はリセットされます。`cron_mode`、`single_query_mode`、`unattended_mode`（`deny`）による拒否も、ターンごとに数えられます。この場合は承認する人がいないため、メッセージは、その操作をせずに作業を続け、そのことを報告するようエージェントに指示します。`0` にすると無効になります。
 
 ```yaml
 approvals:
@@ -3590,7 +3635,7 @@ gateway:
 ```yaml
 dashboard:
   theme: "default"            # "default" | "midnight" | "ember" | "mono" | "cyberpunk" | "rose"
-  show_token_analytics: false # Re-enable the (local-estimate-only) token/cost analytics surfaces
+  show_token_analytics: false # Re-enable the (local-estimate-only) token analytics surfaces
   public_url: ""              # Legacy dashboard-only public URL (env: HERMES_DASHBOARD_PUBLIC_URL); Webapp uses webapp.public_url
   trusted_proxies: []         # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers (shared with Webapp)
   oauth:                      # Portal / self-hosted OIDC gate (or run `hermes webapp register`)
@@ -3617,7 +3662,7 @@ dashboard:
 
 - `theme` — ダッシュボードの見た目のテーマです。
 - `sessions` — `gateway`（既定値です。キーがない場合や空の場合もこれになります）にすると、単独で動く `hermes serve` / `hermes dashboard` が受け取ったチャットを、それぞれ同じエージェントのゲートウェイに引き渡します。ゲートウェイが動いていなければ起動します。このゲートウェイは、そのエージェントのスケジュールされたジョブとメッセージングプラットフォームも動かし、そうした仕事がある場合はダッシュボードを終了したあとも動き続けます。`legacy`（または `false` / `off` / `no`）にすると従来の動きのままで、serve が自分のプロセスの中でチャットを実行し、ゲートウェイは起動しません。それ以外の値も `legacy` として扱います。この値は serve の起動時に1回だけ読み込まれます。[ダッシュボードのチャットはゲートウェイで動く](/hermes/docs/user-guide/features/web-dashboard/#dashboard-chats-run-in-the-gateway-dashboardsessions)を参照してください。
-- `show_token_analytics` — 既定ではオフです。Analytics ページや、トークン数・費用の数字は、**手元で見積もった下限の値**です（補助モデルの呼び出し、再試行、フォールバック、キャッシュへの書き込みは含みません）。そのため、プロバイダーの請求額よりずっと低く出ることがあります。請求額ではないと理解したうえでのみ `true` にしてください。
+- `show_token_analytics` — 既定ではオフです。Analytics ページやトークン数の数字は、**手元で見積もった下限の値**です（補助モデルの呼び出し、再試行、フォールバック、キャッシュへの書き込みは含みません）。そのため、プロバイダーの請求額よりずっと低く出ることがあります。請求額ではないと理解したうえでのみ `true` にしてください。
 - `public_url` — `hermes dashboard` / `hermes serve` だけに使われる旧来の設定です。ゲートウェイの Webapp は代わりに `webapp.public_url` を読み、`dashboard.public_url` は無視します。
 - `trusted_proxies` — `X-Forwarded-Proto` と `X-Forwarded-For` を渡してよい IP アドレス、または範囲を限った CIDR ネットワークです。ループバックは設定しなくても信頼されます。TLS のリバースプロキシが別のコンテナやホストから接続してくる場合に設定します。できるだけプロキシの正確な IP を指定し、アドレスが変わる場合にだけ、小さな専用ネットワークを使ってください。ワイルドカードと `/0` のネットワークは受け付けません。ゲートウェイの [Webapp](#webapp) の待ち受け口も、同じリストを読みます。
 - `oauth` / `basic_auth` / `drain_auth` — 同梱のサインイン用プラグインが読む、認証プロバイダーの設定です。対話的なサインインを設定するには、`hermes webapp register` か `hermes webapp password` を使います。drain のシークレット自体は、環境変数 `HERMES_DASHBOARD_DRAIN_SECRET` で渡します。認証の設定手順の全体は [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) を参照してください。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "詳細設定"
 description: "セッションの復旧、自動化、ツール、gateway、診断に関する設定の既定値を調べられます。"
 upstream_path: reference/advanced-settings.md
-upstream_blob: e46a9239d778e6a10efe3105275df66b1f8d334f
+upstream_blob: f2878e3b1ec682e4b0e55970466d436980ff9718
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/advanced-settings
 ---
@@ -24,12 +24,11 @@ hermes config set cron.output_retention 100
 | 設定 | 既定値 | 使いどころ |
 |---|---|---|
 | `agent.build_wait_timeout` | `600` | 送信したプロンプトが、ツールの検出も含めてエージェントの起動完了を待つ秒数です。 |
-| `agent.empty_response_guard.enabled` | `true` | プロバイダーが空の回答を返し、再試行しても効果が見込めない根拠があるときに、課金の繰り返しを抑えます。 |
-| `agent.empty_response_guard.cost_threshold_usd` | `0.25` | 空の回答1回あたりの推定入力コストがこの額に達すると、再試行できる回数を3回から1回に減らします。価格が不明な場合、この規則は働きません。 |
+| `agent.empty_response_guard.enabled` | `true` | プロバイダーが空の回答を返したときに、課金の繰り返しを抑えます。再試行しても効果が見込めなければ停止し、リクエストで送った入力が 50,000 トークン以上なら、再試行を3回ではなく1回にします。 |
 | `agent.environment_hint` | `""` | 標準的でないローカルのツール環境をモデルに説明します。`HERMES_ENVIRONMENT_HINT` が優先されます。認証情報は絶対に書かないでください。 |
 | `agent.environment_probe` | `true` | ローカルの Python ツール環境に、プロンプトで触れておくべき問題がないか調べます。 |
 | `agent.gateway_startup_restore_drain_timeout` | `30` | 受信を開く前に、復元したターンの完了を待つ秒数です。0 にすると無期限に待ちます。 |
-| `agent.gateway_startup_warmup_timeout` | `20` | 起動を先へ進める前に、ウォームアップに使える秒数です。0 にするとウォームアップを省きます。 |
+| `agent.gateway_startup_warmup_timeout` | `20` | 起動中に送られたメッセージが、ウォームアップの完了を待つ最長の秒数です。クライアントはウォームアップが終わる前でも接続できます。0 にするとウォームアップを省きます。 |
 | `agent.gateway_timeout_warning` | `900` | 動きのない状態がこの秒数続くと、ターンを中断せずに1回だけ警告します。0 にすると警告しません。 |
 | `agent.intent_ack_continuation` | `"auto"` | 作業すると言いながらツールを呼び出さないモデルに、続きを促します。`auto` は API モードに従います。 |
 | `agent.parallel_tool_call_guidance` | `true` | 互いに独立したツール呼び出しをまとめるための案内を含めます。どのツールを同時に実行できるかは変わりません。 |
@@ -98,9 +97,9 @@ hermes config set cron.output_retention 100
 | `display.turn_completion_explainer` | `true` | 通常のテキストの返答がないままターンが終わったとき、その理由を説明します。 |
 | `display.user_message_preview.first_lines` | `2` | 短縮したユーザーのメッセージで、先頭に残す行数です。 |
 | `display.user_message_preview.last_lines` | `2` | 短縮したユーザーのメッセージで、末尾に残す行数です。 |
-| `paste_collapse_char_threshold` | `2000` | 入力欄で長い貼り付けを折りたたむ文字数のしきい値です。 |
-| `paste_collapse_threshold` | `5` | 複数行の貼り付けを折りたたむ行数のしきい値です。 |
-| `paste_collapse_threshold_fallback` | `5` | 予備の貼り付け検出で使う行数のしきい値です。 |
+| `paste_collapse_char_threshold` | `10000` | ターミナルでの貼り付けがこの文字数に達すると、入力欄にテキストのまま残さず、ファイルへの参照に置き換えます。`0` にするとこの判定を行いません。 |
+| `paste_collapse_threshold` | `50` | 同じ判定を行数で行います。`0` にすると行いません。 |
+| `paste_collapse_threshold_fallback` | `50` | ブラケットペーストに対応していないターミナルで使う、行数の判定です。`0` にすると行いません。 |
 
 ## メッセージングと gateway の動作 {#messaging-and-gateway-behavior}
 

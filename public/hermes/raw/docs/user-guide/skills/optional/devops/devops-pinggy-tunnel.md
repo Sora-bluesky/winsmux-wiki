@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Pinggy Tunnel — Pinggy を使い、SSH 経由でインストール不要の localhost トンネルを張る"
 description: "Pinggy を使い、SSH 経由でインストール不要の localhost トンネルを張ります"
 upstream_path: user-guide/skills/optional/devops/devops-pinggy-tunnel.md
-upstream_blob: 017ba1df655923384cd38f01e1c0288e1f0c5d50
+upstream_blob: 0e6787d4e4ae8be26e16cbd6dd37b376e264470c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel
 ---
@@ -43,7 +43,7 @@ Pinggy を使い、SSH 経由でインストール不要の localhost トンネ�
 - HTTP のデモ（MCP サーバー、Ollama/vLLM のエンドポイント、ダッシュボード）を離れた相手に1回だけ見せたいとき
 - そのマシンに SSH はあるが `cloudflared` / `ngrok` のバイナリがなく、わざわざ入れるほどではないとき
 
-すでに `cloudflared` が設定済みのマシンなら、`cloudflared-quick-tunnel` skill のほうが向いています。Cloudflare のクイックトンネルは60分で切れません。
+すでに `cloudflared` が設定済みのマシンなら、Cloudflare のクイックトンネル（`cloudflared tunnel --url`）のほうが向いています。Cloudflare のクイックトンネルは60分で切れません。
 
 ## 前提 {#prerequisites}
 
@@ -187,7 +187,7 @@ ssh -p 443 -L4300:localhost:4300 -R0:localhost:8000 free@a.pinggy.io
 - **無料枠の同時トンネルは、送信元 IP ごとに1本までです。** 同じマシンから2本目を張ると、たいてい1本目が切れます。Pro 枠ならこの制限はありません。
 - **ユーザー名の `+` は引用符で囲む必要があります。** 裸の `ssh ... b:admin:secret+free@a.pinggy.io` は bash では動きますが、`+` を特別に扱うシェルや、プログラムで組み立てた場合に壊れます。必ずダブルクォートで囲んでください。
 - **アクセス制御のフラグなしで、機微なものをトンネルしないでください。** 素の HTTP トンネルは、URL を知っている人なら誰でも触れます。公開しないサービスには `b:`、`k:`、`w:` を使います。
-- **`process(action='log')` では SSH の表示を取りこぼすことがあります。** Pinggy は URL を出したあと、SSH の接続が対話モードに入ります。必ずログファイルへ書き出し、そのファイルを直接 `search_files` で検索してください。`cloudflared-quick-tunnel` と同じやり方です。
+- **`process(action='log')` では SSH の表示を取りこぼすことがあります。** Pinggy は URL を出したあと、SSH の接続が対話モードに入ります。必ずログファイルへ書き出し、そのファイルを直接 `search_files` で検索してください。
 - **初回はホスト鍵の確認が出ます。** OpenSSH の既定の設定では、Pinggy のホスト鍵を受け入れるかどうか利用者に尋ねます。人の手を介さずに動かすなら、必ず `-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null` を付けてください。
 - **TCP と TLS のトンネルは https の URL ではなく、`<subdomain>.a.pinggy.online:<port>` の組を返します。** 別の正規表現で読み取ってください（`tcp://` とポート番号）。Pinggy のトンネルが必ず HTTP だと思い込まないことです。
 - **Pro モードでは、トークンはフラグではなくユーザー名として渡します。** `"$PINGGY_TOKEN+a.pinggy.io"` の形です（`free@` は付けません）。トークンがあれば `:persistent` を足して固定のサブドメインも使えます。詳しくは `pinggy.io/docs/` を参照してください。

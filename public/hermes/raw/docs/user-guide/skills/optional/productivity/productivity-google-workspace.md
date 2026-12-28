@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 description: "gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 upstream_path: user-guide/skills/optional/productivity/productivity-google-workspace.md
-upstream_blob: 6ad81358f880dd8411f4cfb929a0cdb4065c8ba8
+upstream_blob: a4e36957414bc187a011ee4ef25dc7169533a20d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace
 ---
@@ -293,7 +293,8 @@ $GAPI sheets append SHEET_ID "Sheet1!A:C" --values '[["new","row","data"]]'
 ### Docs {#docs}
 
 ```bash
-# Read (a tabbed Doc returns a "tabs" array; single-tab and legacy Docs also return "body")
+# Read (a tabbed Doc returns a "tabs" array; single-tab and legacy Docs also return "body";
+# tables come back in place, one "| cell | cell |" line per row)
 $GAPI docs get DOC_ID
 $GAPI docs get DOC_ID --tab TAB_ID     # read one tab of a tabbed Doc
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Subagent Driven Development — delegate_task のサブエージェントで計画を実行する（2 段階レビュー）"
 description: "delegate_task のサブエージェントで計画を実行する（2 段階レビュー）"
 upstream_path: user-guide/skills/optional/software-development/software-development-subagent-driven-development.md
-upstream_blob: 0e5e46ab303619e15a1dd52af0cb76c9a98db362
+upstream_blob: b72d2492b7833822e459a0f4ab3b5a7847127515
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development
 ---
@@ -42,7 +42,7 @@ delegate_task のサブエージェントで計画を実行します（2 段階�
 ## こんなときに使います {#when-to-use}
 
 次のような場面で使います。
-- 実装の計画がある（`plan` skill で作ったもの、あるいはユーザーの要望）
+- 実装の計画がある（`/plan` で作ったもの、あるいはユーザーの要望）
 - 作業どうしがおおむね独立している
 - 品質と仕様どおりであることが大事
 - 作業と作業のあいだに、自動でレビューを入れたい
@@ -276,7 +276,7 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 
 ### plan と {#with-plan}
 
-この skill は、`plan` skill が作った計画を実行するものです。
+この skill は、`/plan` で作った計画を実行するものです。
 1. ユーザーの要望 → plan → 実装の計画
 2. 実装の計画 → subagent-driven-development → 動くコード
 

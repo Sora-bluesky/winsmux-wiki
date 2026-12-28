@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コードの実行"
 description: "RPC でツールを呼べる Python の実行環境。何手もかかる作業を1ターンに畳み込みます"
 upstream_path: user-guide/features/code-execution.md
-upstream_blob: 1319302adbc4b1fdf58fadcb7f8913b456e8b151
+upstream_blob: a0c1c29cbe7836b39e7f767e303816a98cfd7b33
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution
 ---
@@ -231,7 +231,7 @@ code_execution:
 3. 結果がソケットで送り返されます
 4. 関数が、読み解かれた結果を返します
 
-つまり台本の中のツールの呼び出しは、普通のツールの呼び出しとまったく同じように振る舞います。同じ回数制限、同じエラーの扱い、同じできることです。唯一の制約は、`terminal()` が前面での実行に限られること（`background` や `pty` の引数は使えません）です。
+つまり台本の中のツールの呼び出しは、普通のツールの呼び出しとまったく同じように振る舞います。同じ回数制限、同じエラーの扱い、同じできることです。違いは2つあります。`terminal()` が前面での実行に限られること（`background` や `pty` の引数は使えません）と、`device` の引数が拒否されることです。台本から呼んだ `terminal` とファイル系のツールは、必ずエージェント自身のターミナルのバックエンドで動きます。[あなたのコンピューター](/hermes/docs/user-guide/features/execution-on-this-computer/)や、保存済みのマシンへ送ることはできません。`device` は、エージェントが台本を通さず自分で直接ツールを呼び出すときに使います。
 
 ## エラーの扱い {#error-handling}
 
@@ -250,7 +250,7 @@ code_execution:
 子プロセスは**最小限の環境**で走ります。API のキー、トークン、認証情報は既定で取り除かれます。台本はもっぱら RPC の経路からツールを使い、明示的に許さない限り環境変数から秘密の情報を読むことはできません。
 :::
 
-名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む環境変数は除かれます。渡されるのは安全な系統の変数（`PATH`、`HOME`、`LANG`、`SHELL`、`PYTHONPATH`、`VIRTUAL_ENV` など）だけです。
+名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む環境変数は除かれます。インストール済みのプラグインが秘密と宣言した名前も同じく除かれます（`type: secret` の設定が当てはまります。プラットフォームのプラグイン以外では、`secret` または `password` の印が付いた `requires_env` の項目も含みます）。渡されるのは安全な系統の変数（`PATH`、`HOME`、`LANG`、`SHELL`、`PYTHONPATH`、`VIRTUAL_ENV` など）だけです。1つの Hermes のプロセスが複数のプロファイルを受け持つとき、別のプロファイルのために走る台本は、ターミナルのコマンドと同じように、Hermes の起動に使ったプロファイルの値（その `.env` の中身）を持たずに始まります。ただし `PATH`、`LANG`、`PYTHONPATH`、`VIRTUAL_ENV` のようなプロセス全体で共通の名前は、台本を走らせる側のプロファイルの `.env` が独自の値を設定していても、Hermes が起動したときの値のままです。
 
 承認: ゲートウェイのセッションでは、台本が動く前に台本全体を承認します。ローカルの CLI、TUI、Desktop、ACP のセッションでは、自分で打ち込んだターンに台本全体の確認は出ません。台本の中の Python レベルのファイル操作やプロセス操作は確認なしで動き、確認が出るのは `terminal()` の呼び出しだけです。差し込まれたターンや自動処理のターンでは、台本全体の確認が残ります。詳しくは [`execute_code` の台本](/hermes/docs/user-guide/security/#execute-code-scripts) を参照してください。
 

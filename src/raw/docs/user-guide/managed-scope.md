@@ -2,7 +2,7 @@
 title: "管理者による適用範囲"
 description: "システム全体の管理用ディレクトリを使い、管理者が固定して利用者側では変更できない設定と秘密情報を配る仕組みです"
 upstream_path: user-guide/managed-scope.md
-upstream_blob: 31a6df0d95a9f0bf29cced69e07c7790a665207c
+upstream_blob: d5ea824fdbc8e92a5d1c9f91aa01ddd58cbcf159
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
 ---
@@ -175,6 +175,11 @@ sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
   環境変数は起動時に適用されますが、エージェントが自分のサブプロセスのシェルの中で別の値を設定することは
   妨げられません。v1 は、通常の利用者に対する運用上の線引きであって、抜け出せない
   サンドボックスではありません。
+- **管理下の設定が認証情報として指定した変数は、エージェントが実行するコマンドには渡りません。** 管理下の
+  `config.yaml` が認証情報として使う変数（`key_env`、`api_key: ${VAR}` のような項目、リモートの MCP サーバーの
+  ヘッダー）は、どのプロファイルでも、ターミナルのコマンドや stdio の MCP サーバーに引き継がれません。これは、
+  プロファイル自身の `config.yaml` で指定された変数と同じ扱いです。ただし stdio の MCP サーバーには、
+  そのサーバー自身の `env:` ブロックで指定した変数は、これまでどおり渡されます。
 
 次の項目は、v1 では意図的に**対象外**としていて、今後対応する可能性があります。
 

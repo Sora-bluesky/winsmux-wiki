@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "文書からの本文抽出"
 description: "read_file が PDF・Office 文書・ノートブックをどう文字に変換するか、そして PDF が画像を並べただけのときにどうするか"
 upstream_path: user-guide/features/document-extraction.md
-upstream_blob: 289a43e210ef59458bb784b8b2bc45b38e491a7b
+upstream_blob: fe87b636ccd05ae88b0f0e9c2e79ded7c41edf0b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/document-extraction
 ---
@@ -31,7 +31,7 @@ SQLite のファイルは中身をそのまま吐き出すのではなく、構�
 
 `read_file` は、未解決のまま残った git の衝突箇所も教えてくれます。読み出した範囲に `<<<<<<< ` と `>>>>>>> ` の目印の行が対になって含まれていると、結果に `conflict_blocks: N` と、その周辺を編集する前に衝突を解消するようにという助言が付きます。文字列の中やテストの用例に目印が単独で現れているだけのものは数えません。
 
-変換後の出力は Markdown で、`read_file` が普段使う `offset`／`limit` の窓で区切って読み出せます。東アジア圏のふりがな（XLSX の `rPh`、DOCX のルビ）はセルや文字列に付いた注記であって、取り出す値そのものではありません。トウキョウ というふりがなの付いた 東京 というセルは `東京` として読み出されます。50 MB を超える文書は、ツールの1回のやり取りが膨らみすぎないよう受け付けません。
+変換後の出力は Markdown で、`read_file` が普段使う `offset`／`limit` の窓で区切って読み出せます。東アジア圏のふりがな（XLSX の `rPh`、DOCX のルビ）はセルや文字列に付いた注記であって、取り出す値そのものではありません。トウキョウ というふりがなの付いた 東京 というセルは `東京` として読み出されます。50 MB を超える文書は、ツールの1回のやり取りが膨らみすぎないよう受け付けません。`.docx` と `.xlsx` は、`read_file` がその中から読み取る XML パーツのどれか1つでも、展開すると 256 MiB を超える場合にも受け付けません。そのときのエラーには、該当するパーツの名前が示されます。
 
 Excel のシートは、すべての行が抽出されます。列も Excel の最終列（`XFD`）まですべて残りますが、縦にも横にも非常に大きいシート（マス目の数が 2,000 万を超えるもの）だけは例外です。その場合は先頭側の列だけが残り（256 列を下回ることはありません）、欠けている列の数がシートの先頭の行に示されます。
 

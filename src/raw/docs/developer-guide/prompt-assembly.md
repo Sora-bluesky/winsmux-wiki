@@ -2,7 +2,7 @@
 title: "プロンプトの組み立て"
 description: "Hermes がシステムプロンプトをどう組み立て、キャッシュの安定性をどう保ち、その場限りの層をどう差し込むか"
 upstream_path: developer-guide/prompt-assembly.md
-upstream_blob: 1ff1cc70f46aafc8a71f886030c7f4329fa7b3c6
+upstream_blob: bbe3f9fb416182abcb8b8ee48e8bb4187390291b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/prompt-assembly
 ---
@@ -90,6 +90,11 @@ to recall it before asking them to repeat themselves.
 # person asked, such as cron jobs, webhooks and subagents)
 The user wants the outcome, not a report about it. Act in the same
 turn; never end with a promise, a plan or a fix you only describe.
+...
+
+# Answers and updates (GPT models, only in chats a person reads;
+# not one-shot runs or the API server)
+Answer the question first, then give what the user needs to act on it
 ...
 
 # Layer 3: Honcho static block (when active)

@@ -2,7 +2,7 @@
 title: "スラッシュコマンド一覧"
 description: "対話型 CLI とメッセージングで使えるスラッシュコマンドの完全な一覧"
 upstream_path: reference/slash-commands.md
-upstream_blob: 5b84268f2abd1f73159f8f06a4827da82963d02f
+upstream_blob: 66b6d47bbc216e05e7f00771e82be77cc101d870
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/slash-commands
 ---
@@ -20,7 +20,7 @@ Hermes のスラッシュコマンドは 2 つの場所で使えます。どち�
 
 ユーザーごとの許可リストに対応しているメッセージングプラットフォーム（Telegram、Discord、Slack、Matrix、Mattermost、Signal など）では、スラッシュコマンドを 2 段階に分けることもできます。**管理者**は登録済みのすべてのコマンドを使えます。**一般ユーザー**が使えるのは、`user_allowed_commands` に書いたコマンドと、常に許可される `/help` と `/whoami` だけです。設定は `~/.hermes/config.yaml` の各プラットフォームの `extra:` ブロックに書きます。使うキーは `allow_admin_from` と `user_allowed_commands` で、グループ単位なら `group_allow_admin_from` / `group_user_allowed_commands` です。
 
-別のコマンドに統合された一部の形式は、`user_allowed_commands` のキーが今も別になっています。そのため、親コマンドを許可しただけでは、次の形式は使えるようになりません: `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` のエグレス欄）、`help-pages`（`/help <page>`）。旧コマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残ったリストでは、対応する新しいキーが許可されます。`topup` を書いた場合は `billing` が許可されます。`reload-mcp` と `reload-skills` は、今もそれぞれ `/reload mcp` と `/reload skills` だけを許可します。`reload` は両方を許可します。
+別のコマンドに統合された一部の形式は、`user_allowed_commands` のキーが今も別になっています。そのため、親コマンドを許可しただけでは、次の形式は使えるようになりません: `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` のエグレス欄）、`help-pages`（`/help <page>`）。旧コマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残ったリストでは、対応する新しいキーが許可されます。`topup` を書いた場合は `billing` が許可されます。`reload-mcp` と `reload-skills` は、今もそれぞれ `/reload mcp` と `/reload skills` だけを許可します。`reload` は両方を許可します。`/memory approval on|off` と `/skills approval on|off` はエージェントの設定を変えるコマンドです。そのため、`memory` や `skills` を許可すると、保留中の書き込みの確認はできるようになりますが、この切り替えはできません。切り替えも許可するには、`memory approval` や `skills approval` をリストに書きます。
 
 設定例は各プラットフォームのドキュメントを参照してください。書き方はどのプラットフォームでも同じです:
 
@@ -132,7 +132,7 @@ CLI で `/` を入力すると、入力補完のメニューが開きます。�
 | `/palette` | あいまい検索ができるコマンドパレットを開きます（**Ctrl+P** でも開けます）。文字を入力するとコマンドとスキルをすべて対象に絞り込めます。↑/↓ で移動し、Enter で選んだコマンドを入力欄に入れ（自動で実行はしません）、Esc で取り消します。コマンド名が合うものほど上に並ぶので、短い入力でも狙ったコマンドを見つけやすくなっています。 |
 | `/version` | Hermes Agent のバージョン、ビルド、環境の情報を表示します。 |
 | `/whoami` | 自分がスラッシュコマンドをどこまで使えるか（admin / user）を表示します。 |
-| `/usage [reset [--force]]` | トークンの使用量、料金の内訳、セッションの経過時間を表示します。使っているプロバイダーが対応していれば、**アカウントの上限**欄も表示されます。この欄には、残りの利用枠、クレジット、プランの使用量が、プロバイダーの API からその場で取得して表示されます。`openai-codex` では、`/usage reset` で、ためてある ChatGPT の利用上限リセットを使えます。上限に達していないうちは Hermes が拒否しますが、`--force` を付ければ使えます。 |
+| `/usage [reset [--force]]` | トークンの使用量とセッションの経過時間を表示します。使っているプロバイダーが対応していれば、**アカウントの上限**欄も表示されます。この欄には、残りの利用枠、クレジット、プランの使用量が、プロバイダーの API からその場で取得して表示されます。`openai-codex` では、`/usage reset` で、ためてある ChatGPT の利用上限リセットを使えます。上限に達していないうちは Hermes が拒否しますが、`--force` を付ければ使えます。 |
 | `/billing [topup\|upgrade]` | Nous の残高とプランを扱います。`/billing topup` は残高を表示し、ポータルで支払いを管理できるようにします。`/billing upgrade` は今のプランを表示し、ブラウザーで変更できるようにします。 |
 | `/login` | Nous アカウントでサインインします。ターンとは別に処理されます。同意用のリンクとコードがセッションに届き、ブラウザーで承認するとサインインが完了します。 |
 | `/insights` | 使用状況の分析を表示します（過去 30 日間） |
@@ -257,7 +257,7 @@ hermes config set model.aliases.grok x-ai/grok-4
 | `/save <json\|md\|html> [filename] [redact]` | 今のセッションを JSON、Markdown、HTML のいずれかで書き出し、ファイルとしてチャットに送ります。引数なしの `/save` は使い方を表示します。`redact` を付けると、先に秘密情報を消します。 |
 | `/title [name]` | セッションのタイトルを設定したり、表示したりします。 |
 | `/resume [all] [full] [search <query> \| <number\|name\|id>]` | 引数なしの `/resume` は、このチャットの名前付きセッションを、最近使った順に一覧表示します。今使っているセッションには `(current)` が付きます。`/resume <number>` でその行のセッションを再開し（`all`/`full` も同じように付けられます）、`/resume <name or id>` で名前や ID を指定して直接再開します。`full` を付けると名前のないセッションも含めます。`search <query>`（別名 `find`）は、タイトルや ID に合うものだけに絞ります。`all` は、ほかのチャットなどで始めたものも含めて一覧表示します（管理者のみ。管理者以外が使うと案内が出て、このチャットの一覧が表示されます）。 |
-| `/usage [reset [--force]]` | トークンの使用量、推定料金の内訳（入力／出力）、コンテキストウィンドウの状態、セッションの経過時間を表示します。使っているプロバイダーが対応していれば、**アカウントの上限**欄も表示されます。この欄には、残りの利用枠やクレジットが、プロバイダーの API からその場で取得して表示されます。`openai-codex` では、`/usage reset` で、ためてある利用上限リセットを使えます（`--force` を付けると、利用枠が残っていても使います）。 |
+| `/usage [reset [--force]]` | トークンの使用量、コンテキストウィンドウの状態、セッションの経過時間を表示します。使っているプロバイダーが対応していれば、**アカウントの上限**欄も表示されます。この欄には、残りの利用枠やクレジットが、プロバイダーの API からその場で取得して表示されます。`openai-codex` では、`/usage reset` で、ためてある利用上限リセットを使えます（`--force` を付けると、利用枠が残っていても使います）。 |
 | `/billing [topup\|upgrade]` | Nous の残高を表示します。`/billing topup` も同じ表示です。`/billing upgrade` は、ポータルのプランのページへのリンクを示します（Slack: `/hermes billing`）。 |
 | `/login` | Nous アカウントでサインインします。**ペアリング済みのダイレクトメッセージ専用**で、グループ、チャンネル、一斉配信のような形のプラットフォームでは、Hermes は受け付けません。Slack では `/hermes login` を使います。 |
 | `/whoami` | 自分がスラッシュコマンドをどこまで使えるか（admin / user）を表示します。 |

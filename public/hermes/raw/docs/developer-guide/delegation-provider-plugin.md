@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "委任プロバイダーのプラグイン"
 description: ""
 upstream_path: developer-guide/delegation-provider-plugin.md
-upstream_blob: 69971d83654a361539d8736656687700432adae8
+upstream_blob: 16b62a8565fe5f2b0c5fd850eb9f4c11c21c45af
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin
 ---
@@ -200,6 +200,9 @@ session with /new.
 ```
 
 インストールされているどのバックエンドも宣言していないパラメーターも同じように断られ、その場合は先頭に「Resend it without ...」と付きます。
+
+`model` と `provider` は予約されているので、どのバックエンドもこれらを宣言できません。タスクの解決済みの経路が実際に使うものと異なる値をどちらかに指定した呼び出しは、
+サブエージェントが1つも起動しないうちに、呼び出し全体が断られます。解決済みの値をそのまま書き直しただけなら受け付けられます。
 
 ## プロンプトのキャッシュ {#prompt-caching}
 

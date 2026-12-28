@@ -2,7 +2,7 @@
 title: "コンテキストの圧縮とキャッシュ"
 description: ""
 upstream_path: developer-guide/context-compression-and-caching.md
-upstream_blob: ff76a8b828e9d834b7279110825f7580a8a7ae75
+upstream_blob: d4132e17a5946f7da41d83b8ac60739bc6741583
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching
 ---
@@ -12,7 +12,7 @@ sources:
 Hermes Agent は二重の圧縮システムと Anthropic のプロンプトキャッシュを使い、
 長い会話でもコンテキストウィンドウの消費を効率よく管理します。
 
-ソースファイル: `agent/context_engine.py`（ABC）、`agent/context_compressor.py`（既定のエンジン）、
+ソースファイル: `agent/context_engine.py`（ABC）、`agent/compaction/context_compressor.py`（既定のエンジン）、
 `agent/prompt_caching.py`、`gateway/run_turn_hygiene.py`（セッションの衛生管理）、`agent/compaction/turn/runtime_bridge.py`（`_compress_context` を検索してください）
 
 ## Bedrock のコンテキストウィンドウのキャッシュ {#bedrock-context-window-cache}
@@ -92,7 +92,7 @@ Hermes には、それぞれ独立して動く 2 つの圧縮の層がありま�
 
 ### 2. エージェントの ContextCompressor（しきい値 50%、設定可能） {#2-agent-contextcompressor-50-threshold-configurable}
 
-`agent/context_compressor.py` にあります。これが**主となる圧縮システム**で、
+`agent/compaction/context_compressor.py` にあります。これが**主となる圧縮システム**で、
 エージェントのツールループの内側で動き、API が報告する正確な
 トークン数を参照できます。
 
@@ -202,8 +202,10 @@ DB から履歴を読み直しても壊れません。またセッション行�
   段階が上がります（#123167）。1 つのセッションで過負荷による中断が 3 回続くと、過負荷は
   中断の理由として扱われなくなり、compress() は決め打ちの代わりの要約を確定させます
   （`failure_class=summary_overload_degraded`）。失うのは中ほどの範囲に限られ、会話の記録が
-  膨らみ続けて `compression_exhausted` に至り、ゲートウェイの自動リセットでセッションを
-  丸ごと失うよりはましだからです。要約が 1 回成功するとこの回数は戻ります。
+  膨らみ続けて `compression_exhausted` に至るよりはましだからです。そうなると、メッセージングの
+  チャットは新しいセッションにリセットされます（Desktop、TUI、CLI、API のチャットは残ります。
+  利用者がより大きなモデル、`/compress`、`/new` のどれかを選べるからです。今もリセットされるのは、
+  ボットの DM でのその Bot Chat だけです）。要約が 1 回成功するとこの回数は戻ります。
   `abort_on_summary_failure: true` のときは、これまでどおり毎回中断します。
 - **プロバイダーが示したあふれ** — プロバイダー自身がコンテキスト長のエラーでリクエストを拒否した場合、
   復旧の処理はクールダウンを解除しないまま、回数を区切って 1 回だけ無視します
@@ -215,7 +217,7 @@ DB から履歴を読み直しても壊れません。またセッション行�
 
 結果を返した `compress_context` の呼び出しは、どれも中身を含まない INFO 行を 1 行ログに出します。
 形は `context compression attempt telemetry: {...}` で、ロガーは
-`agent.conversation_compression` です。メッセージの本文、要約の本文、
+`agent.compaction.conversation_compression` です。メッセージの本文、要約の本文、
 注目する話題、エラーメッセージは決して含みません。
 
 - `trigger_source` は、その試行が走った理由です。値は `manual`、`idle`、
@@ -310,7 +312,7 @@ auxiliary:
 | `codex_responses_compact_threshold` | `null` | `null` または正の整数 | サーバー側の圧縮の発動点です。**ネイティブ圧縮が効いているときだけ**読まれ、ローカルの圧縮がいつ走るかは変えません。ローカルの発動点は `threshold`（割合）を `threshold_tokens` で頭打ちにしたものです。`null` の場合は、解決済みのローカルの圧縮発動点に 8,192 トークンの余裕を持たせた値に従います。正の整数を指定すると絶対値として扱われ、必要なときだけ下方向に丸められます。不正な値は自動の挙動になります。使えるローカルの発動点がない場合、自動モードは `200000` にフォールバックします |
 | `prepare_ahead` | `true` | bool | 発動点が近づいたら次の要約をバックグラウンドで書いておき、それがまだ同じメッセージを対象にしていれば、次の自動の圧縮か、引数なしの `/compress` で差し込みます（後述） |
 
-キャッシュの期限際での圧縮は、プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。後述のプロンプトキャッシュを参照）のステップ 2 にあたります。どの圧縮の経路も、先に要約し、そのあとで保管します。`CompactionWindowMixin._plan_compaction_window`（`agent/compaction/attempt.py`）は何も書き込まず、境界を決めるだけです。`summary_view` は、範囲内のツール結果を元の形に戻して要約役に渡します（`clarify` の結果は絞り込んだ 1 行のままで、古いヘッドレス時代の案内はそこで落ちます）。`_commit_window` は要約ができてから初めて動きます。`tools.results.archive_compaction_drops` が、削除されたり短くされたりした元の結果をそれぞれバイト単位でそのまま `cache/pruned/` に書き出し（短い結果や重複した文字列の結果も含みます）、スタブにそのファイルを指させます。`_offload_window_results` は範囲内の結果を丸ごと保管し、lean モードでは末尾の古くなった結果を縮めます。先回りの処理（`agent/compaction/prepared_compaction.py`）は `summary_view` の行を要約するだけで何も書き込まず、保管は差し込む側の `compress()` が行います。要約が中断した場合は何も保管しません。書き込みに失敗した場合は、その結果を丸ごと残したまま圧縮を進めます。サンドボックス化されたバックエンドでは、スタブにはサンドボックスの側から読めるパスを記します（`tools.results._archive_stub_path`。`cache/pruned` は `credential_files._CACHE_DIRS` に含まれているので、docker ではこのフォルダーがバインドマウントされ、modal/ssh/daytona/vercel_sandbox では同期されます）。ただのスタブを残すのは、このフォルダーを公開しないバックエンド（プラグインやホスト型のスコープで、`_archive_backend()` が None になるもの）だけです。
+キャッシュの期限際での圧縮は、プロンプトキャッシュのライフサイクル（`agent/prompt_cache_lifecycle/`。設定キーはありません。後述のプロンプトキャッシュを参照）のステップ 2 にあたります。どの圧縮の経路も、先に要約し、そのあとで保管します。`CompactionWindowMixin._plan_compaction_window`（`agent/compaction/attempt.py`）は何も書き込まず、境界を決めるだけです。`summary_view` は、範囲内のツール結果を元の形に戻して要約役に渡します（`clarify` の結果は絞り込んだ 1 行のままで、古いヘッドレス時代の案内はそこで落ちます）。`_commit_window` は要約ができてから初めて動きます。`tools.results.archive_compaction_drops` が、削除されたり短くされたりした元の結果をそれぞれバイト単位でそのまま `cache/pruned/` に書き出し（短い結果や重複した文字列の結果も含みます）、スタブにそのファイルを指させます。`_offload_window_results` は範囲内の結果を丸ごと保管し、lean モードでは末尾の古くなった結果を縮めます。先回りの処理（`agent/compaction/modes/prepared.py`）は `summary_view` の行を要約するだけで何も書き込まず、保管は差し込む側の `compress()` が行います。要約が中断した場合は何も保管しません。書き込みに失敗した場合は、その結果を丸ごと残したまま圧縮を進めます。サンドボックス化されたバックエンドでは、スタブにはサンドボックスの側から読めるパスを記します（`tools.results._archive_stub_path`。`cache/pruned` は `credential_files._CACHE_DIRS` に含まれているので、docker ではこのフォルダーがバインドマウントされ、modal/ssh/daytona/vercel_sandbox では同期されます）。ただのスタブを残すのは、このフォルダーを公開しないバックエンド（プラグインやホスト型のスコープで、`_archive_backend()` が None になるもの）だけです。
 
 ### その場での圧縮（安定した単一のセッション ID） {#in-place-compaction-single-stable-session-id}
 
@@ -377,7 +379,7 @@ compression:
   そのまま採用されます。
 
 プラグインのコンテキストエンジンも、同じ解決ロジックを
-`from agent.context_compressor import resolve_model_threshold` で再利用できます。
+`from agent.compaction.context_compressor import resolve_model_threshold` で再利用できます。
 `update_model()` を上書きするエンジンは自前の圧縮方針を持つため、
 このマップを無視してもかまいません。
 
@@ -695,7 +697,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 Hermes は組み立てたリクエストを送信前にもう一度確認します。
 
 `compression.prepare_ahead` が有効なとき（既定で有効です。エージェントの構築時に読まれるので、変更は次のセッションか、
-ゲートウェイのエージェントが作り直されたときから効きます）、`agent/compaction/prepared_compaction.py` が
+ゲートウェイのエージェントが作り直されたときから効きます）、`agent/compaction/modes/prepared.py` が
 発動点に達する前に次の要約を書いておきます。プロバイダーが最後に報告したプロンプトのトークン数が
 発動点（`threshold_tokens`）の手前 12% 以内に入ると、ターンのループがバックグラウンドの処理を 1 回だけ始めます。
 始めるのは、ツールの一括実行の前か、ターンの終わりです。cron の実行、委任された子エージェント、1 回きりのセッション
@@ -735,7 +737,7 @@ Hermes は組み立てたリクエストを送信前にもう一度確認しま�
 引数なしの手動の `/compress`（注目する話題も `here [N]` も付けないもの）も、同じ確認と、上限のある同じ待ち方を経て
 この要約を受け取ります。まさにこの圧縮のために準備したものだからです。メッセージングのゲートウェイは
 使い捨てのエージェントで圧縮するので、`_run_manual_compression_outcome`（メッセージングの `/compress`、キャッシュの期限切れによる圧縮、アイドル時の
-圧縮）は、まずキャッシュにある動作中のエージェントの準備済みの状態をそのエージェントに渡します（`prepared_compaction.hand_over`）。
+圧縮）は、まずキャッシュにある動作中のエージェントの準備済みの状態をそのエージェントに渡します（`modes.prepared.hand_over`）。
 これは hygiene の処理と同じです。
 
 それ以外はすべて、このフラグがないときとまったく同じようにその場で実行します。候補がない場合、候補や動いている処理が
@@ -750,7 +752,7 @@ Hermes は組み立てたリクエストを送信前にもう一度確認しま�
 追い出し、巻き戻し、CLI / TUI / Desktop の終了時やゲートウェイの停止時の `close()`）、セッションが終わったとき、利用者が
 別のチャットに切り替えたとき（`/resume`、`/branch`）、圧縮機構が別のセッションに結び直されたときは、要約とその範囲、
 差し込みの確認に使うメッセージの指紋が、セッションの行に保存されます（`model_config` のキー `_prepared_compaction_summary`、
-`prepared_compaction.SAVED_SUMMARY_KEY`）。保存には、圧縮機構に結び付いたストア、つまり持ち主の
+`modes.prepared.SAVED_SUMMARY_KEY`）。保存には、圧縮機構に結び付いたストア、つまり持ち主の
 プロファイルのストアを使います。そのセッションの次のエージェント（`--resume` や、追い出しのあとのゲートウェイでの作り直し）は、これを
 一度だけ読み込んで行から削除し、次の自動の圧縮で、上の規則に従って差し込みます。
 会話記録がもう一致しない場合（巻き戻し、分岐、編集、短縮）は、最初のツールの一括実行か圧縮のときの

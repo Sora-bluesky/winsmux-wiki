@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: 5438a400cfb78398836b84dadae0ad74f21ac357
+upstream_blob: 659d9fa4de5b87752bd48cec897a7a31daaaafa9
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -111,7 +111,7 @@ hermes [global-options] <command> [subcommand/options]
 | `hermes pets` | CLI・TUI・デスクトップアプリ全体に表示される [petdex](/hermes/docs/user-guide/features/pets/) のアニメーションペットを参照・インストール・選択します。サブコマンド: `list`, `install`, `select`, `show`, `off`, `scale`, `remove`, `doctor`。 |
 | `hermes clipboard image` | このマシンのクリップボードにある画像をファイルに書き出します（スクリプトから使うときは `--json`）。このマシンの中だけで完結し、ゲートウェイもセッションストアも使いません。 |
 | `hermes sessions` | セッションの参照・エクスポート・整理・リネーム・削除を行います。 |
-| `hermes insights` | トークン/コスト/アクティビティの分析を表示します。 |
+| `hermes insights` | トークン/アクティビティの分析を表示します。 |
 | `hermes claw` | OpenClaw からの移行（`migrate`、`cleanup`）です。[`agent-importers`](/hermes/docs/user-guide/import-from-other-agents/) プラグインが提供します。`hermes claw migrate` は `hermes import-agent openclaw` と同じです。 |
 | `hermes import-agent` | OpenClaw、Claude Code、Codex CLI、Cursor のセットアップをインポートします（[`agent-importers`](/hermes/docs/user-guide/import-from-other-agents/) プラグインが提供します）。 |
 | `hermes dashboard` | 設定・API キー・セッションを管理するための Web ダッシュボードを起動します。非推奨です。ゲートウェイの Webapp と Hermes Desktop がこれに代わります。 |
@@ -231,6 +231,8 @@ HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
 
 同じエージェント、同じツール、同じスキル — 対話的・装飾的なレイヤーだけを取り除きます。トランスクリプトにツールの出力も残したい場合は、代わりに `hermes chat --oneshot -q` を使ってください。`-z` は明確に「最終的な回答だけが欲しい」ためのものです。
 
+実行中は承認の確認に答えられる人がいないため、`-z` は、承認が必要と判定されたコマンドも確認なしで承認します。ただし、Hermes のターンの中から（たとえばターミナルツールから）起動された `-z` は、代わりに `approvals.single_query_mode` に従います。この設定は、既定ではそうしたコマンドをブロックします。詳細は [セキュリティ](/hermes/docs/user-guide/security/#remote-repository-writes-with-nobody-present) を参照してください。
+
 終了コード: `0` はターン完了。`2` は失敗または途中で止まった場合（`partial`、イテレーション予算、`completed: false`）— 説明が出力されていた場合も含みます。`130` は中断。`1` は完了したターンがテキストを一切生成しなかった場合。`2` は実行開始前の使用エラー（不正なフラグ）でも使われます。これらのコードは、上の `chat -q`/`-Q`（失敗/partial/予算超過で `1`、テキストなしの完了で `0` を返す）とは意図的に異なります: `-z` は「何も回答しなかった」ために `1` を予約しています。実行の判定は終了コード（または `--usage-file` のフラグ）で行い、stdout が空でないかどうかでは判定しないでください。
 
 #### `--usage-file` — パイプライン向け JSON 使用状況レポート {#--usage-file--json-usage-report-for-pipelines}
@@ -326,6 +328,7 @@ hermes gateway <subcommand>
 | `--all` | `start` / `restart` / `stop` において: 現在アクティブな `HERMES_HOME` だけでなく、**すべてのエージェント**のゲートウェイに対して操作します。複数のエージェントを並行運用していて、`hermes update` の後にまとめて再起動したいときに便利です。 |
 | `-y`, `--yes` | `stop` / `restart` において: ゲートウェイがチャットのターン、cron ジョブ、バックグラウンドの委任を実行中の場合、コマンドはそれらを一覧し、中断する前に `y/N` で確認します。`--yes` を付けると、この確認を飛ばします。確認を出す端末がない場合（スクリプトや cron）は、`--yes` を付けない限り実行を断ります。`--interrupt` は同じ意味の別名です。 |
 | `--detach` | `restart` において: ゲートウェイのサービスがインストールされていないとき、代わりのゲートウェイを今の端末ではなくバックグラウンドで起動します（`hermes gateway ensure` と同じ起動の仕方です）。デスクトップアプリと、アップデーターの復旧用の再起動はこのオプションを付けて呼びます。こうすることで、すぐ終わるはずの再起動の呼び出しが、そのままゲートウェイ本体になってしまうことを防ぎます。サービス、スーパーバイザー、Windows のタスクによる再起動の動きは変わりません。 |
+| `--when-idle` | `restart` において: ゲートウェイがチャットのターン、cron ジョブ、バックグラウンドの委任を実行中の場合、それらが終わるのを待ちます。確認を求めたり実行を断ったりする代わりに、ゲートウェイは応答を続け、最初に手が空いた時点で再起動します。何も実行していないゲートウェイは、すぐに再起動します。デスクトップアプリは、アップデート後も古いゲートウェイが動いたままのときに、このオプションを付けて呼びます。Windows の場合や、動いているゲートウェイが v0.23.2 より古い場合は、実行中の処理があるゲートウェイの再起動は、これまでどおり断られます。 |
 | `--no-supervise` | `run` において: s6-overlay の Docker イメージ内で、自動監視をオプトアウトし、s6 以前のフォアグラウンド動作にします — ゲートウェイはコンテナのメインプロセスとして動作し、自動再起動はありません。s6 イメージ以外では no-op です。`HERMES_GATEWAY_NO_SUPERVISE=1` を設定することと同等です。 |
 | `--external-supervisor` | `run` において: ラッパー側が提供するプロセスマネージャがフォアグラウンドのゲートウェイを所有していることを宣言します。`sudo`、`env -i`、その他のラッパーが launchd/systemd のネイティブな環境マーカーを取り除いてしまう場合に使います。チャット内での再起動やアップデートは、独立したプロセスを立ち上げる代わりに、そのマネージャへ制御を戻して終了します。 |
 
@@ -795,7 +798,7 @@ hermes kanban [--board <slug>] <action> [options]
 | `request-changes <id> <reason>` | 実行中のレビューに対するレビュアーの判定です: レビューの試行を終了し、タスクを元の実装者に戻します。 |
 | `reopen-review <id>...` | レビュー中のタスクを修正のために戻します（`review` → ready/todo）。フラグ: `--reason`（コメントとして追加）。 |
 | `schedule <id> "<reason>"` | 時間差の作業やフォローアップ作業を、人間へのブロッカーとして表示されない `scheduled` に留めます。 |
-| `unblock <id>` | ブロック中のタスクを、元の段階（`review` または `ready`）に戻します。依存関係が残っている場合は `todo` に戻ります。 |
+| `unblock <id>` | ブロック中のタスクを、元の段階（`review` または `ready`）に戻します。依存関係が残っている場合は `todo` に戻ります。タスクを1つだけ単独で指定した場合は、[ブロックが繰り返されたために保留された](/hermes/docs/user-guide/features/kanban/#bulk-cli-verbs) triage のカードの保留も解除します。 |
 | `archive <id>` | 既定の一覧から隠します。`gc` は scratch ワークスペースを削除します。 |
 | `tail <id>` | タスクのイベントストリームを追跡します。 |
 | `dispatch` | アクティブなボードでディスパッチャを1回実行します。フラグ: `--dry-run`、`--max N`、`--failure-limit N`、`--json`。 |
@@ -1618,7 +1621,7 @@ hermes hooks <subcommand>
 | `list`（別名: `ls`） | マッチャー、タイムアウト、同意状態付きで設定済みフックを一覧します |
 | `test <event>` | `<event>` にマッチするすべてのフックを、合成ペイロードに対して発火します |
 | `revoke`（別名: `remove`, `rm`） | コマンドのアローリスト項目を削除します（次回の再起動で反映されます） |
-| `doctor` | 設定済みの各フックを確認します: 実行権限、アローリスト、mtime のずれ、JSON の妥当性、合成実行のタイミング |
+| `doctor` | 設定済みの各フックを確認します: 実行権限、アローリスト、承認後にスクリプトが変更されていないか、JSON の妥当性、合成実行のタイミング |
 
 イベントのシグネチャとペイロードの形については [Hooks](/hermes/docs/user-guide/features/hooks/) を参照してください。
 
@@ -1681,8 +1684,9 @@ MCP（Model Context Protocol）サーバーの設定を管理します。Hermes 
 | `list`（別名: `ls`） | 設定済みの MCP サーバーを一覧します。 |
 | `test <name>` | MCP サーバーへの接続をテストします。 |
 | `configure <name>`（別名: `config`） | サーバーのツール選択を切り替えます。 |
-| `login <name>` | OAuth ベースの MCP サーバーの再認証を強制します。 |
-| `reauth <name>` または `reauth --all` | OAuth サーバーを1つだけ、またはすべての OAuth サーバーを順番に再認証します。 |
+| `login <name>` | OAuth ベースの MCP サーバーの再認証を強制します。再認証が完了しなかった場合は、以前のサインインを残すかどうかを尋ねます。 |
+| `reauth <name>` または `reauth --all` | OAuth サーバーを1つだけ、またはすべての OAuth サーバーを順番に再認証します。`--all` では、失敗した各サーバーの以前のサインインを残し、それらのサーバーを一覧表示します。 |
+| `logout <name>` または `logout --all` | サインアウトします。1つのサーバー、またはすべてのサーバーについて、保存済みの OAuth サインインを削除します。 |
 | `install`, `catalog`, `picker` | MCP カタログとともに削除されました。代わりに使う `hermes mcp add` コマンドを表示します。`install` は終了コード 1 で終わります。 |
 
 [MCP Config Reference](/hermes/docs/reference/mcp-config-reference/)、[Use MCP with Hermes](/hermes/docs/guides/use-mcp-with-hermes/)、[MCP Server Mode](/hermes/docs/user-guide/features/mcp/#running-hermes-as-an-mcp-server) を参照してください。
@@ -1870,7 +1874,7 @@ hermes sessions [<subcommand>]
 | `browse` | 検索・再開機能付きの対話的セッションピッカーです。各行には、セッションの最終メッセージから導かれるライフサイクルステータスタグ（`done` / `intr` / `err` / `empty`）とメッセージ数が表示されます。ハイライトされた行（検索フィルタが空のとき）で `d` を押すと、y/N の確認後にそのセッションを削除します。フィルタが有効なときは、`d` は検索に入力されます。 |
 | `export <output> [--session-id ID] [--format jsonl\|md\|qmd\|html\|trace]` | セッションをエクスポートします（既定は JSONL です。Markdown/QMD では、セッションごとに1つのファイルをディレクトリに書き出します）。`prune` と同じフィルタを使えます。`--redact` はシークレットを取り除きます。 |
 | `delete <session-id>` | 1つのセッションを削除します。 |
-| `prune` | フィルタに一致するセッションを削除します: 時間範囲 `--older-than`/`--newer-than`/`--before`/`--after`（`5h`/`2d` のような期間、裸の日数、または ISO タイムスタンプ）；属性 `--source`、`--title`、`--model`、`--provider`、`--branch`、`--end-reason`、`--user`、`--chat-id`、`--chat-type`、`--cwd`；数値範囲 `--min/--max-messages`、`--min/--max-tokens`、`--min/--max-cost`、`--min/--max-tool-calls`；加えて `--include-archived`、`--dry-run`、`--yes`。既定: 90日より古いもの。ピン留めしたセッションはスキップされます。`--include-pinned` を明示的に渡したときだけ、ピン留めしたものも削除します。`--never-active` を付けると、対象が切り替わります。開かれただけで一度も使われず（メッセージ、トークン、ツール呼び出し、タイトルがどれもない）、期間の条件（既定は30日）より古い、ゲートウェイのルーティングの行が対象です。通常の prune がこれらを選ぶことはありません。 |
+| `prune` | フィルタに一致するセッションを削除します: 時間範囲 `--older-than`/`--newer-than`/`--before`/`--after`（`5h`/`2d` のような期間、裸の日数、または ISO タイムスタンプ）；属性 `--source`、`--title`、`--model`、`--provider`、`--branch`、`--end-reason`、`--user`、`--chat-id`、`--chat-type`、`--cwd`；数値範囲 `--min/--max-messages`、`--min/--max-tokens`、`--min/--max-tool-calls`；加えて `--include-archived`、`--dry-run`、`--yes`。既定: 90日より古いもの。ピン留めしたセッションはスキップされます。`--include-pinned` を明示的に渡したときだけ、ピン留めしたものも削除します。`--never-active` を付けると、対象が切り替わります。開かれただけで一度も使われず（メッセージ、トークン、ツール呼び出し、タイトルがどれもない）、期間の条件（既定は30日）より古い、ゲートウェイのルーティングの行が対象です。通常の prune がこれらを選ぶことはありません。 |
 | `archive` | `prune` と同じフィルタに一致するセッションを一括アーカイブします（削除せず、一覧から隠すだけです）。少なくとも1つのフィルタが必要です。`--include-open` を付けると、Desktop のチャットのように終了していないセッションもアーカイブします。 |
 | `pin <id>...` / `unpin <id>...` / `pinned` | セッションをピン留めする、ピン留めを外す、ピン留めしたセッションを一覧する、の3つです。ピン留めは残しておくための永続的な印で、付いたセッションは自動アーカイブの対象から外れ、`--include-pinned` を渡さない限り `prune` でもスキップされます。 |
 | `discard <session>` | ゲートウェイのクラッシュで失われたターンを確認済みにして、セッションを再び実行できるようにします。`--admission ID` は、対象を失われたターン1つに限定します。stdin が端末でない場合は `-y` が必須です。 |

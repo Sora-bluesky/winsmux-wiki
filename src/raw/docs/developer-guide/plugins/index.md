@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 34bbd9b82d7f2a26eb40bc4d21b04ec942959058
+upstream_blob: c376c565944f962b84a5e7fe131af9abd44b8934
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -297,9 +297,11 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 
 | 以前のモジュール | 現在のモジュール |
 |---|---|
-| `agent.compaction_display` | `agent.compaction.compaction_display` |
+| `agent.compaction_display` | `agent.compaction.ui.display` |
+| `agent.context_compressor` | `agent.compaction.context_compressor` |
 | `agent.context_pin` | `agent.compaction.context_accounting` |
-| `agent.conversation_compression_manual` | `agent.compaction.conversation_compression_manual` |
+| `agent.conversation_compression` | `agent.compaction.conversation_compression` |
+| `agent.conversation_compression_manual` | `agent.compaction.modes.manual` |
 | `agent.image_token_cost` | `agent.compaction.context_accounting` |
 | `tools.ansi_strip` | `utils.text` |
 | `tools.approval_detection` | `approval.detection.patterns` |
@@ -1124,7 +1126,7 @@ config_schema:
   api_key: {type: secret, env: MY_PLUGIN_API_KEY, description: "Personal access token"}
 ```
 
-**シークレットは `config.yaml` に一切触れません。** `secret` フィールドは `.env` の変数名と、値が設定済みかどうかだけを保持します。Desktop はプロバイダーの API キーと同じ認証情報の経路（`PUT /api/env`）で値を保存し、あなたのプラグインは `requires_env` のエントリとまったく同じように、`agent.secret_scope` の `get_secret("MY_PLUGIN_API_KEY")` で読み取ります。ローカルのターミナルコマンドからは、この値は見えません。シェルで値が必要なスキルは、その名前を `required_environment_variables` に挙げます。または、ユーザーが `terminal.env_passthrough` に追加します。`.env` や `auth.json`、ほかのツールの認証情報のファイルを自分で読まないでください（カタログのルール 11）。`plugins.manage settings` アクションは、シークレットキーの変更や、型または `choices` がスキーマと矛盾する値を拒否します。
+**シークレットは `config.yaml` に一切触れません。** `secret` フィールドは `.env` の変数名と、値が設定済みかどうかだけを保持します。Desktop はプロバイダーの API キーと同じ認証情報の経路（`PUT /api/env`）で値を保存し、あなたのプラグインは `requires_env` のエントリとまったく同じように、`agent.secret_scope` の `get_secret("MY_PLUGIN_API_KEY")` で読み取ります。ローカルのターミナルコマンドと `execute_code` のスクリプトからは、この値は見えません。そこで値が必要なスキルは、その名前を `required_environment_variables` に挙げます。または、ユーザーが `terminal.env_passthrough` に追加します。`.env` や `auth.json`、ほかのツールの認証情報のファイルを自分で読まないでください（カタログのルール 11）。`plugins.manage settings` アクションは、シークレットキーの変更や、型または `choices` がスキーマと矛盾する値を拒否します。
 
 **ポータブルパッケージ（`plugin.json`）** では、同じスキーマを Hermes のベンダー名前空間の下に宣言します。Agent Plugins v1 は未知のトップレベルのフィールドを受け付けないためです。
 
@@ -1802,7 +1804,7 @@ kanban のライフサイクルフックは、board の DB 変更がコミット
 | `on_kanban_dispatch_tick` | `hermes_cli/kanban_db.py` `_fire_dispatch_tick_hook` |
 | `gateway_platform_event` | `gateway/run_adapters.py` `GatewayAdapterLifecycleMixin._handle_gateway_platform_event`（イベントは Telegram と Discord のアダプターから届く） |
 | `pre_command` | `hermes_cli/plugins.py` `fire_pre_command_hook`。呼び出し元は `cli.py` `HermesCLI.process_command`、`gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_command_hooks`、`gateway/session_commands.py` |
-| `post_compaction` | `agent/compaction/compaction_events.py` `fire_post_compaction` |
+| `post_compaction` | `agent/compaction/ui/display.py` `fire_post_compaction` |
 | `post_curator_run` | `agent/curator.py` `_notify_post_curator_run` |
 | `pre_background_review` | `agent/background_review.py` `_plugin_skips_skill_review`。呼び出し元は `_run_review_fork` |
 

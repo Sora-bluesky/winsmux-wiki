@@ -2,7 +2,7 @@
 title: "SimpleX Chat"
 description: ""
 upstream_path: user-guide/messaging/simplex.md
-upstream_blob: cf09ee4d296bab118bdad81c488d56b640973d5c
+upstream_blob: 8bfb6042d106473ea720918497f91be188e05af9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex
 ---
@@ -156,7 +156,12 @@ hermes send --to simplex "hello"                # SIMPLEX_HOME_CHANNEL
 
 エージェントの返事には、文章の中に `MEDIA:/path/to/file` という印を書くこともできます。
 アダプターはその印を本文から取り除き、ファイルを音声メモ（音声の拡張子の場合）か
-書類として送ります。
+書類として送ります。この印は、ほかのすべての経路と同じ `MEDIA:` の送信前チェックを通ります。
+認証情報の保管場所（`.env`、`auth.json`、トークンのディレクトリ）や、strict モードで拒否されたパスの
+ファイルがアップロードされることはなく、コードブロックの中に書いた印は文字のまま残ります。
+送信前チェックでファイルの送信が見送られた場合、その印はメッセージに残ります。チェックに
+10 秒より長くかかったメッセージでも、たとえばリモートのサンドボックスが遅いときなどに、
+すべての印が同じように残ります。
 
 ## SimpleX を定期実行の仕事で使う {#using-simplex-with-cron-jobs}
 

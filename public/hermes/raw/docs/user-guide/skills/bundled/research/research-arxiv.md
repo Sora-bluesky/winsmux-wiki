@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Arxiv — arXiv の論文をキーワード・著者・分野・ID で探す"
 description: "arXiv の論文をキーワード・著者・分野・ID で探す"
 upstream_path: user-guide/skills/bundled/research/research-arxiv.md
-upstream_blob: b61cfce24ff1a3aa9220222f763cdc12a086e395
+upstream_blob: c9587829185fa4a198b63b4e8b48002f3528b1c4
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-arxiv
 ---
@@ -175,7 +175,7 @@ web_extract(urls=["https://arxiv.org/abs/2402.03300"])
 web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
 ```
 
-手元にある PDF を処理したいときは、`ocr-and-documents` skill を見てください。
+手元にある PDF を処理したいときは、`pdf` skill を見てください。
 
 ## よく使う分野 {#common-categories}
 
@@ -293,7 +293,7 @@ curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=Yann+LeCun
 - arXiv の ID には、古い形式（`hep-th/0601001`）と新しい形式（`2402.03300`）があります
 - PDF は `https://arxiv.org/pdf/{id}`、要旨は `https://arxiv.org/abs/{id}` です
 - HTML があるときは `https://arxiv.org/html/{id}` です
-- 手元にある PDF を処理したいときは、`ocr-and-documents` skill を見てください
+- 手元にある PDF を処理したいときは、`pdf` skill を見てください
 
 ## ID の版 {#id-versioning}
 

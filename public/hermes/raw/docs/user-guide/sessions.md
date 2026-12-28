@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セッション"
 description: "セッションの保存、再開、検索、管理、そしてプラットフォームごとのセッションの追い方"
 upstream_path: user-guide/sessions.mdx
-upstream_blob: f1de88bbf87a8caf17f18ff27b4cc651299fe85f
+upstream_blob: 1184a495e2f562ac4825ff4062fdbac9756cac3e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/sessions
 ---
@@ -414,7 +414,7 @@ What's the weather in Las Vegas?                    3d ago        tele   2025030
 
 さらに `--only user-prompts` を付けると、プロンプトだけを見る形にできます（jsonl か md）。
 
-どの形式でも選び方の指定は共通です。1 つのセッションなら `--session-id`、まとめて扱うなら `prune` / `archive` と同じ絞り込み一式が使えます。`--older-than` / `--newer-than` / `--before` / `--after`（`5h`・`2d`・`1w` のような期間、数字だけなら日数、または ISO 形式の時刻）、`--source`、`--title`、`--model`、`--provider`、`--cwd`、`--min/--max-messages`、`--min/--max-tokens`、`--min/--max-cost`、`--min/--max-tool-calls`、`--user`、`--chat-id`、`--chat-type`、`--branch`、`--end-reason` です。`--dry-run` は書き出さずに対象だけを確かめます。`--redact` は、どの形式でも書き出す内容から秘密の値（API キー、トークン、認証情報）を伏せます。誰かに渡す予定のものには必ず付けてください。なお、まとめて扱う絞り込みが対象にするのは*終了した*セッションです。絞り込みなしの `export` は、動いているものも含めてすべてを書き出します。
+どの形式でも選び方の指定は共通です。1 つのセッションなら `--session-id`、まとめて扱うなら `prune` / `archive` と同じ絞り込み一式が使えます。`--older-than` / `--newer-than` / `--before` / `--after`（`5h`・`2d`・`1w` のような期間、数字だけなら日数、または ISO 形式の時刻）、`--source`、`--title`、`--model`、`--provider`、`--cwd`、`--min/--max-messages`、`--min/--max-tokens`、`--min/--max-tool-calls`、`--user`、`--chat-id`、`--chat-type`、`--branch`、`--end-reason` です。`--dry-run` は書き出さずに対象だけを確かめます。`--redact` は、どの形式でも書き出す内容から秘密の値（API キー、トークン、認証情報）を伏せます。誰かに渡す予定のものには必ず付けてください。なお、まとめて扱う絞り込みが対象にするのは*終了した*セッションです。絞り込みなしの `export` は、動いているものも含めてすべてを書き出します。
 
 #### JSONL（既定） {#jsonl-default}
 
@@ -624,7 +624,7 @@ hermes sessions prune --provider openrouter --older-than 60   # by billing provi
 hermes sessions prune --branch feature/old-experiment         # by git branch
 hermes sessions prune --user 12345678 --chat-type group       # by messaging origin
 hermes sessions prune --max-tokens 500 --older-than 7         # by token usage
-hermes sessions prune --max-cost 0.01 --max-tool-calls 0      # cheap, tool-less runs
+hermes sessions prune --max-tokens 500 --max-tool-calls 0     # tiny, tool-less runs
 
 # Preview what would be deleted, without deleting anything
 hermes sessions prune --newer-than 5h --dry-run
@@ -647,13 +647,16 @@ hermes sessions prune --older-than 30 --yes
 `--provider`（課金の提供元、完全一致）、`--end-reason`、`--user`、`--chat-id`、
 `--chat-type`（完全一致）、`--cwd`（パスの先頭一致）、それに数値の範囲として
 `--min/--max-messages`、`--min/--max-tokens`（入力 + 出力）、
-`--min/--max-cost`（米ドル。実績値があればそれ、なければ見積り）、
 `--min/--max-tool-calls`。何か 1 つでも絞り込みを使うと、暗黙の 90 日の既定は
 効かなくなるので、`hermes sessions prune --source cron` や `--model gpt-4o` は
 すべての期間が対象になります。狭めたいときは時間の指定を足してください。
 90 日の区切りが残るのは、何も付けない `hermes sessions prune` だけです。
 `--yes` を付けない実行では、確認を求める前に、一致した件数といちばん古い
 セッション・いちばん新しいセッションが表示されます。
+
+`--min-cost` と `--max-cost` は廃止されました。セッションに実際いくらかかったかを、
+Hermes は知ることができないためです。いまもどちらかを渡しているスクリプトはエラーで止まり、
+セッションは何も変更されません。`POST /api/sessions/prune` も同じように、`min_cost` と `max_cost` を受け付けません。
 
 ピン留めしたセッションは保護されます。`prune` は、`--include-pinned` を付けないかぎり
 これらを飛ばします。このフラグは明示的な上書きで、条件に合うピン留め済みのセッションも
@@ -739,7 +742,7 @@ Total messages: 3847
 Database size: 12.4 MB
 ```
 
-トークンの使用量、費用の見積り、ツールごとの内訳、使い方の傾向といったもっと踏み込んだ分析には [`hermes insights`](/hermes/docs/reference/cli-commands/#hermes-insights) を使います。
+トークンの使用量、ツールごとの内訳、使い方の傾向といったもっと踏み込んだ分析には [`hermes insights`](/hermes/docs/reference/cli-commands/#hermes-insights) を使います。
 
 ### エージェントを更新したあとにプロンプトを読み直させる {#refresh-prompts-after-a-profile-update}
 

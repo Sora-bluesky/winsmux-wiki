@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Research Paper Writing — NeurIPS / ICML / ICLR 向けの ML 論文を、設計から投稿まで書き上げる"
 description: "NeurIPS / ICML / ICLR 向けの ML 論文を、設計から投稿まで書き上げる"
 upstream_path: user-guide/skills/optional/research/research-research-paper-writing.md
-upstream_blob: 3d7dcd8e1d30c59aaa9a164ffa475cf3e86c8be4
+upstream_blob: 9c23c2722d27186b6a20d9558ca639c229a38640
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-research-paper-writing
 ---
@@ -1422,10 +1422,10 @@ ACL 系の投稿先には、はっきり分かれた投稿区分があります�
 |-------|-------------|-------------|
 | **arxiv** | Phase 1（先行研究の調査）: arXiv 検索、BibTeX 生成、Semantic Scholar で関連論文を探す | `skill_view("arxiv")` |
 | **subagent-driven-development** | Phase 5（執筆）: 節ごとの並列執筆と、2 段階のレビュー（仕様への適合、次に質） | `skill_view("subagent-driven-development")` |
-| **plan** | Phase 0（立ち上げ）: 実行前に構造のある計画を作る。`.hermes/plans/` に書き出す | `skill_view("plan")` |
+| **`/plan`** | Phase 0（立ち上げ）: 実行前に構造のある計画を作る。`.hermes/plans/` に書き出す | スラッシュコマンド `/plan <task>` |
 | **qmd** | Phase 1（先行研究）: 手元の知識（メモ、書き起こし、文書）を BM25 とベクトルのハイブリッド検索で探す | 導入: `skill_manage("install", "qmd")` |
-| **diagramming** | Phase 4〜5: Excalidraw を使った図やアーキテクチャ図を作る | `skill_view("diagramming")` |
-| **data-science** | Phase 4（分析）: Jupyter の生きたカーネルで対話的に分析・可視化する | `skill_view("data-science")` |
+| **excalidraw** | Phase 4〜5: Excalidraw を使った図やアーキテクチャ図を作る | `skill_view("excalidraw")`（追加で入れる skill: `hermes skills install official/creative/excalidraw`） |
+| **jupyter-notebook** | Phase 4（分析）: Jupyter の生きたカーネルで対話的に分析・可視化する | `skill_view("jupyter-notebook")`（追加で入れる skill: `hermes skills install official/data-science/jupyter-notebook`） |
 
 **この skill は `ml-paper-writing` を置き換えます** — ml-paper-writing の内容をすべて含み、さらに実験・分析のパイプライン全体と autoreason の方法論を備えています。
 

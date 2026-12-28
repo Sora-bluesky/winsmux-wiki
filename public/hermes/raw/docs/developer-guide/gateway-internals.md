@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイの内部"
 description: "メッセージングのゲートウェイが起動し、利用者を認可し、セッションを振り分け、メッセージを届けるまで"
 upstream_path: developer-guide/gateway-internals.md
-upstream_blob: 0fb80c2693b466b2a61f312aacd41637ff91290a
+upstream_blob: 33d1bc155bcc0d8ff6f902074146b82b31e6cd1c
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals
 ---
@@ -353,10 +353,10 @@ HTTP は認証できません。このヘッダーのないリクエストは、
 この主エージェントの認証情報では許可されません。ネイティブなクライアントは、`all` を `current` に書き換えたり、
 主エージェントの許可を借りてエージェントをまたぐ失敗を隠したりしてはいけません。
 
-ネイティブな Desktop からエージェントを作るときは、別の、同じ利用者の
+ネイティブな Desktop からエージェントを作るときや取り込むときは、別の、同じ利用者の
 `purpose: "native-profile-create"` の許可を使います。これは `profiles:create` だけを持ち、
-`POST /api/profiles` でだけ受け付けられます。エージェントの読み取り、
-取り込み、有効化、名前変更、削除、WebSocket の利用は許可しません。既存の作成の
+`POST /api/profiles` と `POST /api/profiles/import` (すでにある名前は
+拒否します) でだけ受け付けられます。エージェントの読み取り、有効化、名前変更、削除、WebSocket の利用は許可しません。既存の作成の
 処理が名前と複製の設定を検証します。省略できる `soul` の内容は、
 公開前の準備中のエージェントの中に書き込まれるため、作成後の追加の
 書き込みや、新しいエージェントのゲートウェイの起動は要りません。適用されたことは `soul_set` で確かめられます。古い

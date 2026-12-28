@@ -2,7 +2,7 @@
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: d88bf76943394e6db73d27e280dcb6ecc588678c
+upstream_blob: 6bbc792eea4fc1cebb206d416d9f6434ac19070e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -26,7 +26,7 @@ Hermes は環境変数をプロセスの環境から読み、利用者が管理�
 | `AI_GATEWAY_BASE_URL` | AI Gateway のベース URL を上書きします（既定: `https://ai-gateway.vercel.sh/v1`） |
 | `OPENAI_API_KEY` | OpenAI の API キー（`openai-api` プロバイダー）です。`OPENAI_BASE_URL` を設定しているときは、OpenAI 互換の独自エンドポイント用のキーになります。その場合、キーはその URL とまったく同じオリジン（スキーム・ホスト・ポート）にだけ送られ、別のポートや同じホストの `http://` に送られることはありません。OpenRouter のキーとして扱われるのは `sk-or-` で始まる場合だけです。OpenRouter のキーは `OPENROUTER_API_KEY` に入れてください |
 | `OPENAI_BASE_URL` | 独自エンドポイント（VLLM、SGLang など）のベース URL |
-| `HERMES_CODEX_BASE_URL` | `openai-codex`（ChatGPT の契約）の提供元を、既定の Codex バックエンドではなくプロキシ経由にします。この資格情報を使うすべての場面、つまりプールの解決、補助・生のクライアント、401/429 での資格情報の切り替えに効きます。これを設定しない場合は、`model.provider: openai-codex` の下の `model.base_url` が次点の上書きになります。ただし、`model.base_url` が別の提供元の接続先になっている場合（たとえば、インストーラーが書いた `https://openrouter.ai/api/v1` が Codex への切り替え後も残っている場合）は、警告を出して無視し、既定の Codex バックエンドを使います。 |
+| `HERMES_CODEX_BASE_URL` | `openai-codex`（ChatGPT の契約）の提供元を、既定の Codex バックエンドではなくプロキシ経由にします。この資格情報を使うすべての場面、つまりプールの解決、補助・生のクライアント、401/429 での資格情報の切り替えに効きます。これを設定しない場合は、`model.provider: openai-codex` の下の `model.base_url` が次点の上書きになります。ただし、`model.base_url` が別の提供元の接続先になっている場合（たとえば、インストーラーが書いた `https://openrouter.ai/api/v1` が Codex への切り替え後も残っている場合）は、警告を出して無視し、既定の Codex バックエンドを使います。`openai-codex` の予備の項目、保存済みの経路、`delegation.base_url`、`--base-url` が、専用のキーを伴わずにそのような接続先を指している場合も同じ扱いになります。 |
 | `LM_API_KEY` | LM Studio（`lmstudio` の提供元）の API キー。手元のサーバーでは形だけの値でかまわないことが多いです |
 | `LM_BASE_URL` | LM Studio のベース URL（既定: `http://localhost:1234/v1`） |
 | `GH_TOKEN` | GitHub のトークン（`gh` CLI も使います）。Hermes が `GITHUB_TOKEN` を読む場面では、どこでもこちらも参照されます |
@@ -578,7 +578,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | 同梱のユーザー名 / パスワードのサインイン方式（`plugins/dashboard_auth/basic`）で使うユーザー名。パスワードと一緒に設定すると、この方式が有効になります。`dashboard.basic_auth.username` より優先されます（`hermes webapp password` でも設定できます）。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | この方式で使う平文のパスワード（読み込み時にメモリー上でハッシュ化されます）。設定の `password_hash` より優先されるので、環境変数で入れ替えられます。`dashboard.basic_auth.password` より優先されます。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | この方式で使う scrypt のパスワードハッシュ（平文が残らないのでこちらがおすすめ）。`hermes webapp password` で設定するか、`python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('PW'))"` で作れます。`dashboard.basic_auth.password_hash` より優先されます。 |
-| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | この方式の、状態を持たないセッショントークンに署名する HMAC のキー（32 バイト以上。base64 / 16 進 / そのままの文字列）。再起動をまたいでセッションを保ちたい場合や、複数のワーカーで共有する場合は明示的に設定してください。空だとプロセスごとにランダムになり、再起動のたびにログアウトします。`$(openssl rand -base64 32)` のように、シェルで展開されないまま残った文字列が値に入っている場合は、エラーを出してその値を無視し、代わりにプロセスごとのランダムなキーを使います。`dashboard.basic_auth.secret` より優先されます。 |
+| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | この方式の、状態を持たないセッショントークンに署名する HMAC のキー（32 バイト以上。base64 / 16 進 / そのままの文字列）。空の場合は、キーが一度だけ生成され、Hermes のホームの `webapp/basic-auth-key` に保存されるので、再起動してもサインインの状態が保たれます。複数の端末で 1 つのキーを共有したい場合に設定してください。`$(openssl rand -base64 32)` のように、シェルで展開されないまま残った文字列が値に入っている場合は、エラーを出してその値を無視し、代わりにプロセスごとのランダムなキーを使います。`dashboard.basic_auth.secret` より優先されます。 |
 | `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | この方式のアクセストークンの有効時間（既定 12 時間）。`dashboard.basic_auth.session_ttl_seconds` より優先されます。 |
 | `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | ホスティングやコンテナでの運用で、Nous の方式（`plugins/dashboard_auth/nous`）を使うときの OAuth のクライアント ID（`agent:{instance_id}`）。`dashboard.oauth.client_id` より優先されます。自分で動かす Webapp では、`hermes webapp register`（`<gateway_home>/webapp/sign-in-registration.json` に書き込みます）のほうをおすすめします。 |
 | `HERMES_DASHBOARD_SESSION_TOKEN` | 関門付きでトークンだけで認証する運用（`plugins/dashboard_auth/session_token`。`file:<path>` にも対応）で使うセッショントークンです。ランチャーが起動したバックエンドでは、プロセスごとのトークンにもなります。親プロセスが渡した値はそのまま保たれ、`~/.hermes/.env` に `HERMES_DASHBOARD_SESSION_TOKEN` の行があっても置き換わりません。[運用向けのセッショントークン](/hermes/docs/user-guide/features/webapp-auth/#deployment-session-token) を参照してください。 |

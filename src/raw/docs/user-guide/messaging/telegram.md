@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Hermes Agent を Telegram のボットとして設定する"
 upstream_path: user-guide/messaging/telegram.md
-upstream_blob: 3d5cf6247d32e9b65275e139d0dfbe8d6c466115
+upstream_blob: e45f7bf7d91140d9fc08f9ca2df047c086d93b16
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
 ---
@@ -1394,9 +1394,9 @@ gateway:
 
 - ある範囲（DM またはグループ）の `allow_admin_from` に入っている利用者は、登録されている**すべて**のスラッシュコマンドを、組み込みのものもプラグインが登録したものも含めて、実行時の登録簿を通じて実行できます。
 - `allow_from` にいるが `allow_admin_from` に**いない**利用者が実行できるのは、`user_allowed_commands` に挙げたコマンドと、常に許可されている最低限の `/help` と `/whoami` だけです。
-- 別のコマンドにまとめられた形は、それぞれ自分のキーを持ち続けます。そのため、親のコマンドだけを許可しても、これらは許可されません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、それに対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。
+- 別のコマンドにまとめられた形は、それぞれ自分のキーを持ち続けます。そのため、親のコマンドだけを許可しても、これらは許可されません。対象は `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧に古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残っている場合は、それに対応する新しいキーが許可されます。また、`topup` を書くと `billing` が許可されます。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。`/memory approval on|off` と `/skills approval on|off` はエージェントの設定を変えるものです。そのため、`memory` や `skills` を許可すると、保留中の書き込みの確認はできるようになりますが、この切り替えはできません。切り替えも許可するには、`memory approval` や `skills approval` を一覧に書いてください。
 - ふつうの会話（スラッシュでないメッセージ）は影響を受けません。管理者でない利用者もこれまでどおりエージェントと話せます。任意のコマンドを起動できないだけです。
-- **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。既存の環境は何も変えずに動き続けます。
+- **以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲ではスラッシュコマンドの制御が無効になります。このキーのない既存の環境は、何も変えずに動き続けます。空の一覧（`allow_admin_from: []`）は、設定済みとして扱われます。この場合、その範囲は管理者が誰もいないまま制限されるので、全員が `/help`、`/whoami`、`user_allowed_commands` に挙げたコマンドだけを使えます。値を書いていないキーは、設定していないものとみなされます。
 - DM の管理者であることは、グループでの管理者であることを意味しません。範囲ごとに別の管理者一覧を持ちます。
 - `group_allow_admin_from` だけを設定した場合、DM の範囲は制限なし（以前との互換）のままです。
 

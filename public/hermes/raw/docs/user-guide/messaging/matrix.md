@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Matrix"
 description: "Hermes Agent を Matrix のボットとして設定する"
 upstream_path: user-guide/messaging/matrix.md
-upstream_blob: 25197bfa49c1e5419be4c31ccfe1871300d50d47
+upstream_blob: 5a82194a0a0b2df49886144070a7fc9265408b35
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
 ---
@@ -161,7 +161,14 @@ Hermes は現在の Matrix のルーム名・ルーム ID・トピック・メ�
 Matrix のルームの境界についての注記をエージェントのプロンプトに含めます。`/status` は
 現在の Matrix のルームとセッションの区切り方も表示します。`/resume` は、
 `/resume --cross-room <session name>` を明示して使わないかぎり、別の Matrix のルームの
-名前付きセッションを黙って再開することはありません。
+名前付きセッションを黙って再開することはありません。`--cross-room` で届くのは、自分の
+Matrix のセッションと、現在のルームやその中のスレッドがメンバー間で 1 つのセッションを
+共有している場合の、その共有セッションだけです。別のルームから自分のセッションを
+持ってくるには、今もそのルームのメンバーである必要があります。ほかの人が開いた共有ルームや
+スレッドで自分のセッションを再開すると、それ以降はその人のセッションとして扱われることが
+あります。ほかの利用者のセッションや、自分が退出したルームのセッションを再開するには、
+スラッシュコマンドの管理者としての設定が必要です（ルームでは `group_allow_admin_from`、
+DM では `allow_admin_from`）。
 
 `MATRIX_SESSION_SCOPE=room` はルームとスレッドの区切りを決めます。従来からある
 `group_sessions_per_user` の設定は、そのルームの中で利用者どうしが同じ区切りを
@@ -398,17 +405,27 @@ hermes pm install --extra matrix-e2ee
 
 E2EE を `optional` か `required` に設定している場合（`MATRIX_E2EE_MODE`、または `config.yaml` にあるエージェントの `platforms.matrix.e2ee_mode`）、ゲートウェイはアダプターの接続時にもこれを入れますし、`hermes update` でも追加されます。どちらも、アダプターが接続に使うのと同じ E2EE のモードをもとに判断します。`[matrix]` extra だけなら、暗号化なしの素のクライアントになります。`python-olm` を解決することはないので、E2EE を切った配備では暗号関連の依存は何も入らず、C++ のツールチェーンも要りません。`python-olm` が wheel を配布しているのは Linux の Python 3.11/3.12 向けだけです。それ以外の環境では同梱の libolm をコンパイルするので、`cmake` と C++ コンパイラが必要です。
 
-`libolm` もシステムに入れておく必要があります。
+`python-olm` には、Hermes が動く Python 向けの wheel がありません。そのためソースからビルドし、同梱されている `libolm` をコンパイルします（システムに入っている `libolm` は使いません）。ビルドには GCC と CMake（または GNU make）が必要で、成功するのは **Linux** だけです。Windows と macOS では同梱の `libolm` をコンパイルできないため、`[matrix-e2ee]` は Linux 限定になっています。macOS や Windows で暗号化されたルームを使うには、プロキシモードが必要です（後述）。
+
+ビルドの前に、次のものを入れておきます。
 
 ```bash
 # Debian/Ubuntu
-sudo apt install libolm-dev
-
-# macOS
-brew install libolm
+sudo apt install build-essential cmake
 
 # Fedora
-sudo dnf install libolm-devel
+sudo dnf install gcc gcc-c++ make cmake
+```
+
+Hermes の Python には、コンパイラとして Clang が記録されています。Clang が入っていなければ
+Hermes は代わりに GCC でビルドしますが、入っている場合は Clang をそのまま使います。現在の Clang では
+`libolm` をコンパイルできないので、ビルドに GCC を使うよう指定してください。CMake 4 以降では、
+同梱のプロジェクトが指定している古い CMake の最低バージョンも受け入れるようにします。
+
+```bash
+export CC=gcc CXX=g++
+export CMAKE_POLICY_VERSION_MINIMUM=3.5   # CMake 4 or newer only
+hermes pm install --extra matrix-e2ee
 ```
 
 ### E2EE を有効にする {#enable-e2ee}
@@ -520,7 +537,7 @@ Hermes は起動時にこの状態を見つけると E2EE を有効にせず、`
 :::
 
 :::info
-`mautrix[encryption]`（`[matrix-e2ee]` extra）を入れられない、または `libolm` が見当たらない場合、`optional` モードではログに警告を出して暗号化なしのクライアントに切り替わり、`required` モードではエラーを出して Matrix のアダプターを起動しません。`MATRIX_E2EE_MODE=off`（既定）なら何も入らず、警告も出ません。
+E2EE の依存パッケージが足りない場合（macOS と Windows では常にこの状態です）、`MATRIX_E2EE_MODE=optional` では暗号化なしのクライアントに切り替わり、ログに警告を出します。`required` モードは、`MATRIX_ENCRYPTION=true` を設定したときにも選ばれ、切り替わらずに接続を拒否します。Matrix を暗号化なしで動かすには、`MATRIX_E2EE_MODE=off` か `optional` を設定してください。
 :::
 
 ## ホームルーム {#home-room}
@@ -652,10 +669,10 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
 
 ### 暗号化のエラー、または "could not decrypt event" {#encryption-errors--could-not-decrypt-event}
 
-**原因**: 暗号鍵が足りない、`libolm` が入っていない、またはボットの端末が信頼されていません。
+**原因**: 暗号鍵が足りない、`python-olm` が入っていない、またはボットの端末が信頼されていません。
 
 **対処**:
-1. `libolm` がシステムに入っているか確かめます（前述の E2EE の節を見てください）。
+1. E2EE の依存パッケージが入っているか確かめます（Linux のみ。[必要なもの](#requirements)を見てください）。
 2. `.env` に `MATRIX_ENCRYPTION=true` が設定されているか確かめます。
 3. Matrix のクライアント（Element）でボットのプロフィール → Sessions と進み、ボットの端末を確認・信頼します。
 4. ボットが暗号化されたルームに参加したばかりの場合、復号できるのは参加した*あと*のメッセージだけです。それより前のものは読めません。
@@ -744,9 +761,13 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
 
 ## プロキシモード（macOS での E2EE） {#proxy-mode-e2ee-on-macos}
 
-`matrix` の追加は Linux 限定になっています。macOS や Windows では、Matrix の
-アダプターと暗号化の依存パッケージを Linux のコンテナで動かし、リクエストを
-その端末で直接動くエージェントへ転送します。下の例は macOS をホストにしたものです。Windows でも、
+macOS や Windows で暗号化していないルームを使う場合は、`hermes pm install --extra matrix` を実行し、
+ゲートウェイを再起動します。基本の追加は、`MATRIX_E2EE_MODE=off` ならその端末で直接動きます。
+
+Matrix の E2EE には `python-olm` が必要で、これは Linux にしか入りません（`matrix-e2ee` の
+追加）。macOS や Windows で暗号化されたルームを使う場合は、Matrix のアダプターと
+暗号化の依存パッケージを Linux のコンテナで動かし、リクエストをその端末で直接動く
+エージェントへ転送します。下の例は macOS をホストにしたものです。Windows でも、
 対応するホストのアドレスと認証を使えば、同じように分けて動かせます。
 
 ### 仕組み {#how-it-works}
@@ -779,6 +800,14 @@ API_SERVER_ENABLED=true
 API_SERVER_KEY=your-secret-key-here
 API_SERVER_HOST=0.0.0.0
 ```
+
+:::warning[ホスト側では Matrix を動かさない]
+Mac の `~/.hermes/.env` から `MATRIX_ACCESS_TOKEN` と `MATRIX_PASSWORD` を削除してください。
+ホスト自身も暗号化なしの Matrix を動かせるため、認証情報が残っていると、コンテナとは別に
+暗号化なしの 2 つ目のクライアントが接続してしまいます。その結果、返信が重複し、トークンを
+共有している場合は、コンテナに必要なルームの鍵をホストが消費してしまうことがあります。
+コンテナには専用のアクセストークンを用意してください。
+:::
 
 - `API_SERVER_HOST=0.0.0.0` は全インターフェースで待ち受けるので、Docker のコンテナから届きます。
 - ループバック以外で待ち受けるには `API_SERVER_KEY` が要ります。推測されにくい長い文字列にしてください。

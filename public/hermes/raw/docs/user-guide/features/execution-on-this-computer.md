@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "このコンピューターでの実行"
 description: "リモートや Hermes Cloud のエージェントに、Hermes Desktop アプリを開いているコンピューター上でコマンドを実行させたり、ファイルを読んだり編集させたりできます。"
 upstream_path: user-guide/features/execution-on-this-computer.md
-upstream_blob: da40d17a315b73c5710c16fb99aedf20a82eb798
+upstream_blob: f17981d7167a82e6c11acb1a8e088d10f8394f0c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/execution-on-this-computer
 ---
@@ -118,6 +118,8 @@ hermes machines list
 ホームフォルダーと、あなたが付けた説明が見えます。`add` と `test` はハードウェアの情報を調べます。Settings で保存したマシンの情報は、
 エージェントが初めて使ったあとに調べられます。チャットは開始時の一覧を使い続けるので、変更が反映されるのは新しい
 チャットからです。マシンには、鍵認証での SSH ログインと、`bash` が使える POSIX シェルが必要です。そのマシンに Hermes 自体を入れる必要はありません。
+Hermes が入っていないマシンは、Settings → Machines で **Agent tools only** と表示され、エージェントの一覧には
+並びません。そのマシンに Hermes をインストールすると一覧に加わります。`hermes machines test` を実行すれば、すぐに反映されます。
 
 ## あなたのコンピューター上のシェル {#the-shell-on-your-computer}
 

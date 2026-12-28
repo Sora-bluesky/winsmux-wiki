@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLI 画面"
 description: "Hermes Agent のターミナル画面を使いこなす — コマンド、キー操作、人格設定など"
 upstream_path: user-guide/cli.mdx
-upstream_blob: 6cc7c9e0ff6c1b1b43241d71f3ff00c47567e54b
+upstream_blob: 27855ed42f36f88046dd26986860abd5026d577f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/cli
 ---
@@ -237,7 +237,7 @@ Added multiply; pytest isn't installed here, so I ran the tests directly: 2 pass
 `classic` レイアウトでは、入力欄の上に、常に表示され、リアルタイムで更新されるステータスバーがあります（`modern` レイアウトで入力欄の下に出るステータス行も同じデータを読みます。`display.status_bar.fields` の一覧を明示すると、その左側の項目もそれで決まります）。
 
 ```
- ☤ claude-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ $0.06 │ 15m
+ ☤ claude-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ 15m
 ```
 
 | 項目 | 説明 |
@@ -245,7 +245,6 @@ Added multiply; pytest isn't installed here, so I ran the tests directly: 2 pass
 | モデル名 | 現在のモデル（26文字を超えると省略されます） |
 | トークン数 | 使用中のコンテキストトークン数／コンテキスト上限。`~` は見積もりであることを表します |
 | コンテキストバー | 色分けされたしきい値付きの、使用量を示すバー |
-| 費用 | このセッションの推定費用（価格が不明またはゼロのモデルでは `n/a`）。料金は、まず Hermes に同梱された公式の価格表から、次にプロバイダーの `/models` の一覧から取ります。提供元直営の API（OpenAI、xAI、Anthropic、Google、DeepSeek、Xiaomi）に直接つないでいる場合は、どちらにも載っていないモデルでも models.dev にある提供元の定価で計算します。同じモデル ID を提供するプロキシ、リレー、カスタムのエンドポイントはその価格を引き継がず、`n/a` のままです。 |
 | 🗜️ N | **コンテキスト圧縮の回数** — 動作中のセッションが自動圧縮された回数です。最初の圧縮が起きた時点から表示されます。 |
 | ▶ N | **動作中のバックグラウンドタスク** — 現在のセッションでまだ動いている `/bg` プロンプトの数です。ひとつでも動いていれば表示されます。 |
 | 経過時間 | セッションの経過時間 |
@@ -272,7 +271,7 @@ Added multiply; pytest isn't installed here, so I ran the tests directly: 2 pass
 | 橙 | 80〜95% | 上限が近づいています |
 | 赤 | 95% 以上 | あふれる寸前です — `/compress` を検討してください |
 
-入力トークンと出力トークンなど、分類ごとの費用を含む詳しい内訳は `/usage` で確認できます。
+セッションのトークン数は `/usage` で確認できます。Hermes は金額の合計を表示しません。定額プランや、価格の分からない経路で実際にいくら請求されたかを知ることができないためです。正確な金額は、プロバイダーの請求ページで確認してください。
 
 `openai-codex` プロバイダでは、`/usage` は ChatGPT アカウントに貯まっている利用上限の
 リセット権も表示します（"You have N resets banked - use /usage reset to activate"）。
@@ -502,7 +501,7 @@ display:
 ```
 
 :::info
-複数行テキストの貼り付けにも対応しています — 上記の改行キーのいずれかを使うか、そのまま内容を貼り付けてください。
+複数行テキストの貼り付けにも対応しています — 上記の改行キーのいずれかを使うか、そのまま内容を貼り付けてください。貼り付けた内容は、50行または10,000文字に達するまでは、編集できる普通のテキストのまま残ります。それより大きいものはファイルに保存されてプレースホルダーとして表示されますが、送信されるのはこれまでどおり全文です。Enter を押すとコマンドとして実行される貼り付け（`/` か `!` で始まるもの、TUI では `{!…}` を含むものも）は、5行または2,000文字からプレースホルダーになります。これらの上限は [`paste_collapse_threshold` と `paste_collapse_char_threshold`](/hermes/docs/reference/advanced-settings/) で変更できます。
 
 Kitty のキーボードプロトコルを使うターミナルでは、テンキーの `Alt+Enter` でも改行が入ります。折りたたまれた貼り付けの隣でも同じです。修飾キーを伴うテンキーの移動キーは、テンキーでない同じキーの動きに従います。
 :::

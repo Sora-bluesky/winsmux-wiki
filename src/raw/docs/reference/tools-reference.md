@@ -2,7 +2,7 @@
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: 9a6fb2f653650036d5bb3a00cfc875c546c3e42a
+upstream_blob: 93472f00fce64fdc04d25281f988ac24f1d2ead2
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -27,7 +27,7 @@ Hermes は組み込みツールに加えて、MCP サーバーからツールを
 
 | ツール | 説明 | 必要な環境 |
 |------|-------------|----------------------|
-| `browser_exec` | あらかじめ import されたヘルパー（`new_tab`、`goto_url`、`wait_for_load`、`page_info`、`page_list`、`click_ref`、`fill_ref`、`js`、`fill_input`、`click_at_xy`、`capture_screenshot`、`cdp`、`ensure_real_tab`）を使う Python を実行して、本物のウェブブラウザを操作します。ブラウザの状態は呼び出しをまたいで残りますが、Python の変数は残りません。`session` で同時に進む作業を分けられます。`timeout_s` の既定は 300 です（最大 1800）。 | `terminal` ツールセット |
+| `browser_exec` | あらかじめ import されたヘルパー（`new_tab`、`goto_url`、`wait_for_load`、`page_info`、`js`、`fill_input`、`click_at_xy`、`capture_screenshot`、`cdp`、`ensure_real_tab`）を使う Python を実行して、本物のウェブブラウザを操作します。ブラウザの状態は呼び出しをまたいで残りますが、Python の変数は残りません。`session` で同時に進む作業を分けられます。`timeout_s` の既定は 300 です（最大 1800）。 | `terminal` ツールセット |
 | `browser_cdp` | Chrome DevTools Protocol のコマンドをそのまま送ります。`browser_exec` のヘルパーでは手が届かないブラウザ操作のための逃げ道です。https://chromedevtools.github.io/devtools-protocol/ を参照してください。 | CDP の接続先 |
 | `browser_dialog` | ページを止めている JavaScript の標準ダイアログ（alert / confirm / prompt / beforeunload）に応答します: `browser_dialog(action='accept'\|'dismiss')`。`prompt()` には `prompt_text` を、複数が順番待ちしているときは `dialog_id` を添えます。 | CDP の接続先 |
 | `browser_vault` | 保存してあるログイン情報、パスワード、カード、住所、ワンタイムコードを、秘密を会話に出さずに現在のページで使います。操作: `list`、`fill`、`save_login`、`enter_code`、`unlock`。 | — |
@@ -226,7 +226,7 @@ Hermes のデスクトップアプリから始まったセッションで有効�
 | `read_terminal` | Hermes デスクトップ GUI のアプリ内ターミナル（このチャットの隣にある埋め込みのシェル）に、いま表示されている内容を読みます。 | — |
 | `close_terminal` | Hermes デスクトップ GUI で、背後のプロセス用に開かれている読み取り専用のターミナルタブを閉じます。プロセスは終了しません。タブと表示が消えるだけなので、止めたいときは process_manage(action='kill') を使ってください。 | — |
 | `desktop_preview` | Hermes デスクトップアプリのチャット横にあるプレビュー画面を操作します。`open` はウェブの URL、localhost の開発サーバーの URL、ファイルのパスを開きます（HTML はその場で描画されます）。`close` は画面全体（`url` を省略）か、中のタブひとつ（URL かファイルのパスを指定）を閉じます。`read` はいま表示されている内容、つまりアプリ内ブラウザのページの文字（URL、題名、描画された文字。`start`/`count` でページ送りできます）か、ファイルや成果物のタブの素性を返します。 | — |
-| `drive_preview` | アプリ内ブラウザで開いているページを操作します。`elements` はクリックや入力ができるものを、それぞれ名前になる参照（`btn-sign-in` や `inp-email` のようなもの）と役割・ラベル・値付きで洗い出します。そのうえで `click`、`hover`、`type`、`scroll`、`press` が参照に対して働き、`back`/`forward`/`reload` が画面の履歴を動かします。ポインターとキーボードは本物の入力なので、ホバーで開くメニューもちゃんと開きます。参照はページが移動するまで有効で、要素を作り直す再描画をまたいでも生きています。そのため最初に洗い出したあとは、どの操作もページ全体ではなく差分だけ、つまり何が増え、消え、変わり、つなぎ直されたかを返します。 | — |
+| `drive_preview` | アプリ内ブラウザで開いているページを操作します。`elements` はクリックや入力ができるものを、それぞれ名前になる参照（`btn-sign-in` や `inp-email` のようなもの）と役割・ラベル・値付きで洗い出します。そのうえで `click`、`hover`、`type`、`scroll`、`press` が参照に対して働き、`back`/`forward`/`reload` が画面の履歴を動かします。ポインターとキーボードは本物の入力なので、ホバーで開くメニューもちゃんと開きます。ブラウザ標準のドロップダウンは、選択肢の `options` 付きで一覧に出ます。開いたメニューはページの外側に描画されるため、選ぶときは `type` に選択肢の文言を渡します。参照はページが移動するまで有効で、要素を作り直す再描画をまたいでも生きています。そのため最初に洗い出したあとは、どの操作もページ全体ではなく差分だけ、つまり何が増え、消え、変わり、つなぎ直されたかを返します。 | — |
 | `annotate_preview` | アプリ内ブラウザで要素を枠で囲み、消すまで残します。`drive_preview` が作業中に出す一瞬の目印に対する、意図して置くほうの印です。`add` は参照に短いラベル付きで印を付け、`remove` はひとつ外し、`clear` はすべて外します。印は要素について動き、要素が消えれば一緒に消えるので、ページを移動すると消えます。 | — |
 | `read_window_below` | Hermes デスクトップのウィンドウのすぐ下にある OS のウィンドウを特定します。アプリ名、題名、位置と大きさ（メタデータだけで、画素は一切扱いません）がわかります。macOS では、ほかのアプリの題名は画面収録の許可がすでに与えられている場合だけ見え、このツールから許可を求めることはありません。 | — |
 | `focus_pane` | Hermes デスクトップアプリの画面（チャット、ファイル、ターミナル、レビュー、セッション）を表示して前面に出します。 | — |

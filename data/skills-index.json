@@ -1,6 +1,6 @@
 {
-  "sha": "21bd16a",
-  "date": "2026-12-27",
+  "sha": "75aed60",
+  "date": "2026-12-28",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -127,7 +127,7 @@
       "name": "Popular Web Designs",
       "description": "54 real design systems (Stripe, Linear, Vercel) as HTML/CSS",
       "url": "/hermes/docs/user-guide/skills/bundled/creative/creative-popular-web-designs/",
-      "date": "2026-10-28",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -199,7 +199,7 @@
       "name": "Meeting Action Items",
       "description": "Turn meeting notes into cited decisions, owners, tickets",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/",
-      "date": "2026-12-11",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -247,7 +247,7 @@
       "name": "Arxiv",
       "description": "Search arXiv papers by keyword, author, category, or ID",
       "url": "/hermes/docs/user-guide/skills/bundled/research/research-arxiv/",
-      "date": "2026-12-13",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -319,7 +319,7 @@
       "name": "Spike",
       "description": "Throwaway experiments to validate an idea before build",
       "url": "/hermes/docs/user-guide/skills/bundled/software-development/software-development-spike/",
-      "date": "2026-09-20",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -351,7 +351,7 @@
       "name": "Google Workspace",
       "description": "Send email, manage calendar events, search Drive, read/write Sheets, and access Docs — all through OAuth2-authenticated Google APIs",
       "url": "/hermes/docs/user-guide/skills/google-workspace/",
-      "date": "2026-12-11",
+      "date": "2026-12-28",
       "source": "other"
     },
     {
@@ -559,7 +559,7 @@
       "name": "Dream Loop",
       "description": "Build stunning 3D scenes via a concept-art fidelity loop",
       "url": "/hermes/docs/user-guide/skills/optional/creative/creative-dream-loop/",
-      "date": "2026-12-08",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -719,7 +719,7 @@
       "name": "Hermes S6 Container Supervision",
       "description": "Modify or debug s6 services in the Hermes Docker image",
       "url": "/hermes/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision/",
-      "date": "2026-12-08",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -735,7 +735,7 @@
       "name": "Pinggy Tunnel",
       "description": "Zero-install localhost tunnels over SSH via Pinggy",
       "url": "/hermes/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel/",
-      "date": "2026-11-18",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -775,7 +775,7 @@
       "name": "3 Statement Model",
       "description": "Build integrated IS/BS/CF financial workbooks in Excel",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-3-statement-model/",
-      "date": "2026-10-23",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -783,7 +783,7 @@
       "name": "Comps Analysis",
       "description": "Build comparable-company valuation workbooks in Excel",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-comps-analysis/",
-      "date": "2026-10-23",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -791,7 +791,7 @@
       "name": "Dcf Model",
       "description": "Build discounted cash flow valuation workbooks in Excel",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-dcf-model/",
-      "date": "2026-10-28",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -807,7 +807,7 @@
       "name": "Lbo Model",
       "description": "Build leveraged buyout workbooks with IRR/MOIC in Excel",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-lbo-model/",
-      "date": "2026-10-23",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -815,7 +815,7 @@
       "name": "Merger Model",
       "description": "Build M&A accretion/dilution workbooks in Excel",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-merger-model/",
-      "date": "2026-10-23",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -879,7 +879,7 @@
       "name": "Fastmcp",
       "description": "Build, test, and deploy Python MCP servers",
       "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-fastmcp/",
-      "date": "2026-09-20",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -887,7 +887,7 @@
       "name": "Mcp Oauth Remote Gateway",
       "description": "Manual OAuth for remote MCP servers on headless gateways",
       "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/",
-      "date": "2026-12-08",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -1143,7 +1143,7 @@
       "name": "Google Workspace",
       "description": "Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python",
       "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/",
-      "date": "2026-12-11",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -1287,7 +1287,7 @@
       "name": "Research Paper Writing",
       "description": "Write ML papers for NeurIPS/ICML/ICLR: design→submit",
       "url": "/hermes/docs/user-guide/skills/optional/research/research-research-paper-writing/",
-      "date": "2026-11-18",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -1447,7 +1447,7 @@
       "name": "Subagent Driven Development",
       "description": "Execute plans via delegate_task subagents (2-stage review)",
       "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development/",
-      "date": "2026-09-20",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {

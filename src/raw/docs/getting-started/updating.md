@@ -2,7 +2,7 @@
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: 7657a32312704c4534bff1841b260035fad2837d
+upstream_blob: ba15b2eb313132270c7d1ee11290fe193356b778
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -83,6 +83,10 @@ Windows では、サイドロード版のアプリが登録済みの App Install
 切り離された待機プロセスが、パッケージのバージョンが変わったあとにアプリを自動で起動し直そうとします。
 待機プロセスの登録に失敗した場合は、手動で開き直すよう警告が出ます。
 
+Windows がアプリを置き換えられるのは、アプリのゲートウェイが止まってからです。**Restart to update** を選んだときに
+Hermes が作業中であれば、更新のダイアログにまずその作業の一覧が表示されます。そのあと Hermes は画面を閉じ、
+作業が終わるのを最長 10 分待ってから、更新して開き直します。10 分たってもまだ動いているものは止められます。
+
 #### バックグラウンドでの更新の事前準備 {#background-update-pre-staging}
 
 Linux の AppImage、macOS の Squirrel/Zip、Windows の `.appinstaller` の MSIX のインストールでは、Hermes は既定で、
@@ -112,7 +116,9 @@ Linux では、AppImage のビルドが自分のチャンネルの配信フィ�
 （Hermes が FUSE マウントから動いている場合）。そのあとアプリが持っているバックエンドを止め、新しい AppImage を同じフォルダーへ移して、
 新しいバージョンで起動し直します。CLI のリンクは、起動した新しいバージョンが更新します。
 `HermesBundled-<version>-linux-x86_64.AppImage` のようにバージョン番号の入ったファイル名は新しいバージョンのファイル名に置き換わり、
-新しいファイルが置かれた時点で古いファイルは削除されます。バージョン番号のないファイル名はそのまま残ります。
+バージョン番号のないファイル名はそのまま残ります。
+それまで使っていたバージョンは、名前に `-previous` が付いた状態で同じフォルダーに残り、新しいバージョンのウィンドウが開いて
+接続できた時点で Hermes が削除します。新しいバージョンが起動できない場合は、Hermes を終了し、`-previous` の付いたファイルを開くと元に戻せます。
 普通に終了しただけでは、ダウンロード済みの更新はインストールされません。配信フィードの URL が焼き込まれていないローカルビルドは、外部から置き換えます。
 
 Store のパッケージは、どちらのサイドロード用の配信でもなく Store を使います。更新の確認が壊れていたり

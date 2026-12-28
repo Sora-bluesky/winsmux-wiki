@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Relay 共有メトリクス"
 description: "NeMo Relay の共有メトリクス。何を出力するか、同意と保持期間、ステージングでの検証"
 upstream_path: developer-guide/relay-shared-metrics.md
-upstream_blob: e018d94d0150cb376e0b7f7c791468ac2ab0f44b
+upstream_blob: feead35192813a13e197c1f67c98501d3dca218f
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-shared-metrics
 ---
@@ -367,7 +367,7 @@ Hermes は、再利用とパッチ世代の連続性を、既存の `skills/.usa
 
 スナップショットには、バージョンの遅れ、チャンネル、ハードウェアに関する6つのフィールドも入ります。どれもオフラインで読み取ります（ネットワーク呼び出しもサブプロセスも使いません）。
 
-- `release_channel`（`stable`、`main`、`dev`、`unknown`）: パッケージ版ならビルド時に埋め込んだチャンネル（main の canary ビルドは `main`）、ソースからのインストールならそのチャンネルの記録、
+- `release_channel`（`stable`、`canary`、`main`、`dev`、`unknown`）: パッケージ版ならビルド時に埋め込んだチャンネル、ソースからのインストールならそのチャンネルの記録（この値ができる前の古いクライアントは、canary を `main` と報告します）、
   どちらもなければチェックアウトのブランチ（main/master は `main`、それ以外のブランチは `dev`）です。
   git のリモート URL やブランチ名をイベントに読み込むことはありません。
 - `version_age_bucket`（`lt_7d` … `gte_90d`、`unknown`）: *インストール済み* のバージョンがどれだけ古いかで、

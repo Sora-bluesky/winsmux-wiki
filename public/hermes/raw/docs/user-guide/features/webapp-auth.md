@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webapp の認証"
 description: "Hermes gateway の Webapp とリモート Desktop 接続のリモートサインインを設定します — Nous Portal OAuth、ユーザー名とパスワード、デプロイ用セッショントークン、セルフホスト OIDC"
 upstream_path: user-guide/features/webapp-auth.md
-upstream_blob: 59a279f4aeac5198d876615d1ced01f0d4cd3a50
+upstream_blob: c40d4231151bc5a51fc944078778bb6a43b126ec
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth
 ---
@@ -92,6 +92,8 @@ hermes webapp --host 0.0.0.0
 ```
 
 対象を指定するフラグなしで `hermes webapp register` を実行すると、コールバック URL も自動で判定されます。`webapp.public_url` があればそれを、なければ特定の `webapp.host` を、それもなければこのマシンの LAN IPv4 アドレスと `webapp.port`（既定は `9120`）を使います。
+
+サインインは 1 つのアドレスに対して登録されます。あとからルーターがこのマシンに別のアドレスを割り当てると、ほかの機器からサインインしたときに Nous Portal が `redirect_uri_mismatch` を返します。その場合は、`hermes webapp`、`hermes webapp --status`、gateway のログ、Desktop の **Web Access** ペインに古いアドレスが示されるので、`hermes webapp register --lan` をもう一度実行して（またはペインで **Stop**、続けて **Start** を選んで）新しいアドレスを登録してください。ルーターで DHCP の予約を設定しておくと、アドレスは変わらなくなります。コンテナーの中では、ほかの機器が使うアドレスが Hermes から見えないため、この警告は出ません。
 
 :::caution 別ホストへの素の HTTP 接続で使えなくなるもの
 ブラウザーは、`localhost` / `127.0.0.1` 以外の素の `http://` オリジンでは、セキュアコンテキスト専用の API を無効にします。そのため `http://<lan-ip>:9120` 経由では、Agent Screen ビューアー、マイク（音声入力、ライブ音声、リモートのウェイクワード）、クリップボードの読み取り（ターミナルへの貼り付け、画像の貼り付け）、システム通知が動作しません。すべての機能を使えるようにし、通信中のデータも守るには、[Tailscale Serve](#example-tailscale-serve)、[Cloudflare Tunnel](#example-cloudflare-tunnel)、TLS リバースプロキシ（`webapp.public_url`）のいずれかで Webapp を HTTPS 配信するか、SSH トンネル経由で `127.0.0.1` に接続してください。
@@ -250,8 +252,8 @@ dashboard:
 | `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | トークンの署名鍵（32 バイト以上のランダム値） |
 | `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | アクセストークンの有効期間（秒） |
 
-:::caution セッションを安定させるには `secret` を明示的に設定する
-`secret` が空の場合はプロセスごとにランダムな鍵が生成されるため、**再起動のたびにすべてのセッションがログアウトされます**。`hermes webapp password` は永続的な `secret` を自動で生成して保存します。Docker や systemd で環境変数から設定する場合は、`HERMES_DASHBOARD_BASIC_AUTH_SECRET` に本物のランダム値（例：`openssl rand -base64 32`）を設定してください。展開されていないシェルの文字列をそのまま入れてはいけません。
+:::note サインインは再起動しても維持される
+`secret` が空の場合、Hermes は署名鍵を一度だけ生成し、Hermes ホームの `webapp/basic-auth-key` に保存します。そのため、再起動しても誰もサインアウトされません。全員をサインアウトさせるには、このファイルを削除して再起動するか、パスワードを変更してください。Docker では、鍵は `/opt/data` ボリュームに置かれます。`HERMES_DASHBOARD_BASIC_AUTH_SECRET` を自分で設定するのは、複数の端末で 1 つの鍵を共有する必要がある場合だけです。その際は本物のランダム値（例：`openssl rand -base64 32`）を設定し、展開されていないシェルの文字列をそのまま入れてはいけません。
 :::
 
 `/auth/password-login` エンドポイントにはクライアント IP ごとのレート制限があります（既定は 1 分あたり 10 回で、超えると HTTP `429`）。また、存在しないユーザーにもパスワード違いにも同じ汎用の `401 Invalid credentials` を返すため、ユーザー名を探り当てられることはありません。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "音声と読み上げ"
 description: "どのプラットフォームでも使える、文章の読み上げと音声メッセージの文字起こし"
 upstream_path: user-guide/features/tts.md
-upstream_blob: 7a813274e7c57289278b1c33ce98841e56d7ff44
+upstream_blob: 3e122f74bce989d4fb540fcd0ae7efe082d5bff6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tts
 ---
@@ -61,7 +61,7 @@ tts:
     voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam
     model_id: "eleven_multilingual_v2"
   openai:
-    model: "gpt-4o-mini-tts"
+    model: "gpt-4o-mini-tts"    # retires 2027-01-06; Hermes then uses gpt-realtime-2.1-mini (see below)
     voice: ""                   # unset: marin for gpt-*-tts on OpenAI or Nous, alloy for tts-1/tts-1-hd and a custom base_url. gpt-4o-mini-tts: marin, cedar, alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse (tts-1 has no marin/cedar)
     instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # Delivery direction for gpt-*-tts models only; "" sends nothing
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
@@ -83,10 +83,11 @@ tts:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"  # or gemini-3.1-flash-tts-preview
+    model: "gemini-3.8-flash-tts"  # or gemini-3.8-flash-lite-tts
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
     audio_tags: false           # Enable hidden Gemini 3.1 TTS audio-tag insertion
     persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    style: ""                    # Gemini 3.8: optional concise delivery style
   xai:
     voice_id: "eve"             # or a custom voice ID — see docs below
     language: "en"              # BCP-47 code (e.g. "en", "pt-BR") or "auto" for detection
@@ -135,6 +136,12 @@ Gemini の読み上げは、ふだんの言葉で書いた演技の指示に従�
 
 ファイルの中に `{transcript}` か `{{ transcript }}` があれば、Hermes がその場所を実際の読み上げ文に差し替えます。なければ、`TRANSCRIPT` という見出しの節を自動で末尾に足します。この人物像のプロンプトは手元にとどまり、チャットの返信には出ません。
 
+**Gemini 3.8 Flash と Flash-Lite** では、リクエストの形式が異なります。`parts[].text` に入るのは読み上げる文章だけで、声の演技の指示は `parts[].speech_metadata.style` に入ります。`persona_prompt_file` の内容は、すでに書いてある場面や演出のメモも含めてスタイルとして使われます。`tts.gemini.style` を設定するとそのファイルより優先され、呼び出しごとの `instructions` が空でなければ、その両方より優先されます。いちばん良い結果を得るには、長い人物像の説明を [Voice design](https://ai.google.dev/gemini-api/docs/voice-design) に移し、そこでできた `voice_...` の ID を `tts.gemini.voice` に設定して、スタイルの指示は短くしてください。`{transcript}` / `{{ transcript }}` を使って 2.5/3.1 向けに書いたファイルも、そのまま使えます。Hermes が、この置き換え文字と、その上にある `TRANSCRIPT` の見出しを省きます。従来の 2.5/3.1 でのプロンプトの組み立て方は変わりません。
+
+Gemini 3.8 では、読み上げる文章の中に、その瞬間だけの動作を表す山かっこのタグ（`<laugh>`、`<sigh>`、`<short pause>`）を書けます。長く続く話し方の指示は、スタイルのほうに書きます。`audio_tags` を有効にすると、3.8 では Hermes が補助モデルを使って、対応している瞬間的な動作のタグだけを入れます。読み上げる言葉を変えたり、対応していないタグを足したりした書き換えは採用しません。これまでの角かっこのタグを入れる書き換えは、引き続き 3.1 だけが対象です。ストリーミングを使わない 3.8 のリクエストは、既定で WAV を返します。レスポンスの MIME タイプが L16 PCM を示していれば、Hermes はそれも受け付けます。
+
+**提供終了:** Google は `gemini-2.5-flash-preview-tts`、`gemini-2.5-pro-preview-tts`、`gemini-3.1-flash-tts-preview` の提供を 2027-01-30 に終了します（[Gemini の提供終了予定](https://ai.google.dev/gemini-api/docs/deprecations)）。既定は `gemini-3.8-flash-tts` です。以前の既定値として書き込まれた `gemini-2.5-flash-preview-tts` が設定に残っている場合は、更新時に自動で新しい既定へ移ります。下にある 3.1 の角かっこのタグの例も、その日から動かなくなります。
+
 ```yaml
 tts:
   provider: gemini
@@ -160,6 +167,14 @@ tts:
 書き換えには `auxiliary.tts_audio_tags` を使い、既定ではメインのチャットモデルになります。タグ入れをもっと安いモデルや速いモデルに任せたいなら、この補助タスクを上書きしてください。
 
 **ストリーミング時のサンプルレート（OpenAI 互換のエンドポイント）**: ストリーミング再生ではヘッダの付かない生の PCM が届くので、Hermes 側がそのサンプルレートを知っている必要があります。公式の OpenAI API は 24 kHz で出します。レートを自分から知らせてくる互換サーバー（レスポンスヘッダの `X-Audio-Sample-Rate`、または `Content-Type` に入る `rate=`（`audio/pcm; rate=44100`））なら自動でそれに従い、レスポンスが届いた時点でスピーカーも一時 WAV の再生も、ゲートウェイの音声ストリームも、知らされたレートで開きます。何も知らせてこないサーバーの場合は、`tts.openai.pcm_sample_rate` にそのエンドポイントの出力レートを設定してください（Piper を使うサーバーなら `22050` など）。設定しないと、速さも高さもずれた音声が流れます。おかしな値を入れると警告がログに出て、`24000` に戻ります。デスクトップがクライアントから直接行う読み上げも、同じヘッダと設定キーに従います。
+
+**OpenAI の読み上げモデルは 2027 年 1 月 6 日に提供が終わります**: OpenAI はこの日に `gpt-4o-mini-tts`、`tts-1`、`tts-1-hd` の[提供を終了します](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models)。自分の OpenAI のキーを使っているなら、何も変える必要はありません。OpenAI が受け付けなくなるまでは今のモデルで読み上げ、そのあとは Hermes が後継の `gpt-realtime-2.1-mini` で読み上げて、警告を 1 回だけログに残します。早めに切り替えたいときは、`tts.openai.model: gpt-realtime-2.1-mini` を設定してください。新しいモデルでは、次の 3 点が変わります。
+
+- `onyx`、`fable`、`nova` の声はありません。Hermes は代わりに `cedar`、`ballad`、`coral` で読み上げます。
+- `speed` の上限は 1.5 です。
+- 文章を声に出して読むよう指示された会話用のモデルなので、まれに、読み上げた言葉がもとの文章と違うことがあります。
+
+`tts.openai.base_url` を独自のものにしている場合、モデルが切り替わることはありません。Nous Subscription の経路には専用のモデル一覧があり、この切り替えの対象にはなりません。
 
 **言語（OpenAI 互換のエンドポイント）**: `tts.openai.language` は `lang_code` というリクエストのパラメータとしてエンドポイントに渡されます。これは `lang_code` に対応した OpenAI 互換の読み上げサーバー向けの指定です。たとえば [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) では、`language: "es"` にすると既定の英語ではなくスペイン語の音素変換が選ばれます。公式の OpenAI API はこのパラメータを受け付けないので、そちらを使うときは未設定のままにしてください。未設定なら、余計なものは何も送られません。
 
@@ -640,7 +655,7 @@ stt:
 
 | 置き換え文字       | 意味                                                              |
 |-------------------|----------------------------------------------------------------------|
-| `{input_path}`    | 入力する音声ファイルの絶対パス（もとの場所、読み取り専用。`normalize: true` のときは 16 kHz モノラルの m4a） |
+| `{input_path}`    | 入力する音声の絶対パス。受け取ったファイルを `input-<random>.<ext>` という名前で複製した専用のファイルで、専用の一時ディレクトリにこれだけが置かれます（`normalize: true` のときは `{output_dir}` にある 16 kHz モノラルの m4a）。ファイル名は文字起こしのたびに変わります。もとのキャッシュのパスではなくなり、コマンドが終わるとこのファイルは消えます。 |
 | `{output_path}`   | コマンドが文字起こしを書き込むべき絶対パス             |
 | `{output_dir}`    | `{output_path}` の親ディレクトリ（whisper 系の道具で便利です）  |
 | `{format}`        | 設定した出力形式: `txt` / `json` / `srt` / `vtt`             |

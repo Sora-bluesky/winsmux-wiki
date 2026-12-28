@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: 3b4834cfa26d13eee445d4a27dec34ffb6abf741
+upstream_blob: 3d65a01a8691d14b295f6be99e60e37a1656bffc
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -833,7 +833,7 @@ def my_callback(session_id: str, user_message: str, assistant_response: str,
 
 | キー | 型 | 意味 |
 |-----|------|---------|
-| `tool_iterations_since_skill_review` | `int` | 前回のスキルの見直し、または `skill_manage` の呼び出しからの、エージェントのループの回数（きっかけの判定が比べた値です。`skill_review_due` のときは、フックのあとでリセットされます） |
+| `tool_iterations_since_skill_review` | `int` | 前回のスキルの見直し、または `skill_manage` の呼び出しからの、エージェントのループの回数（きっかけの判定が比べた値です。`skill_review_due` のときは、フックのあとでリセットされます）。チャットを離れてから再開しても、回数は引き継がれます |
 | `user_turns_since_memory_review` | `int` | 前回の記憶の見直し、または `memory` の呼び出しからの、利用者のやり取りの回数（`memory_review_due` のやり取りでは、すでに `0` に戻っています） |
 | `skill_review_due` | `bool` | このやり取りでスキルのきっかけが発火したかどうか（`skills.creation_nudge_interval` に達していて、`skill_manage` が使える） |
 | `memory_review_due` | `bool` | このやり取りで記憶のきっかけが発火したかどうか（`memory.nudge_interval` に達していて、組み込みの記憶が使える） |
@@ -1642,8 +1642,8 @@ def my_callback(
 
 | 引数 | 型 | 説明 |
 |-----------|------|-------------|
-| `choice` | `str` | 問い合わせの入口では `"once"`、`"session"`、`"always"`、`"deny"`、`"timeout"`、`"cancelled"`（誰も答えなかった場合 — やり取りが中断されたか終わったために問い合わせが取り下げられた、あるいは CLI で承認のコールバックが失敗した、prompt_toolkit の下でコールバックが登録されていなかった、読み取りが中断されたなどで利用者に届かなかった場合。コマンドは実行されていません）、または `"notify_failed"` です。賢い判断では `"smart_approve"` か `"smart_deny"` を使います |
-| `decided_by` | `str` | 賢い判断では `"aux_llm"`。問い合わせの入口ではありません |
+| `choice` | `str` | 問い合わせの入口では `"once"`、`"session"`、`"always"`、`"deny"`、`"timeout"`、`"cancelled"`（誰も答えなかった場合 — やり取りが中断されたか終わったために問い合わせが取り下げられた、あるいは CLI で承認のコールバックが失敗した、prompt_toolkit の下でコールバックが登録されていなかった、読み取りが中断されたなどで利用者に届かなかった場合。コマンドは実行されていません）、または `"notify_failed"` です。賢い判断では `"smart_approve"` か `"smart_deny"` を使い、審査の答えが出る前に呼び出しが止められたか時間切れになった場合は `"cancelled"` を使います（コマンドは実行されていません） |
+| `decided_by` | `str` | `"smart_approve"` と `"smart_deny"` では `"aux_llm"`。それ以外ではありません |
 
 **戻り値:** 無視されます。
 
@@ -2407,7 +2407,7 @@ printf '{}\n'
 
 確認を求めるのは、前面で動く `hermes chat`（または `hermes rl`）だけです。ゲートウェイ、cron、`hermes mcp-serve --tools`（mcp-serve プラグイン）、`hermes acp`、CI は、標準入力が端末に見える場合でも（Windows のログイン項目のランチャーから開く隠れたコンソールがそうです）確認を求めません。そのため、この 3 つのどれかか、許可一覧の項目が要ります。そうでないと、新しく足したフックは登録されないままになり、警告にはそのフックが抜けているエージェントの許可一覧のファイル（既定以外のエージェントなら `profiles/<name>/shell-hooks-allowlist.json`）の名前が出ます。`hermes gateway run --accept-hooks` は（ゲートウェイでの `HERMES_ACCEPT_HOOKS=1` と同じく）、そのゲートウェイが受け持つすべてのエージェントのフックを承認します。起動後に足されたフックも含みます。
 
-**スクリプトの編集は黙って信頼されます。** 許可一覧の鍵は、スクリプトのハッシュではなく、そのままのコマンドの文字列です。ディスク上でスクリプトを直しても同意は無効になりません。`hermes hooks doctor` が更新時刻のずれを知らせるので、編集に気づいて、承認し直すかどうかを判断できます。
+**承認が効くのは、承認した時点のスクリプトの中身に対してです。** フックを承認すると、コマンドと並べて、そのフックが実行するファイルの SHA-256 が記録されます。対象はスクリプトか、`tee -a audit.log` のようなコマンドならプログラムそのものです（コマンドが読み書きするだけのファイルは決して対象になりません）。そのあとでファイルが変わると（プラグインや dotfiles の更新、`git pull`、編集など）、もう一度承認するまで、フックは新しい中身を実行しません。前面で動く `hermes` は改めて確認を求め、`--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` / `hooks_auto_accept: true` は自動で承認し直します。それ以外の場所（ゲートウェイ、cron、デスクトップのセッション）では、警告とともにフックが飛ばされます。`fail_closed` のフックなら、対象のツールの呼び出しが遮断されます。Hermes がハッシュを記録するようになる前に保存された承認は、スクリプトの更新時刻が記録された時刻と一致している間はそのまま有効で、次に実行されたときにハッシュが固定されます。承認のあとでスクリプトが変更されていた場合は、変わったものとして扱われます。どのフックが変わったかは、`hermes hooks list` と `hermes hooks doctor` で確かめられます。
 
 #### 手作業での許可一覧 {#manual-allowlisting}
 
@@ -2433,7 +2433,7 @@ printf '{}\n'
 | `hermes hooks list` | 設定されたフックを、照合の条件、時間の上限、同意の状態とともに出します |
 | `hermes hooks test <event> [--for-tool X] [--payload-file F]` | 合成した中身に対して、一致するすべてのフックを発火させ、解釈された応答を表示します |
 | `hermes hooks revoke <command>` | `<command>` に一致する許可一覧の項目をすべて消します（動いているゲートウェイは、約 30 秒以内にそのフックを走らせなくなります） |
-| `hermes hooks doctor` | 設定されたすべてのフックについて、実行の権限、許可一覧の状態、更新時刻のずれ、JSON の出力の正しさ、おおよその実行時間を調べます |
+| `hermes hooks doctor` | 設定されたすべてのフックについて、実行の権限、許可一覧の状態、承認のあとでスクリプトが変わったかどうか、JSON の出力の正しさ、おおよその実行時間を調べます |
 
 ### セキュリティ {#security}
 

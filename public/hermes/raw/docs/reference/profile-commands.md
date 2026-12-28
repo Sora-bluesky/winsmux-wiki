@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントのコマンド早見表"
 description: ""
 upstream_path: reference/profile-commands.md
-upstream_blob: e8ab4d2407651478df9a34667656ca225b076c46
+upstream_blob: dcda17db4f12ca02d6bf8b09e128065ec7748fa9
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/profile-commands
 ---
@@ -357,7 +357,7 @@ hermes profile import <archive> [options]
 
 tar.gz の書庫から、新しいエージェントとして取り込みます。既存のエージェントを上書きすることはなく、`default`（組み込みの大元のエージェント）としての取り込みもできません。どちらの場合も `--name` を渡してください。名前が既存のコマンドとぶつからなければ、シェルのラッパーも作られます。
 
-チャットからは [`/backup import`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Import agent…**、またはエージェントのレールの **+** の横にある取り込みボタンから使えます。デスクトップからの取り込みでは、同梱された `desktop.json`（テーマや配置）も適用され、そのまま新しいエージェントに切り替わります。
+チャットからは [`/backup import`](/hermes/docs/reference/slash-commands/) でも実行でき、デスクトップアプリでは **⌘K → Import agent…**、またはエージェントのレールの **+** の横にある取り込みボタンから使えます。デスクトップからの取り込みでは、同梱された `desktop.json`（テーマや配置）も適用され、そのまま新しいエージェントに切り替わります。古いリリースで作られた書庫にはサインイン情報（`auth.json`、MCP のサインイン情報）が入っていることがありますが、これは取り込みません。サインイン情報をコピーすると、2 つのエージェントのどちらかで使えなくなるためです。書庫に入っている `.env` はそのまま残ります。
 
 | 引数 / オプション | 説明 |
 |-------------------|-------------|

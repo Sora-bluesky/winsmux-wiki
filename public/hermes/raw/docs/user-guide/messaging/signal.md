@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Signal"
 description: "signal-cli のデーモン経由で Hermes Agent を Signal のボットとして動かす"
 upstream_path: user-guide/messaging/signal.md
-upstream_blob: cff82ec9696d072e83a832d812aa4fbdfa4b90c6
+upstream_blob: 27eed1bfc6198a6558d1081be5161c28e5dfa66a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/signal
 ---
@@ -228,6 +228,10 @@ Signal には、送信済みのメッセージを編集する機能がありま�
 アダプタは SSE の接続を見張っていて、次の場合には自動でつなぎ直します。
 - 接続が切れたとき（待ち時間を 2 秒から 60 秒へ少しずつ延ばしながら再接続します）
 - 120 秒のあいだ何も届かないとき（signal-cli に問い合わせて生存を確かめます）
+
+つなぎ直すとき、アダプタは `Last-Event-ID` を送ります。そのため、signal-cli のデーモンがイベントを一時的にためておく版であれば（最近のリリースは直近の 1000 件を保持します）、
+接続が切れていた間に届いたメッセージが、まず改めて送られてきます。古いデーモンはこのヘッダーを無視するので、
+新しいメッセージだけが届きます。
 
 ---
 

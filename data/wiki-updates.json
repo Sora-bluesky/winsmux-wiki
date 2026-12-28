@@ -1,6 +1,83 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "entries": [
+    {
+      "date": "2026-12-28",
+      "sha": "be70345",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/context-compression-and-caching",
+          "title": "コンテキストの圧縮とキャッシュ",
+          "url": "/hermes/docs/developer-guide/context-compression-and-caching/"
+        },
+        {
+          "id": "developer-guide/context-engine-plugin",
+          "title": "コンテキストエンジンのプラグイン",
+          "url": "/hermes/docs/developer-guide/context-engine-plugin/"
+        },
+        {
+          "id": "developer-guide/memory-provider-plugin",
+          "title": "メモリープロバイダープラグイン",
+          "url": "/hermes/docs/developer-guide/memory-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/micro-compaction",
+          "title": "developer-guide/micro-compaction",
+          "url": "/hermes/docs/developer-guide/micro-compaction/"
+        },
+        {
+          "id": "developer-guide/plugins",
+          "title": "Hermes プラグインを作る",
+          "url": "/hermes/docs/developer-guide/plugins/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk/providers",
+          "title": "プロバイダーのインターフェース",
+          "url": "/hermes/docs/developer-guide/plugins/sdk/providers/"
+        },
+        {
+          "id": "developer-guide/relay-shared-metrics",
+          "title": "Relay 共有メトリクス",
+          "url": "/hermes/docs/developer-guide/relay-shared-metrics/"
+        },
+        {
+          "id": "developer-guide/session-storage",
+          "title": "セッションの保存領域",
+          "url": "/hermes/docs/developer-guide/session-storage/"
+        },
+        {
+          "id": "user-guide/desktop",
+          "title": "Hermes Desktop",
+          "url": "/hermes/docs/user-guide/desktop/"
+        },
+        {
+          "id": "user-guide/features/computer-use",
+          "title": "コンピュータ操作",
+          "url": "/hermes/docs/user-guide/features/computer-use/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/tool-search",
+          "title": "ツール検索",
+          "url": "/hermes/docs/user-guide/features/tool-search/"
+        },
+        {
+          "id": "user-guide/messaging/slack",
+          "title": "Slack",
+          "url": "/hermes/docs/user-guide/messaging/slack/"
+        },
+        {
+          "id": "user-guide/security",
+          "title": "セキュリティ",
+          "url": "/hermes/docs/user-guide/security/"
+        }
+      ]
+    },
     {
       "date": "2026-12-27",
       "sha": "3d03912",
@@ -33,7 +110,7 @@
         },
         {
           "id": "developer-guide/micro-compaction",
-          "title": "マイクロ圧縮（非推奨）",
+          "title": "developer-guide/micro-compaction",
           "url": "/hermes/docs/developer-guide/micro-compaction/"
         },
         {
@@ -11619,7 +11696,7 @@
         },
         {
           "id": "developer-guide/micro-compaction",
-          "title": "マイクロ圧縮（非推奨）",
+          "title": "developer-guide/micro-compaction",
           "url": "/hermes/docs/developer-guide/micro-compaction/"
         },
         {
@@ -16164,7 +16241,7 @@
         },
         {
           "id": "developer-guide/micro-compaction",
-          "title": "マイクロ圧縮（非推奨）",
+          "title": "developer-guide/micro-compaction",
           "url": "/hermes/docs/developer-guide/micro-compaction/"
         },
         {

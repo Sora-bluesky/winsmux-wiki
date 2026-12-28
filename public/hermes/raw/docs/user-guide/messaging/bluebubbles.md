@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "BlueBubbles (iMessage)"
 description: ""
 upstream_path: user-guide/messaging/bluebubbles.md
-upstream_blob: 62aaaeba7cbd1bbaf84ea247654ee3552a643ea2
+upstream_blob: b2037af5616e2e9600b9413503e25622c9a84cd3
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/bluebubbles
 ---
@@ -149,7 +149,7 @@ Hermes → BlueBubbles REST API → Messages.app → iMessage
 
 ### webhook はどう登録されるのか {#how-the-webhook-is-registered}
 
-BlueBubbles の画面で webhook を作る必要は **ありません**。ゲートウェイが接続すると、Hermes 自身が BlueBubbles の REST API（`/api/v1/webhook`）を使って `new-message` と `updated-message` のイベント向けに webhook を登録し、正常に終了するときには登録を消します。
+BlueBubbles の画面で webhook を作る必要は **ありません**。ゲートウェイが接続すると、Hermes 自身が BlueBubbles の REST API（`/api/v1/webhook`）を使って `new-message` と `updated-message` のイベント向けに webhook を登録します。正常に終了するときには登録を消しますが、アドレスが `localhost` かローカルネットワーク上のものである場合は例外で、登録を残しておき、次回の起動時に再利用します（[理由](#webhook-registration-returns-http-400)を参照）。
 
 知っておくとよい点が 2 つあります。
 
@@ -226,6 +226,16 @@ Private API が無くても、基本的なテキストのやりとりとメデ�
 - webhook は接続時に Hermes 自身が登録します。BlueBubbles Server → Settings → API → Webhooks を見るのは、ログに登録の失敗が出ているときだけで十分です
 - BlueBubbles の画面に webhook の行があっても、それは届いている証拠にはなりません。確かな証拠は、Hermes がメッセージをログに記録して返信することです
 - Hermes と BlueBubbles を別々の機械で動かしている場合、既定の待ち受けアドレス `127.0.0.1` には Mac から届きません。`BLUEBUBBLES_WEBHOOK_HOST` に届くアドレスを設定して、ゲートウェイを再起動してください
+
+#### webhook の登録で HTTP 400 が返る {#webhook-registration-returns-http-400}
+
+BlueBubbles Server 1.9.10 以降は、`localhost` やローカルネットワークのアドレスへのコールバックを REST API 経由で登録することを、既定で拒否します。Hermes はこの REST API を使って登録しています。そのため、ゲートウェイは接続でき、送信もできるのに、iMessage が Hermes にまったく届かない状態になり、ログには `incoming iMessages will NOT reach Hermes` と出ます。
+
+BlueBubbles Server で **API & Webhooks** を開き、**Allow API webhooks to reach local network addresses** をオンにして、ゲートウェイを再起動してください。詳しくは [BlueBubbles 1.9.12 のリリースノート](https://github.com/BlueBubblesApp/bluebubbles-server/releases/tag/v1.9.12)を参照してください。
+
+サーバーを更新する前に済ませた登録は、そのまま使えます。そのため Hermes は、ローカルのコールバックについては停止するときも登録を残しておき、次回の起動時に再利用します。Hermes で BlueBubbles を使うのをやめる場合は、BlueBubbles Server でその webhook を削除してください。
+
+経路全体を確かめるには、ゲートウェイのログに `webhook registered` または `webhook already registered` が出ているかを確認します。そのうえで、許可済みのアカウントから iMessage を送り、返信を待ちます。
 
 ### セットアップは成功したのにアダプターが起動しない {#setup-succeeded-but-the-adapter-never-starts}
 - `hermes gateway setup` は `~/.hermes/.env` に認証情報を保存するだけで、`platforms.bluebubbles.enabled: true` は設定しません

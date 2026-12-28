@@ -2,7 +2,7 @@
 title: "ACP ホスト連携"
 description: "ACP に対応したエディタや共同作業ツールの中で Hermes Agent を使う"
 upstream_path: user-guide/features/acp.md
-upstream_blob: 0f48b5f11ace766a936c720dfca5ada831cc7e9a
+upstream_blob: 280a93fbe0e507daca9ec5b0d085387a8ce4accd
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/acp
 ---
@@ -59,6 +59,28 @@ agent:
 
 エディタが `session/new` で送ってくる MCP サーバーは別扱いです。
 クライアントがセッションごとに要求するもので、常に追加されます。
+
+## エディタから渡すファイルと選択範囲 {#files-and-selections-from-the-editor}
+
+Hermes は、エディタがプロンプトに添付したファイルや選択範囲を受け取れます
+（`@` によるメンションや「add selection to thread」など）。埋め込みコンテキストに対応していることを
+エディタに知らせるので、エディタは開いているバッファで選択したテキストを、まだ保存していない編集も含めて、
+`file://` の URI と行の範囲を添えて送ります。
+
+モデルには、それぞれの添付が、ファイル名と行を示す見出しの下に表示され、
+そのあとに元の URI が続きます。
+
+```text
+[Attached file: app.py] (lines 2-3 of 40; differs from the saved file (unsaved edits))
+URI: file:///home/me/project/app.py#L2:3
+```
+
+- 行の指定が付いたリンク（`#L2:3`、`#L2-L3`、`#L2`）では、保存済みファイルのその行だけが
+  本文に埋め込まれます。範囲がファイルの末尾を越えている場合は、ファイル全体が埋め込まれ、
+  見出しにそのことが示されます。
+- エディタが送った選択テキストは、送られたままの内容で保たれます。保存済みファイルと一致しなくなっている場合や、
+  バッファがディスクに保存されていない場合は、見出しにそのことが示されます。
+- 文字を入力せず、選択範囲だけを送ったプロンプトもそのまま実行されます。
 
 ## エディタが渡す MCP サーバー {#editor-provided-mcp-servers}
 

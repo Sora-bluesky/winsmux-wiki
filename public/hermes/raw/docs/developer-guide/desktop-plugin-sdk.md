@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: 31533fc863763d84f22ec93a7777d0db1df44741
+upstream_blob: a78e7b2a5f65e1a7fe3139219cebf14f433ba9ce
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -1372,7 +1372,7 @@ function SoundCard({ file, args, result, sessionId, fallback }) {
 
 | Prop | 中身 |
 |------|------------|
-| `file` | `{ path, name, kind, mime, resolveUrl() }`。`path` は、`MEDIA:` の行に書かれたとおりの、**バックエンド側の**マシン上のパスです。自分で開かないでください。`resolveUrl()` は、ローカルでもリモートでも、このウィンドウが読み込める URL を返します。音声と動画には範囲指定で流す経路、それ以外には data URL（ホストのファイル読み込みの上限あり）で、会話を持つバックエンドから読みます。大きなファイル（3D モデルなど）は、自前の `plugin_api.py` の経路を `ctx.rest` と `path` で呼ぶほうが向いています。 |
+| `file` | `{ path, name, kind, mime, resolveUrl(), showInFolder }`。`path` は、`MEDIA:` の行に書かれたとおりの、**バックエンド側の**マシン上のパスです。自分で開かないでください。`resolveUrl()` は、ローカルでもリモートでも、このウィンドウが読み込める URL を返します。音声と動画には範囲指定で流す経路、それ以外には data URL（ホストのファイル読み込みの上限あり）で、会話を持つバックエンドから読みます。大きなファイル（3D モデルなど）は、自前の `plugin_api.py` の経路を `ctx.rest` と `path` で呼ぶほうが向いています。`showInFolder` は、エクスプローラーか Finder でそのファイルの場所を開きます。ファイルがこのコンピューターに無いとき（Webapp では常に）は `null` になるので、値があるときだけボタンを描いてください。 |
 | `toolName`、`toolCallId` | ファイルを作った呼び出し。 |
 | `args`、`result` | その呼び出しの引数と結果（結果はツールが返したまま。オブジェクトか文字列）。開き直したチャットでは履歴から組み立て直すので、欄は用心して読んでください。`args` に表示用のキー（`context` やラベル）が入ることがあり、`result` は実行時には JSON の文字列だったものが、解析済みで届くことがあります。 |
 | `sessionId` | そのファイルを表示している会話のチャット（指示子の `sessionId` と同じ意味）、または `null`。 |
@@ -1583,12 +1583,19 @@ host.openSession(id, { profile?, intent? }) // open a stored session core-style;
                                            //   profile: soft-swap to that profile's backend first
                                            //   intent: 'in-place' (default) | 'stack' | 'tab' | 'window'
 host.newChat(profile?)                     // fresh chat draft, optionally in another profile
-host.openWorkspace(id, { render, title?, minWidth?, onClose?, approvalScope? })
+host.openWorkspace(id, { render, title?, minWidth?, onClose?, approvalScope?, conversation? })
                                            // dock a plugin-rendered tab into the MAIN
                                            //   workspace zone and reveal it; returns a disposer.
                                            //   approvalScope: 'per-profile' (a room of several
                                            //   profiles) shows a per-profile approvals hint in
-                                           //   the statusbar instead of the active profile's mode
+                                           //   the statusbar instead of the active profile's mode.
+                                           //   conversation: true makes opening it take over as the
+                                           //   conversation being worked in, as opening a chat does
+host.publishWorkspaceAgent(paneId, { connectionId, profile })
+                                           // the agent New chat starts while pane
+                                           //   `plugin-workspace:<id>` is in front; returns the
+                                           //   function that withdraws it. Publish only while the
+                                           //   view is on screen (see host.paneVisibility)
 host.paneVisibility(paneId)                // ReadableAtom<boolean> — is a contributed pane
                                            //   actually on screen (its zone's active tab)?
 host.onEvent(type, fn)                     // gateway event stream ('*' = all); returns disposer.

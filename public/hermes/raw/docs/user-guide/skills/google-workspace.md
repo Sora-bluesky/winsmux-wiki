@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Workspace — Gmail、カレンダー、ドライブ、スプレッドシート、ドキュメント"
 description: "メールの送信、カレンダーの予定の管理、ドライブの検索、スプレッドシートの読み書き、ドキュメントの参照を、OAuth2 で認証した Google の API からまとめて行います"
 upstream_path: user-guide/skills/google-workspace.md
-upstream_blob: 3d6a6a99c23586e985e0c3745a9aa364c6173148
+upstream_blob: 9045071d6941b15031f4315cd006eb2f8dcb02ef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/google-workspace
 ---
@@ -162,7 +162,7 @@ $GAPI sheets append SHEET_ID "Sheet1!A:C" --values '[["new","row","data"]]'
 $GAPI docs get DOC_ID
 ```
 
-文書のタイトルと本文の全文を返します。
+文書のタイトルと本文の全文を返します。表も文書内の並び順のまま含まれ、1 行ごとにパイプ区切りの 1 行（`| Part | Qty |`）になります。複数の段落や入れ子の表を含むセルは、そのセルがある行の中に平らにまとめられます。
 
 ## 連絡先 {#contacts}
 

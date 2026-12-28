@@ -2,7 +2,7 @@
 title: "エージェント配布: エージェントまるごと共有する"
 description: ""
 upstream_path: user-guide/profile-distributions.md
-upstream_blob: be2186138892d4c071af005725951cf326ef5148
+upstream_blob: 5716f435d1b754cab9205d3a0fd4bc31916a44f2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions
 ---
@@ -690,8 +690,10 @@ hermes profile import ./research-bot.tar.gz --name research-bot-2
 
 **名前付きエージェント**（`~/.hermes/profiles/<name>`）は、ディレクトリ全体をコピーします。ただし、上に挙げた資格情報の保存場所、`home/`（Hermes が動かすツールのサブプロセスの `HOME` で、`git`、`ssh`、`gh`、`npm` やスキルの CLI が資格情報を置く場所）、そして Hermes がそれらについて残す復旧用のコピー（`backups/`、`state-snapshots/`、すべての `auth.json.*` や `.env.bak*`、`hermes update` が書き出す `config.yaml.bak-<timestamp>` のコピー）は除きます。`config.yaml.bak-my-note` のように自分で名前を付けたコピーはエクスポートされ、その中の秘密の値は `config.yaml` と同じように伏せられます。こちらは対象が広く、そのエージェントに `state.db` やログ、キャッシュがあればアーカイブにも入り、ファイルは大きくなります。
 
+残ったものは、アーカイブにまとめる前に秘密の値が伏せられます。テキストファイルの中にある、秘密情報らしい形の文字列が対象です。1 MB 未満のファイルなら、名前が何であっても（`.env.old` や鍵ファイルなど）伏せられます。`config.yaml`（および自分で名前を付けたそのコピー）では、`api_key`、`password_hash`、`secret`、`Authorization` ヘッダーのような資格情報のキーに入っている値が、リストの中のものも含めてすべて `'***'` になります。参照（`${VAR}`、`op://…`）、資格情報ファイルのパス、資格情報と同じまとまりにある設定（`enabled`、`endpoint`）はそのまま残ります。伏せられたキーは、読み込んだあとにもう一度設定してください。一般的なテキストの拡張子を持たないファイルへのリンクは、コピーではなくリンクのまま入ります。
+
 :::caution 送る前にアーカイブの中身を読む
-エクスポートはエージェントのスナップショットであって、整えた公開物ではありません。配布と違い、`memories/` や `sessions/`、`USER.md` が **入りえます**。しかも、スキルやメモリー、自分の人格に書き込んだ個人的な内容を走査する仕組みはありません。資格情報はファイル名で振り分けているだけで、中身までは見ていません。
+エクスポートはエージェントのスナップショットであって、整えた公開物ではありません。配布と違い、`memories/` や `sessions/`、`USER.md` が **入りえます**。しかも、スキルやメモリー、自分の人格に書き込んだ個人的な内容を走査する仕組みはありません。資格情報の保存場所はファイル名で除外され、秘密情報らしい形の文字列は伏せられますが、それ以外に自分で書いた内容は確認されません。
 
 ほかの人に渡す前に、何が入っているか一覧で確かめてください。
 

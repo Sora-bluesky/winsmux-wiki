@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: bd2632d613fd863dd02cb1649984b9d5ca60a385
+upstream_blob: 243a05e4e2dc559c6762d1d0b24c541176a7be2d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -142,7 +142,8 @@ class MyMemoryProvider(MemoryProvider):
 | `agent_identity` | 有効なエージェント名（ある場合）。 |
 | `resumed` | このセッション ID で以前のターンが実行されていた場合は `True` です（エージェントが保存済みの会話記録の続きから動く場合です。たとえば `--resume`、再起動後のゲートウェイのチャット、開き直した Desktop/TUI のセッションなど）。新しいセッション ID では `False` です（サブエージェント、cron での実行、新しいチャットなど）。コピーした履歴から始まる `/branch` の子は `True` です。プロセスの途中で行う `/resume` は、これではなく `on_session_switch()` を通じて届きます。 |
 | `message_count` | このセッション ID にすでに保存されているメッセージの数。TUI や Desktop では送信中のプロンプトも数に入ることがあるため、新しいチャットでも `resumed` が `False` のまま `1` になることがあります。 |
-| `agent_workspace`, `agent_context` | 実行時のエージェントの範囲。`agent_workspace` は `hermes` です。`agent_context` はスケジューラーからの実行なら `cron`、`delegate_task` で生まれた子なら `subagent`、それ以外は `primary` になります。primary 以外の値のときは自動での書き込みを飛ばしてください。cron のターンも残すことを選んだプロバイダーでも、何も届けなかった実行がプロバイダーに渡ることはありません。ジョブの最後の返答が `[SILENT]`（または空）のときは、ホストがその実行の `sync_turn`、`queue_prefetch`、`on_session_end` を呼ばずに飛ばします。 |
+| `agent_workspace`, `agent_context` | 実行時のエージェントの範囲。`agent_workspace` は `hermes` です。`agent_context` はスケジューラーからの実行なら `cron`、`delegate_task` で生まれた子なら `subagent`、ゲートウェイが圧縮のために一時的に作るエージェント（セッションの整理と手動の `/compress`）なら `flush`、それ以外は `primary` になります。primary 以外の値のときは自動での書き込みを飛ばしてください。`flush` のエージェントはターンを実行せず、元の会話の `platform` とゲートウェイの識別情報をそのまま引き継ぎます。プロバイダーを読み込むのは `compression.checkpoint_required` のためだけなので、チェックポイント対応のプロバイダーは、ここでも `on_pre_compress(require_checkpoint=True)` に必ず応じる必要があります。cron のターンも残すことを選んだプロバイダーでも、何も届けなかった実行がプロバイダーに渡ることはありません。ジョブの最後の返答が `[SILENT]`（または空）のときは、ホストがその実行の `sync_turn`、`queue_prefetch`、`on_session_end` を呼ばずに飛ばします。 |
+| `status_callback`, `warning_callback` | `callable(text)` の形の関数。状態の表示を会話とは別の場所に出せる、手元の対話的な利用面（CLI、TUI、Desktop）で渡されます。1 行ごとにチャットのメッセージとして届いてしまうメッセージングのプラットフォーム（Telegram、Slack、Discord など）と、cron やサブエージェントの実行では渡されません。呼び出す前に、あるかどうかを確かめてください。状態の行はライフサイクルの状態として表示され、警告は利用者の `display.warning_notifications` の設定に従います。バックグラウンドのスレッドから呼び出しても安全です。`sync_turn` から出した行は、返答のあとに表示されることがあります。 |
 | `notice_callback` | クレジット切れや認証情報の拒否などで、プロバイダーがそのセッションで一時停止したり機能が制限されたりしたときに、`AgentNotice`（`agent.credits_tracker.AgentNotice`）を渡して一度だけ呼び出します。`AIAgent` の組み立てでは毎回渡されます（`kwargs.get` で読み、`None` の場合にも備えてください。古い Hermes では渡されず、`MemoryManager.initialize_all()` を直接呼んだ場合も渡されないことがあります）。呼び出した時点で、有効なドライバーの通知の受け取り先につながります。通知はためておかれないため、受け取り先がつながっていないときに出した通知は失われます。ゲートウェイの利用面では、組み立てのあとにターンごとに受け取り先をつなぎます。そのため、セッションの途中で起きた機能の制限は届きますが、`initialize()` の実行中に出した通知は届きません。`plugins.isolation: host` の設定では、コールバックは呼び出し可能な参照として境界を越えて渡され、同じように動きます。受け取る側がすでになくなっている場合（新しいターンに置き換えられた場合など）は、コールバックを呼んでも何も起きません。 |
 
 省略可能なキーは `kwargs.get(...)` で読んでください。古い Hermes のバージョンでは、新しく加わったキー（`resumed`、
@@ -579,7 +580,33 @@ Hermes はプロバイダーの内部までは検証できません。プロセ�
 
 ## テスト {#testing}
 
-通しの書き方は、`tests/agent/test_memory_provider.py` と、その周辺のメモリー関連テスト（`tests/agent/test_memory_session_switch.py`、`tests/agent/test_memory_user_id.py`、`tests/agent/test_memory_provider_init.py`）を参照してください。
+`tests/plugins/memory/provider_harness.py` を使って、本物のエージェントを通してプロバイダーを動かしてください。このハーネスは
+実際のターンを実行します（`AIAgent` のファサード、本物の `MemoryManager` とターンのループを使い、偽物に置き換えるのは
+モデルだけです）。そのため、フックはホスト自身の順番で呼ばれます。最初に `initialize`、次にターンごとに `on_turn_start` →
+`prefetch` → `sync_turn` → `queue_prefetch`、最後に `on_session_end` と `shutdown` です。フックを手作業で並べて
+呼び出すテストでは、テストはすべて通るのに何も思い出さないプロバイダーを配布してしまいかねません。たとえば、`prefetch` の直前に `queue_prefetch` を
+呼ぶテストでは、`on_turn_start` がキャッシュを消してしまう問題が隠れてしまいます。
+
+```python
+from tests.plugins.memory.provider_harness import ProviderHarness
+
+def test_recall_reaches_the_model():
+    with ProviderHarness(MyProvider(), platform="telegram") as h:
+        h.turn("my cat is called Miso")
+        h.turn("what is my cat called?")
+        h.end_session()
+    assert "Miso" in h.prefetched[-1]   # prefetch returned it on turn 2
+    assert "Miso" in h.latest_recall    # and its <memory-context> block reached turn 2's message
+    print(h.hook_order, h.init_kwargs)  # what the provider saw, in order
+```
+
+想起の結果は、`h.requests[-1]` ではなく `h.latest_recall` で確かめてください。各リクエストにはそれまでの
+ターンも履歴として含まれるため、想起の結果が差し込まれたかどうかに関係なく、ターン 1 のテキストが入っているからです。
+
+テストは、hermes-agent のチェックアウトから `scripts/run_tests.sh` で実行します（テスト一式は `HERMES_HOME` を分離し、
+ハーネスはその保存先の設定に `memory.provider` を書き込みます）。
+
+より低い層での通しの書き方は、`tests/agent/test_memory_provider.py` と、その周辺のメモリー関連テスト（`tests/agent/test_memory_session_switch.py`、`tests/agent/test_memory_user_id.py`、`tests/agent/test_memory_provider_init.py`）を参照してください。
 
 ```python
 from agent.memory_manager import MemoryManager

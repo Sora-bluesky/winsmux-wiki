@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "gateway のローカルセッション"
 description: "ローカルの CLI/TUI セッションを正規の gateway 受付として扱う仕組み"
 upstream_path: developer-guide/gateway-local-sessions.md
-upstream_blob: 887a9db8cc31c98039bd753092674ac812674d21
+upstream_blob: 1442136c002dc1205274a740fb419c358555719c
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-local-sessions
 ---
@@ -206,6 +206,9 @@ ID ではありません。作成受領記録は元の所有者を保ち、受�
   要求します。この読み取り専用の一覧は、ネイティブの旧来の再開と同じ所有者確認を使い、
   非表示・アーカイブ済み・内部用・他者所有の行を除外します。一覧に載せただけでセッションを引き取ることは
   ありません。引き取りは明示的な再開で行われ、既定の稼働中一覧は変わりません。
+  この一覧には、読み手の正規のローカルセッションのうち稼働中でないものも出ます。最後のビューアーが
+  閉じたものと、行が開いたままこの gateway がメモリから外したもの（ビューアーがいなくなった後に、
+  バックグラウンドの結果がターンとして実行されたもの）です。
   どちらのスコープも `workspace` を受け付けます。対象になるのは、最初の行がそのフォルダーにある会話だけで、判定は
   `hermes -c` と同じ規則（`persistence.conversation.sessions.workspace_key`）に従います。行の git リポジトリのルートがそれと一致するか、
   （ルートが記録されていなければ）cwd がそのフォルダーかその配下にあることが条件です。呼び出し側のリポジトリのルート（なければ cwd）を渡します。

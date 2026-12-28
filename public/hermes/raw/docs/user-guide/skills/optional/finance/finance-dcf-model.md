@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Dcf Model — Excel で DCF 法の企業価値評価ワークブックを作る"
 description: "Excel で DCF 法の企業価値評価ワークブックを作る"
 upstream_path: user-guide/skills/optional/finance/finance-dcf-model.md
-upstream_blob: 55cfb97dc1582add2c831e0dad4877d185df3641
+upstream_blob: cbb19a21ca900196a9bcf4816594816d3f8c35ce
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-dcf-model
 ---
@@ -1287,7 +1287,7 @@ DCF モデルを渡す前に確かめます。
 
 以下の記述の多くには「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」とあります。これらは元になった Cowork プラグインの文脈にあった商用の財務データ MCP です。Hermes では次のようにします。
 
-- **構造化された財務データの MCP が設定されているなら**（Hermes は MCP に対応しています。`native-mcp` skill を見てください）、ある時点の類似企業比較、過去の類似取引、開示資料はそちらを優先します。
+- **構造化された財務データの MCP が設定されているなら**（Hermes は MCP に対応しています。`skill_view("hermes-agent", file_path="references/native-mcp.md")` を見てください）、ある時点の類似企業比較、過去の類似取引、開示資料はそちらを優先します。
 - **無ければ**、次で代替します。
   - 米国の開示資料は SEC EDGAR（`https://www.sec.gov/cgi-bin/browse-edgar`）に対する `web_search` / `web_extract`
   - プレスリリースや決算資料は企業の IR ページ

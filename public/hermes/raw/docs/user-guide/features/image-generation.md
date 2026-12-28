@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "画像生成"
 description: "FAL.ai 経由で画像を生成します。FLUX 2、GPT Image 2、Nano Banana Pro、Nano Banana 3、Ideogram、Recraft V4 Pro、Krea 2 などのモデルに対応し、`hermes tools` で選べます。"
 upstream_path: user-guide/features/image-generation.md
-upstream_blob: 568635d1ac71210a40084bf72508906718100b59
+upstream_blob: d52b05f12af2d1bedfeacd5aba66393d79d41659
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/image-generation
 ---
@@ -186,9 +186,9 @@ FAL の請求は 1 枚いくらではなくトークン単位です。文章の�
 管理型ゲートウェイで使えるかどうかはそのゲートウェイ側の許可一覧しだいで、FAL で使えることが
 そのまま保証にはなりません。今までの事業者とモデルの既定値は変わっていません。
 
-## OpenAI API: GPT Image 2.5 {#openai-api-gpt-image-25}
+## OpenAI API: GPT Image 2.5 と 2.6 {#openai-api-gpt-image-25-and-26}
 
-**OpenAI** の事業者では、GPT Image 2.5 Flare（日常づかいの速い生成）と
+**OpenAI** の事業者では、GPT Image 2.5 と 2.6 の Flare（日常づかいの速い生成）と
 Sunburst（緻密な生成と編集）を `OPENAI_API_KEY` で使えます。
 `hermes tools` → Image Generation → OpenAI から選ぶか、次のように設定します。
 
@@ -197,24 +197,32 @@ hermes config set image_gen.provider openai
 hermes config set image_gen.openai.model gpt-image-2.5-flare
 ```
 
-`gpt-image-2.5-flare` と `gpt-image-2.5-sunburst` は品質を自動で決めます。
-品質を固定したいときは `-low`、`-medium`、`-high`、`-xhigh`、`-max` を後ろに付けます。
-たとえば `gpt-image-2.5-sunburst-high` です。どちらも生成と編集の両方に対応し、
-参考画像を 16 枚まで使えます。今までの GPT Image 2 の選択と、既定の
-`gpt-image-2-medium` は変わりません。
+`gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gpt-image-2.6-flare`、
+`gpt-image-2.6-sunburst` は品質を自動で決めます。品質を固定したいときは `-low`、`-medium`、`-high`、
+`-xhigh`、`-max` を後ろに付けます。たとえば
+`gpt-image-2.6-sunburst-high` です。4 つとも生成と編集の両方に対応し、
+参考画像を 16 枚まで使えます。Hermes は 2.6 にラスター形式の PNG での出力を求めます。2.6 の SVG、アニメーション GIF、`complexity` の各オプションは使えません。
+
+OpenAI は 2027 年 2 月 10 日に `gpt-image-2` の提供を終了し、代わりに 2.6 の Sunburst か
+Flare を使うよう勧めています（[提供終了の案内](https://developers.openai.com/api/docs/deprecations)）。
+それまでは、既定の `gpt-image-2-medium` は変わりません。OpenAI が
+`gpt-image-2` を受け付けなくなったあとは、Hermes が同じ品質の 2.6 Flare で画像を作るので、
+設定を変える必要はありません。早めに移りたいときは、2.6 の段階を選んでください。
 
 これは ChatGPT や Codex のサブスクリプションとは別枠の、有料 API の利用です。
-どちらのモデルも文章の入力が 100 万トークンあたり $5、画像の入力が $8、
+4 つのモデルはどれも文章の入力が 100 万トークンあたり $5、画像の入力が $8、
 画像の出力が $30 です（キャッシュ済みの入力はそれぞれ $1.25 と $2）。
 1 枚あたりの費用は使い方で変わります。GPT Image 2 の計算機では 2.5 のトークン消費は
 見積もれません。公式の
 [Flare](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare) と
-[Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst) の資料を見てください。
+[Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst) の資料、および
+[2.6 Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare) /
+[2.6 Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst) の資料を見てください。
 
-**OpenAI (Codex auth)** の事業者では 2.5 を選べません。Codex の裏側は、どんな `model` の値でも
+**OpenAI (Codex auth)** の事業者では 2.5 も 2.6 も選べません。Codex の裏側は、どんな `model` の値でも
 （存在しない ID でさえ）受け付けたうえで、サーバー側が管理する自前の仕組みで画像を作ります。
 そのため Flare や Sunburst を「選んだ」としても、名前が付くだけで何の効果もありません。
-2.5 を使うなら、OpenAI API 直結の事業者か FAL を選んでください。
+これらを使うなら、OpenAI API 直結の事業者か FAL を選んでください。
 
 ### OpenAI 互換の独自エンドポイント {#custom-openai-compatible-image-endpoint}
 
@@ -313,7 +321,7 @@ Blend these two product shots into one hero image → <image1> <image2>
 | 接続先 | 画像から画像へ | 参考画像の上限 | 仕組み |
 |---|---|---|---|
 | **FAL.ai**（下に挙げた編集対応モデル） | ✓ | 最大 16 枚（モデルによる） | そのモデルの `/edit` の窓口に振り分けます。Nous Tool Gateway（有料プラン）では、手元のファイルは元の大きさのまま FAL の CDN にアップロードされます（下の注記を参照）。それ以外では、リクエストに埋め込まれ、合計 3.5 MB に収まるよう縮小されます |
-| **OpenAI**（GPT Image 2 / 2.5 Flare / Sunburst） | ✓ | 最大 16 枚 | `images.edit()` |
+| **OpenAI**（GPT Image 2 / 2.5 & 2.6 Flare / Sunburst） | ✓ | 最大 16 枚 | `images.edit()` |
 | **xAI**（Grok Imagine） | ✓ | 1 枚 | `/v1/images/edits`（`grok-imagine-image-quality`） |
 | **Krea**（`Krea 3`） | ✓ | 最大 4 枚 | 渡した画像を指示どおりに編集（`image_urls`）。手元のファイルはリクエストに埋め込まれ、合計 3 MB まで |
 | **Krea**（`Krea 2`） | ✓ | 最大 10 枚 | 参考画像にならった生成（`image_style_references`）。手元のファイルはリクエストに埋め込まれ、合計 3 MB まで |

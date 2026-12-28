@@ -85,7 +85,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
   - https://github.com/NousResearch/hermes-agent/tree/main/apps/docs/content/en/user-guide/skills
-hermes_version: "1.1.1"
+hermes_version: "1.1.2"
 confidence: high
 raw: /hermes/raw/skills.md
 ---

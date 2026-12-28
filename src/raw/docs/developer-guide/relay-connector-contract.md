@@ -2,7 +2,7 @@
 title: "Relay ↔ Connector 契約"
 description: "Hermes gateway の relay アダプターと外部コネクターのあいだの通信契約（実験的）"
 upstream_path: developer-guide/relay-connector-contract.md
-upstream_blob: b413b14b1f554ff215f27830bf4ffcf9301b6ce3
+upstream_blob: 6a72a7a83c211629e2771cc2ceec159b39b3de32
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/relay-connector-contract
 ---
@@ -480,7 +480,11 @@ multipart の添付、Slack の外部アップロード、WhatsApp のメディ�
 （connector の `mediaStore.ts` の MEDIA_MAX_BYTES。超えたアップロードは 413 で拒否されます）。
 
 **受信メディア（Phase 2 のメディア受信）。** 受信イベントの `media_urls` には、
-取得できる参照が入ります。プラットフォームで公開されている URL はそのまま通します（Discord CDN）。
+取得できる参照が入ります。プラットフォームで公開されている URL はそのまま通し（Discord CDN）、
+bearer を付けずに取得します。取得先は公開された `http(s)` アドレスに限られ、リダイレクト先にも同じ制限がかかります
+（イベントの振り分け先のプロファイルで `security.allow_private_urls` を有効にすると、
+このアドレスの確認は行われません）。拒否された URL は取り除かれ、そのターンに注記が付きます。公開 URL で、
+単にダウンロードに失敗しただけのものは、URL のままイベントに残ります。
 認証が必要だったり期限があったりするプラットフォームの URL（Telegram のファイル API、Slack の `url_private`、
 WhatsApp Graph のメディア）は、connector 側でプラットフォームの
 認証情報を使ってダウンロードし、`{connector}/relay/media/{id}` として再ホストします。プラットフォームの

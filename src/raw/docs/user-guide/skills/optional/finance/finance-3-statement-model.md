@@ -2,7 +2,7 @@
 title: "3 Statement Model — Excel で IS/BS/CF が連動する財務ブックを作る"
 description: "Excel で IS/BS/CF が連動する財務ブックを作る"
 upstream_path: user-guide/skills/optional/finance/finance-3-statement-model.md
-upstream_blob: b9432601e9a11e9d748ab720f44a7fe78d011890
+upstream_blob: 0798963f05e5d18600b008dcf588c79d654cd831
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-3-statement-model
 ---
@@ -438,7 +438,7 @@ Excel で反復計算を有効にします: ファイル → オプション →
 
 以下の記述には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」という箇所が多く出てきます。これらは元の Cowork プラグインの文脈にあった商用の金融データ MCP です。Hermes では次のように扱ってください。
 
-- **構造化された金融データの MCP を設定してあるなら**（Hermes は MCP に対応しています。`native-mcp` skill を参照）、時点比較、過去の取引事例、提出書類の取得にはそちらを優先します。
+- **構造化された金融データの MCP を設定してあるなら**（Hermes は MCP に対応しています。`skill_view("hermes-agent", file_path="references/native-mcp.md")` を参照）、時点比較、過去の取引事例、提出書類の取得にはそちらを優先します。
 - **そうでなければ**、次の順で代替します。
   - 米国の提出書類は `web_search` / `web_extract` で SEC EDGAR（`https://www.sec.gov/cgi-bin/browse-edgar`）を当たります
   - プレスリリースや決算資料は企業の IR ページを見ます

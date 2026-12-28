@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインカタログ"
 description: "審査済みのプラグインをワンクリックで入れて、Hermes に新しい力を足す"
 upstream_path: user-guide/features/plugin-catalog.md
-upstream_blob: eea7488199d62c417717ac8f981d8f6643c47e0a
+upstream_blob: 5b60545dbb3cbfbe7f6ce3822b8477b80ed1cf64
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugin-catalog
 ---
@@ -227,8 +227,9 @@ hermes plugins enable snyk
 同梱された写しが引き継ぎます（取得の失敗は1分間覚えられるので、`plugins list` と
 ダッシュボードのプラグインページで発生する接続待ちは、入れたプラグインの数だけではなく
 最大でも1回分です）。キャッシュした文書と手元のチェックアウトで項目の固定値が食い違う場合は、
-新しいほうが勝ちます。文書が公開されたあとにカタログがコミットされたチェックアウト
-（`hermes update` した直後など）は、キャッシュにある古いほうではなく自分の固定値を入れます。
+新しいほうが勝ちます。文書のビルド元になったコミットを含む git チェックアウト
+（`hermes update` した直後など）は、サイトのビルドのほうがあとだった場合でも、公開されている古いほうではなく
+自分の固定値を入れます。
 ツリー内のリストと公開リストの削除は、キャッシュの新しさに関わらず、常にどちらも適用されます。
 
 ### 独自の git URL は別物 {#custom-git-urls-are-different}

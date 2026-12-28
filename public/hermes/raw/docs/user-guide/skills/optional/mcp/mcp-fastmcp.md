@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Fastmcp — Python で MCP サーバーを作り、試し、公開する"
 description: "Python で MCP サーバーを作り、試し、公開する"
 upstream_path: user-guide/skills/optional/mcp/mcp-fastmcp.md
-upstream_blob: 3293b68a92f3f1146360fe7d78b13290da155e7a
+upstream_blob: 331e4bf9746708233d91807335b578816d31132a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-fastmcp
 ---
@@ -46,7 +46,7 @@ FastMCP を使って Python で MCP サーバーを作り、手元で動作を�
 - Claude Code、Claude Desktop、Cursor といった MCP クライアントにサーバーを登録する
 - FastMCP のサーバーのリポジトリを、HTTP で公開できる形に整える
 
-サーバーがすでにあって、あとは Hermes につなぐだけなら `native-mcp` を使います。作るのではなく、既存の MCP サーバーを CLI から手早く叩きたいだけなら `mcporter` を使います。
+サーバーがすでにあって、あとは Hermes につなぐだけなら、Hermes に組み込まれている MCP クライアント(`hermes-agent` の skill にある `references/native-mcp.md`)を使います。作るのではなく、既存の MCP サーバーを CLI から手早く叩きたいだけなら `mcporter` を使います。
 
 ## 事前に必要なもの {#prerequisites}
 
@@ -189,7 +189,7 @@ fastmcp install cursor acme_server.py -e .
 
 Hermes につなぐことが目的なら、次のどちらかにします。
 
-- `native-mcp` の skill を使って `~/.hermes/config.yaml` にサーバーを設定する
+- `~/.hermes/config.yaml` へのサーバーの設定を、`hermes-agent` の skill にある `references/native-mcp.md` に沿って行う
 - 仕様が固まるまでは、開発中は FastMCP の CLI コマンドを使い続ける
 
 ### 7. 手元での仕様が固まってから公開する {#7-deploy-after-the-local-contract-is-stable}
@@ -310,7 +310,7 @@ fastmcp call server.py your_tool_name --json
 
 ### Hermes から公開したサーバーが見えない {#hermes-cannot-see-the-deployed-server}
 
-サーバー側は正しくても、Hermes の設定のほうが合っていないことがあります。`native-mcp` の skill を読み込み、`~/.hermes/config.yaml` にサーバーを設定してから Hermes を再起動してください。
+サーバー側は正しくても、Hermes の設定のほうが合っていないことがあります。`skill_view("hermes-agent", file_path="references/native-mcp.md")` を読み込み、`~/.hermes/config.yaml` にサーバーを設定してから Hermes を再起動してください。
 
 ## 参考資料 {#references}
 

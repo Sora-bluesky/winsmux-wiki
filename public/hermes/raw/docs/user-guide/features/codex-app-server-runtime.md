@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Codex App-Server ランタイム（任意）"
 description: ""
 upstream_path: user-guide/features/codex-app-server-runtime.md
-upstream_blob: 27febf60d61529540426901a67c19e5dd81afe50
+upstream_blob: b3c915b342b92518c2fcdffa06eff31d98450ebe
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/codex-app-server-runtime
 ---
@@ -88,7 +88,7 @@ Codex に無いツールを呼び返せるように、Hermes は自分自身を 
 
 **このランタイムでも動きます。** 目標はセッション id をキーに `state_meta` へ残り、続きを促すプロンプトはふつうのユーザーメッセージとして `run_conversation()` に戻され、次のターンは Codex がそのまま実行します。目標の判定役は補助のクライアント（config.yaml の `auxiliary.goal_judge` で設定します）で動くので、どちらのランタイムが有効かに左右されません。判定役が出す「止まっている、人の入力が要る」という結論は、Codex が承認待ちで足踏みしたときのきれいな抜け道になります。
 
-**ひとつ気に留めておきたいこと。** 続きを促すプロンプトは毎回あたらしい Codex のターンなので、Codex はコマンドの承認方針をそのつど一から見直します。書き込みの多い長丁場の目標では、ひとつのセッション内の作業よりも承認を聞かれる回数が増えると思ってください。`default_permissions = ":workspace"` を設定しておけば（ランタイムを有効にしたとき Hermes が自動でそうします）、作業場所へのふつうの書き込みでいちいち聞かれずに済みます。
+**ひとつ気に留めておきたいこと。** 続きを促すプロンプトは毎回あたらしい Codex のターンなので、Codex はコマンドの承認方針をそのつど一から見直します。書き込みの多い長丁場の目標では、ひとつのセッション内の作業よりも承認を聞かれる回数が増えると思ってください。Hermes は、Codex に利用者が決めた `default_permissions` や `sandbox_mode` が無いときに `default_permissions = ":workspace"` を設定します。これで、すでに選んである権限の設定はそのまま残しながら、作業場所へのふつうの書き込みは確認なしで進みます。
 
 ### かんばん（複数エージェントの worktree への割り振り） {#kanban-multi-agent-worktree-dispatch}
 
@@ -221,7 +221,7 @@ Hermes のセッションで次のようにします。
 - 利用者の MCP サーバーを `~/.hermes/config.yaml` から `~/.codex/config.toml` へ移します。
 - Codex の `plugin/list` RPC に問い合わせて、**入っている Codex 純正のプラグイン（Linear、GitHub、Gmail、Calendar、Canva など）を見つけて移します**。
 - Codex のサブプロセスが Codex に無いツールを呼び返せるように、**Hermes 自身のツールを MCP サーバーとして登録します**。
-- **`default_permissions = ":workspace"` を書きます。** これで、作業場所の中への書き込みは操作のたびに聞かれることなく通ります。
+- **Codex に利用者が決めた権限の設定が無いときは、`default_permissions = ":workspace"` を書きます。** これで、作業場所の中への書き込みは操作のたびに聞かれることなく通ります。
 - 何を移したかを教えてくれます。効き始めるのは**次の**セッションからです。いま動いているエージェントは、プロンプトのキャッシュを生かすために前のランタイムのままにしておきます。
 
 同じ意味で使えるもの: `/model --runtime on`、`/model --runtime off`、`/model --runtime auto`。
@@ -355,13 +355,13 @@ default_permissions = ":workspace"
 この範囲の**外**にあるものは、あなたのものです。移し替えをやり直しても（`/model --runtime codex_app_server` を実行したとき、ランタイムを切り替えたとき、`hermes codex-runtime migrate` を実行したときに走ります）、管理されている範囲だけがその場で置き換わり、その上下にある利用者の記述はそのまま残ります。つまり、次のことができます。
 
 - Hermes が知らない自前の MCP サーバーを足す
-- 確認を挟むほうがよければ `default_permissions` を `:read-only` へ上書きする
+- 範囲の外に `default_permissions` か `sandbox_mode` を書いて、Codex の権限を選ぶ（どちらの設定も、以降の移し替えで Hermes がそのまま残します）
 - Codex だけの設定（モデル、提供元、otel など）を書く
 - 自分で決めた権限のプロファイルを `[permissions.<name>]` の表として足す
 
 管理されている範囲の**中**に足したものは、次の移し替えで上書きされて消えます。管理されている範囲を編集しないと実現できない調整が必要なら、issue を立ててください。つまみを用意します。
 
-**同じ名前のサーバー。** 範囲の外にある自分の `[mcp_servers.<name>]` の表が、Hermes の `mcp_servers` にあるサーバーと同じ名前を使っている場合は、あなたの表が優先されます。Hermes は 2 つめの `[mcp_servers.<name>]` の見出しを出す代わりに、その名前の投影を飛ばします（見出しが重なると TOML として不正になり、Codex が起動しなくなるためです）。そうした名前は、移し替えの報告の「Kept N user-owned MCP server(s)」の下に並びます。そのサーバーを Hermes に管理させたいときは、自分の表を消して移し替えをやり直してください。書き出した内容は `config.toml` を置き換える前に TOML として読み込んで確かめられ、読めない結果になったときは報告だけして、今のファイルには手を付けません。
+**同じ名前のサーバー。** 範囲の外にある自分の `[mcp_servers.<name>]` の表が、Hermes の `mcp_servers` にあるサーバーと同じ名前を使っている場合は、あなたの表が優先されます。Hermes は 2 つめの `[mcp_servers.<name>]` の見出しを出す代わりに、その名前の投影を飛ばします（見出しが重なると TOML として不正になり、Codex が起動しなくなるためです）。そうした名前は、移し替えの報告の「Kept N user-owned MCP server(s)」の下に並びます。そのサーバーを Hermes に管理させたいときは、自分の表を消して移し替えをやり直してください。すべてのサーバーをひとつのインラインの表（`mcp_servers = { … }`）で書いている場合は、移し替えのときに、同じ値を持つ `[mcp_servers.<name>]` の表へ書き直されます。TOML では、インラインの表にあとから何も足せないためです。書き出した内容は `config.toml` を置き換える前に TOML として読み込んで確かめられ、読めない結果になったときは報告だけして、今のファイルには手を付けません。
 
 ### スクリプトから移し替えを実行する {#running-the-migration-from-a-script}
 

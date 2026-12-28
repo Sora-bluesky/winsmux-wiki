@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Popular Web Designs — 実在する 54 のデザインシステム（Stripe、Linear、Vercel）を HTML/CSS で"
 description: "実在する 54 のデザインシステム（Stripe、Linear、Vercel）を HTML/CSS で"
 upstream_path: user-guide/skills/bundled/creative/creative-popular-web-designs.md
-upstream_blob: dacb1d456855416bfcb35d199da4614b73de4a57
+upstream_blob: eb70154d08a9cdcd1e130064c9479cc4ab22f220
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-popular-web-designs
 ---
@@ -47,7 +47,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 1. 下のカタログからデザインを 1 つ選びます
 2. 読み込みます: `skill_view(name="popular-web-designs", file_path="templates/<site>.md")`
 3. HTML を生成するときに、そのデザイントークンと部品の仕様を使います
-4. `generative-widgets` skill と組み合わせ、cloudflared のトンネル経由で結果を配信します
+4. 結果を手元の端末で配信するか、`cloudflared tunnel --url` のクイックトンネル経由で配信して共有します
 
 どのテンプレートにも、先頭に **Hermes Implementation Notes** のブロックがあり、次が書かれています。
 
@@ -91,7 +91,7 @@ HTML/CSS を生成するときにそのまま使える、実在する 54 のデ�
 </html>
 ```
 
-ファイルは `write_file` で書き、`generative-widgets` の流れ（cloudflared のトンネル）で配信し、
+ファイルは `write_file` で書き、手元の端末か `cloudflared tunnel --url` のクイックトンネル経由で配信し、
 `browser_exec` で結果を確かめます。ページを開いて `capture_screenshot()` を実行し、その画像を見て見た目が正しいかどうかを確認します。
 
 ## フォント代替の早見表 {#font-substitution-reference}

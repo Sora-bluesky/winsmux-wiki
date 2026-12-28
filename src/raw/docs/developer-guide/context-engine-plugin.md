@@ -2,7 +2,7 @@
 title: "コンテキストエンジンのプラグイン"
 description: "組み込みの ContextCompressor を置き換えるコンテキストエンジンのプラグインを作る方法"
 upstream_path: developer-guide/context-engine-plugin.md
-upstream_blob: a38f6d8741f5111bb27ffeaa2f0b128ed287d2c9
+upstream_blob: d0c5fa96b2c42bce1d47dceb6886ae9a3c848214
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-engine-plugin
 ---
@@ -321,7 +321,7 @@ context:
   engine: "lcm"   # must match your engine's name property
 ```
 
-`compression` の設定ブロック（`compression.threshold`、`compression.protect_last_n` など）は組み込みの `ContextCompressor` 専用ですが、1 つだけ明示的な例外があります。`compression.model_thresholds`（モデルごとの閾値の上書き）は、コンテキストエンジンの契約の一部です。ホストは解決済みのマップを、最初の `update_model()` を呼ぶ*前*に `engine.model_thresholds` へ代入し、基底クラスの `update_model()` がそれを適用します（いちばん長く一致する部分文字列を採用し、見つからなければエンジンに設定された閾値に戻ります）。`update_model()` を上書きするエンジンは自分で圧縮の方針を持つので、このマップに従っても無視してもかまいません。同じ解決処理を再利用したい場合は `from agent.context_compressor import resolve_model_threshold` としてください。それ以外については、必要ならエンジン側で独自の設定形式を決めて、初期化のときに `config.yaml` から読んでください。
+`compression` の設定ブロック（`compression.threshold`、`compression.protect_last_n` など）は組み込みの `ContextCompressor` 専用ですが、1 つだけ明示的な例外があります。`compression.model_thresholds`（モデルごとの閾値の上書き）は、コンテキストエンジンの契約の一部です。ホストは解決済みのマップを、最初の `update_model()` を呼ぶ*前*に `engine.model_thresholds` へ代入し、基底クラスの `update_model()` がそれを適用します（いちばん長く一致する部分文字列を採用し、見つからなければエンジンに設定された閾値に戻ります）。`update_model()` を上書きするエンジンは自分で圧縮の方針を持つので、このマップに従っても無視してもかまいません。同じ解決処理を再利用したい場合は `from agent.compaction.context_compressor import resolve_model_threshold` としてください。それ以外については、必要ならエンジン側で独自の設定形式を決めて、初期化のときに `config.yaml` から読んでください。
 
 ## テスト {#testing}
 

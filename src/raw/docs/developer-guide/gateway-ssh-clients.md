@@ -2,7 +2,7 @@
 title: "SSH 経由のゲートウェイ: クライアント向けの取り決め"
 description: "SSH トンネルを使うクライアント（Desktop またはモバイルの SSH モード）が、hermes gateway attach と hermes gateway tickets を使ってゲートウェイに接続する方法"
 upstream_path: developer-guide/gateway-ssh-clients.md
-upstream_blob: 6c44f582dcf517ea3fa913756159a62ae376dc36
+upstream_blob: 9b179e8b135dc6cadbfcfb208bfdb8cecb0e1606
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-ssh-clients
 ---
@@ -122,15 +122,16 @@ Hermes がこのコマンドより古いホストでは、0 以外の終了コ�
 |--------------|-----------|-----------|
 | `?profile=<name>`、JSON 本文の `"profile": "<name>"`、`/api/profiles/<name>/...` というパス、または `/api/profiles/sessions/sidebar` での `recents_profile=<name>` によってエージェントを選ぶ | `native-http` | `<name>` |
 | プロファイルを選ばない | `native-http` | 省略 |
-| `POST /api/profiles`（エージェントの作成） | `native-profile-create` | 省略 |
+| `POST /api/profiles`（エージェントの作成）または `POST /api/profiles/import`（ホスト上のアーカイブからのエージェントの作成） | `native-profile-create` | 省略 |
 | `PATCH` または `DELETE /api/profiles/<name>`（名前の変更または削除） | `native-profile-registry` | `<name>` |
 
 `profile` には、`GET /api/profiles` で表示されるとおりのエージェント名を指定します。ルートのエージェントは `default` です。
 これらは、Desktop アプリがローカル接続で同じリクエストに使うチケットと同じもので、発行のされ方も
 制限も同じです。
 
-- `native-http` チケットでは、エージェントの作成・名前変更・削除はできません（`403`）。
-- `native-profile-create` チケットを受け付けるのは `POST /api/profiles` だけです。
+- `native-http` チケットでは、エージェントの作成・インポート・名前変更・削除はできません（`403`）。
+- `native-profile-create` チケットを受け付けるのは `POST /api/profiles` と
+  `POST /api/profiles/import` だけです。
   `native-profile-registry` チケットを受け付けるのは、そのチケットで指定した 1 つのエージェントに対する `PATCH`/`DELETE` だけです。
   それ以外のルートは、これらのチケットにすべて `401` を返します。
 - ゲートウェイ自体が動いているエージェントは、削除も移動もできません。`default` の名前を変更しても、

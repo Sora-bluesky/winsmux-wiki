@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes S6 Container Supervision — Hermes の Docker イメージで s6 サービスを直したり調べたりする"
 description: "Hermes の Docker イメージで s6 サービスを直したり調べたりする"
 upstream_path: user-guide/skills/optional/devops/devops-hermes-s6-container-supervision.md
-upstream_blob: befdd9c8af4ce4a3db4158b206f1c951e7a7975e
+upstream_blob: 13f8bcfafb7caa7fd6eed480ff940ed2801b6d8f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision
 ---
@@ -201,5 +201,4 @@ gateway の scandir は hermes の所有なので、hermes はその中のもの
 
 ## 関連 skill {#related-skills}
 
-- `hermes-agent-dev`: hermes-agent のコードベース全般を読むための skill
-- `hermes-tool-quirks`: Hermes のツール固有の回避策（sed / grep など）— s6 まわりと Hermes 組み込みツールのやり取りを調べるときに読み込みます。
+- `hermes-agent`: Hermes Agent のコマンド、設定、トラブルシューティング

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: 4213bee0e6642c5d0d3c45cda5f79513208e7722
+upstream_blob: 59893477ae32a5dd248405a140bbaa07a5841acf
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -519,7 +519,17 @@ mattermost:
   bot_users: ["peer_bot_user_id"]
 ```
 
-ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。課金や認証の問題（HTTP 402、期限切れや失効したキー）でターンが失敗したあとは、人が書き込む（またはそのチャットでターンが成功する）まで、どれだけ時間が経っても、ボットのメッセージでそのチャットのターンが始まることはありません。どのメッセージも同じ理由で失敗するだけだからです。いつリセットされるかが示される利用上限（Nous のプランの期間枠）の場合は、その時刻までだけ止めます。`enabled: false` にすると、これらの決まりはすべて無効になります。
+[リレー](/hermes/docs/user-guide/messaging/relay/)は、Discord や Slack も含めてどのプラットフォームについても、ボットかどうかの印を引き渡しません。また、プラットフォーム自体のブロックも読みません。リレー経由の相手は、リレーの設定の下に並べてください。
+
+```yaml
+platforms:
+  relay:
+    extra:
+      slack:
+        bot_users: ["U0PEERBOT"]
+```
+
+ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。リレーでは、誰を受け入れるかはコネクターが決め、`bot_users` は送信者がボットだという印を付けるだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。課金や認証の問題（HTTP 402、期限切れや失効したキー）でターンが失敗したあとは、人が書き込む（またはそのチャットでターンが成功する）まで、どれだけ時間が経っても、ボットのメッセージでそのチャットのターンが始まることはありません。どのメッセージも同じ理由で失敗するだけだからです。いつリセットされるかが示される利用上限（Nous のプランの期間枠）の場合は、その時刻までだけ止めます。`enabled: false` にすると、これらの決まりはすべて無効になります。
 
 ### 管理者と一般の利用者 {#admins-vs-regular-users}
 
@@ -551,9 +561,11 @@ gateway:
         group_user_allowed_commands: [status]
 ```
 
-**以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲では層の区分が無効になり、許可された利用者は全員がすべてを使えます。すでに動いている環境はそのまま動き続けます。区分が欲しくなったときに有効にしてください。
+**以前との互換性:** ある範囲について `allow_admin_from` を設定していない場合、その範囲では層の区分が無効になり、許可された利用者は全員がすべてを使えます。このキーを書いていない既存の環境は、何も変えなくてもそのまま動き続けます。区分が欲しくなったときに有効にしてください。空の一覧（`allow_admin_from: []`）は、設定したものとして扱われます。管理者が誰もいない状態でその範囲が制限されるので、全員が `/help`、`/whoami`、それに `user_allowed_commands` にあるコマンドしか使えません。値を書いていないキーは、設定していないものとして扱われます。
 
-**コマンドにまとめられた形には、それぞれ専用のキーがあります。** あるコマンドを許可しても、次の形までは許可されません。`goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧にまだ古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が書かれていれば、それに対応する新しいキーが許可されます。また `topup` は `billing` を許可します。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。
+**コマンドにまとめられた形には、それぞれ専用のキーがあります。** あるコマンドを許可しても、次の形までは許可されません。`goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` の egress の部分）、`help-pages`（`/help <page>`）です。一覧にまだ古いコマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が書かれていれば、それに対応する新しいキーが許可されます。また `topup` は `billing` を許可します。`reload-mcp` と `reload-skills` は、これまでどおりそれぞれ `/reload mcp` と `/reload skills` を許可します。`reload` は両方を許可します。`/memory approval on|off` と `/skills approval on|off` はプロファイルの設定を書き換えるので、`memory` や `skills` を許可しても、できるのは保留中の書き込みの確認までで、この切り替えはできません。切り替えも許可するには、`memory approval` や `skills approval` を一覧に加えてください。
+
+**`/kanban` のうち、ホストに触れる形は管理者だけが使えます。** `kanban` を許可された管理者でない人は、ボードを操作するコマンドは実行できますが、Hermes が動いているマシンのファイルやプロセスを使う形は実行できません。対象は `create --body-file`、`create --workspace dir:<path>` / `worktree:<path>`、`attach`、`boards export`、`boards import`、`boards create --default-workdir`、`boards set-default-workdir <path>`、`daemon`、`dispatch`、`reclaim`、`reassign --reclaim`、`gc`、`boards rm --delete`、`boards delete` です。これらを実行すると *⛔ … is admin-only here* と返ります。ファイルも同じように制限されます。管理者でない人の `complete`、`request-review`、`edit --result` は文字だけで知らされ、そこに名前が書かれたファイルは添付されません。その人の `/kanban` への返信も、すべて同じ扱いです。ワーカーや管理者のファイルは、これまでどおり添付されます。管理者の一覧がない範囲では、何も制限されません。許可された利用者の全員がこれらの形をすべて使え、それを通じて Hermes が動いているマシンのファイルにも手が届きます。
 
 **プロンプトに答えることは、コマンドを実行するのと同じ扱いです。** 危険なコマンドの承認に答えることは `/approve` か `/deny` を実行することにあたり、スラッシュコマンドの確認（`/reset`、`/reload mcp` など）に答えると、そのコマンドが実行されます。そのため、層で分けている範囲では、管理者でない人はほかの方法でもこれらに答えられません。`yes` / `always` とだけ入力しても、確認の返事を入力しても、プラットフォーム標準のボタン（Telegram、Discord、Slack、Matrix、Feishu、Teams、WhatsApp Cloud、QQ Bot、relay）を押しても、同じ *⛔ /approve is admin-only here* という通知が返り、プロンプトは管理者が答えるまで保留のままになります。`user_allowed_commands` に `approve`（あるいは `deny`、または確認の対象になっているコマンド）を加えると、そのコマンドを入力できるようになるのとまったく同じように、メンバーも答えられるようになります。確認のための質問（clarify）はコマンドではないので、影響を受けません。[`approvals.approvers`](/hermes/docs/user-guide/security/#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) で答えられる人を絞っている場合はそちらが優先され、依頼した本人、一覧にある ID の人、そして管理者が答えられます。
 

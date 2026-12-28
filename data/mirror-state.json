@@ -22,9 +22,9 @@
       "translatedAt": "2026-12-04T04:31:05.562Z"
     },
     "developer-guide/agent-loop.md": {
-      "blob": "df2d340a6d2f2cf823b9728d205941f7ea4edc91",
+      "blob": "fd6ca4f15b0da151d0d539ee8c1f98aec3c39e06",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.380Z"
+      "translatedAt": "2026-12-28T23:08:46.238Z"
     },
     "developer-guide/architecture.md": {
       "blob": "5ae6732ef01273d91a97e01f6921e768712830dd",
@@ -47,14 +47,14 @@
       "translatedAt": "2026-12-23T04:29:43.353Z"
     },
     "developer-guide/context-compression-and-caching.md": {
-      "blob": "ff76a8b828e9d834b7279110825f7580a8a7ae75",
+      "blob": "d4132e17a5946f7da41d83b8ac60739bc6741583",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.945Z"
+      "translatedAt": "2026-12-28T23:08:46.247Z"
     },
     "developer-guide/context-engine-plugin.md": {
-      "blob": "a38f6d8741f5111bb27ffeaa2f0b128ed287d2c9",
+      "blob": "d0c5fa96b2c42bce1d47dceb6886ae9a3c848214",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.973Z"
+      "translatedAt": "2026-12-28T23:08:46.249Z"
     },
     "developer-guide/contributing.md": {
       "blob": "88e2b479917bc39a1765998041a9ad3c193ba27c",
@@ -72,9 +72,9 @@
       "translatedAt": "2026-12-23T07:03:14.399Z"
     },
     "developer-guide/desktop-plugin-sdk.md": {
-      "blob": "31533fc863763d84f22ec93a7777d0db1df44741",
+      "blob": "a78e7b2a5f65e1a7fe3139219cebf14f433ba9ce",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.022Z"
+      "translatedAt": "2026-12-28T23:08:46.256Z"
     },
     "developer-guide/egress-internals.md": {
       "blob": "23ddb812335fe48dfb2308e9f150bfc8152b2580",
@@ -87,9 +87,9 @@
       "translatedAt": "2026-09-25T22:58:06.482Z"
     },
     "developer-guide/gateway-internals.md": {
-      "blob": "0fb80c2693b466b2a61f312aacd41637ff91290a",
+      "blob": "33d1bc155bcc0d8ff6f902074146b82b31e6cd1c",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.029Z"
+      "translatedAt": "2026-12-28T23:08:46.260Z"
     },
     "developer-guide/image-gen-provider-plugin.md": {
       "blob": "0317cf6873246c73586fd49733bf53469a2df263",
@@ -97,9 +97,9 @@
       "translatedAt": "2026-12-23T07:03:14.419Z"
     },
     "developer-guide/memory-provider-plugin.md": {
-      "blob": "bd2632d613fd863dd02cb1649984b9d5ca60a385",
+      "blob": "243a05e4e2dc559c6762d1d0b24c541176a7be2d",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.971Z"
+      "translatedAt": "2026-12-28T23:08:46.263Z"
     },
     "developer-guide/model-provider-plugin.md": {
       "blob": "41b9e1b79efc42119c5482dded60e93a12a16626",
@@ -112,19 +112,19 @@
       "translatedAt": "2026-12-23T07:03:14.434Z"
     },
     "developer-guide/plugins/index.md": {
-      "blob": "34bbd9b82d7f2a26eb40bc4d21b04ec942959058",
+      "blob": "c376c565944f962b84a5e7fe131af9abd44b8934",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.959Z"
+      "translatedAt": "2026-12-28T23:08:46.273Z"
     },
     "developer-guide/programmatic-integration.md": {
-      "blob": "7460eac2a5b94a6c992315e71d0694a8796a4c4f",
+      "blob": "82d51c5e4e8199febf59abd0eb5089be0560b3fa",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.045Z"
+      "translatedAt": "2026-12-28T23:08:46.277Z"
     },
     "developer-guide/prompt-assembly.md": {
-      "blob": "1ff1cc70f46aafc8a71f886030c7f4329fa7b3c6",
+      "blob": "bbe3f9fb416182abcb8b8ee48e8bb4187390291b",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.809Z"
+      "translatedAt": "2026-12-28T23:08:46.278Z"
     },
     "developer-guide/provider-runtime.md": {
       "blob": "57d981b75bcb118b2b072e22ca26ba0356fc09ce",
@@ -197,9 +197,9 @@
       "translatedAt": "2026-12-04T04:31:05.467Z"
     },
     "getting-started/updating.md": {
-      "blob": "7657a32312704c4534bff1841b260035fad2837d",
+      "blob": "ba15b2eb313132270c7d1ee11290fe193356b778",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.050Z"
+      "translatedAt": "2026-12-28T23:08:46.282Z"
     },
     "guides/agent-email-address.md": {
       "blob": "e67cbef0e4d09acb32d43f06567965ed5cc072a2",
@@ -392,9 +392,9 @@
       "translatedAt": "2026-12-23T23:00:46.004Z"
     },
     "reference/cli-commands.md": {
-      "blob": "5438a400cfb78398836b84dadae0ad74f21ac357",
+      "blob": "659d9fa4de5b87752bd48cec897a7a31daaaafa9",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.015Z"
+      "translatedAt": "2026-12-28T23:08:46.293Z"
     },
     "reference/cli-symbols.md": {
       "blob": "a69c8ff5d3812f33e28c2bcd1b78bff67b6171b8",
@@ -402,9 +402,9 @@
       "translatedAt": "2026-11-30T03:18:15.241Z"
     },
     "reference/environment-variables.md": {
-      "blob": "d88bf76943394e6db73d27e280dcb6ecc588678c",
+      "blob": "6bbc792eea4fc1cebb206d416d9f6434ac19070e",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.550Z"
+      "translatedAt": "2026-12-28T23:08:46.302Z"
     },
     "reference/faq.md": {
       "blob": "860cae8d4f0992546a992fe0285b3b9217696d68",
@@ -427,9 +427,9 @@
       "translatedAt": "2026-12-23T07:03:14.562Z"
     },
     "reference/profile-commands.md": {
-      "blob": "e8ab4d2407651478df9a34667656ca225b076c46",
+      "blob": "dcda17db4f12ca02d6bf8b09e128065ec7748fa9",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.564Z"
+      "translatedAt": "2026-12-28T23:08:46.304Z"
     },
     "reference/skills-catalog.md": {
       "blob": "45736513c7073b0665f359d4b96f8e340eb1de9d",
@@ -437,14 +437,14 @@
       "translatedAt": "2026-12-23T07:03:14.567Z"
     },
     "reference/slash-commands.md": {
-      "blob": "5b84268f2abd1f73159f8f06a4827da82963d02f",
+      "blob": "66b6d47bbc216e05e7f00771e82be77cc101d870",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.571Z"
+      "translatedAt": "2026-12-28T23:08:46.307Z"
     },
     "reference/tools-reference.md": {
-      "blob": "9a6fb2f653650036d5bb3a00cfc875c546c3e42a",
+      "blob": "93472f00fce64fdc04d25281f988ac24f1d2ead2",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.815Z"
+      "translatedAt": "2026-12-28T23:08:46.310Z"
     },
     "reference/toolsets-reference.md": {
       "blob": "309ac6f3c3ffb06ca2995f01e119b87ec5936a55",
@@ -452,14 +452,14 @@
       "translatedAt": "2026-12-23T07:03:14.577Z"
     },
     "user-guide/bot-mode.md": {
-      "blob": "aaae134305c5c33784a66e4c52d94949c829158b",
+      "blob": "9d24536d4d510cec1dccd71db1eb09f2f5f79759",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.018Z"
+      "translatedAt": "2026-12-28T23:08:46.314Z"
     },
     "user-guide/checkpoints-and-rollback.md": {
-      "blob": "35736bea826357fafd2c67d5f9d7b5853a0de600",
+      "blob": "bbed84df55443d8d20fac81fdb2c59b529cf8950",
       "status": "translated",
-      "translatedAt": "2026-12-09T02:23:29.014Z"
+      "translatedAt": "2026-12-28T23:08:46.316Z"
     },
     "user-guide/configuring-models.md": {
       "blob": "403bf192ad6a4edc40ceb55eeb263021b91c9061",
@@ -467,9 +467,9 @@
       "translatedAt": "2026-12-23T07:03:14.582Z"
     },
     "user-guide/desktop.md": {
-      "blob": "961bf940f29bb262d7b69a62007eec07200d9858",
+      "blob": "49f50d8a2815d8028fc976defeaabe1356397de0",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.907Z"
+      "translatedAt": "2026-12-28T23:08:46.320Z"
     },
     "user-guide/docker.md": {
       "blob": "79eca86e6ed74bea1c31cc292f6050aaeb5a186d",
@@ -487,14 +487,14 @@
       "translatedAt": "2026-12-09T02:23:29.016Z"
     },
     "user-guide/features/acp.md": {
-      "blob": "0f48b5f11ace766a936c720dfca5ada831cc7e9a",
+      "blob": "280a93fbe0e507daca9ec5b0d085387a8ce4accd",
       "status": "translated",
-      "translatedAt": "2026-12-09T02:23:29.017Z"
+      "translatedAt": "2026-12-28T23:08:46.322Z"
     },
     "user-guide/features/api-server.md": {
-      "blob": "a0be19a20d69edfa8a4c638d93539ef1eee5c899",
+      "blob": "6560ac06887f475bbf621a69864c71dba80a7b56",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.031Z"
+      "translatedAt": "2026-12-28T23:08:46.325Z"
     },
     "user-guide/features/batch-processing.md": {
       "blob": "8dce073d609fe0b179f450309f7684ee2decb800",
@@ -502,9 +502,9 @@
       "translatedAt": "2026-10-22T22:47:25.270Z"
     },
     "user-guide/features/browser.md": {
-      "blob": "4643f537bbda247093405829fa0b3d9c17de73f9",
+      "blob": "8938ce2b7ba2d06ff0ba400f1c128c44b7ba9922",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.821Z"
+      "translatedAt": "2026-12-28T23:08:46.327Z"
     },
     "user-guide/features/built-in-plugins.md": {
       "blob": "932e2074f34ba8d5d95c8d321c26056002e6a2b6",
@@ -512,19 +512,19 @@
       "translatedAt": "2026-12-23T07:03:14.605Z"
     },
     "user-guide/features/code-execution.md": {
-      "blob": "1319302adbc4b1fdf58fadcb7f8913b456e8b151",
+      "blob": "a0c1c29cbe7836b39e7f767e303816a98cfd7b33",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.822Z"
+      "translatedAt": "2026-12-28T23:08:46.329Z"
     },
     "user-guide/features/codex-app-server-runtime.md": {
-      "blob": "bf04dbcbdec8cb4a07ea9f190269f403a2f87549",
+      "blob": "b3c915b342b92518c2fcdffa06eff31d98450ebe",
       "status": "translated",
-      "translatedAt": "2026-12-09T02:23:29.079Z"
+      "translatedAt": "2026-12-28T23:08:46.331Z"
     },
     "user-guide/features/computer-use.md": {
-      "blob": "a11a1fe01a803621f56187d4a0af81a3e16bd9ee",
+      "blob": "fd3d19d39b65785ce8e0c3746d09fc7aa93a516a",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.937Z"
+      "translatedAt": "2026-12-28T23:08:46.333Z"
     },
     "user-guide/features/context-files.md": {
       "blob": "639fa5bddc14cf24e3d85f08645c426b9497d5cd",
@@ -542,9 +542,9 @@
       "translatedAt": "2026-12-23T07:03:14.615Z"
     },
     "user-guide/features/cron.md": {
-      "blob": "59bd1a48eefe32e83cc695367408926f91cf2bb4",
+      "blob": "fb6a13259e1a0f01d1e26a90f6610b1ca337d533",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.826Z"
+      "translatedAt": "2026-12-28T23:08:46.337Z"
     },
     "user-guide/features/curator.md": {
       "blob": "c9be0660389ded26068705b95c9c4ad34b6f6e52",
@@ -552,9 +552,9 @@
       "translatedAt": "2026-12-23T23:00:46.039Z"
     },
     "user-guide/features/delegation.md": {
-      "blob": "e9ab91baf7c50ca6ba8f7feeb083df070e6e84ac",
+      "blob": "3a222aded3c4351058dceb86169c86cd83e1fe1c",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.828Z"
+      "translatedAt": "2026-12-28T23:08:46.341Z"
     },
     "user-guide/features/deliverable-mode.md": {
       "blob": "dc35c889ed271984b799f9303be379b690ceafee",
@@ -562,9 +562,9 @@
       "translatedAt": "2026-10-29T23:06:10.738Z"
     },
     "user-guide/features/document-extraction.md": {
-      "blob": "289a43e210ef59458bb784b8b2bc45b38e491a7b",
+      "blob": "fe87b636ccd05ae88b0f0e9c2e79ded7c41edf0b",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.040Z"
+      "translatedAt": "2026-12-28T23:08:46.342Z"
     },
     "user-guide/features/extending-the-dashboard.md": {
       "blob": "f240fc18b1c81b1724757833620b8dffe1348715",
@@ -592,14 +592,14 @@
       "translatedAt": "2026-12-09T02:23:29.039Z"
     },
     "user-guide/features/hooks.md": {
-      "blob": "3b4834cfa26d13eee445d4a27dec34ffb6abf741",
+      "blob": "3d65a01a8691d14b295f6be99e60e37a1656bffc",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.932Z"
+      "translatedAt": "2026-12-28T23:08:46.350Z"
     },
     "user-guide/features/image-generation.md": {
-      "blob": "568635d1ac71210a40084bf72508906718100b59",
+      "blob": "d52b05f12af2d1bedfeacd5aba66393d79d41659",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.651Z"
+      "translatedAt": "2026-12-28T23:08:46.352Z"
     },
     "user-guide/features/kanban-tutorial.md": {
       "blob": "61feea271d8fc74b0108b668b42802e766e2ec3e",
@@ -612,9 +612,9 @@
       "translatedAt": "2026-12-09T02:23:29.108Z"
     },
     "user-guide/features/kanban.md": {
-      "blob": "a9c7aa02ea9a266593e1e9200910e99f32b4137b",
+      "blob": "62fdcc174afb88868204e6403a8fc407835a99c6",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.076Z"
+      "translatedAt": "2026-12-28T23:08:46.358Z"
     },
     "user-guide/features/loops.md": {
       "blob": "831d5758c9b4004b4099832ded3a382881d67400",
@@ -627,9 +627,9 @@
       "translatedAt": "2026-12-23T07:03:14.661Z"
     },
     "user-guide/features/mcp.md": {
-      "blob": "d34d9d4c585f0c740508a3be58acf446168cb995",
+      "blob": "3e9d4ea403fd006880c7b4542d679f00e247d0aa",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.830Z"
+      "translatedAt": "2026-12-28T23:08:46.360Z"
     },
     "user-guide/features/memory-providers.md": {
       "blob": "de9da973e54129390a1180662ea28e59aaf4c9c2",
@@ -662,9 +662,9 @@
       "translatedAt": "2026-12-09T02:23:29.049Z"
     },
     "user-guide/features/plugins.md": {
-      "blob": "2ffa047769b538799922fa99daa26b47969c8846",
+      "blob": "d6c5ab4d5bfb05fbb28901174ba5eff3fff4c9e2",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.081Z"
+      "translatedAt": "2026-12-28T23:08:46.365Z"
     },
     "user-guide/features/provider-routing.md": {
       "blob": "510178ac7b1427a28b5f5e7168ff1ea588d96ec2",
@@ -672,9 +672,9 @@
       "translatedAt": "2026-12-09T02:23:29.019Z"
     },
     "user-guide/features/skills.md": {
-      "blob": "81633925cb3bc34cd985fd38b61ad468f93af6a4",
+      "blob": "5954a4500a2f65ced00a647467a2e17b002d68c1",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.068Z"
+      "translatedAt": "2026-12-28T23:08:46.369Z"
     },
     "user-guide/features/skins.md": {
       "blob": "c5449d94ee94ca9e2bdf8640f55a96895d2b3b3b",
@@ -697,24 +697,24 @@
       "translatedAt": "2026-12-27T22:47:28.922Z"
     },
     "user-guide/features/tools.md": {
-      "blob": "c25aa7bf8519d79751a6b4ad95db8f1a890d95a2",
+      "blob": "2cacffe8336a1b3a422e325b8c898f2e01349a49",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.686Z"
+      "translatedAt": "2026-12-28T23:08:46.370Z"
     },
     "user-guide/features/tts.md": {
-      "blob": "7a813274e7c57289278b1c33ce98841e56d7ff44",
+      "blob": "3e122f74bce989d4fb540fcd0ae7efe082d5bff6",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.690Z"
+      "translatedAt": "2026-12-28T23:08:46.373Z"
     },
     "user-guide/features/vision.md": {
-      "blob": "8faa01488bf08b1510edd370a56ae20af6e1ba08",
+      "blob": "263879d2a3ca874a3fa4f7d971b24a2755b8b162",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.832Z"
+      "translatedAt": "2026-12-28T23:08:46.374Z"
     },
     "user-guide/features/voice-mode.md": {
-      "blob": "48148dcc8d169c723bd8183277e1594aba9635a7",
+      "blob": "354a450093d49b4d972505b518f24e54c179d23a",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.697Z"
+      "translatedAt": "2026-12-28T23:08:46.376Z"
     },
     "user-guide/features/wake-word.md": {
       "blob": "f41184d2bbf253c007f0df19bd3fb025d4aee7b6",
@@ -722,9 +722,9 @@
       "translatedAt": "2026-12-26T22:52:00.084Z"
     },
     "user-guide/features/web-dashboard.md": {
-      "blob": "64a1fe3b8d7db264d4f76461597bbae935472a66",
+      "blob": "f3de3e94fd40a51d1323e97f62f168836c341e6a",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.706Z"
+      "translatedAt": "2026-12-28T23:08:46.380Z"
     },
     "user-guide/features/web-search.md": {
       "blob": "ccd476efe6e39471603c37e703ae77027af77d9b",
@@ -747,19 +747,19 @@
       "translatedAt": "2026-12-09T02:23:29.071Z"
     },
     "user-guide/managed-scope.md": {
-      "blob": "31a6df0d95a9f0bf29cced69e07c7790a665207c",
+      "blob": "d5ea824fdbc8e92a5d1c9f91aa01ddd58cbcf159",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.714Z"
+      "translatedAt": "2026-12-28T23:08:46.381Z"
     },
     "user-guide/messaging/a2a.md": {
-      "blob": "b3dd0e3aca71ccf77b2195bcc50bfd75f29d2be7",
+      "blob": "33f6ba987f0ae7cc951ff2a86a42ddfebb63b7aa",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.717Z"
+      "translatedAt": "2026-12-28T23:08:46.383Z"
     },
     "user-guide/messaging/bluebubbles.md": {
-      "blob": "62aaaeba7cbd1bbaf84ea247654ee3552a643ea2",
+      "blob": "b2037af5616e2e9600b9413503e25622c9a84cd3",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.719Z"
+      "translatedAt": "2026-12-28T23:08:46.384Z"
     },
     "user-guide/messaging/buzz.md": {
       "blob": "79dd7a0928ed5222603c3182996d92c46f63a250",
@@ -772,9 +772,9 @@
       "translatedAt": "2026-12-09T02:23:29.058Z"
     },
     "user-guide/messaging/discord.md": {
-      "blob": "4e461081783dc2b7aa971e941f6c88edde7cf207",
+      "blob": "d3b8db93fc37ee027cc977b7841da2417776dc77",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.726Z"
+      "translatedAt": "2026-12-28T23:08:46.386Z"
     },
     "user-guide/messaging/email.md": {
       "blob": "45345d3fda73558cd5c5ac4a82f4340b126d207a",
@@ -797,9 +797,9 @@
       "translatedAt": "2026-12-09T02:23:29.060Z"
     },
     "user-guide/messaging/index.md": {
-      "blob": "4213bee0e6642c5d0d3c45cda5f79513208e7722",
+      "blob": "59893477ae32a5dd248405a140bbaa07a5841acf",
       "status": "translated",
-      "translatedAt": "2026-12-25T22:49:29.834Z"
+      "translatedAt": "2026-12-28T23:08:46.389Z"
     },
     "user-guide/messaging/irc.md": {
       "blob": "1ab84af9c75207d7c2f58d13fc9ceabdff16cae8",
@@ -812,9 +812,9 @@
       "translatedAt": "2026-12-09T02:23:29.024Z"
     },
     "user-guide/messaging/matrix.md": {
-      "blob": "25197bfa49c1e5419be4c31ccfe1871300d50d47",
+      "blob": "5a82194a0a0b2df49886144070a7fc9265408b35",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.737Z"
+      "translatedAt": "2026-12-28T23:08:46.391Z"
     },
     "user-guide/messaging/mattermost.md": {
       "blob": "c5e579fe2a757cbb451514ec320c06da48179b81",
@@ -857,14 +857,14 @@
       "translatedAt": "2026-12-23T07:03:14.746Z"
     },
     "user-guide/messaging/signal.md": {
-      "blob": "cff82ec9696d072e83a832d812aa4fbdfa4b90c6",
+      "blob": "27eed1bfc6198a6558d1081be5161c28e5dfa66a",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.749Z"
+      "translatedAt": "2026-12-28T23:08:46.392Z"
     },
     "user-guide/messaging/simplex.md": {
-      "blob": "cf09ee4d296bab118bdad81c488d56b640973d5c",
+      "blob": "8bfb6042d106473ea720918497f91be188e05af9",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.750Z"
+      "translatedAt": "2026-12-28T23:08:46.394Z"
     },
     "user-guide/messaging/slack.md": {
       "blob": "c1e444fb42f9c30aa8df15d0e237f1cffe205fc8",
@@ -887,9 +887,9 @@
       "translatedAt": "2026-12-23T06:58:35.237Z"
     },
     "user-guide/messaging/telegram.md": {
-      "blob": "3d5cf6247d32e9b65275e139d0dfbe8d6c466115",
+      "blob": "e45f7bf7d91140d9fc08f9ca2df047c086d93b16",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.759Z"
+      "translatedAt": "2026-12-28T23:08:46.398Z"
     },
     "user-guide/messaging/wecom-callback.md": {
       "blob": "e9a9637fc114233cc6128d64f052687da1f728ea",
@@ -927,14 +927,14 @@
       "translatedAt": "2026-12-23T07:13:59.040Z"
     },
     "user-guide/multi-profile-gateways.md": {
-      "blob": "5704ca813ed23e7d1c00fe725277edbb2e8cf7a6",
+      "blob": "ff4f9f4c380844f912dca95ae8f56a1c887bf961",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.773Z"
+      "translatedAt": "2026-12-28T23:08:46.402Z"
     },
     "user-guide/profile-distributions.md": {
-      "blob": "be2186138892d4c071af005725951cf326ef5148",
+      "blob": "5716f435d1b754cab9205d3a0fd4bc31916a44f2",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.776Z"
+      "translatedAt": "2026-12-28T23:08:46.404Z"
     },
     "user-guide/profiles.md": {
       "blob": "6b64635c832832ab6dc54fda240c9f4814dd754b",
@@ -962,9 +962,9 @@
       "translatedAt": "2026-12-23T07:03:14.785Z"
     },
     "user-guide/security.md": {
-      "blob": "c66b5786ef6fe2facf770504fd6807bbc8a1cd06",
+      "blob": "6b6c6ca10bbe99028111fe3abed3d9dc730c0afc",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.920Z"
+      "translatedAt": "2026-12-28T23:08:46.408Z"
     },
     "user-guide/skills/bundled/apple/apple-apple-notes.md": {
       "blob": "ab6cf3b69ee45739e5a98f4eddae4496cfaa240b",
@@ -1067,9 +1067,9 @@
       "translatedAt": "2026-12-09T02:23:29.050Z"
     },
     "user-guide/skills/bundled/creative/creative-popular-web-designs.md": {
-      "blob": "8b8b9314ac417fad92bcfd2ca13059230e2030ff",
+      "blob": "eb70154d08a9cdcd1e130064c9479cc4ab22f220",
       "status": "translated",
-      "translatedAt": "2026-10-29T23:06:10.751Z"
+      "translatedAt": "2026-12-28T23:08:46.409Z"
     },
     "user-guide/skills/bundled/creative/creative-pretext.md": {
       "blob": "f94cd035ebcc6b71ee7c0fad60153ca6e37cf172",
@@ -1207,9 +1207,9 @@
       "translatedAt": "2026-09-20T22:40:21.490Z"
     },
     "user-guide/skills/bundled/productivity/productivity-meeting-action-items.md": {
-      "blob": "f2240d5f4d58516f60285357649b8abdb363a91b",
+      "blob": "d94e47e5d7e11d50664741b5817fe4c375e38254",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.797Z"
+      "translatedAt": "2026-12-28T23:08:46.410Z"
     },
     "user-guide/skills/bundled/productivity/productivity-nano-pdf.md": {
       "blob": "602100d582af51644adfa35b38963abf6b9e2134",
@@ -1262,9 +1262,9 @@
       "translatedAt": "2026-09-20T23:06:07.249Z"
     },
     "user-guide/skills/bundled/research/research-arxiv.md": {
-      "blob": "b61cfce24ff1a3aa9220222f763cdc12a086e395",
+      "blob": "c9587829185fa4a198b63b4e8b48002f3528b1c4",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.805Z"
+      "translatedAt": "2026-12-28T23:08:46.411Z"
     },
     "user-guide/skills/bundled/research/research-blocked-page-recovery.md": {
       "blob": "a9e9dc40fc1404f914f539f5f71e116cb5a67993",
@@ -1342,9 +1342,9 @@
       "translatedAt": "2026-11-18T23:58:35.501Z"
     },
     "user-guide/skills/bundled/software-development/software-development-spike.md": {
-      "blob": "6330d63beb871ca12a00c53145417cc9577cd34d",
+      "blob": "c599557624b57b63040c7412b8f08ee581f7dec3",
       "status": "translated",
-      "translatedAt": "2026-09-20T22:40:21.492Z"
+      "translatedAt": "2026-12-28T23:08:46.412Z"
     },
     "user-guide/skills/bundled/software-development/software-development-systematic-debugging.md": {
       "blob": "091e0bc82bdc28003ebade510f53044968673c34",
@@ -1357,9 +1357,9 @@
       "translatedAt": "2026-09-20T23:06:07.255Z"
     },
     "user-guide/skills/google-workspace.md": {
-      "blob": "3d6a6a99c23586e985e0c3745a9aa364c6173148",
+      "blob": "9045071d6941b15031f4315cd006eb2f8dcb02ef",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.808Z"
+      "translatedAt": "2026-12-28T23:08:46.413Z"
     },
     "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-antigravity-cli.md": {
       "blob": "a26b7caee1f58f28247d7f334ac95d55416a8f30",
@@ -1497,9 +1497,9 @@
       "translatedAt": "2026-09-20T22:40:21.501Z"
     },
     "user-guide/skills/optional/devops/devops-hermes-s6-container-supervision.md": {
-      "blob": "befdd9c8af4ce4a3db4158b206f1c951e7a7975e",
+      "blob": "13f8bcfafb7caa7fd6eed480ff940ed2801b6d8f",
       "status": "translated",
-      "translatedAt": "2026-12-23T04:29:43.358Z"
+      "translatedAt": "2026-12-28T23:08:46.414Z"
     },
     "user-guide/skills/optional/devops/devops-inference-sh-cli.md": {
       "blob": "87e80b0f832bdb12d60720e19a4f3427a5d99d7c",
@@ -1507,9 +1507,9 @@
       "translatedAt": "2026-09-20T22:40:21.502Z"
     },
     "user-guide/skills/optional/devops/devops-pinggy-tunnel.md": {
-      "blob": "5da5b3025a40feb3cf3adb04e8220582133fdebc",
+      "blob": "0e6787d4e4ae8be26e16cbd6dd37b376e264470c",
       "status": "translated",
-      "translatedAt": "2026-11-18T23:58:35.502Z"
+      "translatedAt": "2026-12-28T23:08:46.415Z"
     },
     "user-guide/skills/optional/devops/devops-watchers.md": {
       "blob": "ff26cfa3d4459e1050eb62d2fc439640492d3984",
@@ -1527,19 +1527,19 @@
       "translatedAt": "2026-09-20T22:40:21.504Z"
     },
     "user-guide/skills/optional/finance/finance-3-statement-model.md": {
-      "blob": "5d2376b27b1908f050c34c20034cabd3085a9ac8",
+      "blob": "0798963f05e5d18600b008dcf588c79d654cd831",
       "status": "translated",
-      "translatedAt": "2026-10-23T22:51:08.220Z"
+      "translatedAt": "2026-12-28T23:08:46.417Z"
     },
     "user-guide/skills/optional/finance/finance-comps-analysis.md": {
-      "blob": "87fc3bbbceba5832e2691ad5a0c1232fa2e561a1",
+      "blob": "1f6fa1e1fecb7fc4e2f525fe10fb1afebd03c81e",
       "status": "translated",
-      "translatedAt": "2026-10-23T22:51:08.221Z"
+      "translatedAt": "2026-12-28T23:08:46.419Z"
     },
     "user-guide/skills/optional/finance/finance-dcf-model.md": {
-      "blob": "99d45685dfc04451f1a4fc96d6452b3d5feaf822",
+      "blob": "cbb19a21ca900196a9bcf4816594816d3f8c35ce",
       "status": "translated",
-      "translatedAt": "2026-10-29T23:06:10.759Z"
+      "translatedAt": "2026-12-28T23:08:46.421Z"
     },
     "user-guide/skills/optional/finance/finance-excel-author.md": {
       "blob": "a077bf44d8094db1758cb6e37052784c4522b00c",
@@ -1547,14 +1547,14 @@
       "translatedAt": "2026-12-23T07:03:14.810Z"
     },
     "user-guide/skills/optional/finance/finance-lbo-model.md": {
-      "blob": "14a3cbece8cdf2152c5bd5b304d14aff6c1b12c8",
+      "blob": "dffad6d90a326ffa808de8979f833894c3c246e8",
       "status": "translated",
-      "translatedAt": "2026-10-23T22:51:08.223Z"
+      "translatedAt": "2026-12-28T23:08:46.422Z"
     },
     "user-guide/skills/optional/finance/finance-merger-model.md": {
-      "blob": "85be99dedf3b19f314d934d729a49164d57e1f85",
+      "blob": "f0700e04bc355b7a7ee15cec9eea9bee079d09e2",
       "status": "translated",
-      "translatedAt": "2026-10-23T22:51:08.223Z"
+      "translatedAt": "2026-12-28T23:08:46.423Z"
     },
     "user-guide/skills/optional/finance/finance-polymarket.md": {
       "blob": "a1b1f663f79af5ddcb92954ce0f3e9733b6448d6",
@@ -1592,14 +1592,14 @@
       "translatedAt": "2026-09-20T22:40:21.507Z"
     },
     "user-guide/skills/optional/mcp/mcp-fastmcp.md": {
-      "blob": "26bb517566f3e619d1a698c6b4bf1deebe90c595",
+      "blob": "331e4bf9746708233d91807335b578816d31132a",
       "status": "translated",
-      "translatedAt": "2026-09-20T23:06:07.265Z"
+      "translatedAt": "2026-12-28T23:08:46.424Z"
     },
     "user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md": {
-      "blob": "fcaaecfe7924bcb9165db562acbd27dfb165a941",
+      "blob": "d1d3f269da284dd4a0bcbb2d3cd3a16c40975224",
       "status": "translated",
-      "translatedAt": "2026-12-23T04:29:43.360Z"
+      "translatedAt": "2026-12-28T23:08:46.426Z"
     },
     "user-guide/skills/optional/mcp/mcp-mcporter.md": {
       "blob": "cf1e2f49a48a9c7a40a00466353d55441d044e1c",
@@ -1917,9 +1917,9 @@
       "translatedAt": "2026-10-25T22:52:26.976Z"
     },
     "user-guide/skills/optional/software-development/software-development-subagent-driven-development.md": {
-      "blob": "cd861b83e67eee53c42e1dece4edfc69cd520570",
+      "blob": "b72d2492b7833822e459a0f4ab3b5a7847127515",
       "status": "translated",
-      "translatedAt": "2026-09-20T22:40:21.531Z"
+      "translatedAt": "2026-12-28T23:08:46.429Z"
     },
     "user-guide/skills/optional/web-development/web-development-cloudflare-temporary-deploy.md": {
       "blob": "49b46010f6c741a93dcd546b2862661b288ad1b9",
@@ -1992,9 +1992,9 @@
       "translatedAt": "2026-11-14T23:10:16.684Z"
     },
     "user-guide/skills/optional/research/research-research-paper-writing.md": {
-      "blob": "a240fa9db8b5c357ab82da17b1baff8d94cf837e",
+      "blob": "9c23c2722d27186b6a20d9558ca639c229a38640",
       "status": "translated",
-      "translatedAt": "2026-11-18T23:58:35.525Z"
+      "translatedAt": "2026-12-28T23:08:46.432Z"
     },
     "user-guide/skills/optional/creative/creative-pretext.md": {
       "blob": "494b604448e35b8a8f9d08d25953c6c7d8e558d9",
@@ -2136,9 +2136,9 @@
       "translatedAt": "2026-10-23T22:51:08.229Z"
     },
     "user-guide/features/plugin-catalog.md": {
-      "blob": "eea7488199d62c417717ac8f981d8f6643c47e0a",
+      "blob": "5b60545dbb3cbfbe7f6ce3822b8477b80ed1cf64",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.828Z"
+      "translatedAt": "2026-12-28T23:08:46.433Z"
     },
     "user-guide/features/credential-vault.md": {
       "blob": "6a535ed08f6ad8c51af1728a06a49fa4a8ade658",
@@ -2201,14 +2201,14 @@
       "translatedAt": "2026-12-23T07:03:14.848Z"
     },
     "developer-guide/relay-connector-contract.md": {
-      "blob": "b413b14b1f554ff215f27830bf4ffcf9301b6ce3",
+      "blob": "6a72a7a83c211629e2771cc2ceec159b39b3de32",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.852Z"
+      "translatedAt": "2026-12-28T23:08:46.436Z"
     },
     "developer-guide/relay-shared-metrics.md": {
-      "blob": "e018d94d0150cb376e0b7f7c791468ac2ab0f44b",
+      "blob": "feead35192813a13e197c1f67c98501d3dca218f",
       "status": "translated",
-      "translatedAt": "2026-12-27T22:47:28.980Z"
+      "translatedAt": "2026-12-28T23:08:46.442Z"
     },
     "developer-guide/state-db-recovery.md": {
       "blob": "959081ca08c9754832e38e899aea508052a96d59",
@@ -2216,9 +2216,9 @@
       "translatedAt": "2026-12-09T02:23:29.030Z"
     },
     "developer-guide/streaming-tts.md": {
-      "blob": "1d0ad732792b144c9dfc9d49abaadfaabe6c0878",
+      "blob": "99dcba264172fed1f8cf065d3b23b70eb1eefae3",
       "status": "translated",
-      "translatedAt": "2026-11-30T22:44:24.094Z"
+      "translatedAt": "2026-12-28T23:08:46.443Z"
     },
     "user-guide/egress/network-isolation.md": {
       "blob": "3c81ade84724d0e333a1999c33f6a1cabd297088",
@@ -2231,9 +2231,9 @@
       "translatedAt": "2026-12-23T07:03:14.861Z"
     },
     "user-guide/skills/optional/creative/creative-dream-loop.md": {
-      "blob": "6580749c655055be91cb85bade015df2a8faf2d7",
+      "blob": "58684a4a461f88c5a53a80a3577a39c680355517",
       "status": "translated",
-      "translatedAt": "2026-12-09T02:23:29.054Z"
+      "translatedAt": "2026-12-28T23:08:46.444Z"
     },
     "user-guide/skills/optional/creative/creative-mono-color.md": {
       "blob": "d7b5a9d10b691a47d7c403f088446e5c224c2fa5",
@@ -2381,9 +2381,9 @@
       "translatedAt": "2026-12-26T22:52:00.098Z"
     },
     "developer-guide/gateway-local-sessions.md": {
-      "blob": "887a9db8cc31c98039bd753092674ac812674d21",
+      "blob": "1442136c002dc1205274a740fb419c358555719c",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.886Z"
+      "translatedAt": "2026-12-28T23:08:46.447Z"
     },
     "developer-guide/hosted-profile-owners.md": {
       "blob": "df826003a667ef12ca698afe1b3e682f5d830652",
@@ -2391,9 +2391,9 @@
       "translatedAt": "2026-12-09T02:23:29.120Z"
     },
     "developer-guide/delegation-provider-plugin.md": {
-      "blob": "69971d83654a361539d8736656687700432adae8",
+      "blob": "16b62a8565fe5f2b0c5fd850eb9f4c11c21c45af",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.887Z"
+      "translatedAt": "2026-12-28T23:08:46.448Z"
     },
     "developer-guide/browser-vault-plugin.md": {
       "blob": "b97303bd10f1a9037ec53527a8258c67932a399e",
@@ -2486,9 +2486,9 @@
       "translatedAt": "2026-12-23T07:03:14.900Z"
     },
     "developer-guide/gateway-ssh-clients.md": {
-      "blob": "51c96418781daa7047b53db57ca7ce0a1dd1f96a",
+      "blob": "9b179e8b135dc6cadbfcfb208bfdb8cecb0e1606",
       "status": "translated",
-      "translatedAt": "2026-12-09T02:23:29.141Z"
+      "translatedAt": "2026-12-28T23:08:46.450Z"
     },
     "user-guide/backup-and-transfer.md": {
       "blob": "2c4ed201d3cf713e7293a71c0b71798781fdd7ee",
@@ -2501,19 +2501,19 @@
       "translatedAt": "2026-12-23T07:03:14.904Z"
     },
     "user-guide/features/execution-on-this-computer.md": {
-      "blob": "da40d17a315b73c5710c16fb99aedf20a82eb798",
+      "blob": "f17981d7167a82e6c11acb1a8e088d10f8394f0c",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.099Z"
+      "translatedAt": "2026-12-28T23:08:46.451Z"
     },
     "user-guide/features/webapp-auth.md": {
-      "blob": "59a279f4aeac5198d876615d1ced01f0d4cd3a50",
+      "blob": "c40d4231151bc5a51fc944078778bb6a43b126ec",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.076Z"
+      "translatedAt": "2026-12-28T23:08:46.454Z"
     },
     "user-guide/skills/optional/productivity/productivity-google-workspace.md": {
-      "blob": "6ad81358f880dd8411f4cfb929a0cdb4065c8ba8",
+      "blob": "a4e36957414bc187a011ee4ef25dc7169533a20d",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.911Z"
+      "translatedAt": "2026-12-28T23:08:46.455Z"
     },
     "developer-guide/desktop-rig.md": {
       "blob": "450363623242c13f46caf18b95ec31ff3ce43020",
@@ -2631,19 +2631,19 @@
       "translatedAt": "2026-12-09T02:23:29.087Z"
     },
     "reference/advanced-settings.md": {
-      "blob": "e46a9239d778e6a10efe3105275df66b1f8d334f",
+      "blob": "f2878e3b1ec682e4b0e55970466d436980ff9718",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.970Z"
+      "translatedAt": "2026-12-28T23:08:46.457Z"
     },
     "user-guide/cli.mdx": {
-      "blob": "6cc7c9e0ff6c1b1b43241d71f3ff00c47567e54b",
+      "blob": "27855ed42f36f88046dd26986860abd5026d577f",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:14.973Z"
+      "translatedAt": "2026-12-28T23:08:46.459Z"
     },
     "user-guide/configuration.mdx": {
-      "blob": "b97d4f94a251f0879a56a52f08ef0cde6a73e35b",
+      "blob": "a7c276991ce5e62c25b09bd38863bfffab882e6f",
       "status": "translated",
-      "translatedAt": "2026-12-26T22:52:00.117Z"
+      "translatedAt": "2026-12-28T23:08:46.475Z"
     },
     "user-guide/features/tool-gateway.mdx": {
       "blob": "39a1faab1ecd7ff988ffaa4c0b27b4f7374debbe",
@@ -2651,9 +2651,9 @@
       "translatedAt": "2026-12-23T07:03:14.995Z"
     },
     "user-guide/messaging/webhooks.mdx": {
-      "blob": "370fc915bac00ff73f1dab90eb16999280f37d97",
+      "blob": "282ef3b830cf874c6e8b3ed25e7b28d3c02d1577",
       "status": "translated",
-      "translatedAt": "2026-12-23T23:00:46.108Z"
+      "translatedAt": "2026-12-28T23:08:46.478Z"
     },
     "user-guide/mobile.md": {
       "blob": "861cb5c33e6c120579d360de291e9c98744fac6d",
@@ -2661,15 +2661,15 @@
       "translatedAt": "2026-12-23T07:03:15.000Z"
     },
     "user-guide/sessions.mdx": {
-      "blob": "f1de88bbf87a8caf17f18ff27b4cc651299fe85f",
+      "blob": "1184a495e2f562ac4825ff4062fdbac9756cac3e",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:15.004Z"
+      "translatedAt": "2026-12-28T23:08:46.483Z"
     },
     "user-guide/tui.mdx": {
-      "blob": "74fc4a9af6c249c37193f76bfbd344dda8165f41",
+      "blob": "6e53c255fcce140ab9b4b3182afc303e9f992242",
       "status": "translated",
-      "translatedAt": "2026-12-23T07:03:15.007Z"
+      "translatedAt": "2026-12-28T23:08:46.484Z"
     }
   },
-  "snapshotCommit": "21bd16a3748a4e8faf1200d5cd7b4b49cfe32e7f"
+  "snapshotCommit": "75aed60c9ed7abb7b673e20c5285bb44fec8a637"
 }

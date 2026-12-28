@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Merger Model — M&A の EPS 増加・希薄化ワークブックを Excel で作る"
 description: "M&A の EPS 増加・希薄化ワークブックを Excel で作る"
 upstream_path: user-guide/skills/optional/finance/finance-merger-model.md
-upstream_blob: 2a4d10d9bdf158d688f2b5209f4e2c997611584e
+upstream_blob: f0700e04bc355b7a7ee15cec9eea9bee079d09e2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-merger-model
 ---
@@ -150,7 +150,7 @@ M&A 取引の EPS 増加・希薄化分析を作ります。プロフォーマ�
 
 以下の箇所には「S&P Kensho MCP / Daloopa MCP / FactSet MCP を使う」と書かれています。これらは元になった Cowork プラグインが前提としていた、商用の金融データ MCP です。Hermes では次のようにします。
 
-- **構造化された金融データの MCP を設定している場合**（Hermes は MCP に対応しています。`native-mcp` skill を参照）、時点を揃えた類似企業比較、過去の取引事例、開示資料にはそちらを優先します。
+- **構造化された金融データの MCP を設定している場合**（Hermes は MCP に対応しています。`skill_view("hermes-agent", file_path="references/native-mcp.md")` を参照）、時点を揃えた類似企業比較、過去の取引事例、開示資料にはそちらを優先します。
 - **設定していない場合**は、次で代替します:
   - 米国の開示資料は `web_search` / `web_extract` で SEC EDGAR（`https://www.sec.gov/cgi-bin/browse-edgar`）を参照します
   - プレスリリースや決算資料は企業の IR ページを参照します

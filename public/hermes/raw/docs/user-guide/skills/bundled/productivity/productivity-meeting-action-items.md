@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Meeting Action Items — 会議メモから、根拠付きの決定事項・担当者・チケットを起こす"
 description: "会議メモから、根拠付きの決定事項・担当者・チケットを起こす"
 upstream_path: user-guide/skills/bundled/productivity/productivity-meeting-action-items.md
-upstream_blob: f2240d5f4d58516f60285357649b8abdb363a91b
+upstream_blob: d94e47e5d7e11d50664741b5817fe4c375e38254
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items
 ---
@@ -80,7 +80,7 @@ sources:
 
 ### 4. 既存の記録と突き合わせる {#4-reconcile-existing-records}
 
-利用者が使っている管理ツールの連携機能（Notion、`github-issues` など、その仕事を扱っているもの）を読み込みます。何かを作る前に、対応する未完了の項目がないか検索してください。定例会議は重複チケットの温床です。担当者・期日・状態が食い違っている場合は、黙って上書きせず、そのまま残して確認にまわします。新規作成すべきものと更新すべきものが区別できていれば、この段階は完了です。
+利用者が使っている管理ツールの連携機能（Notion、`github` など、その仕事を扱っているもの）を読み込みます。何かを作る前に、対応する未完了の項目がないか検索してください。定例会議は重複チケットの温床です。担当者・期日・状態が食い違っている場合は、黙って上書きせず、そのまま残して確認にまわします。新規作成すべきものと更新すべきものが区別できていれば、この段階は完了です。
 
 ### 5. フォローアップ一式を用意する {#5-prepare-the-follow-up-package}
 

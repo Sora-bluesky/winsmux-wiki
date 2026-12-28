@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "API サーバー"
 description: "hermes-agent を OpenAI 互換の API として公開し、どんなフロントエンドからでも使えるようにします"
 upstream_path: user-guide/features/api-server.md
-upstream_blob: a0be19a20d69edfa8a4c638d93539ef1eee5c899
+upstream_blob: 6560ac06887f475bbf621a69864c71dba80a7b56
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
 ---
@@ -434,6 +434,20 @@ gateway:
 `/v1/runs` およびセッションのチャットのエンドポイントは、この切り替えに関わらず
 求められたモデルを必ず尊重します。
 
+レスポンスの `model` の項目に入るのは、その往復を実際に担ったモデルの名前です。Hermes が
+動かしていない値がそのまま返ることはありません。`model_routes` の別名なら対応先のモデル、
+`direct_model_requests` が無効なために無視された単独の `model` ならゲートウェイの既定のモデル、
+提供元が予備に切り替わったときは予備のモデルが入ります。公開しているエージェントの名前
+（`hermes-agent` か、自分のエージェント名）を指定したリクエストには、その名前が返ります。
+逐次送りの最初のフレームは往復が動き出す前に送られるので、担うモデルがまだ分からないときは
+公開しているエージェントの名前が入ります。最後のフレームには、必ず実際に担ったモデルが入ります。
+
+リクエストで求めたモデルを提供元が拒んだとき、Hermes は失敗の内容を本文に入れた `200` ではなく、
+OpenAI と同じ `404` の `model_not_found` エラー（`param: "model"`）を返します。すでに始まっている
+逐次送りは、最後のフレームにこのエラーを載せて終わります。モデルの指定が効くのはそのリクエスト
+だけです。次に `model` なしで送ったリクエストは再びゲートウェイの既定のモデルで動き、
+config.yaml が書き換えられることはありません。
+
 例:
 
 ```json
@@ -752,10 +766,10 @@ MCP の信頼ゲートでの同意（`trust: untrusted` と設定したサーバ
 
 | メソッド | パス | 説明 |
 |--------|------|-------------|
-| `GET` | `/api/sessions` | セッションを並べます（ページ送りあり — `limit`、`offset`、`source`、`include_children`） |
+| `GET` | `/api/sessions` | セッションを並べます（ページ送りあり — `limit`、`offset`、`source`、`include_children`）。各行には、共有の既読の状態として `unread` と、どこまで読んだかを示す `last_read_at` が付きます（`null` は一度も記録がなく既読の扱い、`0` は未読の印を付けたもの）。ダッシュボードと Desktop が読んでいるのも、この値です |
 | `POST` | `/api/sessions` | 空のセッションを作ります |
 | `GET` | `/api/sessions/{id}` | セッションの情報を読みます |
-| `PATCH` | `/api/sessions/{id}` | 題名か `end_reason` を更新します |
+| `PATCH` | `/api/sessions/{id}` | 題名、`end_reason`、`pinned`、`archived`、`hidden`、`unread` のいずれかを更新します（`false` にすると `last_read_at` に現在の時刻が入り、`true` にすると未読の印が付きます） |
 | `DELETE` | `/api/sessions/{id}` | セッションを消します |
 | `GET` | `/api/sessions/{id}/messages` | そのセッションのメッセージの履歴。`include_compacted=true` を付けると、コンテキストの圧縮で保管に回されたターンも返します（既定では現在のやり取りの記録だけです）。`inline_images=false` を付けると、画像の添付をインラインの data URI ではなく `[image]` というプレースホルダーとして返します。やり取りの記録が数キロバイトで届くので、ネットワーク越しに読むクライアントに向いています |
 | `POST` | `/api/sessions/{id}/fork` | セッションの保存先が持つ系譜をたどってセッションを枝分かれさせます（CLI の `/branch` と同じ考え方です） |

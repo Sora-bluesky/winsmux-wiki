@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ストリーミング TTS の内部"
 description: "文分割チャンカー、ストリーミングプロバイダーの ABC、対応状況の表、ストリーミング TTS プロバイダーの追加方法"
 upstream_path: developer-guide/streaming-tts.md
-upstream_blob: 1d0ad732792b144c9dfc9d49abaadfaabe6c0878
+upstream_blob: 99dcba264172fed1f8cf065d3b23b70eb1eefae3
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/streaming-tts
 ---
@@ -57,7 +57,7 @@ tts:
     provider: gemini      # or "auto"
     min_len: 20           # shortest first sentence (chars) spoken on its own; CJK setups use ~6
   gemini:
-    model: gemini-2.5-flash-preview-tts
+    model: gemini-3.8-flash-tts
     voice: Kore
 ```
 

@@ -2,7 +2,7 @@
 title: "コンピュータ操作"
 description: ""
 upstream_path: user-guide/features/computer-use.md
-upstream_blob: a11a1fe01a803621f56187d4a0af81a3e16bd9ee
+upstream_blob: fd3d19d39b65785ce8e0c3746d09fc7aa93a516a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use
 ---
@@ -238,6 +238,18 @@ Hermes は、これまでの承認の使い勝手を cua-driver の変更でき�
 | 手動または smart の承認（既定） | `standard` | 通常の Hermes の承認。Cua は自身の保護された境界で止まります |
 | `computer_use.permission_mode: bounded` と、確認済みのマニフェスト | 専用の `bounded` デーモン | 起動時に一度だけ、機能マニフェストを読んで承認します |
 | `--yolo`、`/yolo`、または `approvals.mode: off` | 専用の `unrestricted` デーモン | Hermes 側で危険を承知したことを一度明示するだけ。実行中に Cua が確認を求めることはありません |
+
+権限のモードによって、ドライバーが動くマシンが変わることはありません。専用の
+デーモンはゲートウェイのホストで動くプロセスなので、使われるのは画面がそのホストに
+あるときだけです。画面をターミナルのサンドボックスの中に置いている場合
+（[どのマシンを操作するか](#which-machine-it-drives) を参照）、サンドボックス内のドライバーは、
+`--yolo`、`/yolo`、`approvals.mode: off` が有効な間も `standard` モードで
+動き続けます（Hermes 自身の承認の確認は、この場合も省かれます）。
+そこで機能マニフェストが適用されることになる場合（`bounded` モードや、承認を省いている
+セッションでバージョン 3 のマニフェストを使う場合）は、ドライバーをホストへ移すのではなく、
+セッションの開始時に失敗します。マニフェストはホスト側のファイルで、サンドボックスからは
+読めないためです。ドライバーをゲートウェイのホストで動かすには、
+`bot_desktop.placement: gateway` を設定してください。
 
 ブラウザでの作業は、ログイン済みのプロファイルで開いているページも含めて、
 `computer_use` ではなく `browser` のツール群（`browser_exec`）が受け持ちます。

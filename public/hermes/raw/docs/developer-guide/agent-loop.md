@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントループの内部"
 description: "AIAgent の実行、API モード、ツール、コールバック、フォールバックの挙動を詳しくたどる"
 upstream_path: developer-guide/agent-loop.md
-upstream_blob: df2d340a6d2f2cf823b9728d205941f7ea4edc91
+upstream_blob: fd6ca4f15b0da151d0d539ee8c1f98aec3c39e06
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/agent-loop
 ---
@@ -259,7 +259,7 @@ JSON オブジェクトになっていないツール引数をモデルが送り
 | `agent/tool_executor.py` | ツール呼び出しの実行と、エージェント側で処理するツールの横取り |
 | `agent/prompt_builder.py` | メモリ、スキル、コンテキストファイル、人格からシステムプロンプトを組み立てる |
 | `agent/context_engine.py` | ContextEngine の抽象基底クラス。文脈の管理を差し替えられる |
-| `agent/context_compressor.py` | 既定のエンジン。情報を削りながらまとめる方式 |
+| `agent/compaction/context_compressor.py` | 既定のエンジン。情報を削りながらまとめる方式 |
 | `agent/prompt_caching.py` | Anthropic のプロンプトキャッシュの印付けと、キャッシュの計測値 |
 | `agent/auxiliary_client.py` | 脇の処理（画像の解析、要約）に使う補助の LLM クライアント |
 | `tools/schemas.py`, `tools/calls.py` | ツールスキーマの収集と、`handle_function_call()` による振り分け |

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Dream Loop — コンセプトアートに近づける反復で、見事な 3D シーンを作る"
 description: "コンセプトアートに近づける反復で、見事な 3D シーンを作る"
 upstream_path: user-guide/skills/optional/creative/creative-dream-loop.md
-upstream_blob: eda915065a0a1b09cb27719dae6cb2531d482a75
+upstream_blob: 58684a4a461f88c5a53a80a3577a39c680355517
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-dream-loop
 ---
@@ -59,8 +59,8 @@ three.js/WebGL）を作るための自律的な工程です。理想の完成形
   `wait_for_load()`、`capture_screenshot()` の順に呼びます。
 - **審査**: `vision_analyze`（1回の呼び出しに画像1枚という制約の回避策は、審査の節を
   参照）。
-- **任意**: アセットのモデリングに Blender。`blender-3d-automation`
-  skill を参照してください。アセット作業の並列化や、まっさらなコンテキストでの審査には `delegate_task`。
+- **任意**: アセットのモデリングに Blender。プラグインカタログの `blender`
+  プラグインを参照してください。アセット作業の並列化や、まっさらなコンテキストでの審査には `delegate_task`。
 
 ループ全体に必要なツールがそろっていない場合は、早い段階でユーザーにそう伝えて
 止まります。
@@ -140,7 +140,7 @@ three.js/WebGL）を作るための自律的な工程です。理想の完成形
 途中のファイルや計画は `.dream-loop/` に書きます。
 
 - Blender が入っていて、コンセプトに 3D アセットが含まれるなら、Blender での
-  モデリングを優先します（`blender-3d-automation` skill を参照）。複雑なアセットは
+  モデリングを優先します（プラグインカタログの `blender` プラグインを参照）。複雑なアセットは
   `delegate_task` でサブエージェントに任せます。
 - ユーザーが外部アセットを許可している場合は、単純なアセットでない限り、モデリングより
   外部アセットを優先します。指定がなければ、Web からの外部アセットは使わない前提にします。
