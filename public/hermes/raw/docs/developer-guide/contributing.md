@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: 88e2b479917bc39a1765998041a9ad3c193ba27c
+upstream_blob: e3cd352ca588fb62e48a905ec96e661da9e4ec37
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -460,7 +460,7 @@ refactor/description   # Code restructuring
 3. **クロスプラットフォームへの影響を確認する**: macOS、Linux、WSL2、ネイティブの Windows を考慮します。ファイル I/O、プロセス管理、ターミナル処理、サブプロセス、シグナルに触れた場合は、`scripts/check-windows-footguns.py` を実行してください。
 4. **PR を絞る**: 1つの PR には論理的な変更を1つだけ含めます
 5. **プロンプトやツールスキーマを変えたとき**: `tests/ci/test_prompt_surface.py` が失敗した場合、その変更はすべてのセッションが送るシステムプロンプトかツールスキーマを変えています。`scripts/run-in-hermes-env python scripts/ci/prompt_surface.py render` で作り直し、スナップショットをコミットしてください。この部分の変更にはメンテナーの承認が必要です（[プロンプトの組み立て](/hermes/docs/developer-guide/prompt-assembly/#reviewing-changes-to-the-prompt-surface)を参照）。
-6. **設定キーやスラッシュコマンドを新しく足したとき**: `tests/ci/test_docs_drift.py` が失敗した場合、追加した `DEFAULT_CONFIG` のキーかスラッシュコマンドにドキュメントがありません。ドット区切りのキー名（`agent.max_turns`）を本文で触れるか、`apps/docs/content/en/` 配下（通常は `user-guide/configuration.mdx`）の YAML の例に入れてください。スラッシュコマンドは `reference/slash-commands.md` に追加します。どうしてもドキュメントに載せないキーは、`python scripts/ci/check_docs_drift.py --update` を実行すると `scripts/ci/docs_drift_baseline.json` に追加され、レビュアーの目に入る形で残ります。このチェックが入った時点でドキュメントがなかったキーは、すでに baseline に登録済みです。キーをドキュメントに書いたことで失敗することはありません。
+6. **設定キーやスラッシュコマンドを新しく足したとき**: `tests/ci/test_docs_drift.py` が失敗した場合、追加した `DEFAULT_CONFIG` のキーかスラッシュコマンドにドキュメントがありません。ドット区切りのキー名（`agent.max_turns`）を本文で触れるか、`apps/docs/content/en/` 配下（通常は `user-guide/configuration.mdx`）の YAML の例に入れてください。スラッシュコマンドは `reference/slash-commands.md` に追加します。どうしてもドキュメントに載せないキーは、`python scripts/ci/check_docs_drift.py --update` を実行すると `scripts/ci/docs_drift_baseline.json` に追加され、レビュアーの目に入る形で残ります。このチェックが入った時点でドキュメントがなかったキーは、すでに baseline に登録済みです。キーをドキュメントに書いたことで失敗することはありません。[すべての設定](/hermes/docs/reference/settings/)のページは自動生成されるもので、ドキュメントに書いたことにはなりません。既定値を変更したりキーを追加したりしたあとは、`scripts/gen_settings_reference.py` を実行し、その結果をコミットしてください。
 
 ### PR の説明 {#pr-description}
 

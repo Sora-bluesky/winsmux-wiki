@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "定期実行タスク（cron）"
 description: "自然な言葉で自動タスクを予約し、ひとつの cron ツールで管理して、1 つ以上のスキルをひも付けます"
 upstream_path: user-guide/features/cron.md
-upstream_blob: fb6a13259e1a0f01d1e26a90f6610b1ca337d533
+upstream_blob: 3b885189cb8e37709d16c7f6b393115a41488a53
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 ---
@@ -738,7 +738,7 @@ hermes cron doctor
 
 有効なジョブごとに見るのは次の点です。
 
-- 直近の実行が失敗している（`last_status` が ok でない。記録されたエラーも出ます）、
+- 直近の実行が失敗している（`last_status` が ok でない。記録されたエラーも出ます）。プロバイダーへのログインや API キーが無いために実行前の検査で止められた実行は、もう一度確かめられます。その認証情報がいまは使える場合、doctor は、問題が解消したこと、ジョブが次にいつ動くか、`hermes cron run <id>` ですぐに実行できることを伝えます（スキル、配信、MCP が理由で止められたものは、記録されたエラーのままです）、
 - 直近の配信が失敗している（出力は作られたのに、手元へ届かなかった）、
 - 直近の発送が遅れた、あるいは予定を逃したあとの埋め合わせだった（`last_dispatch`）。この警告は、次に時刻どおり発火したときに消えます、
 - 予定の発火が実行役へ届かなかった（`last_fire_error`）。記録された時刻と短くした理由も出ます。この警告は、実行がひとつ成功すると消えます、

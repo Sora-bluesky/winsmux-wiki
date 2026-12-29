@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp"
 description: "内蔵の Baileys ブリッジを使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp.md
-upstream_blob: 6c2f216d49787c17480a59c51737a51dbbb30447
+upstream_blob: a9d853a7acdc915b16fb54689291d3a3dd8dd9ed
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp
 ---
@@ -235,6 +235,8 @@ whatsapp:
 `allowlist` はグループ JID の一覧だけを信頼して、載っているグループの参加者全員を通します。`open` のほうは、やはり参加者がペアリング済みか
 `WHATSAPP_ALLOW_ALL_USERS=true` である必要があります。初期状態では、通したグループのメッセージにはボットが毎回返します。
 `require_mention: true` / `WHATSAPP_REQUIRE_MENTION=true` にすると、@メンション・ボットへの返信・`/help` のようなスラッシュコマンドのときだけ返すようになります（`free_response_chats` に入れたグループは対象外です）。ボットを呼ぶ言葉を正規表現で決めたいときは `mention_patterns` に書きます。
+手で打ち込んだメンションは、ボットの番号を省略せずに書いた `@<number>` か `@+<number>` が、前後の文字とつながらず単独で書かれている場合だけメンションとして扱われます。
+その数字の並びを含む注文番号、請求書、メールアドレスなどにボットが反応することはありません。
 文字の添えられていないボイスメモがこれに一致するのは、`voice_mention_patterns: true` にした場合だけです。この設定では、グループのボイスメモを先に文字に起こします
 （初期状態では無効です。有効にすると、ボットあてでないボイスメモもすべて音声認識の提供元に送られます。
 そのターンでは、起こした文字をそのまま使います）。

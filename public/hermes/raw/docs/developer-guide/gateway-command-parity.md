@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのコマンド対応状況"
 description: "共有ゲートウェイ上の各スラッシュコマンドを、ローカルクライアントごとにどう扱うか"
 upstream_path: developer-guide/gateway-command-parity.md
-upstream_blob: c34daa0ee4bf9f52437a7f66a351c1ea7ea10fa6
+upstream_blob: ca58f2d779844f53aabf1d580c4b1c1f7d4aa1ef
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-command-parity
 ---
@@ -34,7 +34,7 @@ sources:
 
 | コマンド | ゲートウェイ（`slash.exec`） | クラシック CLI | Ink | Desktop | ACP | 備考 |
 |---|---|---|---|---|---|---|
-| `/agents` (/tasks) | refused | HermesCLI._handle_agents_command | delegation.pause | action: agents | slash.exec: refused | ゲートウェイ全体が対象: すべてのチャットで実行中のエージェントと、プロセスの非同期ジョブを一覧表示 |
+| `/agents` (/tasks) | refused | HermesCLI._handle_agents_command | delegation.pause | action: agents | slash.exec: refused | メッセージングのチャット: 実行した本人のセッションを一覧表示。`--all`（受信したボットのプロファイルに属するすべてのチャットと、非同期ジョブが対象）にはメッセージングの管理者権限が必要 |
 | `/approvals` | control | HermesCLI._handle_approvals_command | slash.exec | slash.exec | slash.exec | per-session setting (gateway handler) |
 | `/approve` | control | メッセージング専用: 不明なコマンド | slash.exec | slash.exec | slash.exec | メッセージング専用 |
 | `/autoprune` | control | HermesCLI._handle_autoprune_command | slash.exec | slash.exec | slash.exec |  |

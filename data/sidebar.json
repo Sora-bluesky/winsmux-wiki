@@ -1639,6 +1639,9 @@
           "label": "設定の早見表",
           "items": [
             {
+              "id": "reference/settings"
+            },
+            {
               "id": "reference/advanced-settings"
             },
             {
@@ -2121,6 +2124,7 @@
     "reference/package-management",
     "reference/slash-commands",
     "reference/profile-commands",
+    "reference/settings",
     "reference/advanced-settings",
     "reference/environment-variables",
     "reference/mcp-config-reference",

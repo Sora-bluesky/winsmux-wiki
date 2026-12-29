@@ -2,7 +2,7 @@
 title: "CLI 画面"
 description: "Hermes Agent のターミナル画面を使いこなす — コマンド、キー操作、人格設定など"
 upstream_path: user-guide/cli.mdx
-upstream_blob: 27855ed42f36f88046dd26986860abd5026d577f
+upstream_blob: ed36b75da7aee0c2157e24624186dcb9791b3c86
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/cli
 ---
@@ -588,6 +588,8 @@ Hermes Agent has been suspended. Run `fg` to bring Hermes Agent back.
 
 シェルで `fg` と入力すると、離れたところからそのままセッションが再開します。Windows では
 対応していません。
+
+シェルを介さずに Hermes を起動した場合（`tmux new-session hermes`、`ssh -t host hermes`、`hermes` を直接実行するターミナルのプロファイルなど）は、`fg` で呼び戻す元のシェルがありません。そのため Ctrl+Z を押してもセッションは動いたままで、退避できないことを知らせる表示が出ます。Ctrl+Z を使いたいときは、シェルのプロンプトから Hermes を起動してください。
 
 ## ツールの進行表示 {#tool-progress-display}
 

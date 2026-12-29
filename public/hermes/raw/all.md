@@ -11,7 +11,7 @@ raw: /hermes/raw/all.md
 
 # すべて
 
-公式 docs の全ページ（277 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
+公式 docs の全ページ（278 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
 
 日本語の導線は [Hermes Agentをインストールする](/hermes/docs/getting-started/quickstart/)、よく使うページは [よく使う](/hermes/guide/) にあります。
 
@@ -303,7 +303,7 @@ raw: /hermes/raw/all.md
 - [Web Search Provider Plugins](/hermes/docs/developer-guide/web-search-provider-plugin/)
 - [TUI & Desktop from Worktrees](/hermes/docs/developer-guide/worktree-ui-dev/)
 
-## Reference（15）
+## Reference（16）
 
 - [CLI Commands Reference](/hermes/docs/reference/cli-commands/)
 - [Slash Commands Reference](/hermes/docs/reference/slash-commands/)
@@ -320,6 +320,7 @@ raw: /hermes/raw/all.md
 - [Automation Blueprints Catalog](/hermes/docs/reference/automation-blueprints-catalog/)
 - [CLI Symbols Glossary](/hermes/docs/reference/cli-symbols/)
 - [Package Management](/hermes/docs/reference/package-management/)
+- [All Settings](/hermes/docs/reference/settings/)
 
 ## More（1）
 

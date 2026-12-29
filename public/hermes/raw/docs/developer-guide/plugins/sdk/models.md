@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "モデルプロバイダーと CLI ログイン"
 description: "Python プラグイン SDK のモデルプロバイダーと CLI ログインです。"
 upstream_path: developer-guide/plugins/sdk/models.md
-upstream_blob: 9e978f55f39a47ac9b18b44dedb27cde17326516
+upstream_blob: 683550fcc5edf5fe8089c22e40b6c4b2209c4a4e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/models
 ---
@@ -694,7 +694,7 @@ parse_reasoning_effort(effort) -> dict | None
 
 ## parse_retry_after_seconds {#parse_retry_after_seconds}
 
-`Retry-After` の値（数値または HTTP 日付）か、ヘッダーのマッピング（大文字と小文字の両方の表記を試します）を解析して秒数にします。0.0 を下回ることはありません。値がない場合や解析できない場合は None を返します。
+`Retry-After` の値（数値または HTTP 日付）か、ヘッダーのマッピング（大文字と小文字の両方の表記を試します）を解析して秒数にします。0.0 を下回ることはありません。値がない場合や解析できない場合は None を返します。マッピングに `retry-after-ms` があれば、`Retry-After` より優先します。これは OpenAI SDK の動作に合わせたもので、Hermes はこの SDK 自体の再試行を無効にしています（このヘッダーは Azure が送信します）。1秒未満の値は、`Retry-After` で要求できる最小値である1秒として扱います。そのため、20ミリ秒という指示によって再試行の回数を一気に使い切ることはありません。
 
 `from hermes_sdk.models import parse_retry_after_seconds`
 

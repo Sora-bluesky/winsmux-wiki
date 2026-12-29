@@ -2,7 +2,7 @@
 title: "更新とアンインストール"
 description: "Hermes Agent を最新版に更新する方法と、アンインストールの手順"
 upstream_path: getting-started/updating.md
-upstream_blob: ba15b2eb313132270c7d1ee11290fe193356b778
+upstream_blob: 9d0c50c13213fe298ee3b3256d79b33870cea53a
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/updating
 ---
@@ -67,6 +67,10 @@ hermes update --channel main         # one run against main; nothing is saved
 `hermes update --set-channel main` と同じように保存します。明示的な `--commit` の固定は引き続き効きます。
 Windows Store、MSIX、同梱デスクトップアプリのインストールは影響を受けません。これらのチャンネルは
 パッケージに焼き込まれています（下記を参照してください）。
+
+:::tip
+`hermes update` は新しい設定項目を自動で見つけ、追加するかどうかを尋ねます。その案内を飛ばしてしまった場合は、`hermes config check` を実行すると足りない項目が分かり、`hermes config migrate` で対話形式で追加できます。
+:::
 
 ### 同梱デスクトップアプリの更新 {#bundled-desktop-updates}
 
@@ -141,29 +145,64 @@ Store のパッケージは、どちらのサイドロード用の配信でも�
   変わったブロックだけをダウンロードします。載っていない場合や、そのダウンロードに失敗した場合はイメージ全体を取得します。
   どちらの場合も、そのあと新しいビルドが FUSE マウントから初めて起動するときに、ペイロードを `$XDG_DATA_HOME/hermes/bundles/` の下へコピーします。
 
-stable と canary のデスクトップ版は、別々のアプリです。canary を入れても stable は置き換わりません。
-Windows の MSIX でも同じです。それぞれのアプリは自分のデスクトップの状態を持ち、ビルドに焼き込まれた
-チャンネルの中で更新されます。チャンネルを変えるには、設定を変えるのではなく、もう一方のアプリを入れます。
-canary のアイコンは背景が黄色（ダークモードでは濃い黄色）で、CLI のコマンドは `hermes-canary` です。
+#### 特定のコミットから作った単発のビルド {#one-off-commit-bundles}
 
 特定のコミットから作った単発のビルドは、どちらのリリースチャンネルとも、ほかのコミット単位のビルドとも
-別のアプリです。赤いアイコンにはビルドの短い SHA が表示され、同じ SHA が CLI のコマンド
+別のアプリです。ただし Hermes ホームは共有するので、試す前にデータをバックアップしてください。
+赤いアイコンにはビルドの短い SHA が表示され、同じ SHA が CLI のコマンド
 `hermes-<short-sha>` にも使われます。これらは更新を確認もインストールもしません。
 `hermes update` や `hermes update --check` を使っても同じです。表示される説明は次のとおりです。
 
 > This build doesn't get updates. Ask the developer who gave it to you for a new build.
 
-別々のアプリでも、同じ Hermes ホームの下にある Hermes のエージェント、設定、セッションは共有します。
-1 つのエージェントに対して違うビルドを動かしても、スキーマが分かれるわけではありません。新しいビルドは、
-古いビルドが読めない形に保存データを変えることがあります。試す前に共有データをバックアップしてください。
-デスクトップアプリと単体の CLI は、同じエージェントを別の動作中のインストールが使っていると警告しますが、
-これは注意喚起であってロックではありません。更新後のお知らせはアプリごとに分かれているので、
-canary を起動しても stable 側の未読のお知らせが消費されることはありません。`hermes://` の URL スキームは
-共有のままで、最後に登録したアプリがリンクを処理します。
+### Canary（ナイトリービルド） {#canary-nightly-builds}
 
-:::tip
-`hermes update` は新しい設定項目を自動で見つけ、追加するかどうかを尋ねます。その案内を飛ばしてしまった場合は、`hermes config check` を実行すると足りない項目が分かり、`hermes config migrate` で対話形式で追加できます。
+**Hermes Agent Canary**（`hermes-canary`）は、Hermes Desktop を毎晩ビルドしている先行版です。
+**Hermes Agent**（[Stable](https://hermesagent.com/)、`hermes`）を置き換えずに、並べてインストールできます。
+Windows でも同じです。Canary は黄色のアイコン（ダークモードでは濃い黄色）が目印です。
+それぞれのアプリは、自分のデスクトップの状態と更新の配信フィードを持ちます。チャンネルを切り替えるには、
+もう一方のアプリを開きます。同梱アプリのチャンネルは、Settings からも `hermes update --set-channel` でも変えられません。
+
+:::warning Canary を試す前に Hermes ホームをバックアップしてください
+Stable と Canary は、エージェント、設定、セッションを共有します。Canary は、古いビルドが読めない形に
+保存データを変えることがあります。**Stable を開き直しても、データは元に戻りません**。
+Canary を初めて開く前に、[`hermes backup`](/hermes/docs/reference/cli-commands/#hermes-backup) を実行してください。
+アーカイブには認証情報が含まれるので、他人の目に触れないように保管してください。
+
+既定のホームは、macOS と Linux では `~/.hermes/`、Windows では `%LOCALAPPDATA%\hermes\` です。
+`HERMES_HOME` を設定している場合は、その場所になります。バックアップの対象は、使用中のプロファイルだけでなく、
+そのホームと、そこにある名前付きのプロファイルすべてです。シンボリックリンクや Windows のジャンクションになっている
+フォルダーは飛ばされるので、リンクしたプロファイルは別にバックアップしてください。
+古い Windows のインストールで、データがまだ `%USERPROFILE%\.hermes\` にある場合は、バックアップを実行する前に
+PowerShell で次のように設定します: `$env:HERMES_HOME = "$env:USERPROFILE\.hermes"`。
 :::
+
+[Canary のダウンロードページ](https://hermes-assets.nousresearch.com/releases/canary/index.html) からダウンロードします。
+このコンピューターでエージェントを動かすなら、**Hermes Desktop** を選んでください。**Hermes Light** は、
+別のコンピューターやサーバーですでに動いているエージェントに接続するだけの、小さめのアプリです。
+Hermes Desktop のインストール方法は次のとおりです。
+
+- **macOS（Apple Silicon、macOS 13 以降）:** DMG を開き、`Hermes Agent Canary.app` を
+  アプリケーションフォルダーにコピーします。アプリ内の更新には、`canary-mac.yml` に載っている
+  署名済みの ZIP を使います。
+- **Windows 11 22H2 以降（x64 または ARM64）:**
+  [`canary.appinstaller`](https://hermes-assets.nousresearch.com/releases/win32/canary/canary.appinstaller)
+  を Windows の App Installer で開きます。更新も App Installer が届けます。Canary は
+  Microsoft Store を通さずにインストールされます。Stable を Store からインストールした場合、
+  Stable の更新は引き続き Store が管理します。
+- **Linux:** AppImage が一覧に載っているときに、`x86_64` か `arm64` のイメージをダウンロードし、
+  [実行できるようにして](/hermes/docs/getting-started/installation/#desktop-packages-on-macos-windows-and-linux)
+  から起動します。更新の配信フィードは、それぞれ `canary-linux.yml` と
+  `canary-linux-arm64.yml` です。ページに載るのは、両方のビルドがインストールとチャットの
+  確認に合格してからです。
+
+Canary のビルドは毎晩実行されますが、毎晩新しいダウンロードが出るとは限りません。Stable のリリースが
+Canary の基になっているバージョンより先に進んだ場合は、次の夜を待たずに、追いつくためのビルドが届くことがあります。
+このビルドは Canary を更新するもので、Stable に切り替わることはありません。
+
+デスクトップアプリと単体の CLI は、同じエージェントを別のインストールが使っていると警告します。
+ただし、警告が出ても、両方のアプリからの書き込みが防がれるわけではありません。更新後のお知らせはアプリごとに
+表示されますが、`hermes://` のリンクは、最後に登録したアプリが両方の分をまとめて処理します。
 
 ### 自動のお知らせを止める {#passive-update-notices}
 
@@ -696,6 +735,14 @@ hermes uninstall
 既定の削除では、設定とユーザーのデータを残せます。`--full` はデータも削除します。
 `--data` は、パッケージが持っているコードは消さずにユーザーのデータを削除します。
 どのモードも元に戻せないので、先にバックアップを取ってください。
+
+既定の削除では、Hermes がダウンロードしたツールと Python 環境も削除します（`tools/`、`installs/`、`environments/` と、
+`cache/` の中の `uv`、`pnpm`、`partials` フォルダー。いずれも既定の Hermes ホームの下にあります）。
+容量はふつう数 GB です。削除するのは Hermes が作ったものだけで、リンクの先はたどらず、
+何をなぜ残したかを表示します。別の Hermes のインストールや同梱デスクトップアプリがまだ使う可能性がある場合や、
+Hermes のプロセスがまだ動いている場合は、共有のフォルダーは残ります。
+`HERMES_RUNTIME_DIR` で場所を移したツールのフォルダーは、名前を表示するだけで削除しません。
+ブラウザーなど、インストールしないことを選んだものは記憶され、同じ場所に再インストールするときに引き継がれます。
 
 どのモードも、何かを削除する前に `HERMES_HOME` を確かめます。そのディレクトリがファイルシステムのルート、
 ホームフォルダーやそれより上のフォルダー、インストール先ディレクトリの中にあるもの、そもそもディレクトリではないもの、

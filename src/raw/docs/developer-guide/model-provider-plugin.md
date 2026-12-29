@@ -2,7 +2,7 @@
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: 41b9e1b79efc42119c5482dded60e93a12a16626
+upstream_blob: 49bcbd5a2615ae742520434d90a7b46290c32632
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
@@ -302,6 +302,7 @@ class AcmeProfile(ProviderProfile):
 | `supports_model_listing` | `False` にすると、`fetch_models()` は通信をせずに `None` を返します | `True` |
 | `auth_handler` | プロバイダー自身が持つ `hermes auth add\|status\|logout\|refresh <name>` の処理です。真を返すと「処理した」の意味になります | `None` |
 | `refresh_credential` | プール内の OAuth の行を更新し、更新後のフィールドを返します | `None` |
+| `recheck_signed_out` | プールの行が CLI 側で保持しているログインを指す `external_process` のプロバイダー向けです。サインアウト済みの行が、再びサインインされた状態になっているかどうかを返します。すべてのログインがサインアウト済みのプールを Hermes が拒否する前に、1 行につき多くても 5 分に 1 回だけ問い合わせます。`True` ならその行をローテーションに戻し、`False` か例外なら外したままにします。ゲートウェイのイベントループ上での検索は結果を待ちません。その場では拒否し、次の検索に備えて確認をバックグラウンドのスレッドで実行します。確認処理には独自の制限時間を設けてください | `None` |
 | `classify_api_error` | このプロバイダーの失敗についてのエラー分類です。組み込みの処理より先に走ります | `None` |
 | `supports_vision` | API がツールの結果メッセージの中の画像を受け付けます | `False` |
 | `supports_vision_tool_messages` | API がリスト形式（マルチパート）のツールメッセージの中身を受け付けます | `True` |
@@ -466,6 +467,7 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
 | `process_args` | 既定の引数の並びです。たとえば `("--mode", "acp")` |
 | `process_command_env_vars` | バイナリを上書きする環境変数です。並べた順に確認されます |
 | `process_args_env_var` | 引数を上書きする環境変数です（shlex で分割されます） |
+| `process_runs_own_tools` | CLI が自分でツールを実行できるかどうかです。`True`（既定）の場合、次のプロンプトの提案、`ctx.side_question`、振り分け先を指定していないプラグインのセッションのフォークを拒否します。CLI が実行するツールを Hermes は止められないからです。`False` にするのは、CLI 自身のツールを無効にして起動し、すべてのツール呼び出しを Hermes が実行する場合だけにしてください。この条件は、`process_command_env_vars` で設定されたバイナリでも満たす必要があります。利用者が `process_args_env_var` で引数を上書きすると、Hermes はこの値を `True` として扱います。`acp://` と `acp+tcp://` のベース URL は、このフラグに関係なく拒否されます |
 | `login_args` | バイナリのあとに続ける、CLI 自身のサインイン用の引数です。たとえば `("auth", "login")`。エラーの返信、cron の通知、Desktop のサインイン用のカードには、バイナリにこの引数を付けたものが表示されます。プラグインが `auth_handler` を用意している場合も同じです（その `hermes auth add` はプールに行を加えるだけで、CLI 自身のログインを更新するわけではないからです）。空のままなら `hermes model` が表示され、`auth_handler` がある場合は `hermes auth add` が表示されます。値は宣言からだけ読み取られ、CLI を実行して調べることはありません |
 | `login_dir_env_var` | CLI が別のログインディレクトリとして読む環境変数。例: `"CLAUDE_CONFIG_DIR"`。宣言すると、Desktop の Accounts にあるプロバイダーの行に **Add another account** が加わります（後述） |
 

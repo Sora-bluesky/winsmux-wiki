@@ -2,7 +2,7 @@
 title: "TUI"
 description: "Hermes の新しいターミナル画面を起動する — マウスが使えて、表示が豊かで、入力を待たせない"
 upstream_path: user-guide/tui.mdx
-upstream_blob: 6e53c255fcce140ab9b4b3182afc303e9f992242
+upstream_blob: ebf39ef527017134cd50f1da661c2a589950e975
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/tui
 ---
@@ -181,6 +181,8 @@ TUI は明るい配色のターミナルを自動で判定し、明るいテー�
 1. 環境変数 `HERMES_TUI_THEME` — 最優先です。指定できる値は `light`、`dark`、または背景色を表す 6 桁の16進数（例: `ffffff`、`1a1a2e`）です。
 2. 環境変数 `COLORFGBG` — xterm 系のターミナルが使う、昔からの「背景色は何か」を伝える手がかりです。
 3. OSC 11 による背景色の問い合わせ — `COLORFGBG` を設定しない最近のターミナル（Ghostty、Warp、iTerm2、WezTerm、Kitty）で機能します。
+
+この問い合わせは、ターミナルのウィンドウにフォーカスが戻ったときと、配色の変更通知（DEC モード 2031）に対応したターミナルが明暗の切り替えを知らせてきたときにも、あらためて行われます。セッションの途中でターミナルやシステムの外観を変えても、TUI は再起動なしでそれに合わせます。tmux の中では、tmux が報告する背景色にしか合わせられません。また、tmux 3.4 は、アタッチした時点の背景色を報告し続けます。`HERMES_TUI_THEME` / `display.tui_theme` でテーマを固定している場合は、これまでどおりその指定が優先されます。
 
 ターミナルに関係なく明るいテーマを使い続けたい場合は、次のようにします。
 

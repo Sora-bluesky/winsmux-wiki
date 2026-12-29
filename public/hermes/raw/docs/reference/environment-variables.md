@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: 6bbc792eea4fc1cebb206d416d9f6434ac19070e
+upstream_blob: 168868f3a1b3c2ac0a87149d10b95ba72f682c77
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -518,6 +518,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `MATTERMOST_ALLOW_ALL_USERS` | どの Mattermost 利用者でもボットを動かせるようにします（開発時のみ）。 |
 | `MATTERMOST_ALLOWED_CHANNELS` | 設定すると、ボットはこれらのチャンネルでだけ応答します（許可一覧）。 |
 | `MATTERMOST_HOME_CHANNEL` | こちらから送るメッセージ（定時実行、通知）の配信先になるチャンネル ID |
+| `MATTERMOST_HOME_CHANNEL_NAME` | Mattermost の既定チャンネルの表示名 |
 | `MATTERMOST_REQUIRE_MENTION` | チャンネルでは `@mention` を必須にします（既定: `true`）。`false` にするとすべてのメッセージに応答します。 |
 | `MATTERMOST_FREE_RESPONSE_CHANNELS` | `@mention` なしでボットが応答するチャンネル ID をカンマ区切りで |
 | `MATTERMOST_REPLY_MODE` | 返信の形式: `thread`（スレッドで返す）か `off`（並べて返す。既定） |

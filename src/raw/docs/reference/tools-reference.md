@@ -2,7 +2,7 @@
 title: "組み込みツール一覧"
 description: "Hermes の組み込みツールをツールセットごとにまとめた公式な一覧"
 upstream_path: reference/tools-reference.md
-upstream_blob: 93472f00fce64fdc04d25281f988ac24f1d2ead2
+upstream_blob: 83520eb4b71921150c4384eb9af8148484aa8eba
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/tools-reference
 ---
@@ -344,6 +344,8 @@ Hermes が出すひとことも同じ間合いを共有するので、出した�
 - **物を差し替える:** Seedance 2.5 か 2.6 を選び、元の動画と差し替え用の画像を Hermes に渡します。`model_options.task: editing` を、`reference_video_urls` と `reference_image_urls` と一緒に使うよう頼んでください。参考動画と出力動画の両方に料金がかかります。Muse Video 2 は、task の設定なしで同じ 2 つのリストを受け取り、人物の入れ替えや動画の画風の変更もできます。
 - **動画の続きを作る:** Seedance 2.5 か 2.6 では `model_options.task: extension` を使います。動画専用のエンドポイントがあるモデルでは、`video_url` と `model_options.operation: extend` を渡します。
 - **一連の場面を演出する:** Kling O3 は、繰り返し登場する人物と、時間を指定したショットを受け取れます。FLUX 3 は、時間を指定したキーフレームを受け取れます。Kling 4.5 Preview が受け取るのは最初と最後のフレームで、登場人物のリストは受け取りません。
+
+**FAL で動画を作る前の料金確認。** Nous Subscription と FAL の直接利用では、Hermes は生成を始める前に、これから作る動画そのものの料金を課金サーバーに問い合わせます。料金が $1 以上のとき、または料金がわからないときは、**Start this paid video?** というカードが出て、料金、モデル、長さ、解像度に加え、Nous Subscription では残高も表示されます。利用者が許可しないかぎり何も送信されず、高額な動画では毎回あらためて確認します。cron ジョブ、1 回限りの実行、承認をオフにしたセッションでは確認は一切行われず、代わりにツールの結果に料金が示されます。
 
 [モデルごとの制限と呼び出し例](/hermes/docs/developer-guide/video-gen-provider-plugin/#reference-to-video-on-fal)を参照してください。`video_generate` ひとつで、基本となる両方の作り方をまかないます。静止画を動かすなら `image_url` を渡し、文章だけから作るなら省きます。有効なバックエンドが適切なエンドポイントへ自動で振り分けます。元になる素材を受け取るモデルもあります。FAL では、**Grok Imagine 1.5** が `video_url` で渡した動画を編集し（`xai/grok-imagine-video/edit-video`。使われるのは最初の 8 秒です）、**Infinitalk** が `image_url`（顔）と `audio_url`（話し声）から、話すアバターを作ります（`fal-ai/infinitalk`。長さは `duration` で 2〜28 秒に設定します）。どの結果にも `request_id` が付きます（高解像度化した場合は、その処理のものです）。前の結果を編集するには、その `video` を `video_url` に、`request_id` を `source_request_id` に渡します。アバターの結果では、長さが `duration_seconds`（フレーム数 / 25 fps）で返ります。編集では元の動画の長さが保たれ、`duration: 0` と報告されます。Grok の編集で指定できるのは `resolution` の `auto`/`480p`/`720p` だけです。Infinitalk で指定できるのは `resolution`（デフォルトは `480p`）、2〜28 の `duration`、0〜4294967295 の `seed` です。参考の画像・動画・音声、最後のフレーム、カメラの動きは、どちらとも組み合わせられません。制限は次のとおりです。Grok の編集が使うのは、動画の最初の 8 秒だけです。Infinitalk の音声は 600 秒まで渡せますが、動画になるのは `duration` で指定した秒数だけです。Nous 経由では、アップロード経路の音声の上限が適用されます（デフォルトは 100 MiB。話し声は顔より先にアップロードされるので、話し声が拒否されたときに顔だけがアップロードされたまま残ることはありません）。動画と画像のサイズの上限は、アップロード処理側のものです（ローカルファイル 1 つにつき 250 MiB。Nous 経由では、50 MiB を超える画像は縮小されます）。共有する許可を得ている素材を使ってください。Nous 経由では、ローカルファイルは提供元のストレージにアップロードされます。リモートの URL は、提供元から取得できるものでなければなりません。設定中のモデルが受け取れない入力は拒否され、黙って捨てられることはありません。`image_generate` と同じく、モデルは利用者が設定するもので（`video_gen.model`）、エージェントからは選べません。動画系のツールはどれも `model` の引数を取らないのです。ツールの説明文はセッション開始時に組み立て直され、有効なバックエンドが実際にできること（生成の種類、縦横比、解像度、長さの範囲、参考画像の上限、音声の対応）を反映します。バックエンドの作り方は [動画生成プロバイダーのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/) をご覧ください。
 

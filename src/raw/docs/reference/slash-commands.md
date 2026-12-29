@@ -2,7 +2,7 @@
 title: "スラッシュコマンド一覧"
 description: "対話型 CLI とメッセージングで使えるスラッシュコマンドの完全な一覧"
 upstream_path: reference/slash-commands.md
-upstream_blob: 66b6d47bbc216e05e7f00771e82be77cc101d870
+upstream_blob: bab2bc1ccaeaeeaa7ac30d7fb9cb33b443020c1e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/slash-commands
 ---
@@ -31,7 +31,7 @@ Hermes のスラッシュコマンドは 2 つの場所で使えます。どち�
 - [Mattermost](/hermes/docs/user-guide/messaging/mattermost/)
 - [Signal](/hermes/docs/user-guide/messaging/signal/)
 
-あるスコープで `allow_admin_from` を設定していない場合、そのスコープは以前と同じく制限なしで動きます。許可されたユーザーなら誰でも、すべてのコマンドを実行できます。
+あるスコープで `allow_admin_from` を設定していない場合、そのスコープは以前と同じく制限なしで動きます。許可されたユーザーなら誰でも、すべてのコマンドを実行できます。ただし、ボットは例外です。ほかのボットがコマンドを使うには、必ずこれらのリストのどれかが必要です。[チャットにいるほかのボット](/hermes/docs/user-guide/messaging/#other-bots-in-a-chat)を参照してください。
 
 ## 対話型 CLI のスラッシュコマンド {#interactive-cli-slash-commands}
 
@@ -276,7 +276,7 @@ hermes config set model.aliases.grok x-ai/grok-4
 | `/review [instructions]` | 直前まで話していた作業（PR、コード、ドキュメント）を見直すため、独立したレビュー役のサブエージェントを起動します。終わると、レビューがこのチャットに戻ってきます。Slack では `/hermes review …` を使います。 |
 | `/moa <prompt>` | プロンプトを 1 つ、デフォルトの [Mixture of Agents](/hermes/docs/user-guide/features/mixture-of-agents/) プリセットで実行し、終わったらセッションのモデルに戻します。 |
 | `/branch [--here] [name]`（別名: `/fork`） | 今のセッションを分岐させます。スレッドがあるプラットフォーム（Discord、Telegram、Slack、Matrix）では、分岐は隣に新しく作るスレッドで開き、このチャットは元のセッションのままです。`--here` を付けると、このチャットのほうを分岐先に切り替えます。 |
-| `/agents`（別名: `/tasks`） | 動いているエージェントと、実行中のタスクを表示します。 |
+| `/agents [--all]`（別名: `/tasks`） | このチャットで動いているエージェント、バックグラウンドプロセス、バックグラウンドで委任した作業を表示します。`/bg` で実行したものも含みます。`--all` を付けると、ゲートウェイが受け持つすべてのチャットと、その非同期ジョブを一覧表示します。これには管理者の設定（`allow_admin_from` / `group_allow_admin_from`）が必要で、設定がなければこのチャットの分だけを表示します。`multiplex_profiles` を使っている場合、`--all` が一覧表示するのは、コマンドを送ったボットを受け持つエージェントのチャットです。どのチャットのものか記録がないジョブの件数は、メインのエージェントの管理者にだけ表示されます。 |
 | `/context [all]`（別名: `/ctx`） | コンテキストウィンドウの使用量のゲージと、項目ごとの内訳を表示します（メッセージングで読みやすいテキストの形です）。`/context all` を使うと、スキルごと／ツールセットごとのコストの詳細が加わります。プロンプトキャッシュの行には、キャッシュしたプロンプトがいつまで有効か（Hermes がどれくらい確かだと見ているかも、proven、declared、assumed で示します）、どれくらい前に期限が切れたか、または不明であることが表示されます。 |
 | `/init [notes]` | リポジトリを調べて、`AGENTS.md` を作ったり、更新したりします。 |
 | `/learn <what to learn from>` | 指定したものから、繰り返し使えるスキルを作ります。 |
@@ -295,7 +295,7 @@ hermes config set model.aliases.grok x-ai/grok-4
 | `/reload mcp` | 設定から MCP サーバーを読み込み直し、どのツールが使えるかを確かめ直します（プロンプトキャッシュが無効になるため、実行前に確認があります）。引数なしの `/reload` は、2 つのサブコマンドを一覧表示します。 |
 | `/verbose [off\|new\|all\|verbose\|log]` | ツールの進み具合の表示を順に切り替えます。モード名を付けると、そのモードになります。**メッセージングではデフォルトでオフ**です。`config.yaml` で `display.tool_progress_command: true` を設定すると使えるようになります。 |
 | `/yolo` | YOLO モードを切り替えます。オンにすると、危険なコマンドを実行する前の承認の確認がすべて出なくなります。オンにできるのは、DM か、ユーザーごとのセッションにいるゲートウェイの管理者だけです。共有のチャットやスレッドでは受け付けません。 |
-| `/approve [session\|always]` | 保留中の危険なコマンドを承認して、実行します。`session` はこのセッションの間だけ承認し、`always` はずっと有効な許可リストに追加します。 |
+| `/approve [N\|all] [session\|always]` | 保留中の危険なコマンドを承認して、実行します。`session` はこのセッションの間だけ承認し、`always` はずっと有効な許可リストに追加します。複数のコマンドが承認を待っているときは、`/approve` とだけ送ってもどれも承認されません。代わりに番号付きの一覧が返ってくるので、`/approve 2` や `/approve all` のように選んで承認します。 |
 | `/deny [all] [reason]` | 保留中の危険なコマンドのうち、いちばん古いものを却下します。`/deny all` は、保留中のものをすべて却下します。1 行の理由を添えると、エージェントに伝えられます。 |
 | `/update` | Hermes Agent を最新のバージョンに更新します。 |
 | `/restart` | 実行中の処理が終わるのを待ってから、ゲートウェイを安全に再起動します。ゲートウェイが戻ってくると、依頼した人のチャット／スレッドに確認のメッセージが届きます。 |

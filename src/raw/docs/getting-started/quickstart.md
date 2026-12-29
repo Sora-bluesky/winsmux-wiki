@@ -1,8 +1,8 @@
 ---
 title: "Hermes Agent クイックスタート"
 description: "Hermes Agent との最初の会話まで。インストールからおしゃべりできるまで 5 分"
-upstream_path: getting-started/quickstart.md
-upstream_blob: 07980aaa8b1e9fc411179de9971db71a97cd612f
+upstream_path: getting-started/quickstart.mdx
+upstream_blob: 6cf110083e58186fb049b04ad5575267179e9687
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/quickstart
 ---
@@ -75,7 +75,11 @@ source ~/.bashrc   # or source ~/.zshrc
 
 ## 2. プロバイダーを選ぶ {#2-choose-a-provider}
 
-ここが最初の設定でいちばん大事なところです。`hermes model` を使うと、対話しながら選べます。
+入れたばかりの状態で `hermes` を実行すると、初期設定を案内されます。プロバイダーが設定された状態で初期設定が終わると、そのまま会話の画面が開きます。
+
+Hermes に必要なのは API キーだけです。環境変数か `~/.hermes/.env` にすでにキーがあるなら（`OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`OPENROUTER_API_KEY` など）、`hermes` を実行するだけで動きます。そのキーに対応するプロバイダーと、そのプロバイダーの既定のモデルが使われます。それ以外の設定には、すべて既定値があります。
+
+プロバイダーやモデルを自分で選びたいときは、`hermes model` を使います。
 
 ```bash
 hermes model
@@ -96,13 +100,14 @@ OpenClaw、Claude Code、Codex CLI、Cursor から移ってきましたか？ �
 
 入れたばかりの状態で `hermes setup` を実行すると、**How do you want to power Hermes?**（Hermes を何で動かしますか？）という質問が 1 つだけ出ます。それ以外はすべておすすめの既定値で設定され、次に何をすればよいかが表示されます。
 
+- **Use the key you already have**: API キーがすでに設定されているときに、いちばん上に表示されます。使われるプロバイダーとモデルの名前が示され、Enter を押すとそのまま決まります。
 - **Free, start now**: アカウントも API キーも要りません。無料の `nous/welcome` モデルで動きます。使えるのは OS のユーザーごとに 1 回だけで、端末で自分で初期設定に答えたときに限ります（コンテナ、CI、スクリプトからの実行では使えません）。使えるときだけ表示されます。
 - **Sign in to Nous Portal**: OAuth でログインし、300 を超えるモデルと [Tool Gateway](/hermes/docs/user-guide/features/tool-gateway/) のツールを使えます。料金は [Nous Portal の購読](/hermes/docs/integrations/nous-portal/) に付きます。
 - **Use my own API key or a subscription**: `hermes model` の選択画面に進みます。ChatGPT/Codex や OpenCode Go の購読でのログイン、Claude、OpenRouter、手元のモデルをはじめ、ほかのすべてのプロバイダーをここから選べます。
 - **Full Setup**: プロバイダー、ツール、選択肢を自分で一つずつ見ていきます。
-- **Blank Slate**: エージェントを動かすのに最低限必要なもの以外は、すべて **オフ** から始まります。残るのは **プロバイダーとモデル、ファイル操作のツール群、端末のツール群** だけです。Web、ブラウザー、コード実行、画像認識、記憶、委任、定期実行、スキル、プラグイン、MCP サーバーはどれも入らず、圧縮、チェックポイント、賢い振り分け、記憶の取り込みもすべて無効です。この最小の土台を当てたあと、2 つの道のどちらかを選びます。**すべて無効のまま始める**（最小構成のまま終える）か、**すべての設定を見ていく**（ツール、スキル、プラグイン、MCP、メッセージ連携を自分で選んで有効にする）かです。最小限で完全に制御できるエージェントがほしく、必要なものだけを自分で有効にするつもりのときはこれを選んでください。
+- **Blank Slate**: エージェントを動かすのに最低限必要なもの以外は、すべて **オフ** から始まります。残るのは **プロバイダーとモデル、ファイル操作のツール群、端末のツール群** だけです。Web、ブラウザー、コード実行、画像認識、記憶、委任、定期実行、スキル、プラグイン、MCP サーバーはどれも入らず、圧縮、チェックポイント、記憶の取り込みもすべて無効です。この最小の土台を当てたあと、2 つの道のどちらかを選びます。**すべて無効のまま始める**（最小構成のまま終える）か、**すべての設定を見ていく**（ツール、スキル、プラグイン、MCP、メッセージ連携を自分で選んで有効にする）かです。最小限で完全に制御できるエージェントがほしく、必要なものだけを自分で有効にするつもりのときはこれを選んでください。
 
-エージェントの取り込みで動くモデルが入った場合は、最初の選択肢を選ぶとそのモデルがそのまま使われます。最初の 3 つの選択肢では、端末のバックエンド、メッセージ連携、サービスの画面は飛ばされます。これらはあとから `hermes setup terminal`、`hermes setup gateway`、`hermes tools` で追加できます。
+エージェントの取り込みで動くモデルが入った場合は、最初の選択肢を選ぶとそのモデルがそのまま使われます。Full Setup より上にある選択肢では、どれを選んでも、端末のバックエンド、メッセージ連携、サービスの画面は飛ばされます。これらはあとから `hermes setup terminal`、`hermes setup gateway`、`hermes tools` で追加できます。
 
 Blank Slate は `platform_toolsets.cli` の一覧と `agent.disabled_toolsets` を明示的に書き込むので、選んでいないものが読み込まれることはありません。`hermes update` のあとでも同じです。あとから有効にしたくなったら `hermes tools`、スキルを入れたくなったら `hermes skills opt-in --sync`、細かい設定を変えたくなったら `hermes setup agent` を使います。
 :::

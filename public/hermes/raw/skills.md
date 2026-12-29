@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `75aed60`（2026-12-28）時点。この一覧は上流の docs から機械生成しています。
+上流 `ea2344a`（2026-12-29）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（43）
 
@@ -41,14 +41,14 @@ raw: /hermes/raw/skills.md
 | [Songwriting And Ai Music](/hermes/docs/user-guide/skills/bundled/creative/creative-songwriting-and-ai-music/) | Songwriting craft and Suno AI music prompts | 2026-09-20 |
 | [Sdlc Review](/hermes/docs/user-guide/skills/bundled/devops/devops-sdlc-review/) | Review Kanban handoffs and route verified outcomes | 2026-09-20 |
 | [Email Inbox Triage](/hermes/docs/user-guide/skills/bundled/email/email-email-inbox-triage/) | Triage an inbox: prioritize threads, draft replies safely | 2026-12-11 |
-| [Himalaya](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/) | Himalaya CLI: IMAP/SMTP email from terminal | 2026-09-20 |
+| [Himalaya](/hermes/docs/user-guide/skills/bundled/email/email-himalaya/) | Himalaya CLI: IMAP/SMTP email from terminal | 2026-12-28 |
 | [Youtube Content](/hermes/docs/user-guide/skills/bundled/media/media-youtube-content/) | YouTube transcripts to summaries, threads, blogs | 2026-12-08 |
 | [Obsidian](/hermes/docs/user-guide/skills/bundled/note-taking/note-taking-obsidian/) | Read, search, create, and edit notes in the Obsidian vault | 2026-09-20 |
 | [Document To Action Items](/hermes/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items/) | Extract cited obligations, deadlines, tasks from documents | 2026-11-03 |
 | [Maps](/hermes/docs/user-guide/skills/bundled/productivity/productivity-maps/) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM | 2026-09-20 |
 | [Meeting Action Items](/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/) | Turn meeting notes into cited decisions, owners, tickets | 2026-12-28 |
-| [Microsoft Office](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Create, read, and edit Word, PowerPoint, and Excel files | 2026-12-18 |
-| [Pdf](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF files: create, read, merge, fill, OCR, edit text | 2026-12-18 |
+| [Microsoft Office](/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/) | Create, read, and edit Word, PowerPoint, and Excel files | 2026-12-28 |
+| [Pdf](/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/) | PDF files: create, read, merge, fill, OCR, edit text | 2026-12-28 |
 | [Product Price Monitor](/hermes/docs/user-guide/skills/bundled/productivity/productivity-product-price-monitor/) | Watch product, flight, or listing prices; alert on target | 2026-10-23 |
 | [Teams Meeting Pipeline](/hermes/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline/) | Teams meeting summaries, job replay, Graph subscriptions | 2026-11-28 |
 | [Weekly Review Planning](/hermes/docs/user-guide/skills/bundled/productivity/productivity-weekly-review-planning/) | Weekly reset: commitments, stalled work, next-week plan | 2026-12-11 |
@@ -127,11 +127,11 @@ raw: /hermes/raw/skills.md
 | [3 Statement Model](/hermes/docs/user-guide/skills/optional/finance/finance-3-statement-model/) | Build integrated IS/BS/CF financial workbooks in Excel | 2026-12-28 |
 | [Comps Analysis](/hermes/docs/user-guide/skills/optional/finance/finance-comps-analysis/) | Build comparable-company valuation workbooks in Excel | 2026-12-28 |
 | [Dcf Model](/hermes/docs/user-guide/skills/optional/finance/finance-dcf-model/) | Build discounted cash flow valuation workbooks in Excel | 2026-12-28 |
-| [Excel Author](/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/) | Build auditable financial workbooks headless via openpyxl | 2026-12-18 |
+| [Excel Author](/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/) | Build auditable financial workbooks headless via openpyxl | 2026-12-28 |
 | [Lbo Model](/hermes/docs/user-guide/skills/optional/finance/finance-lbo-model/) | Build leveraged buyout workbooks with IRR/MOIC in Excel | 2026-12-28 |
 | [Merger Model](/hermes/docs/user-guide/skills/optional/finance/finance-merger-model/) | Build M&A accretion/dilution workbooks in Excel | 2026-12-28 |
 | [Polymarket](/hermes/docs/user-guide/skills/optional/finance/finance-polymarket/) | Query Polymarket: markets, prices, orderbooks, history | 2026-09-20 |
-| [Pptx Author](/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/) | Build PowerPoint decks headless with python-pptx | 2026-12-18 |
+| [Pptx Author](/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/) | Build PowerPoint decks headless with python-pptx | 2026-12-28 |
 | [Stocks](/hermes/docs/user-guide/skills/optional/finance/finance-stocks/) | Stock quotes, history, search, compare, crypto via Yahoo | 2026-09-20 |
 | [Minecraft Modpack Server](/hermes/docs/user-guide/skills/optional/gaming/gaming-minecraft-modpack-server/) | Host modded Minecraft servers (CurseForge, Modrinth) | 2026-11-18 |
 | [Pokemon Player](/hermes/docs/user-guide/skills/optional/gaming/gaming-pokemon-player/) | Play Pokemon via headless emulator + RAM reads | 2026-11-18 |

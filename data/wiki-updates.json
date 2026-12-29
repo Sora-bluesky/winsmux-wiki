@@ -1,6 +1,428 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "entries": [
+    {
+      "date": "2026-12-29",
+      "sha": "05216e8",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/agent-loop",
+          "title": "エージェントループの内部",
+          "url": "/hermes/docs/developer-guide/agent-loop/"
+        },
+        {
+          "id": "developer-guide/context-compression-and-caching",
+          "title": "コンテキストの圧縮とキャッシュ",
+          "url": "/hermes/docs/developer-guide/context-compression-and-caching/"
+        },
+        {
+          "id": "developer-guide/context-engine-plugin",
+          "title": "コンテキストエンジンのプラグイン",
+          "url": "/hermes/docs/developer-guide/context-engine-plugin/"
+        },
+        {
+          "id": "developer-guide/delegation-provider-plugin",
+          "title": "委任プロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/delegation-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/desktop-plugin-sdk",
+          "title": "デスクトップのプラグイン SDK（@hermes/plugin-sdk）",
+          "url": "/hermes/docs/developer-guide/desktop-plugin-sdk/"
+        },
+        {
+          "id": "developer-guide/gateway-internals",
+          "title": "ゲートウェイの内部",
+          "url": "/hermes/docs/developer-guide/gateway-internals/"
+        },
+        {
+          "id": "developer-guide/gateway-local-sessions",
+          "title": "gateway のローカルセッション",
+          "url": "/hermes/docs/developer-guide/gateway-local-sessions/"
+        },
+        {
+          "id": "developer-guide/gateway-ssh-clients",
+          "title": "SSH 経由のゲートウェイ: クライアント向けの取り決め",
+          "url": "/hermes/docs/developer-guide/gateway-ssh-clients/"
+        },
+        {
+          "id": "developer-guide/memory-provider-plugin",
+          "title": "メモリープロバイダープラグイン",
+          "url": "/hermes/docs/developer-guide/memory-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/plugins",
+          "title": "Hermes プラグインを作る",
+          "url": "/hermes/docs/developer-guide/plugins/"
+        },
+        {
+          "id": "developer-guide/programmatic-integration",
+          "title": "外部プログラムからの連携",
+          "url": "/hermes/docs/developer-guide/programmatic-integration/"
+        },
+        {
+          "id": "developer-guide/prompt-assembly",
+          "title": "プロンプトの組み立て",
+          "url": "/hermes/docs/developer-guide/prompt-assembly/"
+        },
+        {
+          "id": "developer-guide/relay-connector-contract",
+          "title": "Relay ↔ Connector 契約",
+          "url": "/hermes/docs/developer-guide/relay-connector-contract/"
+        },
+        {
+          "id": "developer-guide/relay-shared-metrics",
+          "title": "Relay 共有メトリクス",
+          "url": "/hermes/docs/developer-guide/relay-shared-metrics/"
+        },
+        {
+          "id": "developer-guide/streaming-tts",
+          "title": "ストリーミング TTS の内部",
+          "url": "/hermes/docs/developer-guide/streaming-tts/"
+        },
+        {
+          "id": "getting-started/updating",
+          "title": "更新とアンインストール",
+          "url": "/hermes/docs/getting-started/updating/"
+        },
+        {
+          "id": "reference/advanced-settings",
+          "title": "詳細設定",
+          "url": "/hermes/docs/reference/advanced-settings/"
+        },
+        {
+          "id": "reference/cli-commands",
+          "title": "CLIコマンド一覧",
+          "url": "/hermes/docs/reference/cli-commands/"
+        },
+        {
+          "id": "reference/environment-variables",
+          "title": "環境変数",
+          "url": "/hermes/docs/reference/environment-variables/"
+        },
+        {
+          "id": "reference/profile-commands",
+          "title": "エージェントのコマンド早見表",
+          "url": "/hermes/docs/reference/profile-commands/"
+        },
+        {
+          "id": "reference/slash-commands",
+          "title": "スラッシュコマンド一覧",
+          "url": "/hermes/docs/reference/slash-commands/"
+        },
+        {
+          "id": "reference/tools-reference",
+          "title": "組み込みツール一覧",
+          "url": "/hermes/docs/reference/tools-reference/"
+        },
+        {
+          "id": "user-guide/bot-mode",
+          "title": "エージェント",
+          "url": "/hermes/docs/user-guide/bot-mode/"
+        },
+        {
+          "id": "user-guide/checkpoints-and-rollback",
+          "title": "チェックポイントと /rollback",
+          "url": "/hermes/docs/user-guide/checkpoints-and-rollback/"
+        },
+        {
+          "id": "user-guide/cli",
+          "title": "CLI 画面",
+          "url": "/hermes/docs/user-guide/cli/"
+        },
+        {
+          "id": "user-guide/configuration",
+          "title": "Hermes Agent の設定",
+          "url": "/hermes/docs/user-guide/configuration/"
+        },
+        {
+          "id": "user-guide/desktop",
+          "title": "Hermes Desktop",
+          "url": "/hermes/docs/user-guide/desktop/"
+        },
+        {
+          "id": "user-guide/features/acp",
+          "title": "ACP ホスト連携",
+          "url": "/hermes/docs/user-guide/features/acp/"
+        },
+        {
+          "id": "user-guide/features/api-server",
+          "title": "API サーバー",
+          "url": "/hermes/docs/user-guide/features/api-server/"
+        },
+        {
+          "id": "user-guide/features/browser",
+          "title": "ブラウザの自動操作",
+          "url": "/hermes/docs/user-guide/features/browser/"
+        },
+        {
+          "id": "user-guide/features/code-execution",
+          "title": "コードの実行",
+          "url": "/hermes/docs/user-guide/features/code-execution/"
+        },
+        {
+          "id": "user-guide/features/codex-app-server-runtime",
+          "title": "Codex App-Server ランタイム（任意）",
+          "url": "/hermes/docs/user-guide/features/codex-app-server-runtime/"
+        },
+        {
+          "id": "user-guide/features/computer-use",
+          "title": "コンピュータ操作",
+          "url": "/hermes/docs/user-guide/features/computer-use/"
+        },
+        {
+          "id": "user-guide/features/cron",
+          "title": "定期実行タスク（cron）",
+          "url": "/hermes/docs/user-guide/features/cron/"
+        },
+        {
+          "id": "user-guide/features/delegation",
+          "title": "サブエージェントへの委任",
+          "url": "/hermes/docs/user-guide/features/delegation/"
+        },
+        {
+          "id": "user-guide/features/document-extraction",
+          "title": "文書からの本文抽出",
+          "url": "/hermes/docs/user-guide/features/document-extraction/"
+        },
+        {
+          "id": "user-guide/features/execution-on-this-computer",
+          "title": "このコンピューターでの実行",
+          "url": "/hermes/docs/user-guide/features/execution-on-this-computer/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/image-generation",
+          "title": "画像生成",
+          "url": "/hermes/docs/user-guide/features/image-generation/"
+        },
+        {
+          "id": "user-guide/features/kanban",
+          "title": "カンバン（マルチエージェント盤）",
+          "url": "/hermes/docs/user-guide/features/kanban/"
+        },
+        {
+          "id": "user-guide/features/mcp",
+          "title": "MCP（Model Context Protocol）",
+          "url": "/hermes/docs/user-guide/features/mcp/"
+        },
+        {
+          "id": "user-guide/features/plugin-catalog",
+          "title": "プラグインカタログ",
+          "url": "/hermes/docs/user-guide/features/plugin-catalog/"
+        },
+        {
+          "id": "user-guide/features/plugins",
+          "title": "プラグイン",
+          "url": "/hermes/docs/user-guide/features/plugins/"
+        },
+        {
+          "id": "user-guide/features/skills",
+          "title": "スキルの仕組み",
+          "url": "/hermes/docs/user-guide/features/skills/"
+        },
+        {
+          "id": "user-guide/features/tools",
+          "title": "ツールとツールセット",
+          "url": "/hermes/docs/user-guide/features/tools/"
+        },
+        {
+          "id": "user-guide/features/tts",
+          "title": "音声と読み上げ",
+          "url": "/hermes/docs/user-guide/features/tts/"
+        },
+        {
+          "id": "user-guide/features/vision",
+          "title": "画像の貼り付けと視覚認識",
+          "url": "/hermes/docs/user-guide/features/vision/"
+        },
+        {
+          "id": "user-guide/features/voice-mode",
+          "title": "音声モード",
+          "url": "/hermes/docs/user-guide/features/voice-mode/"
+        },
+        {
+          "id": "user-guide/features/web-dashboard",
+          "title": "Hermes の管理画面",
+          "url": "/hermes/docs/user-guide/features/web-dashboard/"
+        },
+        {
+          "id": "user-guide/features/webapp-auth",
+          "title": "Webapp の認証",
+          "url": "/hermes/docs/user-guide/features/webapp-auth/"
+        },
+        {
+          "id": "user-guide/managed-scope",
+          "title": "管理者による適用範囲",
+          "url": "/hermes/docs/user-guide/managed-scope/"
+        },
+        {
+          "id": "user-guide/messaging/a2a",
+          "title": "A2A（エージェント間連携）",
+          "url": "/hermes/docs/user-guide/messaging/a2a/"
+        },
+        {
+          "id": "user-guide/messaging/bluebubbles",
+          "title": "BlueBubbles (iMessage)",
+          "url": "/hermes/docs/user-guide/messaging/bluebubbles/"
+        },
+        {
+          "id": "user-guide/messaging/discord",
+          "title": "Discord",
+          "url": "/hermes/docs/user-guide/messaging/discord/"
+        },
+        {
+          "id": "user-guide/messaging",
+          "title": "メッセージングゲートウェイ",
+          "url": "/hermes/docs/user-guide/messaging/"
+        },
+        {
+          "id": "user-guide/messaging/matrix",
+          "title": "Matrix",
+          "url": "/hermes/docs/user-guide/messaging/matrix/"
+        },
+        {
+          "id": "user-guide/messaging/signal",
+          "title": "Signal",
+          "url": "/hermes/docs/user-guide/messaging/signal/"
+        },
+        {
+          "id": "user-guide/messaging/simplex",
+          "title": "SimpleX Chat",
+          "url": "/hermes/docs/user-guide/messaging/simplex/"
+        },
+        {
+          "id": "user-guide/messaging/telegram",
+          "title": "Telegram",
+          "url": "/hermes/docs/user-guide/messaging/telegram/"
+        },
+        {
+          "id": "user-guide/messaging/webhooks",
+          "title": "Webhook",
+          "url": "/hermes/docs/user-guide/messaging/webhooks/"
+        },
+        {
+          "id": "user-guide/multi-profile-gateways",
+          "title": "ゲートウェイをいくつも同時に動かす",
+          "url": "/hermes/docs/user-guide/multi-profile-gateways/"
+        },
+        {
+          "id": "user-guide/profile-distributions",
+          "title": "エージェント配布: エージェントまるごと共有する",
+          "url": "/hermes/docs/user-guide/profile-distributions/"
+        },
+        {
+          "id": "user-guide/security",
+          "title": "セキュリティ",
+          "url": "/hermes/docs/user-guide/security/"
+        },
+        {
+          "id": "user-guide/sessions",
+          "title": "セッション",
+          "url": "/hermes/docs/user-guide/sessions/"
+        },
+        {
+          "id": "user-guide/skills/bundled/creative/creative-popular-web-designs",
+          "title": "Popular Web Designs — 実在する 54 のデザインシステム（Stripe、Linear、Vercel）を HTML/CSS で",
+          "url": "/hermes/docs/user-guide/skills/bundled/creative/creative-popular-web-designs/"
+        },
+        {
+          "id": "user-guide/skills/bundled/productivity/productivity-meeting-action-items",
+          "title": "Meeting Action Items — 会議メモから、根拠付きの決定事項・担当者・チケットを起こす",
+          "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items/"
+        },
+        {
+          "id": "user-guide/skills/bundled/research/research-arxiv",
+          "title": "Arxiv — arXiv の論文をキーワード・著者・分野・ID で探す",
+          "url": "/hermes/docs/user-guide/skills/bundled/research/research-arxiv/"
+        },
+        {
+          "id": "user-guide/skills/bundled/software-development/software-development-spike",
+          "title": "Spike — 作り込む前に、使い捨ての試作で見込みを確かめます",
+          "url": "/hermes/docs/user-guide/skills/bundled/software-development/software-development-spike/"
+        },
+        {
+          "id": "user-guide/skills/google-workspace",
+          "title": "Google Workspace — Gmail、カレンダー、ドライブ、スプレッドシート、ドキュメント",
+          "url": "/hermes/docs/user-guide/skills/google-workspace/"
+        },
+        {
+          "id": "user-guide/skills/optional/creative/creative-dream-loop",
+          "title": "Dream Loop — コンセプトアートに近づける反復で、見事な 3D シーンを作る",
+          "url": "/hermes/docs/user-guide/skills/optional/creative/creative-dream-loop/"
+        },
+        {
+          "id": "user-guide/skills/optional/devops/devops-hermes-s6-container-supervision",
+          "title": "Hermes S6 Container Supervision — Hermes の Docker イメージで s6 サービスを直したり調べたりする",
+          "url": "/hermes/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision/"
+        },
+        {
+          "id": "user-guide/skills/optional/devops/devops-pinggy-tunnel",
+          "title": "Pinggy Tunnel — Pinggy を使い、SSH 経由でインストール不要の localhost トンネルを張る",
+          "url": "/hermes/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel/"
+        },
+        {
+          "id": "user-guide/skills/optional/finance/finance-3-statement-model",
+          "title": "3 Statement Model — Excel で IS/BS/CF が連動する財務ブックを作る",
+          "url": "/hermes/docs/user-guide/skills/optional/finance/finance-3-statement-model/"
+        },
+        {
+          "id": "user-guide/skills/optional/finance/finance-comps-analysis",
+          "title": "Comps Analysis — Excel で類似企業比較の評価ブックを作る",
+          "url": "/hermes/docs/user-guide/skills/optional/finance/finance-comps-analysis/"
+        },
+        {
+          "id": "user-guide/skills/optional/finance/finance-dcf-model",
+          "title": "Dcf Model — Excel で DCF 法の企業価値評価ワークブックを作る",
+          "url": "/hermes/docs/user-guide/skills/optional/finance/finance-dcf-model/"
+        },
+        {
+          "id": "user-guide/skills/optional/finance/finance-lbo-model",
+          "title": "Lbo Model — IRR / MOIC 付きの LBO ワークブックを Excel で作る",
+          "url": "/hermes/docs/user-guide/skills/optional/finance/finance-lbo-model/"
+        },
+        {
+          "id": "user-guide/skills/optional/finance/finance-merger-model",
+          "title": "Merger Model — M&A の EPS 増加・希薄化ワークブックを Excel で作る",
+          "url": "/hermes/docs/user-guide/skills/optional/finance/finance-merger-model/"
+        },
+        {
+          "id": "user-guide/skills/optional/mcp/mcp-fastmcp",
+          "title": "Fastmcp — Python で MCP サーバーを作り、試し、公開する",
+          "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-fastmcp/"
+        },
+        {
+          "id": "user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway",
+          "title": "Mcp Oauth Remote Gateway — 画面のないゲートウェイで、リモートの MCP サーバーの OAuth を手作業で通す",
+          "url": "/hermes/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway/"
+        },
+        {
+          "id": "user-guide/skills/optional/productivity/productivity-google-workspace",
+          "title": "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う",
+          "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/"
+        },
+        {
+          "id": "user-guide/skills/optional/research/research-research-paper-writing",
+          "title": "Research Paper Writing — NeurIPS / ICML / ICLR 向けの ML 論文を、設計から投稿まで書き上げる",
+          "url": "/hermes/docs/user-guide/skills/optional/research/research-research-paper-writing/"
+        },
+        {
+          "id": "user-guide/skills/optional/software-development/software-development-subagent-driven-development",
+          "title": "Subagent Driven Development — delegate_task のサブエージェントで計画を実行する（2 段階レビュー）",
+          "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development/"
+        },
+        {
+          "id": "user-guide/tui",
+          "title": "TUI",
+          "url": "/hermes/docs/user-guide/tui/"
+        }
+      ]
+    },
     {
       "date": "2026-12-28",
       "sha": "be70345",

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Himalaya — Himalaya CLI: ターミナルから IMAP/SMTP のメールを扱う"
 description: "Himalaya CLI: ターミナルから IMAP/SMTP のメールを扱う"
 upstream_path: user-guide/skills/bundled/email/email-himalaya.md
-upstream_blob: 38768284682fc3f05188508ca21d6ca610091e37
+upstream_blob: 19829e6cec50ba641b7e73ed83f1e95cad3d3217
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/email/email-himalaya
 ---
@@ -53,13 +53,15 @@ IMAP/SMTP アダプターを使います。この skill は、エージェント
 ### 導入 {#installation}
 
 ```bash
-# Pre-built binary (Linux/macOS — recommended)
-curl -sSL https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh | PREFIX=~/.local sh
+# Pre-built binary into ~/.local/bin (Linux/macOS — recommended).
+# Download the installer to a file, then run it; don't pipe remote content into a shell.
+curl -fsSL --create-dirs -o ~/.local/share/himalaya/install.sh https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh &&
+PREFIX=~/.local sh ~/.local/share/himalaya/install.sh
 
 # macOS via Homebrew
 brew install himalaya
 
-# Or via cargo (any platform with Rust)
+# Any platform with Rust (compiles from source, takes minutes)
 cargo install himalaya --locked
 ```
 

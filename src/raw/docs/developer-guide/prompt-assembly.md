@@ -2,7 +2,7 @@
 title: "プロンプトの組み立て"
 description: "Hermes がシステムプロンプトをどう組み立て、キャッシュの安定性をどう保ち、その場限りの層をどう差し込むか"
 upstream_path: developer-guide/prompt-assembly.md
-upstream_blob: bbe3f9fb416182abcb8b8ee48e8bb4187390291b
+upstream_blob: f7b8d50aaff36b345fc87d6ee7f96ba443ddbbf5
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/prompt-assembly
 ---
@@ -96,6 +96,9 @@ turn; never end with a promise, a plan or a fix you only describe.
 # not one-shot runs or the API server)
 Answer the question first, then give what the user needs to act on it
 ...
+# With execute_code available it also says: for many similar files or
+# records, define a helper once and pass it rows; still write each
+# reply to a person individually.
 
 # Layer 3: Honcho static block (when active)
 [Honcho personality/context data]

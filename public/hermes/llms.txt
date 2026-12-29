@@ -187,6 +187,7 @@ Hermes Agent 1.1.2
 - [reference/optional-skills-catalog（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/optional-skills-catalog/)
 - [reference/package-management（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/package-management/)
 - [reference/profile-commands（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/profile-commands/)
+- [reference/settings（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/settings/)
 - [reference/skills-catalog（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/skills-catalog/)
 - [reference/slash-commands（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/slash-commands/)
 - [reference/tools-reference（日本語版）](https://wiki.winsmux.dev/hermes/docs/reference/tools-reference/)
@@ -667,6 +668,7 @@ Hermes Agent 1.1.2
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/optional-skills-catalog.md
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/package-management.md
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/profile-commands.md
+- https://wiki.winsmux.dev/hermes/raw/docs/reference/settings.md
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/skills-catalog.md
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/slash-commands.md
 - https://wiki.winsmux.dev/hermes/raw/docs/reference/tools-reference.md

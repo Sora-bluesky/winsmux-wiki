@@ -2,7 +2,7 @@
 title: "モデルプロバイダーのプロファイル"
 description: "Python プラグイン SDK のモデルプロバイダーのプロファイルです。"
 upstream_path: developer-guide/plugins/sdk/provider-profile.md
-upstream_blob: 36256f94adaa5354ead98a0ed9bff80c6fd3a233
+upstream_blob: 47d676bfda23822bed0326cb7e07bfdd0fa1452b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/provider-profile
 ---
@@ -56,9 +56,11 @@ ProviderProfile(
     model_capabilities: dict[str, dict[str, Any]] = dict(),
     *,
     supports_streaming: bool | None = None,
+    recheck_signed_out: Callable[[Any], Any] | None = None,
     prompt_cache_max_ttl: str | None = None,
     prompt_cache_markers_from_catalog: bool = False,
     prompt_cache_spec: str | None = None,
+    process_runs_own_tools: bool = True,
     login_args: tuple = (),
     use_builtin_acp: bool = False,
     acp_options: AcpOptions | None = None,

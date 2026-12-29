@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "オブザーバーフック"
 description: "プラグイン向けの読み取り専用テレメトリ契約。イベントの系統、相関 ID、ペイロードの安全性"
 upstream_path: developer-guide/observer-hooks.md
-upstream_blob: c43131b64b592a2b9686ddcccbe3ebbedd345cd5
+upstream_blob: ea8fe64794fb972a4d7f00827d2192f01c87b76d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/observer-hooks
 ---
@@ -159,7 +159,16 @@ telemetry_schema_version = "hermes.observer.v1"
 
 `pre_llm_call` でよく使うフィールドには `session_id`、`turn_id`、
 `user_message`、`conversation_history`、`is_first_turn`、`model`、`platform`、
-`sender_id` があります。
+`sender_id` があります。委譲された子エージェント（`platform="subagent"`）では、`sender_id` は
+その子を依頼した人、つまり子を起動したターンの送信者か、`/review` を送った人になります。
+別のプロファイルに振り向けられた子と、その子が起動するすべての子は
+`""` を報告するので、あるプロファイルのユーザー ID が別のプロファイルのプラグインに届くことはありません。
+複数の人が共有するチャットでは、誰が依頼したのか分からない自動のターン
+（`/goal` や `/loop` のステップ、Kanban による起動、`/review` の結果）も `""` を報告します。
+メンションのないメッセージも観測する Telegram グループでは、`sender_id` は
+そのメッセージを書いた人です。実行中のターンに別の人が追加の指示を出したり方向を変えたりすると、
+それ以降、そのターンはどちらの人のものでもなくなります。その後に起動した子は `""` を報告しますが、
+そのターン自身の `pre_llm_call` は、ターンを始めた人を示します。
 
 `post_llm_call` でよく使うフィールドには `session_id`、`turn_id`、
 `user_message`、`assistant_response`、`conversation_history`、`model`、
@@ -319,7 +328,9 @@ API 系のフックは、エージェントループ内でのプロバイダー�
 
 `subagent_start` のフィールドには `parent_session_id`、`parent_turn_id`、
 `parent_subagent_id`、`child_session_id`、`child_subagent_id`、`child_role`、
-`child_goal` があります。
+`child_goal`、`sender_id`（その子を依頼したメッセージングのユーザー。該当者がいなければ
+`""`）があります。このフックは起動元のプロファイルで発火するので、子が別のプロファイルで
+動く場合でも、実際の送信者がそのまま入ります。
 
 `subagent_stop` のフィールドには、親子のセッション ID、役割と状態のフィールド、
 `child_summary`、`duration_ms`、そしてメタデータだけの `tool_call_history` が

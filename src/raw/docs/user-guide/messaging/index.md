@@ -2,7 +2,7 @@
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: 59893477ae32a5dd248405a140bbaa07a5841acf
+upstream_blob: b01cded78634ec8015b93053acaefface2973e72
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -530,6 +530,18 @@ platforms:
 
 ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。リレーでは、誰を受け入れるかはコネクターが決め、`bot_users` は送信者がボットだという印を付けるだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。課金や認証の問題（HTTP 402、期限切れや失効したキー）でターンが失敗したあとは、人が書き込む（またはそのチャットでターンが成功する）まで、どれだけ時間が経っても、ボットのメッセージでそのチャットのターンが始まることはありません。どのメッセージも同じ理由で失敗するだけだからです。いつリセットされるかが示される利用上限（Nous のプランの期間枠）の場合は、その時刻までだけ止めます。`enabled: false` にすると、これらの決まりはすべて無効になります。
 
+**ボットがスラッシュコマンドを実行できるのは、一覧で許可されている場合だけです。** どのプラットフォームでも、ボットだと分かっている送信者（Slack のワークフローや Discord の Webhook も含みます）が実行できるのは `/help` と `/whoami` だけです。それ以外を実行させるには、そのボットを `allow_admin_from` / `group_allow_admin_from` に加えるか、コマンドを `user_allowed_commands` / `group_user_allowed_commands` で許可してください（後述の[管理者の一覧](#admins-vs-regular-users)）。許可がなければ、Hermes は *⛔ /new is admin-only here* と返します。ボットのふつうのメッセージは、これまでどおりエージェントに届きます。
+
+```yaml
+platforms:
+  slack:
+    extra:
+      allow_bots: mentions
+      group_user_allowed_commands: [new, approve]   # bots may run these
+```
+
+管理者の一覧がなく、コマンドの一覧だけがある場合、制限されるのはボットだけです。人は引き続きすべてを使えます。`user_allowed_commands` を設定していないあいだは、`group_user_allowed_commands` が DM でも有効です。`user_allowed_commands: []` にすると、DM でボットに許可されるコマンドはなくなります。コマンドを繰り返す `/loop` は、ボットか人かにかかわらず、それを設定した送信者の権限で動きます。これらの一覧は、リレーがメッセージを届ける場合でも、そのプラットフォーム自体のブロックの下に書いてください。`bot_users` にあるアカウントがリアクションで承認に答える場合も、同じ決まりに従います。
+
 ### 管理者と一般の利用者 {#admins-vs-regular-users}
 
 許可リストが答えるのは「この人はそもそもボットに届くのか」です。**管理者と利用者の区分**が答えるのは「入ってきたあと、何をしてよいのか」です。
@@ -627,10 +639,16 @@ display:
   tool_progress_command: false  # set to true to enable /verbose in messaging
   # How progress is grouped on platforms that support message editing:
   #   accumulate (default) — edit one bubble in place as tools run
+  #   latest               — edit one bubble that shows only the current action, without its arguments
   #   separate             — send one message per tool (pre-v0.9 style; noisier)
   # Only applies where tool_progress is already enabled.
-  tool_progress_grouping: accumulate   # accumulate | separate
+  tool_progress_grouping: accumulate   # accumulate | latest | separate
 ```
+
+`latest` では、メッセージを編集できないチャット（プラットフォームが編集を拒否する場合や、Slack のスラッシュコマンドへの本人だけに見える返信の場合）には、
+そのターンのあいだ、それ以降のツールのメッセージが届きません。ヒントと思考のテキストは引き続き届きます。Slack 標準のタスクカードには、
+これまでどおりすべての手順が並びます。回答が届いたあとにこのメッセージを削除するには、
+[`cleanup_progress: true`](#progress-bubble-cleanup-opt-in) を加えてください。
 
 認識できない `tool_progress` の値（打ち間違いや、ほかのツールから写してきたモードなど）が、もっと表示してほしいという指定として扱われることはありません。
 ゲートウェイはそれを一度だけログに記録し、プラットフォームごとの既定値をそのまま使います。そのため、既定の段階が `off` の Telegram の

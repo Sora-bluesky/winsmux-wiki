@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: 1a7cc674c16f95f2b348a9c4f5487ee22e4509ab
+upstream_blob: fa3ed079b4eba3e2ed6fa3f012b843c9ff35fb2b
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -1116,7 +1116,7 @@ Windows ファイアウォールは、NAT モードでもミラーモードで�
 New-NetFirewallRule -DisplayName "Allow WSL2 to Model Server" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 11434
 ```
 
-よく使うポート: Ollama は `11434`、vLLM は `8000`、SGLang は `30000`、llama-server は `8080`、LM Studio は `1234` です。
+よく使うポート: Ollama は `11434`、vLLM は `8000`、SGLang は `30000`、llama-server は `9931`（既定値が変わる前のビルドでは `8080`）、LM Studio は `1234` です。
 
 #### 手早い確認 {#quick-verification}
 

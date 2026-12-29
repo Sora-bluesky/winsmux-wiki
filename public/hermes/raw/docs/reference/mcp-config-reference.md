@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: 22a4114efcc3a360147212abc95d8ee4c9527a5e
+upstream_blob: 27435e785e189e87d53141599c2729844798653c
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -72,7 +72,7 @@ mcp_servers:
 | `tools` | マッピング | 両方 | 絞り込みと、ユーティリティツールの扱いを決めます |
 | `auth` | 文字列 | HTTP | 認証の方法です。`oauth` にすると PKCE 付きの OAuth 2.1 を使います |
 | `sampling` | マッピング | 両方 | サーバー側から LLM を呼びたいと言ってきたときの扱いです（MCP のガイドをご覧ください） |
-| `elicitation` | マッピング | 両方 | サーバー側から利用者に入力を求めてきたときの扱いです。`enabled`（既定は `true`）と、秒で指定する `timeout`（既定は `300`）があります。フォーム形式の要求は承認の画面を通り、URL 形式は断ります（MCP のガイドをご覧ください） |
+| `elicitation` | マッピング | 両方 | サーバー側から利用者に入力を求めてきたときの扱いです。`enabled`（既定は `true`）と、秒で指定する `timeout`（既定は `300`）があります。フォーム形式の要求は、利用者への確認の質問（clarify）として尋ねます。メッセージアプリでは、入力欄のないフォームや、選択項目が 1 つだけでその選択肢に `allow_once` があるフォームは、`approvals` の規則に従って承認の確認に回ります。URL 形式は断ります（MCP のガイドをご覧ください） |
 | `events` | 真偽値 | 両方 | 試験段階の MCP イベントのクライアントで、webhook で配信します（既定は `false`）。このサーバー用に `list_event_types`、`subscribe_event`、`unsubscribe_event` を登録します。`platforms.webhook.extra.public_url`（HTTPS）と、稼働中のゲートウェイが必要です。Hermes が購読を更新するのはサーバーに接続している間だけなので、`lazy: true` や `idle_timeout_seconds` を使うと、次の接続で購読し直すまで購読が切れることがあります。[MCP Events](/hermes/docs/user-guide/features/mcp/#mcp-events-experimental) をご覧ください |
 | `trust` | 文字列 | 両方 | 信頼の度合いです。`full`（既定）か `untrusted` を指定します。`untrusted` のサーバーでは、どのツール呼び出しも、実行前に通常の承認画面で利用者の承認を求めます。信頼していないサーバーが自分で付けた `readOnlyHint: true` の注記は、承認についても、セッションが切れたときのやり直しについても無視されます（MCP の仕様に沿った扱いです）。確認では、今回だけ許可する Allow Once、そのツールをこのチャットが終わるまで許可する Session、ずっと許可する Always（`command_allowlist` に `mcp:<server>/<tool>` として書き込まれます。この項目を消すと、ほかのすべてのチャットで許可が取り消されます。ただし Always と答えたチャットだけは、そのチャットが終わるまで許可が残ります）を選べます。どれもひとつのツールだけが対象で、そのサーバーのほかのツールには及びません。[YOLO](/hermes/docs/user-guide/security/#yolo-mode) と `approvals.mode: off` はこの確認を省きます（`/yolo` はそのチャット、`--yolo` はそのプロセス、`approvals.mode: off` はそのエージェントに効きます）。それでも `spend_limit` を宣言していれば確認が出ます。`trust: full` のサーバーでは、呼び出しの途中で通信のセッションが切れたとき、その呼び出しを黙ってやり直すかどうかを `readOnlyHint: true` で決めます。やり直すのは `readOnlyHint: true` のツールだけで、注記のない（書き込みのできる）ツールは `outcome_uncertain` のエラーを返します。つまり、使われていないセッションを切る Streamable-HTTP のサーバーでは、しばらく間が空いたあとの最初の注記なしの呼び出しが失敗することがあり、呼び直す前に結果を確かめる必要があります。知らない値が書かれていた場合は `untrusted` として扱います（安全側に倒します）。持ち運べるパッケージは、`plugin.json` で自分のサーバーに `untrusted` を求めることができます（[Portable Agent Plugins](/hermes/docs/developer-guide/plugins/#portable-agent-plugins-v1-packages) を参照）。同じ名前のエントリが `config.yaml` にあっても、そのエントリ自体で `trust` を指定していない限り、パッケージの求めた設定がそのまま使われます |
 | `tool_costs` | マッピング | 両方 | 各ツールの費用を、MCP のツール名をキーにして書きます。値は 0 以上の数値、`[min, max]` の範囲、または `{credits: <number or range>, note: "per animation"}` の形です。承認の確認では、その費用と、そのチャットでの累計が表示されます。費用を書いていないツールと費用が 0 のツールには影響しません。[Tool costs and spend limits](/hermes/docs/user-guide/features/mcp/#tool-costs-and-spend-limits) をご覧ください |
@@ -326,7 +326,7 @@ mcp__<server>__<tool>
 
 ### 名前の整え方 {#name-sanitization}
 
-サーバー名とツール名のどちらでも、英数字とアンダースコア以外の文字（ハイフン、ドット、空白など）は、登録の前にアンダースコアへ置き換えられます。こうしておくと、LLM の関数呼び出し API で使える名前になります。
+サーバー名とツール名のどちらでも、ASCII の英字・数字とアンダースコア以外の文字（ハイフン、ドット、空白など）は、登録の前にアンダースコアへ置き換えられます。こうしておくと、LLM の関数呼び出し API で使える名前になります。
 
 たとえば `my-api` という名前のサーバーが `list-items.v2` というツールを公開している場合は、こうなります。
 
@@ -334,7 +334,9 @@ mcp__<server>__<tool>
 mcp__my_api__list_items_v2
 ```
 
-`include` や `exclude` を書くときは、この点にご注意ください。置き換えたあとの名前ではなく、**元の** MCP ツール名（ハイフンやドットの付いたもの）を書きます。
+サーバー名かツール名のどちらかに ASCII 以外の文字が含まれる場合、Hermes は元のサーバー名とツール名から求めた、常に同じ値になるハッシュも末尾に付けます。これにより、`天气实况` と `生活指数` のような名前は、文字がアンダースコアに置き換わったあとも区別できます。生成される名前はプロバイダーの上限である 64 文字以内に収まり、呼び出しの際は、これまでどおり MCP サーバー上の元のツール名が使われます。ASCII だけの名前の付き方は、これまでと変わりません。
+
+`include` や `exclude` を書くときは、この点にご注意ください。置き換えたあとの名前ではなく、**元の** MCP ツール名（Unicode の文字やハイフン、ドットを含むもの）を書きます。
 
 ## OAuth 2.1 の認証 {#oauth-21-authentication}
 

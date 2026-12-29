@@ -2,7 +2,7 @@
 title: "インストール"
 description: "デスクトップ版パッケージ、ソースからのインストーラー、Docker、Nix、Termux の APT パッケージで Hermes Agent を導入する"
 upstream_path: getting-started/installation.md
-upstream_blob: 2f26d0b3e4b7ba7b309a160525e5ec75133400d2
+upstream_blob: a307dadd5d9c540a6687b6e4ee0702b237900cea
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/installation
 ---
@@ -19,11 +19,10 @@ Hermes Agent は 2 分もかからずに動く状態になります。
 ## 手早く導入する {#quick-install}
 ### macOS・Windows・Linux のデスクトップ版パッケージ {#desktop-packages-on-macos-windows-and-linux}
 
-macOS 版または Windows 版のパッケージを
-[Hermes の公式サイト](https://hermesagent.com/)からダウンロードします。Linux 向けの AppImage は、
-canary 版と、`--with linux` を指定したときだけ作られる安定版リリースでビルドされていますが、まだどのダウンロードページにも
-載っていません。載るまでは、Linux では [`install.sh`](#linux--macos--wsl2) で Hermes をインストールするか、
-`scripts/build-bundle.sh` を使って AppImage を自分でビルドしてください（
+macOS 版または Windows 版の**安定版（Stable）**を
+[Hermes の公式サイト](https://hermesagent.com/)からダウンロードします。Linux では、
+お使いになる安定版リリースに AppImage が載っていなければ、[`install.sh`](#linux--macos--wsl2) を使ってください。
+`scripts/build-bundle.sh` を使って AppImage を自分でビルドすることもできます（
 [デスクトップ版のビルドガイド](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md)を参照）。
 手元でビルドしたものは、特定のコミットから一度だけ作ったビルドです。CLI のコマンド名は
 `hermes-<short-sha>` になり、自動では更新されません。
@@ -43,11 +42,10 @@ canary 版と、`--with linux` を指定したときだけ作られる安定版�
   `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
   （`XDG_DATA_HOME` が未設定なら `~/.local/share/hermes/bundles/`）に展開します。そのため、AppImage を終了したあとも
   CLI のシンボリックリンク（`~/.local/bin/`）とバックグラウンドのゲートウェイを使い続けられます。
-  展開済みの AppImage はコピーを作らず、その場でペイロードを実行します（下の注記を参照）。毎日の canary 版は、
-  両方の AppImage がインストールのスモークテストに通ったときだけ、Linux のアプリ内アップデーターの配信フィードを更新します。
-  `--with linux` 付きで切り出した安定版リリースがフィードを進めるのは公開後で、しかも安定版のシーケンサーによる
-  突き合わせで、両方が通ったことを記録したレシートが見つかった場合に限ります。
-  そうでなければ、安定版のフィードは元のままです。
+  展開済みの AppImage はコピーを作らず、その場でペイロードを実行します（下の注記を参照）。canary 版では、
+  両方のアーキテクチャがインストールとチャットの確認に通ったあとにだけ、AppImage が掲載され、Linux の配信フィードが更新されます。
+  安定版リリースに Linux 版が含まれるのは、`--with linux` 付きでビルドしたときだけです。安定版のフィードは、
+  両方のビルドの公開と検証が済んでから初めて進みます。
 
 パッケージ版には、エージェント本体、Python、対応する依存パッケージ、ビルド済みの
 画面一式が同梱されています。初回起動時にこの基本の実行環境をビルドすることはありません。ただし、プロバイダーへの接続や
@@ -55,12 +53,20 @@ canary 版と、`--with linux` を指定したときだけ作られる安定版�
 ダウンロードにかかる時間・手元でのインストールや入れ替えにかかる時間の目安は、
 [同梱デスクトップアプリの更新](/hermes/docs/getting-started/updating/#bundled-desktop-updates) をご覧ください。
 
+**[canary 版（ナイトリービルド）](/hermes/docs/getting-started/updating/#canary-nightly-builds)** は、
+**Hermes Agent Canary**（`hermes-canary`）として、安定版と並べてインストールされます。両方のアプリがエージェント、設定、
+セッションを共有するため、試す前に Hermes のホームディレクトリをバックアップしてください。
+[canary 版のダウンロードページ](https://hermes-assets.nousresearch.com/releases/canary/index.html)には、
+macOS 版と Windows 版のパッケージに加えて、用意があるときは Linux の AppImage も載っています。
+
 `Hermes-Setup` というブートストラップ用のインストーラーは別物です。こちらはソースを
 ダウンロードしてインストールし、デスクトップアプリをビルドします。[Hermes Desktop](/hermes/docs/user-guide/desktop/) をご覧ください。
 
-リモート専用のデスクトップ版を別にダウンロードする形はありません。別のマシンにある Hermes のバックエンドを
+安定版には、リモート専用の別ダウンロードはありません。別のマシンにある Hermes のバックエンドを
 デスクトップ版から使うには、上のパッケージのどれかを入れてから、**Settings → Machines** で接続します。
 [リモートバックエンドへの接続](/hermes/docs/user-guide/desktop/#connecting-to-a-remote-backend) をご覧ください。
+canary 版には、リモート専用アプリの **Hermes Light** もあります。こちらは、最初のウェルカム画面で
+接続先を尋ねます。
 
 :::note デスクトップ版の対応 OS と代わりの入れ方
 - **macOS のデスクトップ版:** **Apple Silicon（`arm64`）の macOS 13 Ventura 以降** が必要です。Intel（x86_64）の Mac と macOS 12 Monterey 以前はデスクトップ版の対象外なので、下の [CLI / ソースからのインストーラー（`install.sh`）](#linux--macos--wsl2) を使ってください。

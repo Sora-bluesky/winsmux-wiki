@@ -2,7 +2,7 @@
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: c878f18dc65d50e362f13bce12834e5e270df5d0
+upstream_blob: 3d97be80ef79e908ebc1a160f6921751e83824cc
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -1016,6 +1016,14 @@ async def _handle_callback(self, request):
 
 応答の期限が厳しいプラットフォーム（たとえば WeCom の 5 秒）では、必ずその場で受領だけを返し、エージェントの返事はあとから API を使ってこちらから届けます。エージェントのセッションは 3〜30 分かかるので、コールバックの応答の枠の中でそのまま返すのは無理があります。
 
+### 書き足ししかできないネイティブのストリーム {#native-streams-that-can-only-grow}
+
+`SUPPORTS_NATIVE_STREAMING` を持つアダプターには、すべてのフレームが `send_stream_frame()` を通して渡ります。直前のフレームの内容で始まらない
+フレームをプラットフォームが拒む場合（QQ の個人チャット）は、クラス属性
+`NATIVE_STREAM_PREFIX_STABLE = True` も設定してください。そうすると、フレームにはカーソルも、ツールの行も、コードブロックを仮に閉じる記号も入らなくなり、
+最後のフレームには、最後のツール呼び出しの前に表示されていた文がそのまま残ります。最終の文が表示済みの文の続きになっていないときは、
+吹き出しを閉じたあとに、独立したメッセージとして送られます。既定値は `False` です。
+
 ### 受信の重複を取り除く {#inbound-deduplication}
 
 プラットフォームは同じメッセージを送り直してきます。WebSocket が再開すると直近のイベントが再送され、Webhook は失敗すると再試行し、受領を返さなかったポーリングの一括分はもう一度届きます。こうした重複は、共通のヘルパーを使い、プラットフォームのメッセージ ID をキーにして捨てます。
@@ -1030,6 +1038,18 @@ if self._dedup.is_duplicate(msg_id):  # in the inbound handler
 ```
 
 ゲートウェイの再接続の見張り役が、失敗したアダプターを新しいインスタンスに置き換えるとき、`MessageDeduplicator` の属性それぞれが持っている有効な ID を、古いインスタンスから新しいインスタンスへすべて写します。そのため、再接続の直後に再送が来ても、やはり捨てられます。別の入れ物（素の dict や set）に持たせたキャッシュは、新しいインスタンスでは空の状態から始まります。
+
+### 返信しか受け付けないプラットフォーム {#platforms-that-only-take-replies}
+
+プラットフォームによっては、相手がもう一度書き込むまで、ボットからのメッセージを拒むものがあります。その理由で送信がまったく受け付けられなかったときは、
+`SendResult.error`（および、単独で動く送信役が返す結果の `error`）の先頭に
+`gateway.delivery_ledger.PEER_WAIT_ERROR` を置いてください。ほかに必要なことはありません。これで Hermes は、再試行も、プレーンテキストでの送り直しもしなくなります。
+メッセージの一部でも受け付けられたあとは、これを使わないでください。
+
+そのうえで、受け付けた受信メッセージ 1 件につき 1 回、`await self.redeliver_after_peer_wrote(chat_id, text)` を呼びます。Hermes は、
+最終の返信や cron の報告の文を最長 24 時間取っておき、その相手が書き込んだときに、遅れて届いたものだとわかる印を付けて 1 回だけ送ります。
+会話がリセットまたは削除されていた場合、その文は破棄されます。また、送られるのはチャットごとに新しいものから 20 件までです。添付ファイルは
+保管されません。
 
 ### トークンの取り合いを防ぐ錠 {#token-locks}
 

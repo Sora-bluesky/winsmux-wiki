@@ -2,7 +2,7 @@
 title: "Matrix"
 description: "Hermes Agent を Matrix のボットとして設定する"
 upstream_path: user-guide/messaging/matrix.md
-upstream_blob: 5a82194a0a0b2df49886144070a7fc9265408b35
+upstream_blob: a22bba752d2dec922a69d8d2a9dad053065fa89c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
 ---
@@ -452,6 +452,7 @@ E2EE が有効なとき、Hermes は次のように動きます。
 - 暗号鍵を `~/.hermes/platforms/matrix/store/` に保存します（古い構成では `~/.hermes/matrix/store/`）
 - 最初の接続時に端末の鍵をアップロードします
 - 受信したメッセージを復号し、送信するメッセージを自動で暗号化します
+- ルームの鍵を届けられなかった端末（ワンタイムキーを使い切ったクライアント）があると、その端末名を挙げた警告をログに出します。そのクライアントが再びオンラインになったあと、次以降のメッセージを送った際に鍵を届けます
 - 招待されたら、暗号化されたルームにも自動で参加します
 
 ### Matrix 用のツールと操作 {#matrix-tools-and-controls}

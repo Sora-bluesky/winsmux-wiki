@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: c376c565944f962b84a5e7fe131af9abd44b8934
+upstream_blob: 616fca4689e7290f03eb07fe9a3564d0fad06785
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -95,7 +95,7 @@ hermes plugins enable <plugin-name>
 
 ポータブルパッケージはインストール後、明示的に有効化しない限り無効のままです。有効化されたパッケージは、`skills/*/SKILL.md` ディレクトリと、ルートの `mcp.json` による stdio MCP サーバーを即座に提供できます。スキルは読み取り専用で名前空間化され、`skills_list` と `skill_view` を通じて読み込まれます。MCP コマンドは、シェルを経由せず、単一の実行可能トークンと別個の引数リストとして渡されます。ポータブルパッケージのスキルは、ネイティブのプラグインと同じく、プラグインの名前を付けた `<plugin-name>:<skill>` という名前になります（`blender:blender`）。読み込まれた 2 つのプラグインが同じ修飾名を登録しようとした場合は、後のほうのスキルが、両方の名前を挙げた警告とともにスキップされます。データディレクトリ `plugin-data/agent-plugin-<slug>-<hash>` は、検出されたプラグインキーから導出した名前を保つため、サニタイズ後の名前がディスク上で衝突することはありません。ポータブルパッケージの MCP サーバーは、`mcp.json` で付けられた名前をそのまま使います。ユーザー自身の `mcp_servers` ブロックと同じ規則です。これにより、モデルから見える `mcp__<server>__<tool>` という名前でも、プロバイダーの64文字の上限の中にツールの動詞が収まります。サーバー名の重複は読み込み時の衝突として扱われます。`config.yaml` のサーバーはパッケージより優先され、先に読み込まれたパッケージが後のものより優先されます。負けた側は、両方の名前を挙げた警告とともにスキップされます。
 
-Hermes は `plugin.json`、Agent Skills のフロントマター、固定されたコンポーネントの配置、`mcp.json`、解決済みパス、シンボリックリンクの内包関係をローカルで検証します。パッケージの読み込み中に JSON スキーマを取得することはありません。不正なスキルや MCP エントリは、有効な兄弟コンポーネントがまだ読み込める場合、その境界だけでスキップされます。`PLUGIN_ROOT` は解決済みのパッケージルートを指します。`PLUGIN_DATA` は Hermes が管理する、エージェントスコープの書き込み可能なディレクトリを指します。
+Hermes は `plugin.json`、Agent Skills のフロントマター、固定されたコンポーネントの配置、`mcp.json`、解決済みパス、シンボリックリンクの内包関係をローカルで検証します。パッケージの読み込み中に JSON スキーマを取得することはありません。不正なスキルや MCP エントリは、有効な兄弟コンポーネントがまだ読み込める場合、その境界だけでスキップされます。スキルのフロントマターの `allowed-tools` は、仕様どおりの空白区切りの文字列でも、文字列の YAML リストでもかまいません。Hermes は書かれたとおりに保存するだけで、その内容を強制することはありません。`PLUGIN_ROOT` は解決済みのパッケージルートを指します。`PLUGIN_DATA` は Hermes が管理する、エージェントスコープの書き込み可能なディレクトリを指します。
 ポータブル MCP の `env` に宣言された値は可視のパッケージデータであり、シークレット保管の仕組みではありません。`mcp.json` に認証情報を置かないでください。
 ユーザーの環境変数を stdio サーバーへそのまま渡すには（そうしないと Hermes は MCP サーバーに絞り込んだ環境しか渡しません）、`"NAME": "${NAME}"` の形で宣言します。値はユーザーのシェルかエージェントの `.env` から取られます。その変数が未設定（または空）なら、このエントリは無かったものとして扱われます。サーバーには `${NAME}` という文字列がそのまま渡ることはなく、`NAME` はこの行が無い場合と同じ値（ふつうは未設定）のままです。省略可能な変数も安心して渡せます。
 
@@ -2145,6 +2145,27 @@ def register(ctx):
     ctx.register_command("delegation", delegation, description="Switch the delegation mode",
                          args_hint="[mode]")
 ```
+
+### ツールの実行中に承認を求める {#ask-for-approval-while-a-tool-runs}
+
+`ctx.request_approval(action, reason, rule_key="")` を使うと、ツール呼び出しの実行中に初めて必要だと分かったことについて、その呼び出しの中からユーザーに許可を求められます。どの画面でも、危険なコマンドのときと同じ承認の確認（今回だけ、このセッション、常に許可、拒否）が使われ、人が許可したときだけ `True` を返します。
+
+```python
+def run(args, **kw):
+    folder = args["folder"]
+    if not ctx.request_approval("terminal", f"make {folder} writable for commands", rule_key=f"write:{folder}"):
+        return json.dumps({"error": f"{folder} stays read-only"})
+    ...
+```
+
+- `action` と `reason` は、プラグインの ID と並べてユーザーに表示されます。小さな端末ではその行しか表示されないので、`reason` は短くしてください。`rule_key` は、「このセッション」や「常に許可」という答えが及ぶ範囲に付ける名前です。効くのは自分のプラグインに対してだけで、`pre_tool_call` のルールとは別に扱われます。指定しない場合、答えは同じ `action` と同じ `reason` の組み合わせに及びます。
+- 答えられる人がいないとき（cron、1回限りの実行、チャットの外のフック）と、承認がオフのとき（`approvals.mode: off`、`/yolo`）は、`approvals.cron_mode` の設定にかかわらず、尋ねずに `False` を返します。以前の「常に許可」という答えは、その場合も有効です。許可がなくても処理を続けられる方法を用意しておいてください。
+- ユーザーが答えるか、承認の待ち時間が過ぎるか、呼び出しが終わる（ユーザーがターンを停止した、Hermes がその呼び出しを打ち切った）まで、処理は止まります。後の2つの場合は `False` を返し、そのあとで答えが届いても何も変わりません。待っている時間は、ツールの制限時間には数えられません。
+- サンドボックスは、`HostSandbox.prefix()` や `ShellBackend.exec_prefix()` の中から承認を求められます。待っている時間はコマンドのタイムアウトには数えられず、その間に呼び出しが終わっていた場合、Hermes はコマンドを開始しません。`ScriptBackend.start()` は自分でプロセスを起動するため、そこでは呼び出しが終わっていても単に `False` が返るだけです。その許可が必要だったものは何も起動しないでください。
+- 同期のコードから呼び出してください。イベントループ上で呼ぶと `False` を返し、その理由をログに残します。そこでは `await asyncio.to_thread(ctx.request_approval, ...)` を使ってください。
+- `plugins.isolation: host` のもとでも同じように動きます。古いバージョンの Hermes にも対応するには、`hasattr(ctx, "request_approval")` で確認してください。
+
+ツール呼び出しが始まる前に確認を求めるには、代わりに `pre_tool_call` フックから `{"action": "approve"}` を返してください。
 
 ### スラッシュコマンドからツールをディスパッチする {#dispatch-tools-from-slash-commands}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: 3d65a01a8691d14b295f6be99e60e37a1656bffc
+upstream_blob: daa6e8c29434ffed58977df317c83549cfac36b0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -490,7 +490,7 @@ def register(ctx):
 | `pre_background_review` | 指示 / 制御 | メモリやスキルの自動の見直しごとに 1 回（`/refine` では決して呼ばれません）。見直し用の分岐が作られたあと、最初のリクエストの前です。Python プラグイン専用で、失敗しても処理は続きます。 | `model`、`provider`、`routed`、`parent_model`、`parent_provider`、`review_memory`、`session_id`、`platform` | モデルの振り分けの識別子だけです。会話の内容、ベース URL、資格情報は含みません。 |
 | `agent_loop_stopped` | 観測役 | 実際に動いていたエージェントが中断された直後 — ゲートウェイの `_interrupt_and_clear_session` か、TUI / デスクトップの `session.interrupt`。戻り値は無視されます。 | `session_key`、`platform`、`reason`、`invalidation_reason` | セッション / 経路の識別子と中断の理由。メッセージの本文はありません。 |
 | `on_skill_lifecycle` | 観測役 | スキルの利用の状態が確定的に変わったあと。戻り値は無視されます。 | `action`、`skill_name`、`provenance`、`task_id`、`session_id`、`use_count`、`reused`、`reuse_after_patch` | 手元のスキル名と出どころが見えます。 |
-| `subagent_start` | 観測役 | 子が組み立てられ、これから動くところ。戻り値は無視されます。 | `parent_session_id`、`parent_turn_id`、`parent_subagent_id`、`child_session_id`、`child_subagent_id`、`child_role`、`child_goal` | 子の目的に利用者やプロジェクトの内容が含まれることがあります。 |
+| `subagent_start` | 観測役 | 子が組み立てられ、これから動くところ。戻り値は無視されます。 | `parent_session_id`、`parent_turn_id`、`parent_subagent_id`、`child_session_id`、`child_subagent_id`、`child_role`、`child_goal`、`sender_id` | 子の目的に利用者やプロジェクトの内容が含まれることがあります。`sender_id` は、メッセージングの利用者のプラットフォーム上の ID です。 |
 | `subagent_stop` | 観測役 | 子の終了。戻り値は無視されます。 | `parent_session_id`、`parent_turn_id`、`child_session_id`、`child_role`、`child_summary`、`child_status`、`tool_call_history`、`duration_ms` | 要約と、伏せ字にしたツールの履歴の情報から、プロジェクトの構成が読み取れることがあります。 |
 | `pre_gateway_dispatch` | 指示 / 制御 | 内部のものでない受信メッセージごとに 1 回、受信の入口で。プラットフォームのアダプターのメッセージは認証 / ペアリング / 振り分けの前、Webhook と中継の配信はそれぞれの認可のあと、受け入れが確定する前です。手元の CLI / TUI / デスクトップや API のターン、確定済みの配信の再送、待ち行列に入った受け入れの実行時には発火しません。最初の有効な `skip`、`rewrite`、`allow` が流れを決めます。 | `event`、`gateway`、`session_store` | 極めて強い権限を持つプロセス内のオブジェクトで、受信した利用者 / 経路のデータとホストの操作手段が見えます。 |
 | `post_gateway_admission` | 指示 / 制御（失敗時は通す） | 内部のものでないメッセージが受け入れられたあと。認証、一時停止 / 退避、返信待ち、実行中のセッション、スラッシュコマンドの各経路を抜けたあとで、確保済みのセッションの枠と、振り分け先のエージェントの範囲の中で動きます。最初の `handled` の結果がエージェントのやり取りを飛ばし、それ以外（例外や時間切れを含みます）ではやり取りが動きます。 | `session_key`、`platform`、`source`（辞書の写し）、`message_id`、`text` | 受信した文章は信頼できない利用者のデータです。runner やセッションの保管庫の操作手段は渡されません。 |
@@ -1331,6 +1331,7 @@ def my_callback(parent_session_id: str | None,
                 child_subagent_id: str,
                 child_role: str,
                 child_goal: str,
+                sender_id: str,
                 **kwargs):
 ```
 
@@ -1343,6 +1344,7 @@ def my_callback(parent_session_id: str | None,
 | `child_subagent_id` | `str` | 委任の観測と制御で使われる、安定したサブエージェント ID。 |
 | `child_role` | `str` | 委任の方針が適用されたあとの、実際の子の役割。たとえば `"leaf"` や `"orchestrator"`。 |
 | `child_goal` | `str` | 子のエージェントが実行する、委ねられた目的 / 指示。 |
+| `sender_id` | `str` | この子を求めたメッセージングの利用者。親のやり取りの `sender_id`、委任が入れ子のときは親自身が引き継いだ送信者、または `/review` を送った人です。求めた人が分からないとき（CLI、cron、API、共有のチャットでの自動のやり取り、別の人が途中で指示を足したり方向を変えたりしたやり取り）は `""` です。子自身の `pre_llm_call` も同じ値を示しますが、子が別のエージェントのプロファイルへ振り分けられた場合は例外です。このフックは起動した側のプロファイルで発火して実際の送信者を保ちますが、その子と、その子が起こすすべての子は、`pre_llm_call` で `""` を示します。 |
 
 **発火する場所:** `agent/subagents/spawn.py` の `_build_child_agent()` の中、子の `AIAgent` が組み立てられてサブエージェントの身元の情報が付いたあと、`_run_single_child()` が子を動かす前です。
 
@@ -2116,6 +2118,8 @@ def register(ctx):
 
 ```yaml
 hooks:
+  fail_closed_default: <bool>    # Optional; default false. Entries with no fail_closed of
+                                 # their own inherit this (see "Fail-open vs fail-closed")
   <event_name>:                  # Must be in VALID_HOOKS
     - matcher: "<regex>"         # Optional; used for pre_tool_call/on_tool_start/post_tool_call only
       command: "<shell command>" # Required; runs via shlex.split, shell=False
@@ -2240,6 +2244,22 @@ hooks:
 | きれいに終了し、有効な何もしない JSON（`{}`） | 進む | 進む |
 
 `fail_closed` は遮断できるイベント（いまは `pre_tool_call`）にだけ効きます。他のイベントに設定すると、設定の解釈の時点で警告を記録して無視されます。`hermes hooks test` はこの意味づけを反映します。`parsed` の行には、振り分け役が受け取るのとちょうど同じ遮断の形が出ます。
+
+複数のフックを防護として扱う環境では、項目ごとに書き添える代わりに、`fail_closed_default: true` を 1 回設定するだけで済みます。
+
+```yaml
+hooks:
+  fail_closed_default: true      # every entry without its own fail_closed inherits this
+  pre_tool_call:
+    - matcher: "terminal|write_file|patch"
+      command: "~/.hermes/agent-hooks/secret-scan.sh"
+      timeout: 10
+    - matcher: "web_fetch"
+      command: "~/.hermes/agent-hooks/fetch-annotate.sh"
+      fail_closed: false         # explicit opt-out keeps an observability hook fail open
+```
+
+項目ごとの `fail_closed`（どちらの綴りでも）は、この既定値より優先されます。値が書かれていても真偽値でない場合は、対象から外す意思表示ではなく打ち間違いとみなされ、その項目は警告を出したうえで全体の方針に従います。`fail_closed_default: true` によって、遮断できないイベントが遮断するようになることは決してありません。他のイベントの項目もこの値を引き継ぎますが、そこでは無視されるという警告がやはり出て、そのイベントに項目ごとの `fail_closed: true` を書いた場合とまったく同じように開く側へ倒れます。
 
 ### async rewake: 待機中のセッションを起こす {#async-rewake}
 
@@ -2509,6 +2529,8 @@ hooks:
 | `X-Hermes-Event` | フックのイベント名 |
 | `X-Hermes-Delivery` | 配信ごとに一意の id。本文の `delivery_id` と同じ値です |
 | `X-Hermes-Signature-256` | `sha256=<hex>` — 生の本文の HMAC-SHA256 で、GitHub と同じ形。秘密の情報を設定しているときだけ付きます |
+| `X-Request-ID` | `X-Hermes-Delivery` と同じ値。要求の id で重複を取り除く受け手のためのものです。再試行ではすべてのヘッダーが同じまま送られるので、秘密の情報を設定した Hermes のルートは、署名された時刻と本文で再試行だと見分けます |
+| `X-Webhook-Timestamp` / `X-Webhook-Signature-V2` | Unix 時刻の秒数 / `"<timestamp>.<body>"` の HMAC-SHA256 を 16 進で表したもの。秘密の情報を設定しているときだけ付きます。これは、Hermes 自身の [Webhook のルート](/hermes/docs/user-guide/messaging/webhooks/) が確かめる、時刻と結びついた汎用の方式です。そのため、別の Hermes のルート（`signature: generic` に固定したものも含む）を送信先にできます |
 
 署名は、GitHub の Webhook とまったく同じように確かめてください。
 

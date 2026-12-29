@@ -2,7 +2,7 @@
 title: "Slack"
 description: "ソケットモードを使って Hermes Agent を Slack のボットとして設定する"
 upstream_path: user-guide/messaging/slack.md
-upstream_blob: c1e444fb42f9c30aa8df15d0e237f1cffe205fc8
+upstream_blob: b1290466059fc4e8898f6247498ae98fd0ad3eaf
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack
 ---
@@ -32,8 +32,8 @@ RTM API を使う旧来の Slack アプリは **2025 年 3 月に完全に廃止
 
 ## 手順 1: Slack アプリを作る {#step-1-create-a-slack-app}
 
-いちばん早いのは、Hermes が作ってくれるマニフェストを貼り付ける方法です。組み込みの
-スラッシュコマンド（`/btw`、`/stop`、`/model` など）、必要な OAuth の権限、
+いちばん早いのは、Hermes が作ってくれるマニフェストを貼り付ける方法です。特によく使われる
+スラッシュコマンド（`/btw`、`/stop`、`/model` など）に加えて、必要な OAuth の権限と
 受け取るイベントをすべて書き出したうえで、ソケットモードも有効にしてくれます。
 これが一度に済みます。
 
@@ -252,14 +252,19 @@ Codex を使う Slack のエージェント同士のチャンネルでは、`age
 
 ## スラッシュコマンド {#slash-commands}
 
-Hermes のコマンド（`/btw`、`/stop`、`/new`、`/model`、`/help` など）は、
-すべて Slack 本来のスラッシュコマンドとして使えます。Telegram や Discord での
-使い勝手とまったく同じです。Slack で `/` と打てば、Hermes のコマンドが説明つきで
-候補に並びます。
+Hermes のコマンド（`/btw`、`/stop`、`/new`、`/model` など）は、Slack 本来の
+スラッシュコマンドとして、Telegram や Discord と同じように使えます。Slack で `/` と
+打てば、コマンドが説明つきで候補に並びます。
 
-裏側では、Hermes に同梱のマニフェスト（手順 1 の方法 A）が
-[`COMMAND_REGISTRY`](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/commands.py)
-にあるコマンドをすべてスラッシュコマンドとして宣言しています。ソケットモードでは、
+Slack で使えるスラッシュコマンドは**アプリ 1 つにつき最大 25 個**で、Hermes のコマンドは
+それより多くあります。そのため、Hermes が作るマニフェスト（手順 1 の方法 A を参照）が宣言するのは、
+`/hermes` と、特によく使われるコマンド最大 24 個（`/new`、
+`/stop`、`/btw`、`/queue`、`/steer`、`/model`、`/resume`、`/approve` など）です。
+ほかのコマンドはすべて `/hermes <command>` の形で使えます。たとえば
+`/hermes usage`、`/hermes title My session`、`/hermes help` です。先頭に
+`!` を付ける書き方（`!usage`）でも使えます。Slack がもっと多くのコマンドを認めていた頃に作ったアプリでは、
+上限を超える分のスラッシュコマンドも宣言されたまま残り、Hermes はいまもそれに応じます。その後
+名前が変わったもの（`/sessions`、`/topup`）には、新しい名前を返事で知らせます。ソケットモードでは、
 マニフェストの `url` の項目に関係なく、Slack が WebSocket 越しにコマンドのイベントを届けます。
 
 ### Agent としてのやりとり {#agent-messaging-experience}
@@ -295,10 +300,11 @@ hermes slack manifest --write
 4. **Save** を押します。権限やスラッシュコマンドが変わっていれば、アプリを入れ直すよう
    Slack から促されます。
 
-### 昔ながらの `/hermes <subcommand>` も使えます {#legacy-hermes-subcommand-still-works}
+### `/hermes <subcommand>` ならすべてのコマンドを使えます {#hermes-subcommand-reaches-every-command}
 
-古いマニフェストとの互換のため、いまでも
-`/hermes bg run the tests` と打てます。Hermes はこれを `/bg
+25 個の枠に入らなかったコマンドも、`/hermes <command>` の形でいつでも使えます。
+どのコマンドでもこの書き方ができるので、
+`/hermes bg run the tests` と打つこともできます。Hermes はこれを `/bg
 run the tests` と同じように扱います。自由な質問も通ります。`/hermes what's the
 weather?` はふつうのメッセージとして扱われます。
 
@@ -751,6 +757,7 @@ platforms:
 - 相手のボットのメッセージを受け付けるのは、**そのメッセージ自身が、いまこのボットを `@mention` しているときだけ**です。本文でも Block Kit の部品の中でも構いません。スレッドの履歴は数に入りません。そのスレッドで前に呼ばれていたこと、ボット自身の発言への返信、動いているスレッドのセッション、いずれも、あとから来た呼びかけのないボットのメッセージを通す理由には**なりません**。これは意図した設計で、エージェント同士が確認と状態報告を延々と繰り返すのを断ち切るためです。
 - 人のメッセージには影響しません。そちらはふつうの呼びかけの決まりに従います。
 - Hermes はどの設定でも自分の発言を必ず無視します。自分の声を拾って回り続けないためです。
+- 受け付けられたボットはエージェントと会話できますが、スラッシュコマンド（`@hermes /new`、`/approve` など）を実行できるのは、`group_allow_admin_from` にそのボットが指定されているか、`group_user_allowed_commands` にそのコマンドが載っている場合だけです。[チャットにいるほかのボット](/hermes/docs/user-guide/messaging/#other-bots-in-a-chat)を参照してください。
 
 ボット同士で組むなら `mentions` がおすすめです。一巡ごとに、相手をはっきり呼ぶ必要があるからです。相手のボットの返信の決まりが堂々巡りを起こさないと分かっているとき以外、`all` は避けてください。何にでも答える二体は、永遠に答え合い続けます。見分けの対象は、印の付いたボットのメッセージ（`bot_id`、`subtype: bot_message`）、アプリから来たイベント、印のないボットの*利用者*（`users.info` で確かめます）まで及ぶので、相手が Hermes でもワークスペースをまたいで同じように扱われます。
 

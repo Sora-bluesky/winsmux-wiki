@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 8938ce2b7ba2d06ff0ba400f1c128c44b7ba9922
+upstream_blob: 94f0a74ca44334564de52b578cd8937e77da5751
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -79,11 +79,22 @@ print(js("[...document.querySelectorAll('article h2 a')].slice(0, 10).map(a => a
 
 **引数。** `code` のほかに、この道具は `timeout_s`（既定は 300、最大
 1800）と `session` を受け取ります。`session` の名前ごとに専用のドライバのプロセスと
-専用のブラウザが付きます（手元では別々の Chromium、クラウドの
-プロバイダでは別々のクラウドブラウザ）。そのため、並列のサブエージェントや同時のチャットが、1つの
-共有されたブラウザを奪い合うことはありません。`session` を省くと共有の既定のセッションを使います。
-1つずつ見て回るならこれで十分です。[本物のプロファイルで見て回る](#real-profile-browsing-use-your-own-logins)
+専用のブラウザ（手元では別々の Chromium、クラウドの
+プロバイダでは別々のクラウドブラウザ）が付きます。自分でつないだブラウザでは、専用のタブが付きます。そのため、並列のサブエージェントや
+同時のチャットが、1つの共有されたブラウザを奪い合うことはありません。`session` を省いた呼び出しは
+1つのドライバのプロセスを共有し、その中で会話（チャット、サブエージェント、cron の実行）ごとに
+自分のタブを動かします。そのため、1つのブラウザを共有していても（`/browser connect`、
+`browser.cdp_url`）、ほかの会話のページで続きを始めてしまうことはありません。サブエージェントなど、
+別の会話でも同じページの続きを操作したいときは、両方で同じ
+`session` の名前を渡してください。自分でつないだブラウザでは、会話が終わっても、
+その会話のタブは開いたまま残ります。[本物のプロファイルで見て回る](#real-profile-browsing-use-your-own-logins)
 を有効にしているときは、この道具に `local` という旗も現れます（その節を見てください）。
+
+[API サーバー](/hermes/docs/user-guide/features/api-server/)のクライアントが、自前の `conversation_history` を
+`/v1/responses` や `/v1/runs` に送ると、リクエストのたびに新しい会話が始まり、タブも新しくなります。
+同じ `conversation` の名前を繰り返し指定していても同じです。1つのタブを使い続けるには、
+リクエストのたびに同じ `X-Hermes-Session-Key` ヘッダー（`/v1/runs` では同じ
+`session_id` でもかまいません）を送ってください。
 
 :::note
 `browser_exec` はモデルが書いた Python を利用者のマシンで動かすので、

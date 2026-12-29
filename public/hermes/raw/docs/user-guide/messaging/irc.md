@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "IRC"
 description: ""
 upstream_path: user-guide/messaging/irc.md
-upstream_blob: 1ab84af9c75207d7c2f58d13fc9ceabdff16cae8
+upstream_blob: 1f2576f95b5785c7042a8524e3b88216b4e1b088
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/irc
 ---
@@ -64,6 +64,10 @@ gateway:
 ## アクセス制御 {#access-control}
 
 既定では、`allowed_users`（または `IRC_ALLOWED_USERS`）に挙げたニックだけがボットに話しかけられます。この一覧を空にした**うえで** `IRC_ALLOW_ALL_USERS=true` を設定すると、チャンネルにいる誰もが Hermes と会話できます。試すときには便利ですが、ネットワークが NickServ を強制していないかぎり IRC のニックは本人確認されないため、公開ネットワークではおすすめしません。
+
+同じことは許可や権限の一覧にも当てはまります。`allowed_users` と [`approvals.approvers`](/hermes/docs/user-guide/security/#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) が照合するのは送信者のニックだけで、ユーザー名もホストもサービスのアカウントも見ません。一覧に載せたニックで本人を特定できるのは、ニックの登録を強制しているネットワークだけです。強制していないネットワークでは、持ち主がオフラインのあいだに誰でもそのニックを名乗ることができ、Hermes はその人を本人として扱います。そのようなネットワークでは、サーバーのパスワードを設定するなどして、サーバーに接続できる人を制限してください。ボットはプライベートメッセージにも応答するため、チャンネルを招待制にするだけでは不十分です。
+
+管理者の一覧である `allow_admin_from`（プライベートメッセージ）と `group_allow_admin_from`（チャンネル）にも同じ限界があり、しかも影響はより大きくなります。管理者の一覧に載っているニックの送信者は、すべての[スラッシュコマンド](/hermes/docs/reference/slash-commands/#permissions-and-adminuser-split)を実行でき、`approvals.approvers` を絞り込んでいる場合でも承認に回答できるからです。管理者の一覧と `approvals.approvers` には、本人が使っているとおりの大文字・小文字でニックを書いてください。`allowed_users` と違い、これらの一覧は大文字と小文字を区別します。
 
 ニックの登録制度があるネットワークでは `IRC_NICKSERV_PASSWORD`（または `nickserv_password`）を設定してください。接続時にボットが NickServ へ本人確認を行い、登録済みのニックを保てます。
 

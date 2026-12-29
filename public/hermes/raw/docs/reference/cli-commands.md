@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: 659d9fa4de5b87752bd48cec897a7a31daaaafa9
+upstream_blob: fd99b8dea6af931cd33e0899f66af68cc91c8978
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -63,7 +63,7 @@ hermes [global-options] <command> [subcommand/options]
 | `hermes setup` | 設定の全部または一部を対話的に行うセットアップウィザードです。 |
 | `hermes whatsapp` | WhatsApp ブリッジを設定・ペアリングします。 |
 | `hermes whatsapp-cloud` | 公式の Meta WhatsApp Business Cloud API アダプタを設定します（Business アカウントと公開 webhook が必要）。`hermes whatsapp`（Baileys の個人アカウントブリッジ）とは別物です。 |
-| `hermes slack` | Slack 用のヘルパー（現状: すべてのコマンドをネイティブなスラッシュコマンドとして持つ app manifest を生成）。 |
+| `hermes slack` | Slack 用のヘルパー（現状: app manifest を生成。使用頻度の高いコマンドはネイティブなスラッシュコマンドになり、残りは `/hermes <command>` 経由で使います）。 |
 | `hermes auth` | 認証情報の管理 — 追加・一覧・削除・リセット・状態確認・ログアウト。Codex/Nous/Anthropic の OAuth フローを扱います。 |
 | `hermes login` / `logout` | **非推奨** — 代わりに `hermes auth` を使ってください。 |
 | `hermes send` | 設定済みのメッセージングプラットフォーム（Telegram, Discord, Slack, Signal, SMS など）へ one-shot メッセージを送信します。シェルスクリプト・cron ジョブ・CI フック・監視デーモンから便利に使えます — エージェントループも LLM も使いません。 |
@@ -457,7 +457,7 @@ hermes slack manifest --long-description-file AGENTS.md --write
 hermes slack manifest --slashes-only  # just the features.slash_commands array
 ```
 
-`COMMAND_REGISTRY`（`/btw`、`/stop`、`/model` など）に登録されているすべてのゲートウェイコマンドを、Discord や Telegram と同等の一級の Slack スラッシュコマンドとして登録する Slack app manifest を生成します。出力を、[https://api.slack.com/apps](https://api.slack.com/apps) の自分のアプリ設定 → **Features → App Manifest → Edit** に貼り付け、**Save** してください。スコープやスラッシュコマンドが変わった場合、Slack は再インストールを促します。
+ゲートウェイコマンド（`/btw`、`/stop`、`/model` など）を一級の Slack スラッシュコマンドとして登録する Slack app manifest を生成します。Slack では1つのアプリにつきスラッシュコマンドが25個までに制限されているため、manifest では `/hermes` に加えて、使用頻度の高いコマンドを最大24個まで宣言します。それ以外のコマンドは、すべて `/hermes <command>` の形で呼び出します。出力を、[https://api.slack.com/apps](https://api.slack.com/apps) の自分のアプリ設定 → **Features → App Manifest → Edit** に貼り付け、**Save** してください。スコープやスラッシュコマンドが変わった場合、Slack は再インストールを促します。
 
 | フラグ | 既定値 | 用途 |
 |------|---------|-------------|

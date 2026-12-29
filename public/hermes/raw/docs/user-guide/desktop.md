@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Desktop"
 description: "ネイティブの Hermes デスクトップアプリとブラウザ版の Webapp。ストリーミングされるツール出力、横並びのプレビュー、ファイルブラウザ、音声、cron、エージェント、スキル、設定を備え、macOS・Windows・Linux で Hermes とチャットできます。"
 upstream_path: user-guide/desktop.md
-upstream_blob: 49f50d8a2815d8028fc976defeaabe1356397de0
+upstream_blob: 9421acfbca1872ba5002f05685ffbbe0a50d6f7f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/desktop
 ---
@@ -12,7 +12,7 @@ sources:
 
 Hermes デスクトップアプリは、CLI やゲートウェイで動くのと**同じ**エージェントをそのまま包んだネイティブアプリです。設定も API キーもセッションもスキルもメモリも共通です。同じ Hermes Agent のコアを、グラフィカルな作業画面から動かします。ターミナルで設定したものはすべて引き継がれ、アプリでやったことはすべて CLI にも現れます。
 
-動作環境は **macOS（Apple Silicon）・Windows・Linux** です。パッケージ版は macOS（DMG/ZIP）と Windows（Microsoft Store と `.appinstaller` の MSIX）に対応しています。Linux の AppImage は、canary と、`--with linux` で明示的に対象に含めた安定版のリリースでビルドされていますが、まだどのダウンロードページにも載っていません。それぞれのパッケージに必要な OS のバージョンと、ほかの環境で使うインストーラーは [Platform Support](/hermes/docs/getting-started/platform-support/) にまとめてあります。
+動作環境は **macOS（Apple Silicon）・Windows・Linux** です。パッケージ版は macOS（DMG/ZIP）と Windows（Microsoft Store と `.appinstaller` の MSIX）に対応しています。Linux の AppImage は、[Canary](/hermes/docs/getting-started/updating/#canary-nightly-builds) と、Linux を含む安定版（Stable）のリリースで提供されます。それぞれのパッケージに必要な OS のバージョンと、ほかの環境で使うインストーラーは [Platform Support](/hermes/docs/getting-started/platform-support/) にまとめてあります。
 
 :::tip どれがどのインターフェース？
 Hermes には、同じエージェントと話し、状態を共有するフロントエンドがいくつか付属しています。
@@ -65,7 +65,10 @@ Library（Artifacts）、Routines（Scheduled jobs）を開けます。Capabilit
 その場所を使います。Chats に戻っても、サイドバーを出すか隠すかの設定はそのまま保たれます。
 
 ページを追加するプラグインを有効にしていると、そのページはレールの Routines の下に並びます。
-ページを選べば開きます。プラグインの設定は Capabilities の Plugins タブで管理します。ピン留めしたチャットは
+ページを選べば開きます。Chats に戻ると、離れたときの会話に、同じマシンとエージェントのまま
+戻ります。分割表示や重ねたタブで作業していた場合は、そのタブが開いている限り、Chats がその会話を
+もう一度手前に出します。閉じたタブは閉じたままで、別のチャットを選ぶと、戻る先はそのチャットに
+置き換わります。プラグインの設定は Capabilities の Plugins タブで管理します。ピン留めしたチャットは
 Pinned にまとまり、エージェントの下に重ねて出ることはありません。ピン留めの行にはエージェント名が、
 エージェントの下の行には経過時間が表示されます。
 Pinned の下にある線をドラッグすると（または線にフォーカスして矢印キー、Home、End を使うと）、列の中で Pinned が占める広さを
@@ -440,7 +443,7 @@ desktop:
     - "--js-flags=--expose-gc"
 ```
 
-ウィンドウが開く前に読むこの部分は、Hermes の他の場所が使う完全なパーサーではなく、小さな YAML のサブセットです。アプリが何かを読み込む前に動かなければならないからです。他のインデントは YAML としては正しくてもここでは無視され、そうなったときアプリは起動時に `desktop.electron_flags / desktop.renderer_max_old_space_mb were ignored` と記録し、Chromium の既定値で立ち上がります。
+ウィンドウが開く前に読むこの部分は、Hermes の他の場所が使う完全なパーサーではなく、小さな YAML のサブセットです。アプリが何かを読み込む前に動かなければならないからです。コメントや空行はあってもかまいませんが、他のインデントは YAML としては正しくても、ここでは無視されます。そうなったときアプリは起動時に `desktop.electron_flags / desktop.renderer_max_old_space_mb were ignored` と記録し、これらの設定なしで立ち上がります。そのため、ウィンドウには引き続き `--heap-growing-percent=50` が付きます。
 
 ### 設定と初回セットアップ {#settings--onboarding}
 

@@ -2,7 +2,7 @@
 title: "gateway のローカルセッション"
 description: "ローカルの CLI/TUI セッションを正規の gateway 受付として扱う仕組み"
 upstream_path: developer-guide/gateway-local-sessions.md
-upstream_blob: 1442136c002dc1205274a740fb419c358555719c
+upstream_blob: 628c2b11d218409cb95801932a515d65da9afc72
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-local-sessions
 ---
@@ -37,7 +37,7 @@ stored-session/SessionStore 上の ID は確保します。1つの正規の SQLi
 `"client": {"name": "my-client", "version": "1.2.0", "kind": "desktop"}` のようにします。`name` は `a-z`、`0-9`、
 `.`、`_`、`-` からなる1〜64文字で、先頭は英字か数字です。`version` は省略でき、空白を含まない1〜64文字の印字可能な ASCII
 文字です。`kind` も省略でき、1〜32文字の文字列です。
-既知の種類は `desktop`、`webapp`、`tui`、`mobile` です。未知の種類でもエラーにはならず、ラベルはそのまま保たれ、
+既知の種類は `desktop`、`webapp`、`tui`、`cli`、`mobile` です。未知の種類でもエラーにはならず、ラベルはそのまま保たれ、
 種類なしとして読まれます。それ以外は `invalid_params`（項目は `client`）で拒否されます。
 `name` と `version` を送る相手は、`runtime.describe` の `session_create.parameters` に `client` が載っている所有者（機能
 `session-client-v1`）だけにしてください。古い所有者は、未知のキーとして拒否します。
@@ -59,7 +59,8 @@ stored-session/SessionStore 上の ID は確保します。1つの正規の SQLi
 `runtime.describe` の機能の一覧に `client-identity-v1` を載せている所有者は、接続が続く間このラベルを保持します。
 形式が正しくないラベルを受け取ったときは、前のラベルをそのまま残して `4001` で応答します（ラベルの中に
 未知のキーがあれば、ほかの未知のパラメーターと同じく `4000` です）。デスクトップアプリは `hermes-desktop` /
-`desktop` を、Webapp は `hermes-webapp` / `webapp` を送ります。
+`desktop` を、Webapp は `hermes-webapp` / `webapp` を、TUI は `hermes-tui` / `tui` を、対話型の
+クラシック CLI は `hermes-cli` / `cli` を送ります（1回きりの `hermes chat -q` と `-z` の実行は何も送りません）。
 
 `client-activity-v1` を載せている所有者は、在席状況（presence）を保てる接続（WebSocket。stdio では `false` を返します）では、
 `client.capabilities` に `client_activity: true` で応答します。そのときに限り、クライアントは `client.activity {sessions, idle_seconds, basis, can_alert?,
@@ -85,7 +86,11 @@ away?}` を送ります。内容は、表示中のセッション（ID は最大
 `prompt.submit` の項目になることはありません。別のラベルやラベルなしでの再試行も同じリクエストとして扱われます）。プラグインは、
 ターンのラベルを `hermes_cli.plugin_session.turn_client()` で、どの接続も送っていないターン（プロセスの通知や委任の結果）を生んだ
 Hermes 側の発生元を `turn_origin()` で、呼び出し元のセッションに接続している各接続を `session_viewers()` で、
-gateway 全体で稼働中のすべてのクライアント接続を `active_clients()` で読み取れます。
+gateway 全体で稼働中のすべてのクライアント接続を `active_clients()` で読み取れます。誰も入力していないプロンプトも送るクライアント
+（クラシック CLI は `/goal` と `/loop` を自分で実行します）は、`gateway.ready` が `automatic_turns: true` を知らせている場合、
+そうした `prompt.submit` の呼び出しに `automatic: true` を付けます。そのターンにはラベルが記録されず、
+ユーザーの入力としても数えられません。古い gateway はこの項目を拒否するので、CLI は
+そこではこの項目を送らず、名乗りもしません。
 
 返信の書式は、発信元の記録とは別に扱われます。`gateway.ready` が `reply_surface: true` を知らせている場合、
 対話型のクライアントは `prompt.submit` と `prompt.replace_queued` で、`surface: desktop`（Desktop か Webapp）、

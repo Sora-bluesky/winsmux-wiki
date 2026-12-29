@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Python プラグインを書く"
 description: "ツールと返信フックを作り、plugin.yaml を用意し、データを動かさずに register(ctx) プラグインを移行します。"
 upstream_path: developer-guide/plugins/sdk-guide.md
-upstream_blob: 47d954016ae57e11c0ddffd688844d2f0d2bfef2
+upstream_blob: acf1a8c6b8e80f5d9232bdc2c90f46fafc892933
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk-guide
 ---
@@ -133,6 +133,7 @@ summary がない場合、レジストリには説明の全文が使われます
 | 会話の履歴を読む | `services.sessions` | このプロファイルのメッセージを一覧、検索、閲覧できます。使用中のセッションは削除できません。 |
 | 進捗を投稿する | `ctx.session.post(text)` | 受領証を保持しておくと、同じチャットのそのメッセージを編集できます。編集の前に `ok` を確認してください。 |
 | 選択肢から選んでもらう | スラッシュコマンド内の `ctx.ask_choice(title, choices)` | キャンセルされた場合や選択画面を出せない場合は `None` を返します。ローカルのコマンドでは `CliUI` を使います。 |
+| ツールの呼び出し中に承認を求める | `register(ctx)` のコンテキストの `ctx.request_approval(action, reason, rule_key=...)` | `True` になるのは、人が許可した場合だけです。[ツールの実行中に承認を求める](/hermes/docs/developer-guide/plugins/#ask-for-approval-while-a-tool-runs)を参照してください。 |
 | ツールを呼び出す | `services.tools.call(name, args)` | 実行中のツールの選択、承認、中断の状態が引き続き適用されます。 |
 | MCP サーバーを呼び出す | `services.mcp.call(server, tool, args)` | 運用者がプラグインの `mcp_allowlist` でそのサーバーを許可している必要があります。 |
 | 作業を予約する | `services.cron.create(schedule, prompt)` | 一覧、編集、一時停止、再開、削除ができるのは、このプラグインのジョブだけです。スケジューラーが失敗しても、ジョブが保存されたまま残ることがあります。再試行の前に一覧を確認してください。 |
@@ -211,6 +212,7 @@ Hermes は `event.effort_carrier` に従い、それがなければ `reasoning_e
 
 `plugin.platform(Platform(name="relay", label="Relay", available=available, create=create))` は、ゲートウェイのトランスポートを登録します。
 ゲートウェイはアダプターごとに `create(services)` を呼びます。
+プラグインを再読み込みしても、コードが変わっていない接続中のアダプターは動き続け、その `services` も切断されるまで使えます。
 `Outbound` のメッセージを送り、`Receipt` を返す `PlatformAdapter` を返してください。
 その `connect` メソッドは `dispatch` と `report_failure` を受け取ります。
 この2つは、その接続の間だけ保持してください。

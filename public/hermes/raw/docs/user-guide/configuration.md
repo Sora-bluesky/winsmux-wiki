@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.mdx
-upstream_blob: a7c276991ce5e62c25b09bd38863bfffab882e6f
+upstream_blob: e317b974cde9db5a86c9f8c358b11af053cbce2c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -38,6 +38,8 @@ sources:
 ```
 
 ## 設定の管理 {#managing-configuration}
+
+どの設定にも既定値があります。[すべての設定](/hermes/docs/reference/settings/) に、それぞれの設定の既定値と、上書きできる場所をまとめています。
 
 ```bash
 hermes config              # View current configuration
@@ -226,6 +228,8 @@ delegation:
 ```
 
 1つの値に複数の参照を書くこともできます（例: `url: "${HOST}:${PORT}"`）。参照した変数が設定されていない場合、プレースホルダーは書いたとおりに残り（`${UNDEFINED_VAR}` はそのままになります）、警告がログに記録されます。波括弧のない `$VAR` は展開されません。
+
+設定の値全体が1つの参照だけでできている場合、その値は設定の型に合わせて扱われます。たとえば `MY_CHECKPOINTS=false` なら、`checkpoints.enabled: ${MY_CHECKPOINTS}` は無効になります。数値も同じように扱われ、リストは JSON で書きます（`MY_DENY='["*curl*"]'`）。`providers` のようなマッピングの中では、個々の値ごとに参照を書いてください。その設定の型に合わない文字列は、文字列のまま残ります。
 
 [複数のエージェントを多重化したゲートウェイ](/hermes/docs/user-guide/multi-profile-gateways/) では、エージェントの `config.yaml` にある参照は、共有のプロセス環境ではなく**そのエージェント自身の** `.env`（そのエージェントのシークレットの範囲）をもとに解決されます。たとえばエージェント B にある `${MATRIX_ACCESS_TOKEN}` は、B 自身がその変数を定義していない限り未解決のまま残ります（書いたとおりに残り、警告がログに記録されます）。これは、マルチプレクサーの中で B の設定が読み込まれるすべての場面に当てはまります。ゲートウェイで振り分けられたターン、B のアダプターの起動、B の cron ジョブのどれでも同じです。単一エージェントでの実行は変わりません。全項目は [エージェントごとに切り離されるもの](/hermes/docs/user-guide/multi-profile-gateways/#what-is-isolated-per-profile) を参照してください。
 
@@ -1320,7 +1324,7 @@ auxiliary:
 
 **プロンプトキャッシュの期限が切れる前の圧縮**は、プロンプトキャッシュのライフサイクルの手順2にあたります。下記の[プロンプトキャッシュを有効なまま保つ](#keeping-the-prompt-cache-warm)を参照してください。
 
-`prepare_ahead`（既定は `true`。すべての要約を圧縮の実行時に書かせるには `false` を設定します）は、セッションが圧縮の発動条件に近づくと、ツールの実行中やターンの合間に、次の圧縮の要約をバックグラウンドで書いておきます。用意する要約は、圧縮1回につき1つです。自動の圧縮が発動したとき、または引数なしの `/compress` を入力したとき、要約の対象のメッセージがまだ同じであれば（プラグインによる文章の編集は問題ありませんが、メッセージが削られたり巻き戻されたりした場合は同じとはみなしません）、その時点で要約を呼び出す代わりに用意しておいた要約を使い、それより新しいメッセージはすべて要約に含めず、圧縮しない末尾部分に残します。自動の圧縮が発動した時点で、用意する要約をまだ書いている途中なら、次のリクエストが返信の分の余裕を含めてコンテキストウィンドウに収まる限り、要約を待たずにそのリクエストを送ります。収まらない場合と、引数なしの `/compress` の場合は、圧縮は要約を書き直さずに、その完了を待ちます（待つのは通常の圧縮の制限時間内です）。用意した要約がない場合や、もう対象と合わなくなった場合は、このオプションがないときとまったく同じように圧縮が動きます。使っても会話が小さくならない要約も、同じように使われません。書き終えた要約は、チャットを閉じても別のチャットに切り替えても残ります。セッションと一緒に保存され、戻ってきたあとの次の圧縮で使われます。一方、`/new` と `/reset` では破棄されます。`/compress <focus>` と `/compress here [N]` は別の要約を求めるものなので、常に新しい要約を書きます。使われずに終わるかもしれない補助の要約呼び出しを1回分使うことになり、プラグインのコンテキストエンジンや、ネイティブ／アプリサーバー側の圧縮には適用されません。圧縮の要約にコンテキストを書き足すメモリープロバイダーを使っている場合は、用意した要約がすべて捨てられることになるため、最初の圧縮のあとで自動的に無効になります。
+`prepare_ahead`（既定は `true`。すべての要約を圧縮の実行時に書かせるには `false` を設定します）は、セッションが圧縮の発動条件に近づくと、ツールの実行中やターンの合間に、次の圧縮の要約をバックグラウンドで書いておきます。用意する要約は、圧縮1回につき1つです。自動の圧縮が発動したとき、または引数なしの `/compress` を入力したとき、要約の対象のメッセージがまだ同じであれば（プラグインによる文章の編集は問題ありませんが、メッセージが削られたり巻き戻されたりした場合は同じとはみなしません）、その時点で要約を呼び出す代わりに用意しておいた要約を使い、それより新しいメッセージはすべて要約に含めず、圧縮しない末尾部分に残します。自動の圧縮が発動した時点で、用意する要約をまだ書いている途中なら、次のリクエストが返信の分の余裕を含めてコンテキストウィンドウに収まる限り、要約を待たずにそのリクエストを送ります。収まらない場合と、引数なしの `/compress` の場合は、圧縮は要約を書き直さずに、その完了を待ちます（待つのは通常の圧縮の制限時間内です）。用意した要約がない場合や、もう対象と合わなくなった場合は、このオプションがないときとまったく同じように圧縮が動きます。使っても会話が小さくならない要約も、同じように使われません。書き終えた要約は、チャットを閉じても別のチャットに切り替えても残ります。セッションと一緒に保存され、戻ってきたあとの次の圧縮で使われます。一方、`/new` と `/reset` では破棄されます。`/compress <focus>` と `/compress here [N]` は別の要約を求めるものなので、常に新しい要約を書きます。使われずに終わるかもしれない補助の要約呼び出しを1回分使うことになり、プラグインのコンテキストエンジンや、アプリサーバー側の圧縮には適用されません。ChatGPT Codex のサブスクリプションではサーバーがチャットを圧縮するため、`codex_responses_compact_threshold` を設定していない限り、Hermes は同じようにバックグラウンドでサーバーのチェックポイントを要求しておきます。圧縮の要約にコンテキストを書き足すメモリープロバイダーを使っている場合は、用意した要約がすべて捨てられることになるため、最初の圧縮のあとで自動的に無効になります。
 
 `proactive_prune_tokens` は、古いツールの結果の中身を刈り込む処理を有効にします。この処理は `threshold` とは独立して動き、LLM を使わず、毎回同じ規則で行われます。コンテキストウィンドウの大きいモデルでは、`threshold` による圧縮（ウィンドウの約50%）はめったに発動しません。そのため、かさばるツールの出力（ターミナルに出た大量の出力、読み込んだファイル、Web から抜き出した内容）が履歴に残ったまま、以降のターンのたびに送り直されます。送り直す履歴が `proactive_prune_tokens`（既定は `0` = 無効）を超えると、この処理は同一の結果を1つにまとめ、古くて大きすぎるツールの結果を要約します。直近の `protect_last_n` 件のメッセージには手を付けず、モデルも呼び出しません。ツール呼び出しの引数は実行の記録なので、刈り込みで書き換えられることはありません。要約を作るモデルには、プロンプトに含める写しのために、上限付きの別の書き出し処理があります。*圧迫*時の処理も同じく、簡略化するのはツールの結果の本文だけです。意味を踏まえた完全な圧縮の最中も、引き継がれる先頭部分・末尾部分の行ではツールの結果の簡略化がそのまま保たれ（そのため大きすぎる末尾部分も圧縮できます）、一方でツール呼び出しの引数は1バイトも変わりません。刈り込みを確定するたびに送信済みの履歴が書き換わり、プロンプトキャッシュが途切れます。そのため `proactive_prune_min_reclaim_tokens`（既定は `4096`）によって、こうした確定がときどきに抑えられます。`proactive_prune_min_result_chars`（既定は `8000`。200以上に制限）は、これより小さいツールの結果には手を付けない、というサイズを決めます。
 
@@ -1621,6 +1625,8 @@ agent:
 `agent.api_max_retries` は、一時的なエラー（レート制限、接続の切断、5xx）が起きたとき、フォールバックプロバイダーへの切り替えが始まる**前に**、Hermes がプロバイダーの API 呼び出しを何回再試行するかを決めます。既定値は `3` で、合計4回試行します。[フォールバックプロバイダー](/hermes/docs/user-guide/features/fallback-providers/) を設定していて、より早く切り替えたい場合は、これを `0` に下げてください。そうすれば、メインのプロバイダーで最初に一時的なエラーが出た時点で、不安定なエンドポイントへの再試行を重ねずに、すぐフォールバックへ引き継ぎます。
 
 `agent.codex_request_compression`（既定は `true`）を有効にすると、Python 3.14 以降では、ChatGPT Codex の公式の `/responses` エンドポイントへ送るリクエスト本文を zstd で圧縮します。公式の Codex クライアントと同じ動作です。ただし、このエンドポイントは正しい zstd の本文の一部を、理由の説明がない HTTP 400 `{"detail":"Bad Request"}` で拒否することがあります。その場合、Hermes はそのリクエストを圧縮しない JSON で1回だけ送り直すので、ターンはそのまま続きます。常に圧縮しない JSON で送りたいときは `false` にしてください。独自に指定したエンドポイントの URL やほかのプロバイダーには、常に圧縮しない JSON で送ります。この設定を変えたあとは、稼働中のゲートウェイも含めて Hermes を再起動してください。すでに作られたクライアントは、作られたときのエンコード方式を使い続けるためです。
+
+`agent.codex_websocket`（既定は `true`）は、ChatGPT のログインで Codex のモデルを使う場合（公式のエンドポイントでの `provider: openai-codex`）に適用されます。セッションごとに1つの WebSocket を開いたままにし、各ステップでは、会話全体を新しい HTTP リクエストで送る代わりに、新しいメッセージとツールの結果だけを送ります。それより前の内容が変わっていたときは、同じ接続で会話全体を送ります。WebSocket を開けない場合や、モデルが回答を始める前に切れた場合、Hermes はそのリクエストを HTTP で送ります。回答の途中で切れた場合は、ほかのストリームが切れたときと同じように再試行します。接続に2回失敗すると、そのセッションは以降 HTTP を使い続けます。SOCKS または HTTPS のプロキシを設定している場合や、プラグインが HTTP の応答を監視している場合（`llm_http_response`）も、Hermes は HTTP を使います。常に HTTP を使うには `false` にしてください。変更は次のリクエストから反映されます。API キーを使う経路、独自に指定したエンドポイントの URL、ほかのプロバイダー、補助タスクには影響しません。
 
 リセットの時刻を示すレート制限（`Retry-After`、または本文の `retry_after` フィールド）は、待ってから再試行します。待つのは1回の再試行あたり最大 600 秒です。進行中の状態表示には待ち時間が出て、プロバイダーが示していれば、制限が解ける時刻も出ます。例外が1つあります。Nous の無料ティア（サインインなし）では、人が見ているセッション（Desktop アプリ、TUI、`hermes` のターミナルでのチャット、ACP 対応のエディタ）は、60 秒を超える待ち時間を待ち続けません。無料ティアの一時停止はサービス全体にかかっていて、リセット前に再試行しても同じように断られるだけだからです。そのターンはすぐに終わり、制限がいつ解けるかを伝えます。フォールバックを設定していれば、先にそちらが動きます。人のいない実行（`hermes chat -q`、cron、メッセージングプラットフォーム、委任されたサブエージェント）は、そのまま待ち続けます。
 
@@ -2615,6 +2621,9 @@ display:
   # notification; other terminals ignore it) and, inside Warp (TERM_PROGRAM=WarpTerminal with the CLI-agent
   # protocol advertised), a warp://cli-agent OSC 777 event (`stop` on completion, `permission_request` on
   # blocking prompts) so Warp's tab status and notification mailbox track Hermes. No extra keys needed.
+  # Inside tmux the notification is sent through tmux's passthrough, which you allow in ~/.tmux.conf:
+  # `set -g allow-passthrough on` (tmux 3.3+) covers only the window you are looking at, `all` (tmux 3.4+)
+  # also covers background windows but lets every pane send raw codes to your terminal. The bell always works.
   program_status: true    # CLI + TUI: OSC 7501 Program Status reports (idle, working, blocked on approval/question/credential,
                           # done, error) so terminals that track them show each Hermes tab's state; others ignore it
   program_resume: true    # CLI + TUI: OSC 7577 Program Resume reports (authenticated with OSC7577_TOKEN) so supporting

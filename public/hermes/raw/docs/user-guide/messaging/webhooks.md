@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
 upstream_path: user-guide/messaging/webhooks.mdx
-upstream_blob: 282ef3b830cf874c6e8b3ed25e7b28d3c02d1577
+upstream_blob: 617048178a2592bcf4c5119ad9865b4ec2d0b71e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -641,7 +641,7 @@ webhook アダプターは、いくつもの層で守りを固めています。
 - **GitHub**: `X-Hub-Signature-256` ヘッダー — `sha256=` を先頭に付けた HMAC-SHA256 の 16 進ダイジェスト
 - **GitLab**: `X-Gitlab-Token` ヘッダー — シークレット文字列そのものの照合
 - **Standard Webhooks**: `webhook-id`、`webhook-timestamp`、`webhook-signature` の各ヘッダー — 署名の対象は `{id}.{timestamp}.{raw_body}` で、署名は `v1,<base64-hmac-sha256>` の形です
-- **汎用（V2・推奨）**: `X-Webhook-Signature-V2` と `X-Webhook-Timestamp` のヘッダー — `<timestamp>.<body>` の HMAC-SHA256 の 16 進ダイジェスト。タイムスタンプ（Unix 秒）はサーバー時計の ±300 秒以内である必要があり、これによって盗まれたリクエストの再送を防ぎます。
+- **汎用（V2・推奨）**: `X-Webhook-Signature-V2` と `X-Webhook-Timestamp` のヘッダー — `<timestamp>.<body>` の HMAC-SHA256 の 16 進ダイジェスト。タイムスタンプ（Unix 秒）はサーバー時計の ±300 秒以内である必要があり、これによって盗まれたリクエストの再送を防ぎます。別の Hermes の[外向きの webhook](/hermes/docs/user-guide/features/hooks/) もこの方式で署名します。そのため、送る側の `hooks.outbound` の宛先をこのルートにして、ルートのシークレットを設定すれば、ある Hermes から別の Hermes を起こせます。
 - **汎用（V1・拒否）**: `X-Webhook-Signature` は本文だけに署名するため、盗まれたリクエストは、その配信の識別情報が記憶から消えたあとも有効なままになります。V1 の署名しかないリクエストには、ループバックからであっても、知らないルートと同じ `404` を返します。送信側を上のタイムスタンプ付きの V2 形式へ切り替えてください。ゲートウェイはルートごとに 1 回、移行の手順をログに出します。
 
 シークレットを設定しているのに、認識できる署名ヘッダーが 1 つもない場合、そのリクエストは拒否されます。

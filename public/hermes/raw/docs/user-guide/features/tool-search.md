@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツール検索"
 description: ""
 upstream_path: user-guide/features/tool-search.md
-upstream_blob: a03e5b5f08faa7363a30fe0ef3de8cdd633d2b0e
+upstream_blob: d67bff837a2a1d5f942e6a4b91c80a9ae6a667ed
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search
 ---
@@ -52,6 +52,12 @@ tool_call(calls)               invoke deferred tools; `calls` is an array of {na
 そのため各件が、それぞれ範囲の確認、スキーマの検証、フック、承認、結果を個別に持ち、
 そのツールの通常の並行実行の方針に従って動きます。`connectors__`
 で始まる名前だけのまとめ呼び出しは、ホスト型のコネクターゲートウェイへ 1 回でまとめて送られます。
+
+検索で何も見つからないとき、ゆるい一致しかないとき、またはホスト型アプリのツールしか
+見つからないときに、セッションに設定された MCP サーバーのどれかが落ちていると、結果には
+`unavailable_mcp_servers` も付きます。ここには、各サーバーの名前と、つながっていない理由
+（起動に失敗した、サインインが必要、認証情報が拒否された）が入ります。そのためモデルは、
+「そんなツールは無い」と答える代わりに、どのサーバーを直せばよいかを伝えられます。
 
 やりとりは、だいたい次のような形になります。
 

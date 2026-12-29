@@ -1,6 +1,6 @@
 {
-  "sha": "75aed60",
-  "date": "2026-12-28",
+  "sha": "ea2344a",
+  "date": "2026-12-29",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -159,7 +159,7 @@
       "name": "Himalaya",
       "description": "Himalaya CLI: IMAP/SMTP email from terminal",
       "url": "/hermes/docs/user-guide/skills/bundled/email/email-himalaya/",
-      "date": "2026-09-20",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -207,7 +207,7 @@
       "name": "Microsoft Office",
       "description": "Create, read, and edit Word, PowerPoint, and Excel files",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office/",
-      "date": "2026-12-18",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -215,7 +215,7 @@
       "name": "Pdf",
       "description": "PDF files: create, read, merge, fill, OCR, edit text",
       "url": "/hermes/docs/user-guide/skills/bundled/productivity/productivity-pdf/",
-      "date": "2026-12-18",
+      "date": "2026-12-28",
       "source": "bundled"
     },
     {
@@ -799,7 +799,7 @@
       "name": "Excel Author",
       "description": "Build auditable financial workbooks headless via openpyxl",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-excel-author/",
-      "date": "2026-12-18",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {
@@ -831,7 +831,7 @@
       "name": "Pptx Author",
       "description": "Build PowerPoint decks headless with python-pptx",
       "url": "/hermes/docs/user-guide/skills/optional/finance/finance-pptx-author/",
-      "date": "2026-12-18",
+      "date": "2026-12-28",
       "source": "optional"
     },
     {

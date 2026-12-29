@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ローカルモデル"
 description: "モデルを自分のマシンだけで動かします。アカウントも API キーも不要で、何も端末の外には出ません。"
 upstream_path: user-guide/local-models.md
-upstream_blob: 665143869127585244f60d9a756b95754c387fc1
+upstream_blob: f982cfa54ba79d17ae48d8022ecfbae42fd728a9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/local-models
 ---
@@ -187,7 +187,8 @@ local_runtime:
                      # The desktop "Use" button sets this automatically.
   backend: auto      # auto | cuda | metal | vulkan | hip | cpu
   detect_ports: [8081]  # extra ports to probe for a llama-server you run
-                        # yourself (the default probe is :8080 only)
+                        # yourself (probe order: :8080, these ports, then
+                        # :9931, llama-server's default in current builds)
 ```
 
 `llama-server` を自分で決まったポートに立てて動かす場合も、選び方は同じ
