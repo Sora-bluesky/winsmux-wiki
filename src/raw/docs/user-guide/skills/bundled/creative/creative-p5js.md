@@ -2,7 +2,7 @@
 title: "P5Js — p5.js のスケッチ。ジェネラティブアート、シェーダー、インタラクティブ、3D"
 description: "p5.js のスケッチ。ジェネラティブアート、シェーダー、インタラクティブ、3D"
 upstream_path: user-guide/skills/bundled/creative/creative-p5js.md
-upstream_blob: 424021ec0772a8534340f53bcaa5f2acade9d15e
+upstream_blob: cb4de4960b77d1d17f968cbad9995ffb2533dd07
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-p5js
 ---
@@ -206,7 +206,7 @@ HTML ファイル 1 つです。並びは次のとおりです。
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Name</title>
   <script>p5.disableFriendlyErrors = true;</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js" integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA==" crossorigin="anonymous"></script>
   <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/addons/p5.sound.min.js"></script> -->
   <!-- <script src="https://unpkg.com/p5.js-svg@1.6.0"></script> -->  <!-- SVG export -->
   <!-- <script src="https://cdn.jsdelivr.net/npm/ccapture.js-npmfixed/build/CCapture.all.min.js"></script> -->  <!-- video capture -->

@@ -2,7 +2,7 @@
 title: "コンピュータ操作"
 description: ""
 upstream_path: user-guide/features/computer-use.md
-upstream_blob: fd3d19d39b65785ce8e0c3746d09fc7aa93a516a
+upstream_blob: 56d5293a194e8ded5d91ebbe4a9940965453b934
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use
 ---
@@ -468,7 +468,8 @@ Code、Codex、OpenCode、OpenClaw、Antigravity です。**Hermes の
 すると、エージェントは説明ではなく本物の画像を、その場の添付として届けます。
 CLI には添付の経路が無いので、代わりに保存されたファイルの場所を教えてくれます。
 
-保存されるのは直近 20 枚だけで、スクリーンショットが勝手に送られることはありません。
+保存されるのは直近 20 枚だけで、新しく取り込むと、24 時間より古いものは削除されます。
+スクリーンショットが勝手に送られることはありません。
 頼んだときだけです。
 
 ### 画面全体とデスクトップの面 {#whole-screen-vs-desktop-surface}
@@ -668,7 +669,8 @@ computer_use:
 
 ドライバーをまるごと差し替える: `config.yaml` の `computer_use.backend` に、
 有効にするプロバイダーを1つ指定します（既定の `cua` か、インストール済みのプロバイダープラグイン。
-[コンピュータ操作バックエンドのプラグイン](/hermes/docs/developer-guide/plugins/#computer-use-backend-plugins)を参照）。
+Python SDK の [`ComputerUseProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#computer-use-provider)、
+または[従来のガイド](/hermes/docs/developer-guide/plugins/#computer-use-backend-plugins)を参照）。
 `hermes tools` → Computer Use を開くと、インストール済みのプロバイダーがすべて表示されます。
 
 ### テレメトリ {#telemetry}

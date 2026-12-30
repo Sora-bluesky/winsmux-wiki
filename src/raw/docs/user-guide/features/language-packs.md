@@ -2,7 +2,7 @@
 title: "言語パック"
 description: "CLI・ゲートウェイ・TUI・Desktop の表示言語を、プラグインか個人用の上書きファイルで追加・変更します"
 upstream_path: user-guide/features/language-packs.md
-upstream_blob: b7f23a6f2cb69b5f513239c653f75252a6b7cc12
+upstream_blob: 05a923cd86195848b3edb2d0970e82471efe271f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/language-packs
 ---
@@ -116,7 +116,18 @@ hermes plugins validate ./hermes-lang-pl
 
 ### Python から登録する（任意） {#register-from-python-optional}
 
-すでに Python のコードを持っているプラグインは、カタログを自分で登録できます。
+すでに Python のコードを持っているプラグインは、カタログの入ったフォルダーを自分で公開できます。それには
+[`plugin.locale_dir`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-locale-dir) を使います。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+
+```python
+from hermes_sdk import Plugin
+
+plugin = Plugin()
+plugin.locale_dir("locales")  # every <lang>[.tui|.desktop].yaml in the package's locales/ folder
+```
+
+Python からファイル 1 つや辞書（dict）を登録する方法は、旧方式でのみ使えます。SDK は
+[まだこれに対応していません](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 
 ```python
 from pathlib import Path

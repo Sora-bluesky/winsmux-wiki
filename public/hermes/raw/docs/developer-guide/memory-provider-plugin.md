@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メモリープロバイダープラグイン"
 description: "Hermes Agent 向けのメモリープロバイダープラグインを作る方法"
 upstream_path: developer-guide/memory-provider-plugin.md
-upstream_blob: 243a05e4e2dc559c6762d1d0b24c541176a7be2d
+upstream_blob: ecbac438716555e631ef5cadae9c4ea72d3eccfb
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin
 ---
@@ -11,8 +11,8 @@ sources:
 # メモリープロバイダープラグインを作る {#building-a-memory-provider-plugin}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.register_memory_provider` は非推奨です。`plugin.memory(factory)` を [`MemoryProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#memory-provider) と[メモリの型](/hermes/docs/developer-guide/plugins/sdk/memory/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+Python プラグインでは、`ctx.register_memory_provider` は非推奨です。`plugin.memory(factory)` を [`MemoryProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#memory-provider) と[メモリの型](/hermes/docs/developer-guide/plugins/sdk/memory/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python プラグインを拒否します。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 メモリープロバイダープラグインを使うと、Hermes Agent は組み込みの MEMORY.md や USER.md の枠を超えて、セッションをまたいで残る知識を持てるようになります。このガイドでは、その作り方を説明します。
@@ -42,8 +42,13 @@ Hermes は次の 4 か所からメモリープロバイダーを見つけます�
 行き先が黙って別のものにすり替わってしまうからです。
 :::
 
-見つける処理は *列挙するだけ* で、プロバイダーを読み込むことはありません。
-`memory.provider` に名前が書かれるまで、何も動きません。
+見つける処理は *列挙するだけ* で、プロバイダーを読み込むことはありません。プロバイダーが
+有効になるまで、何も動きません。有効になるのは、`memory.provider` か `plugins.enabled` に名前が書かれていて、
+`plugins.disabled` には書かれていないときです。それまでの間、`hermes memory status`、設定時の選択画面、
+ダッシュボード、Desktop は、マニフェストの `description` を使ってプロバイダーを一覧に表示し、
+`external_dependencies` の確認は実行しません。そのため、分かりやすい 1 行の説明を書いてください。
+プロバイダーを 1 つ名指しすると（選択する、`hermes memory setup <name>` を実行する、設定を開くなど）、
+そのプロバイダーだけが読み込まれ、確認されます。
 
 エントリーポイントからの検出は、パッケージをインストールしません。Hermes が選んでいる環境へ
 pip でプロバイダーを押し込まないでください。PM で管理しているインストールでは、Python の依存関係を
@@ -286,6 +291,48 @@ memory:
 反映するには Hermes を再起動してください。組み込みのメモリと、通常のプラグインのフックでの
 退避には影響しません。
 [プラグイン — 大きすぎるコンテキストの退避](/hermes/docs/developer-guide/plugins/#oversized-context-spill) を参照してください。
+
+### モデルにすでに見えている想起の内容 {#recall-the-model-can-already-see}
+
+先読みされたブロックは、差し込まれたユーザーのターンに付いたまま残り、圧縮で削除または要約されるまで、
+以降のリクエストのたびにそのターンと一緒に送り直されます。そこで Hermes は、差し込む前に、
+次のリクエストでも送られる想起のブロックにすでに示されている事実を省きます。1 つの事実とは、箇条書きの項目（`- text`）と、
+その下にある字下げされた行すべて（詳細、出どころ、項目の間を空けたリストの字下げ行）を合わせたもので、
+**同じ見出しの経路** の下にあるものを指します。見出しの経路とは、ブロック内でその項目より上にある、行頭（0 桁目）から始まる箇条書き以外の行すべて（見出し、
+ラベル、地の文）です。詳細が変わったもの、同じ項目が別の親見出しの下にあるもの、字下げの変更だけで
+別の親の下に移った入れ子の子項目は、新しい事実として扱われます（字下げは、その項目の位置を基準に
+数えます）。見えているものとして数えるのは、Hermes 自身が差し込んだブロックだけです。利用者がメッセージに貼り付けた想起のブロック、
+画像のターンに入力したもの、この規則ができる前のリリースが書いたものは、事実を省く理由には
+決してなりません。ただし、そうしたブロックが異なる事実を示していれば、それより前の写しはやはり古いものとして扱われます。これには、
+いま答えようとしているメッセージの中に引用されたブロックも含まれます。リクエストでは、それ以前のどの写しよりも
+後ろに送られるからです。見えているとは、実際に送られるリクエストの中で見えているという意味です。ネイティブ圧縮のチェックポイントを
+送り直す Codex Responses の経路では、最新のチェックポイントより後ろのブロックだけを数えます。それより古いユーザーの行は、
+保持の予算の範囲内でしか残らないからです。ターンの開始時に省いた事実が、同じターンの後のリクエストで必要になった場合は、
+そのターン自身のメモリーブロックに入ります。このブロックは、全文を差し込んだ場合に送られるはずの 1 つのブロックとして書き直され、
+利用者のテキストとプラグインのコンテキストは 1 バイトも変わりません。メモリーブロックは、利用者のテキストと
+`pre_llm_call` によるプラグインのコンテキストの後ろに置かれるので、プラグインがメモリーに似た囲みを返しても、それが最新の値として読まれることはありません。
+画像を含むターンなど、複数のパートからなるターンでは、保存済みメモリーの変更の注記が、独立したパートとしてその後ろに続きます。ネイティブ圧縮で
+そのメッセージを切り詰める必要があるときは、利用者のテキストと、本来残るはずの分量のプラグインのコンテキスト（と注記）を残し、
+メモリーブロックは丸ごと残します。
+新しいブロックの事実と見出しがすべてすでに見えている場合は、何も差し込まれません。事実が省かれるのは、
+それがまだ最新の内容である間だけです。プロバイダーがもう返さなくなった事実を後のブロックが示している場合
+（訂正の可能性があります）は、以前の事実がもう一度差し込まれます。そのため、元に戻った値は
+会話の末尾に現れます。同じ事実には同じテキストを返し、訂正した事実は変更したテキストで
+返してください。変わった事実は必ず通り、変わっていない事実は、それを示したターンが圧縮でなくなるか
+送り直されなくなると、再び差し込まれます。マルチモーダルのターンと、`select_context()` を上書きしている
+コンテキストエンジンには、常に想起の全文が渡されます。
+
+### 想起の結果の記録 {#recall-outcomes}
+
+`prefetch_all()` は呼ばれるたびに、内容を含まない理由をプロバイダーごとに 1 つ記録します。この理由は
+`MemoryManager.recall_outcomes()` で読み取れ、ターンごとに 1 回、`agent.log` に INFO の行として記録されます
+（`Memory recall outcome: <provider>=<code>`）。値は、`recalled`（想起できた）、`no_match`（`prefetch()` が何も
+返さなかった）、`truncated`（退避の上限で切り詰められた）、`timed_out`（時間切れ）、`skipped_stuck`（以前の呼び出しが
+まだ実行中）、`failed`（`prefetch()` が例外を投げた）、`refused`（呼び出し元が、インスタンスの結びついている
+エージェントではない）のいずれかです。意味の手がかりがないターン（「thanks」や「continue」、指示を付けずに `/skill` だけを
+呼び出した場合）では、どのプロバイダーにも問い合わせず、`skipped` と記録します（持ち主でない場合は `refused`）。最初のリクエストに、モデルがまだ持っていない想起の内容が含まれないターンでは、`already_visible` と記録します。
+それ以外の場合は、そうした内容を含むリクエストが送られるときに、想起の表示が 1 回だけ出ます。
+この行に、問い合わせの内容、想起したテキスト、省いた件数が含まれることは決してありません。
 
 ## 圧縮前のチェックポイント（失敗したら止める） {#pre-compress-checkpoints-fail-closed}
 

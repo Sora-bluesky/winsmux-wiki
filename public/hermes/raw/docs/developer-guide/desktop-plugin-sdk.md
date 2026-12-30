@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: a78e7b2a5f65e1a7fe3139219cebf14f433ba9ce
+upstream_blob: 0e9091a6d9034ba799b4ea1b47cd2e9579cf1f15
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -30,7 +30,7 @@ Hermes では「プラグイン」という言葉がいくつかの別物を指�
 `$HERMES_HOME/desktop-plugins/` の話です。**ウェブのダッシュボード**（`hermes dashboard`）には、
 `manifest.json` と `window.__HERMES_PLUGIN_SDK__` を使う、これとは無関係の別のプラグインの仕組みが
 あります。そちらは[ダッシュボードを拡張する](/hermes/docs/user-guide/features/extending-the-dashboard/)で
-説明しています。Python の CLI・ゲートウェイのプラグインは[Hermes のプラグインを作る](/hermes/docs/developer-guide/plugins/)にあります。
+説明しています。Python の CLI・ゲートウェイのプラグインは[Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)で説明しています。
 この 3 つは、コードも API も配り方も共有していません。デスクトップとダッシュボードの SDK で
 共通なのは、バックエンドの `plugin_api.py` の名前空間（`/api/plugins/<id>`）だけです。
 :::
@@ -1296,7 +1296,7 @@ function TaskCard({ taskId, sessionId }) {
 - 名前がぶつかった場合は先に登録したほうが勝ちます。攻めた名前には自分のスラッグで名前空間を
   付けてください（`board` ではなく `myplugin-board`）。
 
-中核部分は参考例として指示子を 1 つ同梱しています。`::preview{file="…"}` は、作業領域の HTML
+中核部分は参考例として `::preview` を同梱しています。`::preview{file="…"}` は、作業領域の HTML
 ファイルを**メッセージの中でそのまま**表示します。中身は、生成元を持たないサンドボックスの
 `srcdoc` の iframe です（スクリプトは動き、部品は完全に操作できますが、アプリやその保存領域、
 橋渡しの仕組みには手が届きません）。枠はメッセージの列いっぱいに最大 960px まで広がり、
@@ -1308,6 +1308,17 @@ function TaskCard({ taskId, sessionId }) {
 ユーザーがクリックしたときにだけファイルを開きます。自作の指示子はスキルの中で
 エージェントに教えてください（それが出し方を覚える経路です）。
 
+中核部分は `::setting{key="display.show_reasoning"}` も同梱しています。`config.yaml` のキー 1 つに
+対応する Settings の行を、返答の中でそのまま操作できる形で表示するものです。指示子が運ぶのはキーだけです。
+表示名、説明、操作部品、現在の値はアプリが用意し、そのチャットを持つマシンとプロファイルから読み取ります。
+利用者がクリックするまで、何も変わりません。操作部品になるのは、日常的なスイッチ、数値、アプリが同梱する
+決まった一覧からの選択だけです。承認、セキュリティ、資格情報、URL、パス、実行されるもの全般、文字を入力する欄、
+そしてプロバイダー、エンジン、モデル、音声は、どれも Settings の該当ページへのリンクとして表示されます。
+Settings に無いキーはただの文字として、管理者が固定したキーはロックされた状態で表示されます。
+プラグインが `MessageTextContent` で描く文章はどのチャットにも属さないので、そこでは行がリンクになります。
+リンクにしたくないときは、その文章を書いたエージェントを `owner={{ connectionId, profile }}` で
+渡してください。
+
 プレビューした部品は**返事もできます**。枠の中で
 `window.hermes.send('get-price eth')` を呼ぶ（あるいは宣言的に
 `<button data-hermes-send="get-price eth">` と書く。スクリプトは要りません）と、そのプロンプトが
@@ -1318,8 +1329,11 @@ function TaskCard({ taskId, sessionId }) {
 1 つの枠につき毎秒 1 回に絞られます。黙って切り詰めたり捨てたりすることはありません。
 `send()` は Promise を返し、プロンプトが会話の入力欄に届くと `{ ok: true }` で、届かなければ
 `{ ok: false, error }` で解決します。`error` は `too_long`（`maxLength` 付き）、`throttled`（`retryAfterMs` 付き）、`invalid`、
-`undelivered`（受け取る入力欄が画面上になかった）のいずれかです。部品を「保存済み」と表示する前に、
-この結果を確かめてください。
+`no_user_activity`、`undelivered`（受け取る入力欄が画面上になかった）のいずれかです。部品を「保存済み」と表示する前に、
+この結果を確かめてください。プロンプトが受け付けられるのは、アプリを使っている人がクリックするかキーを押してから
+数秒以内だけで、それ以外のときは `no_user_activity` で解決します。送信は、クリックそのものの
+ハンドラーの中で行ってください。読み込み時、タイマー、スクリプトによるクリックから送ったプロンプトは、
+その人がたまたま直前にアプリを操作していた場合を除いて拒否されます。
 
 ### ツールのメディアの描き手 — 自分のツールが作ったファイルを描く {#tool-media-renderers}
 
@@ -1381,7 +1395,7 @@ function SoundCard({ file, args, result, sessionId, fallback }) {
 ホストが保証すること:
 
 - **持ち主の判定は出どころで決まり、ファイルの種類では決まりません。** 名乗りが認められるのは、
-  自分のパッケージのコードが登録したツールだけです。同じパッケージの `plugin.yaml` のプラグインが `ctx.register_tool` で登録した
+  自分のパッケージのコードが登録したツールだけです。同じパッケージの `plugin.yaml` のプラグインが [`@plugin.tool`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-tool)（または旧来の `ctx.register_tool`）で登録した
   ネイティブのツールか、持ち運べるパッケージが宣言した MCP サーバーのツールです（末尾の `*` は前方一致、例:
   `mcp__meshy__*`）。バックエンドはパッケージごとに正確なツール名を知らせる
   （`plugins.manage list` → `tools`。チャット自身のバックエンドとエージェントから）ので、
@@ -2505,8 +2519,8 @@ async def action(body: dict):
 
 プラグインの**ツール**では、デスクトップ側に動作させて結果を返してもらう必要が生じることがあります（埋め込んだ
 エディターを操作する、プラグインが描いたペインを読むなど）。Python 側は
-`ctx.request_client(session_id, name, payload, timeout=60)` を呼びます（[Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)の
-「デスクトップ側に尋ねる」を参照）。バックエンドは、そのチャットを表示しているウィンドウに
+`ctx.request_client(session_id, name, payload, timeout=60)` を呼びます（[デスクトップ側に尋ねる](/hermes/docs/developer-guide/plugins/#asking-your-desktop-half)を参照）。これは旧来の呼び出しで、Python SDK は
+[まだ対応していません](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。バックエンドは、そのチャットを表示しているウィンドウに
 **1 つずつ**、**そのプラグイン**宛ての `plugin.request` で尋ねます。各ウィンドウは、それを登録済みの
 ハンドラーへ渡します。
 
@@ -2550,6 +2564,9 @@ register(ctx) {
 
 バックエンドはゲートウェイのプロセスの中で動くので、アプリ全体のイベントの流れ —
 `host.onEvent` が購読しているのと同じ流れ — を使って、自分のデスクトップ側へ更新を送れます。
+Python SDK のプラグインでは
+[`services.events.emit("feed.updated", {"count": 3})`](/hermes/docs/developer-guide/plugins/sdk/services/#event-service-emit) を呼びます。まずは
+[Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読んでください。旧来のプラグインでは次のように呼びます。
 
 ```python
 from hermes_cli.plugin_events import broadcast_plugin_event

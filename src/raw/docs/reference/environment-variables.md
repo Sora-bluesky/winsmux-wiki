@@ -2,7 +2,7 @@
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: 168868f3a1b3c2ac0a87149d10b95ba72f682c77
+upstream_blob: e990fdf7406b194308c2785bc3c9abf987ae373c
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -142,7 +142,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `NOUS_INFERENCE_BASE_URL` | Nous の推論 API の URL を上書きします。Portal の応答が名乗ってよい、本番以外の唯一のホストでもあります。Portal が返した推論 URL がこの上書きと一致すれば、本番へ直されずにそのまま受け入れて保存します。多重化しているときはエージェントごとです。 |
 | `HERMES_NOUS_MIN_KEY_TTL_SECONDS` | エージェントのキーを作り直すまでの最小の残り時間（既定: 1800 = 30 分） |
 | `HERMES_NOUS_TIMEOUT_SECONDS` | Nous の資格情報・トークンのやり取りにおける HTTP のタイムアウト |
-| `HERMES_DUMP_REQUESTS` | API リクエストの中身をログファイルへ書き出します（`true`/`false`） |
+| `HERMES_DUMP_REQUESTS` | `sessions/request_dump_*.json` に置かれるリクエストの書き出しを決めます（リクエスト全体が対象ですが、資格情報は伏せられ、添付メディアなどの長い base64 データは省かれます）。未設定: 最終的に失敗したリクエストだけを書き出します（再試行できない 4xx か、再試行を使い切った場合）。`true`: それに加えて、すべてのリクエストを送信前に書き出します。`false`: リクエストの書き出しを一切行いません。 |
 | `HERMES_PREFILL_MESSAGES_FILE` | API 呼び出し時に差し込む、一時的な前置きメッセージの JSON ファイルのパス |
 | `HERMES_TIMEZONE` | IANA のタイムゾーンで上書きします（たとえば `America/New_York`）。Linux と macOS では `execute_code` の子プロセスへ `TZ` としても渡されます。Windows では子プロセスは OS のタイムゾーンのままになります。Windows の C ランタイムは POSIX 形式の `TZ` しか解釈せず、IANA の名前を誤って別の時差に読んでしまうためです |
 
@@ -425,17 +425,17 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `SIGNAL_HOME_CHANNEL_NAME` | Signal の既定チャンネルの表示名 |
 | `SIGNAL_IGNORE_STORIES` | Signal のストーリーや近況の更新を無視します |
 | `SIGNAL_ALLOW_ALL_USERS` | 許可一覧なしで、すべての Signal 利用者を受け入れます |
-| `TWILIO_ACCOUNT_SID` | Twilio のアカウント SID（電話のスキルと共通です） |
-| `TWILIO_AUTH_TOKEN` | Twilio の認証トークン（電話のスキルと共通で、webhook の署名の検証にも使います） |
-| `TWILIO_PHONE_NUMBER` | E.164 形式の Twilio の電話番号（電話のスキルと共通です） |
-| `SMS_WEBHOOK_URL` | Twilio の署名の検証に使う公開 URL — Twilio のコンソールに登録した webhook の URL と一致させる必要があります（必須） |
-| `SMS_WEBHOOK_PORT` | 受信 SMS の webhook を待ち受けるポート（既定: `8080`） |
-| `SMS_WEBHOOK_HOST` | webhook が待ち受けるアドレス（既定: `127.0.0.1`） |
-| `SMS_INSECURE_NO_SIGNATURE` | `true` にすると Twilio の署名の検証を切ります（手元の開発用で、本番向けではありません） |
-| `SMS_ALLOWED_USERS` | やり取りを許す E.164 形式の電話番号をカンマ区切りで |
-| `SMS_ALLOW_ALL_USERS` | 許可一覧なしで、すべての SMS の送信者を受け入れます |
-| `SMS_HOME_CHANNEL` | 定時実行や通知の配信先になる電話番号 |
-| `SMS_HOME_CHANNEL_NAME` | SMS の既定チャンネルの表示名 |
+| `TWILIO_ACCOUNT_SID` | SMS プラグイン: Twilio のアカウント SID（電話のスキルと共通です） |
+| `TWILIO_AUTH_TOKEN` | SMS プラグイン: Twilio の認証トークン（電話のスキルと共通で、webhook の署名の検証にも使います） |
+| `TWILIO_PHONE_NUMBER` | SMS プラグイン: E.164 形式の Twilio の電話番号（電話のスキルと共通です） |
+| `SMS_WEBHOOK_URL` | SMS プラグイン: Twilio の署名の検証に使う公開 URL — Twilio のコンソールに登録した webhook の URL と一致させる必要があります（必須） |
+| `SMS_WEBHOOK_PORT` | SMS プラグイン: 受信 SMS の webhook を待ち受けるポート（既定: `8080`） |
+| `SMS_WEBHOOK_HOST` | SMS プラグイン: webhook が待ち受けるアドレス（既定: `127.0.0.1`） |
+| `SMS_INSECURE_NO_SIGNATURE` | SMS プラグイン: `true` にすると Twilio の署名の検証を切ります（手元の開発用で、本番向けではありません） |
+| `SMS_ALLOWED_USERS` | SMS プラグイン: やり取りを許す E.164 形式の電話番号をカンマ区切りで |
+| `SMS_ALLOW_ALL_USERS` | SMS プラグイン: 許可一覧なしで、すべての SMS の送信者を受け入れます |
+| `SMS_HOME_CHANNEL` | SMS プラグイン: 定時実行や通知の配信先になる電話番号 |
+| `SMS_HOME_CHANNEL_NAME` | SMS プラグイン: SMS の既定チャンネルの表示名 |
 | `EMAIL_ADDRESS` | メール用のゲートウェイで使うメールアドレス |
 | `EMAIL_PASSWORD` | そのメールアカウントのパスワード、またはアプリ用のパスワード |
 | `EMAIL_IMAP_HOST` | メール用のアダプターが使う IMAP のホスト名 |
@@ -533,6 +533,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `MATRIX_HOME_ROOM` | こちらから送るメッセージの配信先になるルーム ID（たとえば `!abc123:matrix.org`） |
 | `MATRIX_ENCRYPTION` | 端から端までの暗号化を有効にします（`true`/`false`。既定: `false`） |
 | `MATRIX_E2EE_MODE` | Matrix の端から端までの暗号化の扱い: `off`、`optional`、`required`。設定すると `MATRIX_ENCRYPTION` より優先されます。 |
+| `MATRIX_E2EE_BACKEND` | Olm/Megolm の実装: `auto`（既定。vodozemac を使い、vodozemac が無いときだけ libolm を使います）、`vodozemac`、`libolm`（非推奨の代替手段。Linux のみで、`matrix-libolm` の追加パッケージが必要です）。これ以外の値にすると、端から端までの暗号化が無効になります。プロセス全体に効きます。 |
 | `MATRIX_DEVICE_ID` | 再起動をまたいで暗号化の状態を保つための、固定の Matrix のデバイス ID（たとえば `HERMES_BOT`）。これが無いと起動のたびに鍵が変わり、過去のルームの復号ができなくなります。 |
 | `MATRIX_REACTIONS` | 受信したメッセージに、処理の進み具合を示す絵文字のリアクションを付けます（既定: `true`）。`false` で切れます。 |
 | `MATRIX_REQUIRE_MENTION` | ルームでは `@mention` を必須にします（既定: `true`）。`false` にするとすべてのメッセージに応答します。参加者が 2 人以下のルームは個別のやり取りと自動判定され、この設定にかかわらずメンションは不要になります。あえて 2 人のルームをふつうのルームとして扱いたいときは、3 人目を足してください。 |
@@ -562,7 +563,7 @@ Anthropic の認証については、Claude Code 自身の資格情報ファイ�
 | `API_SERVER_PORT` | API サーバーのポート（既定: `8642`） |
 | `API_SERVER_HOST` | API サーバーが待ち受けるアドレス（既定: `127.0.0.1`）。ループバックでも `API_SERVER_KEY` は必要です。ブラウザから使うなら `API_SERVER_CORS_ORIGINS` を狭く絞ってください。 |
 | `API_SERVER_MODEL_NAME` | `/v1/models` で名乗るモデル名。既定はエージェント名（既定のエージェントなら `hermes-agent`）です。Open WebUI のような画面が接続ごとに別々のモデル名を必要とする、複数人での構成で役に立ちます。 |
-| `GATEWAY_PROXY_URL` | メッセージを転送する先の、遠隔の Hermes API サーバーの URL（[プロキシ方式](/hermes/docs/user-guide/messaging/matrix/#proxy-mode-e2ee-on-macos)）。設定すると、ゲートウェイはプラットフォームとの入出力だけを担い、エージェントの処理はすべて遠隔のサーバーに任せます。`config.yaml` の `gateway.proxy_url` でも設定できます。 |
+| `GATEWAY_PROXY_URL` | メッセージを転送する先の、遠隔の Hermes API サーバーの URL（[プロキシ方式](/hermes/docs/user-guide/messaging/matrix/#proxy-mode-matrix-adapter-in-a-separate-environment)）。設定すると、ゲートウェイはプラットフォームとの入出力だけを担い、エージェントの処理はすべて遠隔のサーバーに任せます。`config.yaml` の `gateway.proxy_url` でも設定できます。 |
 | `GATEWAY_PROXY_KEY` | プロキシ方式で遠隔の API サーバーへ認証するための bearer トークン。遠隔側の `API_SERVER_KEY` と一致させる必要があります。 |
 | `MESSAGING_CWD` | ゲートウェイの作業ディレクトリを指定する、互換のために残っている古い方法です。`config.yaml` の `terminal.cwd` をおすすめします。 |
 | `GATEWAY_ALLOWED_USERS` | すべてのプラットフォームで共通して許可するユーザー ID をカンマ区切りで |
@@ -695,7 +696,7 @@ Hermes を IRC のサーバーにつなぎます。外部の依存はありま�
 
 ### SimpleX {#simplex}
 
-手元の `simplex-chat` のデーモンを通して、Hermes を [SimpleX Chat](https://simplex.chat/) のネットワークにつなぎます。[SimpleX のメッセージングのガイド](/hermes/docs/user-guide/messaging/simplex/) をご覧ください。
+手元の `simplex-chat` のデーモンを通して、Hermes を [SimpleX Chat](https://simplex.chat/) のネットワークにつなぎます。`simplex` の Hermes Labs プラグインが読み取ります。[SimpleX Chat](/hermes/docs/user-guide/messaging/simplex/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
@@ -763,6 +764,8 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `TEAMS_HOME_CHANNEL_NAME` | Teams の既定チャンネルの表示名。 |
 
 ### Raft {#raft}
+
+`raft` の Hermes Labs プラグインが読み取ります。[Raft](/hermes/docs/user-guide/messaging/raft/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
@@ -869,7 +872,7 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `HERMES_BUNDLED_SKILLS` | 起動時に読み込む同梱スキルの一覧を、カンマ区切りで上書きします。 |
 | `HERMES_OPTIONAL_SKILLS` | 初回の実行で自動的に入れる、任意のスキル名をカンマ区切りで。 |
 | `HERMES_DEBUG_INTERRUPT` | `1`/`true` にすると、割り込みや取り消しの詳しい記録を `agent.log` へ出します。`0`/`false`/`off`（または未設定）なら出ません。 |
-| `HERMES_DUMP_REQUESTS` | API リクエストの中身をログファイルへ書き出します（`true`/`false`） |
+| `HERMES_DUMP_REQUESTS` | `sessions/request_dump_*.json` に置かれるリクエストの書き出しを決めます（リクエスト全体が対象ですが、資格情報は伏せられ、添付メディアなどの長い base64 データは省かれます）。未設定: 最終的に失敗したリクエストだけを書き出します（再試行できない 4xx か、再試行を使い切った場合）。`true`: それに加えて、すべてのリクエストを送信前に書き出します。`false`: リクエストの書き出しを一切行いません。 |
 | `HERMES_DUMP_REQUEST_STDOUT` | API リクエストの中身を、ログファイルではなく標準出力へ書き出します。 |
 | `HERMES_OAUTH_TRACE` | `1` にすると、OAuth のトークンの交換と更新の試みを記録します。伏せ字にした時間の情報も含みます。 |
 | `HERMES_AGENT_HELP_GUIDANCE` | 独自の運用向けに、システムプロンプトへ案内の文章を追記します。 |

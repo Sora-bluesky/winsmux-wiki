@@ -2,7 +2,7 @@
 title: "チュートリアル: GitHub の PR をレビューするエージェント"
 description: "リポジトリを見張り、プルリクエストをレビューして、その結果を手を触れずに届けてくれる AI レビュアーを作ります"
 upstream_path: guides/github-pr-review-agent.md
-upstream_blob: 3f311550ea472719a96e59a374b58f1ba90a928a
+upstream_blob: 432e5b2e9611f755af0c6d27f9259e533472e9ba
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/github-pr-review-agent
 ---
@@ -301,6 +301,6 @@ GitHub は認証済みのユーザーに、1 時間あたり 5,000 回の API �
 
 - **[Webhook で PR をレビューする](/hermes/docs/guides/webhook-github-pr-review/)** — PR が開かれた瞬間にレビューします（外から届く窓口が要ります）
 - **[毎朝のブリーフィングボット](/hermes/docs/guides/daily-briefing-bot/)** — PR のレビューを、朝のニュースのまとめと一緒に届けます
-- **[プラグインを作る](/hermes/docs/developer-guide/plugins/)** — レビューの仕組みを、配れるプラグインにまとめます
+- **[Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)** — レビューの仕組みを、配れるプラグインにまとめます
 - **[エージェント](/hermes/docs/user-guide/profiles/)** — レビュー専用のエージェントを、独自の記憶と設定で動かします
 - **[フォールバックのプロバイダー](/hermes/docs/user-guide/features/fallback-providers/)** — どれか 1 つが落ちていても、レビューが止まらないようにします

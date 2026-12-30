@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "委任プロバイダーのプラグイン"
 description: ""
 upstream_path: developer-guide/delegation-provider-plugin.md
-upstream_blob: e998aff87120abbcd33c6747b65ad017fe372eeb
+upstream_blob: 11a327d6e7028c1dba329a04a8aff3fd56bead93
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin
 ---
@@ -11,8 +11,8 @@ sources:
 # 委任プロバイダーのプラグイン {#delegation-provider-plugins}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.register_delegation_provider` は非推奨です。`plugin.provider(...)` を [`DelegationProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#delegation-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+Python プラグインでは、`ctx.register_delegation_provider` は非推奨です。`plugin.provider(...)` を [`DelegationProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#delegation-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027年1月31日以降、プラグインカタログの CI は、この API をまだ使っている Python プラグインを受け付けません。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 委任プロバイダーは、**`delegate_task` の各タスクをどのような子の実行にするか**を決めます。つまり、サブエージェントが使うモデル、

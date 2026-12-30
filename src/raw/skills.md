@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `ea2344a`（2026-12-29）時点。この一覧は上流の docs から機械生成しています。
+上流 `7022285`（2026-12-30）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（43）
 
@@ -29,14 +29,14 @@ raw: /hermes/raw/skills.md
 | [Claude Code](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/) | Delegate coding to Claude Code CLI (features, PRs) | 2026-12-08 |
 | [Codex](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/) | Delegate coding to OpenAI Codex CLI (features, PRs) | 2026-12-08 |
 | [Computer Use](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | Drive desktop apps using screenshots and UI controls | 2026-12-20 |
-| [Hermes Agent](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Use, configure, theme, extend, and orchestrate Hermes Agent | 2026-12-16 |
+| [Hermes Agent](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Change how you or this app behave; set up and extend Hermes | 2026-12-30 |
 | [Architecture Diagram](/hermes/docs/user-guide/skills/bundled/creative/creative-architecture-diagram/) | Dark-themed SVG architecture/cloud/infra diagrams as HTML | 2026-09-20 |
 | [Ascii Video](/hermes/docs/user-guide/skills/bundled/creative/creative-ascii-video/) | ASCII video: convert video/audio to colored ASCII MP4/GIF | 2026-09-20 |
 | [Baoyu Infographic](/hermes/docs/user-guide/skills/bundled/creative/creative-baoyu-infographic/) | Infographics: 21 layouts x 21 styles (信息图, 可视化) | 2026-09-29 |
 | [Claude Design](/hermes/docs/user-guide/skills/bundled/creative/creative-claude-design/) | Design one-off HTML artifacts (landing, deck, prototype) | 2026-10-28 |
 | [Humanizer](/hermes/docs/user-guide/skills/bundled/creative/creative-humanizer/) | Humanize text: strip AI-isms and add real voice | 2026-09-20 |
 | [Manim Video](/hermes/docs/user-guide/skills/bundled/creative/creative-manim-video/) | Manim CE animations: 3Blue1Brown math/algo videos | 2026-11-18 |
-| [P5Js](/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/) | p5.js sketches: gen art, shaders, interactive, 3D | 2026-12-08 |
+| [P5Js](/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/) | p5.js sketches: gen art, shaders, interactive, 3D | 2026-12-29 |
 | [Popular Web Designs](/hermes/docs/user-guide/skills/bundled/creative/creative-popular-web-designs/) | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS | 2026-12-28 |
 | [Songwriting And Ai Music](/hermes/docs/user-guide/skills/bundled/creative/creative-songwriting-and-ai-music/) | Songwriting craft and Suno AI music prompts | 2026-09-20 |
 | [Sdlc Review](/hermes/docs/user-guide/skills/bundled/devops/devops-sdlc-review/) | Review Kanban handoffs and route verified outcomes | 2026-09-20 |
@@ -59,7 +59,7 @@ raw: /hermes/raw/skills.md
 | [Codebase Inspection](/hermes/docs/user-guide/skills/bundled/software-development/software-development-codebase-inspection/) | Inspect codebases w/ pygount: LOC, languages, ratios | 2026-09-20 |
 | [Dogfood](/hermes/docs/user-guide/skills/bundled/software-development/software-development-dogfood/) | Exploratory QA of web apps: find bugs, evidence, reports | 2026-10-23 |
 | [Github](/hermes/docs/user-guide/skills/bundled/software-development/software-development-github/) | GitHub via gh CLI: PRs, issues, reviews, repos, auth | 2026-09-20 |
-| [Requesting Code Review](/hermes/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review/) | Pre-commit review: security scan, quality gates, auto-fix | 2026-09-20 |
+| [Requesting Code Review](/hermes/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review/) | Pre-commit review: security scan, quality gates, auto-fix | 2026-12-30 |
 | [Simplify Code](/hermes/docs/user-guide/skills/bundled/software-development/software-development-simplify-code/) | Parallel 4-agent cleanup of recent code changes | 2026-11-18 |
 | [Spike](/hermes/docs/user-guide/skills/bundled/software-development/software-development-spike/) | Throwaway experiments to validate an idea before build | 2026-12-28 |
 | [Systematic Debugging](/hermes/docs/user-guide/skills/bundled/software-development/software-development-systematic-debugging/) | 4-phase root cause debugging: understand bugs before fixing | 2026-09-20 |
@@ -170,7 +170,7 @@ raw: /hermes/raw/skills.md
 | [Box](/hermes/docs/user-guide/skills/optional/productivity/productivity-box/) | Box manages cloud files, sharing, search, and metadata | 2026-12-11 |
 | [Canvas](/hermes/docs/user-guide/skills/optional/productivity/productivity-canvas/) | Fetch Canvas LMS courses and assignments via API token | 2026-09-20 |
 | [Decision Questionnaire](/hermes/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire/) | Turn an unanswerable decision into a questionnaire doc | 2026-09-20 |
-| [Google Workspace](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python | 2026-12-28 |
+| [Google Workspace](/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python | 2026-12-30 |
 | [Here Now](/hermes/docs/user-guide/skills/optional/productivity/productivity-here-now/) | Publish sites to {slug}.here.now and store files in Drives | 2026-09-20 |
 | [Live Dashboard](/hermes/docs/user-guide/skills/optional/productivity/productivity-live-dashboard/) | Build self-updating dashboards from live sources | 2026-12-11 |
 | [Memento Flashcards](/hermes/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards/) | Spaced-repetition flashcards: create, review, quiz, export | 2026-12-08 |
@@ -208,7 +208,7 @@ raw: /hermes/raw/skills.md
 | [Pr Lens](/hermes/docs/user-guide/skills/optional/software-development/software-development-pr-lens/) | Draw code changes as animated architecture/data-flow SVGs | 2026-09-19 |
 | [Python Debugpy](/hermes/docs/user-guide/skills/optional/software-development/software-development-python-debugpy/) | Debug Python: pdb REPL + debugpy remote (DAP) | 2026-12-08 |
 | [Rest Graphql Debug](/hermes/docs/user-guide/skills/optional/software-development/software-development-rest-graphql-debug/) | Debug REST/GraphQL APIs: status codes, auth, schemas, repro | 2026-09-20 |
-| [Subagent Driven Development](/hermes/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development/) | Execute plans via delegate_task subagents (2-stage review) | 2026-12-28 |
+| [Subagent Driven Development](/hermes/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development/) | Execute plans via delegate_task subagents (2-stage review) | 2026-12-30 |
 | [Cloudflare Temporary Deploy](/hermes/docs/user-guide/skills/optional/web-development/web-development-cloudflare-temporary-deploy/) | Deploy a Worker live, no account, via wrangler --temporary | 2026-09-20 |
 | [Har Derived Api Client](/hermes/docs/user-guide/skills/optional/web-development/web-development-har-derived-api-client/) | Record a site's XHR into a HAR, derive an HTTP client | 2026-10-23 |
 | [Page Agent](/hermes/docs/user-guide/skills/optional/web-development/web-development-page-agent/) | Embed an in-page natural-language GUI copilot in web apps | 2026-10-23 |

@@ -2,7 +2,7 @@
 title: "同梱のプラグイン"
 description: "Hermes Agent に最初から入っていて、節目ごとのフックで自動的に動くプラグイン群 — disk-cleanup とその仲間たち"
 upstream_path: user-guide/features/built-in-plugins.md
-upstream_blob: 932e2074f34ba8d5d95c8d321c26056002e6a2b6
+upstream_blob: 55b55be907ff4d392adccfe0f50e26497f16f2a3
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins
 ---
@@ -11,7 +11,7 @@ sources:
 
 Hermes には、リポジトリと一緒に配られる小さなプラグインの一式が入っています。置き場所は `<repo>/plugins/<name>/` で、`~/.hermes/plugins/` に自分で入れたプラグインと並んで自動的に読み込まれます。フック、ツール、スラッシュコマンドという仕組みは他社製のプラグインとまったく同じで、違いは Hermes 本体の中で手入れされている点だけです。
 
-プラグインの仕組み全体は [プラグイン](/hermes/docs/user-guide/features/plugins/) のページを、自分で書きたいときは [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) を見てください。
+プラグインの仕組み全体は [プラグイン](/hermes/docs/user-guide/features/plugins/) のページを、自分で書きたいときは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) を見てください。
 
 ## 見つけ方の仕組み {#how-discovery-works}
 
@@ -322,7 +322,7 @@ gateway:
 
 ## 同梱プラグインを足すには {#adding-a-bundled-plugin}
 
-同梱プラグインの書き方は、ほかの Hermes プラグインとまったく同じです — [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) を見てください。違うのは次の点だけです。
+同梱プラグインの書き方は、ほかの Hermes プラグインとまったく同じです — [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) を見てください。違うのは次の点だけです。
 
 - 置き場所が `~/.hermes/plugins/<name>/` ではなく `<repo>/plugins/<name>/` になる
 - `hermes plugins list` では、出どころが `bundled` と表示される

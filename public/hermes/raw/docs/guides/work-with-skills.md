@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スキルを使いこなす"
 description: "スキルの探し方、入れ方、使い方、作り方をまとめます。スキルは Hermes に新しい進め方を教える、必要なときだけ読み込まれる知識です。"
 upstream_path: guides/work-with-skills.md
-upstream_blob: 6f6c09cc6d9c3d4e28bea557df43443480a78648
+upstream_blob: 3a9c65cea48aa87cd8b091dc31faca2253021c61
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/work-with-skills
 ---
@@ -141,7 +141,7 @@ skill_view("writing-plans")
 
 プラグインが有効になっている間、そのスキルは `skills_list` とシステムプロンプトに `plugin:skill` の形の名前で現れます。ただし、スキルの `platforms`、`environments`、`requires_apps` の項目が、お使いの端末や設定に合わない場合は現れません。`requires_tools` など `metadata.hermes` の下に書かれた条件は、システムプロンプトからだけスキルを隠します。読み込むと、同じプラグインにある兄弟スキルの案内がエージェントに示されます。
 
-自分のプラグインにスキルを載せる方法は、[Hermes のプラグインを作る → スキルを同梱する](/hermes/docs/developer-guide/plugins/#bundle-skills) を見てください。
+自分のプラグインにスキルを載せるには、[`plugin.skill(name, path)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-skill) で宣言します。まずは [Python SDK の手引き](/hermes/docs/developer-guide/plugins/sdk-guide/) から読んでください。すでにある `register(ctx)` 形式のプラグインについては、[スキルを同梱する（旧方式）](/hermes/docs/developer-guide/plugins/#bundle-skills) を見てください。
 
 ---
 

@@ -2,7 +2,7 @@
 title: "プラグインの公開 API"
 description: "プラグインが import してよい Hermes のモジュールと名前の一覧です。それ以外の Hermes の import には hermes plugins validate が警告を出します"
 upstream_path: developer-guide/plugins/public-api.md
-upstream_blob: dc02b1fe974d5babaccb2932cb90795ef9cd73ff
+upstream_blob: 6a554375d152b5e9ad37580d89fa9d9ef8a14816
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/public-api
 ---
@@ -12,11 +12,14 @@ sources:
 
 # プラグインの公開 API {#public-plugin-api}
 
-:::caution 新しい Python プラグインでは `hermes_sdk` だけを import してください
+:::caution Python プラグインでは `hermes_sdk` だけを import してください
 Hermes のコードは、`hermes_sdk` とその公開サブモジュールからだけ import してください（
 [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) を参照）。`agent.*`、`hermes_cli.*`、`providers.*` などのモジュールの行は、
-既存の `register(ctx)` プラグインと、
-[現在の SDK の対象外](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk) の用途のために残しています。
+まだ移行していない旧来の `register(ctx)` プラグインのために残しています。
+
+2027 年 1 月 31 日から、プラグインカタログの CI は、`hermes_sdk` を使っていない Python プラグインを受け付けなくなります。
+[今のうちに移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。必要な機能が SDK にない場合は、
+早めに[拡張用の接続点の追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 ここに挙げるのは、プラグインが import してよい Hermes のモジュールと名前です。`hermes plugins validate` も同じ
@@ -186,6 +189,7 @@ Hermes のコードは、`hermes_sdk` とその公開サブモジュールから
 | `tools.url_safety` | `is_safe_url` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `tools.url_safety` | `create_ssrf_safe_async_client` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `tools.url_safety` | `create_ssrf_safe_client` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
+| `tools.url_safety` | `create_ssrf_safe_aiohttp_session` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `gateway.platforms._http_client_limits` | `platform_httpx_limits` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `hermes_cli.gateway_setup_wizard` | `print_setup_header` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |
 | `hermes_cli.gateway_setup_wizard` | `confirm_reconfigure` | adding-platform-adapters.md § プラットフォームプラグイン向けの公開ヘルパー |

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインからの LLM 呼び出し"
 description: "ctx.llm を使うと、プラグインの中からどんな LLM 呼び出しもできます。チャットでも構造化出力でも、同期でも非同期でも同じです。認証はホストが持ち、信頼ゲートは既定で閉じ、JSON Schema による検証も選べます。"
 upstream_path: developer-guide/plugin-llm-access.md
-upstream_blob: ff615751f4c7ad5ff3a3499e91c35d23f84bdd2d
+upstream_blob: aab01cf242cb011a0e78ba849c87557016fc525c
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugin-llm-access
 ---
@@ -11,8 +11,8 @@ sources:
 # プラグインからの LLM 呼び出し {#plugin-llm-access}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.llm` は非推奨です。`services.llm`（[`LlmService`](/hermes/docs/developer-guide/plugins/sdk/services/#llm-service)）を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。`ctx.side_question` と `ctx.fork_session` に相当するものは SDK に無いので、これらを必要とするプラグインは引き続きこの API を使います。
+Python プラグインでは、`ctx.llm` は非推奨です。`services.llm`（[`LlmService`](/hermes/docs/developer-guide/plugins/sdk/services/#llm-service)）を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日から、プラグインカタログの CI は、これをまだ使っている Python プラグインを拒否します。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。`ctx.side_question` と `ctx.fork_session` に相当するものは、まだ SDK にありません。プラグインにこれらが必要な場合は、[今のうちに SDK への接続口の追加を要望してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 プラグインが LLM を呼ぶときは、`ctx.llm` を使うのが正式なやり方です。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "リモート設定"
 description: "各エージェントの設定を config.yaml ではなくコンフィグプレーンから配信します"
 upstream_path: user-guide/remote-config.md
-upstream_blob: a95a192b72c464c978a35a392bb513bbcb89cf4e
+upstream_blob: c20be5f92d5e3c21638b584fb24b7e2ef7e328e7
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/remote-config
 ---
@@ -47,6 +47,7 @@ sources:
 `HERMES_SHARED_AUTH_DIR` も同様です（これらは Cloud トークンをどこから読み、どこへ送るかを決めるためです）。
 複数のエージェントを扱うプロセス（gateway、dashboard）は、
 `secrets:` のソースがこれらの名前のいずれかを提供しているエージェントについては、そのエージェントの提供を拒否します。
+配信された設定の最上位の行にこれらの名前のいずれかが書かれていても、その行は無視されます。
 
 別のエージェント用に起動された Hermes プロセス（`hermes -p <name>` のワーカーや、
 エージェントの cron ジョブ・チャットの子プロセス）は、起動元プロセスの `HERMES_CONFIG_*` のデプロイ設定を

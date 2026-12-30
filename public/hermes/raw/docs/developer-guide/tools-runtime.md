@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールの実行基盤"
 description: "ツールの登録簿、ツールセット、振り分け、ターミナル環境の動き"
 upstream_path: developer-guide/tools-runtime.md
-upstream_blob: 42e1410cfd9c06b290e981e215811714d0554a30
+upstream_blob: 88318e4f0b284a84deeef5dfec99a478035ab19c
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime
 ---
@@ -218,7 +218,7 @@ Return result string (or JSON error)
 - modal
 - daytona
 - vercel_sandbox
-- `ctx.register_terminal_environment_provider` で登録したプラグインの実行基盤（`singularity` など）
+- プラグインの実行基盤（`singularity` など）。`plugin.provider(...)` と [`TerminalEnvironmentProvider`](/hermes/docs/developer-guide/plugins/sdk/terminal/#terminal-environment-provider) で宣言します。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください
 
 さらに次にも対応します。
 

@@ -2,7 +2,7 @@
 title: "プロバイダーのインターフェース"
 description: "Python プラグイン SDK のプロバイダーのインターフェースです。"
 upstream_path: developer-guide/plugins/sdk/providers.md
-upstream_blob: acf952e4d886456434c88e38da1b3edc6d5f1b4b
+upstream_blob: de1ea01d13b90a8048ef283f4790a75d8e8dbd0e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers
 ---
@@ -1947,7 +1947,7 @@ resolve_output_format(value: Optional[str]) -> str
 
 ## save_b64_image {#save_b64_image}
 
-base64 の画像データをデコードして `$HERMES_HOME/cache/generated/images/` に保存し、パスを返します。
+base64 の画像データをデコードして `$HERMES_HOME/cache/generated/images/` に保存し、パスを返します。データが空の場合や、デコード後のサイズが 100 MB を超える場合は `ValueError` を送出します。
 
 `from hermes_sdk.providers import save_b64_image`
 

@@ -2,53 +2,54 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 616fca4689e7290f03eb07fe9a3564d0fad06785
+upstream_blob: 7bf4c5ae1ccf26f149a6334e8efa381b8c0e3d46
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
 
 # Hermes プラグインを作る {#build-a-hermes-plugin}
 
-:::caution 旧来のネイティブ API です。新しいプラグインには Python SDK を使ってください
-`register(ctx)` と `ctx.register_*` による直接の登録は、**新しい Python プラグインでは非推奨**です。まず [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)（`hermes_sdk`）と [SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/) をご覧ください。
+:::caution 旧来のネイティブ API です。Python SDK を使ってください
+`register(ctx)` と `ctx.register_*` による直接の登録は、**Python プラグインでは非推奨**です。まず [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)（`hermes_sdk`）と [SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/) をご覧ください。
 
-- **既存のネイティブプラグインは、これからも読み込まれます。** 削除の予定日は決まっていません。[非推奨のポリシー](#deprecation-policy) により、削除するには、移行の案内と移行先の対応が、少なくとも2つのマイナーリリースにわたって提供されている必要があります。さらに、少なくとも丸1か月（暦月）の予告期間も必要です。プラグインを移すには、[ネイティブプラグインを移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin) を参照してください。
+- **カタログの期限: 2027年1月31日。** この日から、プラグインカタログの CI は、`hermes_sdk` を使っていない Python プラグインを拒否します。新規の提出も、すでにカタログにあるプラグインの更新も対象です。それまでは、CI は警告を出すだけです。今のうちに[プラグインの移行](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)に取りかかり、期限までに終えてください。
+- **必要な接続口が見当たらない場合:** プラグインに必要なものが SDK に足りないときは、早めに [issue を作成し](https://github.com/NousResearch/hermes-agent/issues/new?template=feature_request.yml)、[Discord](https://discord.gg/NousResearch) でも連絡してください。[記載する内容](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)も参照してください。
+- **インストール済みの旧来のプラグインは、引き続き読み込まれます。** Hermes から旧来の API を削除する際は、[非推奨のポリシー](#deprecation-policy)に従います。
 - **非推奨ではないもの:**
   - [デスクトッププラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/)（`@hermes/plugin-sdk`）。
   - Web ダッシュボードの拡張（`dashboard/manifest.json`）。
   - 設定やファイルの配置だけで使える仕組み: MCP サーバー、シェルフック、`HOOK.yaml` のゲートウェイフック、独自の TTS/STT コマンド。
-  - [現在の SDK の対象外](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk) に挙げた、範囲の限られた機能。
 :::
 
 このページでは、既存のプラグイン向けにネイティブの登録 API を説明します。
 
 :::info どのガイドが必要かわからない場合
-Hermes にはいくつも異なるプラグイン可能なインターフェースがあります — 一部は Python の `register_*` API を使い、他は設定駆動やドロップイン形式のディレクトリです。まずはこの対応表を確認してください。
+Hermes にはいくつも異なるプラグイン可能なインターフェースがあります — 一部は Python SDK（`hermes_sdk`）を使い、他は設定駆動やドロップイン形式のディレクトリです。まずはこの対応表を確認してください。
 
 | 追加したいもの… | 読むべきガイド |
 |---|---|
 | カスタムツール、フック、スラッシュコマンド、スキル、CLI サブコマンド | [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)。**このガイド**は、既存のプラグイン向けに旧来の `register(ctx)` API を扱います |
 | **ネイティブデスクトップアプリ**の拡張（ペイン、ページ、ステータスバー、パレット、テーマ） | [Desktop Plugin SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) |
 | **Web ダッシュボード**の拡張（タブ、シェルスロット、テーマ） | [Extending the Dashboard](/hermes/docs/user-guide/features/extending-the-dashboard/) |
-| **LLM / 推論バックエンド**（新しいプロバイダー） | [Model Provider Plugins](/hermes/docs/developer-guide/model-provider-plugin/) |
-| **ゲートウェイチャネル**（Discord/Telegram/IRC/Teams など） | [Adding Platform Adapters](/hermes/docs/developer-guide/adding-platform-adapters/) |
-| **メモリバックエンド**（Honcho/Mem0/Supermemory など） | [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/) |
-| **コンテキスト圧縮エンジン** | [Context Engine Plugins](/hermes/docs/developer-guide/context-engine-plugin/) |
-| **画像生成バックエンド** | [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/) |
-| **動画生成バックエンド** | [Video Generation Provider Plugins](/hermes/docs/developer-guide/video-gen-provider-plugin/) |
-| **Web 検索 / 抽出バックエンド** | [Web Search Provider Plugins](/hermes/docs/developer-guide/web-search-provider-plugin/) |
-| **クラウドブラウザバックエンド**（Browserbase 型の CDP セッションプロバイダー） | [Browser Provider Plugins](/hermes/docs/developer-guide/browser-provider-plugin/) |
-| **委任の方針**（サブエージェントごとにエージェントや名前付きのモデルを選ぶもの） | [Delegation Provider Plugins](/hermes/docs/developer-guide/delegation-provider-plugin/) — `ctx.register_delegation_provider()` |
-| **コンピューター操作のドライバー**（`computer_use` ツールの裏でデスクトップを操作するもの） | [Computer-use backend plugins](#computer-use-backend-plugins) — `ctx.register_computer_use_provider()` |
-| **シークレットマネージャーバックエンド**（vault / パスワードマネージャー / OS キーストア） | [Secret Source Plugins](/hermes/docs/developer-guide/secret-source-plugin/) |
-| **Webapp / ダッシュボードの OIDC / 認証プロバイダー** | [Webapp Authentication — custom providers](/hermes/docs/user-guide/features/webapp-auth/#custom-providers) — `ctx.register_dashboard_auth_provider()` |
+| **LLM / 推論バックエンド**（新しいプロバイダー） | `plugin.model_provider(...)` または `plugin.provider(...)` と [`ProviderProfile`](/hermes/docs/developer-guide/plugins/sdk/provider-profile/#provider-profile) ・ 旧来の方法: [Model Provider Plugins](/hermes/docs/developer-guide/model-provider-plugin/) |
+| **ゲートウェイチャネル**（Discord/Telegram/IRC/Teams など） | `plugin.platform(...)` と [`Platform`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform) ・ 旧来の方法: [Adding Platform Adapters](/hermes/docs/developer-guide/adding-platform-adapters/) |
+| **メモリバックエンド**（Honcho/Mem0/Supermemory など） | `plugin.memory(factory)` と [`MemoryProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#memory-provider) ・ 旧来の方法: [Memory Provider Plugins](/hermes/docs/developer-guide/memory-provider-plugin/) |
+| **コンテキスト圧縮エンジン** | `plugin.provider(...)` と [`ContextEngine`](/hermes/docs/developer-guide/plugins/sdk/providers/#context-engine) ・ 旧来の方法: [Context Engine Plugins](/hermes/docs/developer-guide/context-engine-plugin/) |
+| **画像生成バックエンド** | `plugin.provider(...)` と [`ImageGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#image-gen-provider) ・ 旧来の方法: [Image Generation Provider Plugins](/hermes/docs/developer-guide/image-gen-provider-plugin/) |
+| **動画生成バックエンド** | `plugin.provider(...)` と [`VideoGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#video-gen-provider) ・ 旧来の方法: [Video Generation Provider Plugins](/hermes/docs/developer-guide/video-gen-provider-plugin/) |
+| **Web 検索 / 抽出バックエンド** | `plugin.provider(...)` と [`WebSearchProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#web-search-provider) ・ 旧来の方法: [Web Search Provider Plugins](/hermes/docs/developer-guide/web-search-provider-plugin/) |
+| **クラウドブラウザバックエンド**（Browserbase 型の CDP セッションプロバイダー） | `plugin.provider(...)` と [`BrowserProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#browser-provider) ・ 旧来の方法: [Browser Provider Plugins](/hermes/docs/developer-guide/browser-provider-plugin/) |
+| **委任の方針**（サブエージェントごとにエージェントや名前付きのモデルを選ぶもの） | `plugin.provider(...)` と [`DelegationProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#delegation-provider) ・ 旧来の方法: [Delegation Provider Plugins](/hermes/docs/developer-guide/delegation-provider-plugin/) |
+| **コンピューター操作のドライバー**（`computer_use` ツールの裏でデスクトップを操作するもの） | `plugin.provider(...)` と [`ComputerUseProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#computer-use-provider) ・ 旧来の方法: [Computer-use backend plugins](#computer-use-backend-plugins) |
+| **シークレットマネージャーバックエンド**（vault / パスワードマネージャー / OS キーストア） | `plugin.provider(...)` と [`SecretSource`](/hermes/docs/developer-guide/plugins/sdk/providers/#secret-source) ・ 旧来の方法: [Secret Source Plugins](/hermes/docs/developer-guide/secret-source-plugin/) |
+| **Webapp / ダッシュボードの OIDC / 認証プロバイダー** | [Webapp Authentication — custom providers](/hermes/docs/user-guide/features/webapp-auth/#custom-providers) — 旧来の `ctx.register_dashboard_auth_provider()`、[SDK ではまだ対応していません](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk) |
 | **TTS バックエンド**（任意の CLI — Piper、VoxCPM、Kokoro、音声クローンなど） | [TTS custom command providers](/hermes/docs/user-guide/features/tts/#custom-command-providers) — 設定駆動で Python は不要 |
 | **STT バックエンド**（カスタム whisper / ASR CLI） | [Voice Message Transcription](/hermes/docs/user-guide/features/tts/#voice-message-transcription-stt) — `HERMES_LOCAL_STT_COMMAND` に argv トークン化されたテンプレートを設定する |
 | **MCP 経由の外部ツール**（filesystem、GitHub、Linear、任意の MCP サーバー） | [MCP](/hermes/docs/user-guide/features/mcp/) — `config.yaml` に `mcp_servers.<name>` を宣言する |
 | **ゲートウェイイベントフック**（起動時・セッションイベント・コマンドで発火） | [Event Hooks](/hermes/docs/user-guide/features/hooks/#gateway-event-hooks) — `HOOK.yaml` と `handler.py` を `~/.hermes/hooks/<name>/` に置く |
 | **シェルフック**（イベントでシェルコマンドを実行） | [Shell Hooks](/hermes/docs/user-guide/features/hooks/#shell-hooks) — `config.yaml` の `hooks:` 以下で宣言する |
 | **追加のスキルソース**（カスタム GitHub リポジトリ、プライベートスキルインデックス） | [Skills](/hermes/docs/user-guide/features/skills/) — `hermes skills tap add <repo>` ・ [Publishing a tap](/hermes/docs/user-guide/features/skills/#publishing-a-custom-skill-tap) |
-| 確認とインストールを提供元が受け持つ、**プラグイン提供のスキルカタログ** | [スキルカタログのプロバイダー](/hermes/docs/developer-guide/skill-catalog-provider/)、実験的な `ctx.register_skill_catalog` |
+| 確認とインストールを提供元が受け持つ、**プラグイン提供のスキルカタログ** | [スキルカタログのプロバイダー](/hermes/docs/developer-guide/skill-catalog-provider/)、実験的な旧来の `ctx.register_skill_catalog`、[SDK ではまだ対応していません](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk) |
 | プラグインではないファーストクラスの **core** 推論プロバイダー | [Adding Providers](/hermes/docs/developer-guide/adding-providers/) |
 
 設定駆動型（TTS、STT、MCP、シェルフック）とドロップインディレクトリ型（ゲートウェイフック）の両方を含む、すべての拡張ポイントを一覧できる完全な [Pluggable interfaces table](/hermes/docs/user-guide/features/plugins/#pluggable-interfaces--where-to-go-for-each) も参照してください。
@@ -2730,6 +2731,12 @@ install`/`enable`、Desktop やダッシュボードからのインストール�
 - **次のセッションからのもの** — `tools` と `prompt` の節は**次のセッション**から効きます（実行中のセッションの
   プロンプトとツールスキーマはキャッシュを保つため固定です。`/skills install` と同じ規則です）。`mcp_servers`（プラグインの
   `mcp.json` のサーバー。mcp.json での名前のまま）は、`mcp.reload` か次のセッションで接続されます。
+- **フックとミドルウェアは、再スキャンの間も効いたままです。** 再スキャンが終わるまで、ほかのスレッドでの呼び出しは、
+  再スキャンの開始時に登録されていたコールバックを実行します。そのため、`pre_tool_call` による防護が抜け落ちることはありません。
+  その代わり、コールバックは、そのプラグインの `on_unload` のあとでも実行されることがあります。Hermes がコールバックに渡すものは、再スキャンが
+  終わるまで使えます（SDK プラグインの `ctx.services` とセッション、プラグインホスト内のコールバック）。一方、プラグイン自身の
+  `on_unload` が閉じたものは使えません。その場合に `pre_tool_call` のコールバックが例外を出すと、通常どおり
+  ツールの呼び出しはブロックされます。
 - 配線を外す仕組みはありません。実行中にプラグインを無効にしても、すでに配線されたハンドラーはゲートウェイを
   再起動するまで残り、各画面もそのように表示します。
 

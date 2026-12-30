@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Hermes Agent の設定"
 description: "config.yaml、プロバイダー、モデル、API キーなど、Hermes Agent の設定方法"
 upstream_path: user-guide/configuration.mdx
-upstream_blob: e317b974cde9db5a86c9f8c358b11af053cbce2c
+upstream_blob: 3afeebb7f2c748b70af90b1d377a2802f07e4c95
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuration
 ---
@@ -3268,6 +3268,7 @@ browser:
   # Chromium-family browser (as /browser connect does) instead of launching one.
   cdp_url: ""
   use_real_profile: false        # Browse on a managed copy of your real browser profile (opt-in)
+                                 # (it can share logins with your browser; some sites may sign yours out)
   # Dialog supervisor — how native JS dialogs (alert / confirm / prompt / beforeunload) are handled
   dialog_policy: must_respond    # must_respond | auto_dismiss | auto_accept
   dialog_timeout_s: 300          # Safety auto-dismiss under must_respond (seconds)
@@ -3354,7 +3355,7 @@ security:
     shared_files: []
 ```
 
-- `redact_secrets` — `true` のとき、ツールの出力に含まれる API キー、トークン、パスワードらしきパターンを自動で検出し、会話のコンテキストやログに入る前に伏せ字にします。**既定でオンです**。デバッグや伏せ字処理の開発で、認証情報らしき文字列をそのまま見る必要がある場合に限り、明示的に `false` にしてください。シークレットを含むファイル（`.env` 形式のファイル、シェルの rc/profile ファイル、`~/.aws/credentials`、`~/.aws/config`、`.netrc`（`_netrc`）、`.pgpass`、`.npmrc`、`.pypirc`、`.git-credentials` といった認証情報の保存ファイル、`HERMES_HOME` にある Hermes の `config.yaml` と、その `backups/config/` 内のコピー）を `read_file`、`search_files`、ターミナルの `cat`/`grep` で読んだ場合も、認証情報の形をした代入（`SOME_API_TOKEN: …`）と、こうした認証情報の保存ファイルのパスワード欄は、値の見た目にかかわらず、再利用できない `«redacted-secret»` という印に置き換えられます。通常のソースコードやプロジェクトの設定ファイルでは、ベンダー固有の接頭辞のパターンだけが対象なので、`MAX_TOKENS: 100` のようなテスト用のデータが書き換えられることはありません。
+- `redact_secrets` — `true` のとき、ツールの出力に含まれる API キー、トークン、パスワードらしきパターンを自動で検出し、会話のコンテキストやログに入る前に伏せ字にします。**既定でオンです**。デバッグや伏せ字処理の開発で、認証情報らしき文字列をそのまま見る必要がある場合に限り、明示的に `false` にしてください。MCP サーバー、Web ツールとブラウザーツール、プラグインのツールの結果、Discord のメッセージ、Desktop のターミナルペインとプレビューペイン、`computer_use`、画像や動画の説明文にも、ベンダー固有の接頭辞のパターンが適用されます（加えて、秘密鍵、認証ヘッダー、JWT、接続文字列や URL に含まれるログイン情報も対象です。リンクのクエリに含まれるトークンはそのまま残ります）。そのため、こうしたツールがエージェントにキーを渡し、それを使わせたり保存させたりする構成では、`false` にする必要があります。これらの結果に含まれる電話番号と base64 のページカーソルは、そのまま残ります。シークレットを含むファイル（`.env` 形式のファイル、シェルの rc/profile ファイル、`~/.aws/credentials`、`~/.aws/config`、`.netrc`（`_netrc`）、`.pgpass`、`.npmrc`、`.pypirc`、`.git-credentials` といった認証情報の保存ファイル、`HERMES_HOME` にある Hermes の `config.yaml` と、その `backups/config/` 内のコピー）を `read_file`、`search_files`、ターミナルの `cat`/`grep` で読んだ場合も、認証情報の形をした代入（`SOME_API_TOKEN: …`）と、こうした認証情報の保存ファイルのパスワード欄は、値の見た目にかかわらず、再利用できない `«redacted-secret»` という印に置き換えられます。通常のソースコードやプロジェクトの設定ファイルでは、ベンダー固有の接頭辞のパターンだけが対象なので、`MAX_TOKENS: 100` のようなテスト用のデータが書き換えられることはありません。
 - `redact_phone_numbers` — `true`（既定）のとき、E.164 形式の電話番号（`+15551234567`）は、エージェントの返信と、ゲートウェイがチャットプラットフォームに送るすべての内容の中で伏せ字（`+155****4567`）になります。`redact_secrets: false` にしていても同じです。信頼できる運用者が1人で使う環境で、アシスタントに正確な電話番号を表示させる必要がある場合（連絡先の一覧や通話の記録など）は `false` にしてください。対象になるのは E.164 形式の番号だけです。API キー、ボットのトークン、Bearer トークン、パスワードなど、ほかのシークレットのパターンはすべてチャットでも伏せ字のままで、ログとツールの出力では電話番号も引き続き伏せ字になります。`true` と `false` 以外の値を指定した場合は、伏せ字のままにして警告をログに記録します。
 
 以前の版には、同梱のコマンドスキャナー用の `tirith_*` キーもありました。このスキャナーは取り除かれ、アップグレードするとこれらのキーは消えます。コマンドの中身の検査については [コマンドの中身の検査](/hermes/docs/user-guide/security/#content-level-command-checks) で説明しています。

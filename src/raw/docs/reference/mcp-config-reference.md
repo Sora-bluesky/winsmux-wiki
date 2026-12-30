@@ -2,7 +2,7 @@
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: 27435e785e189e87d53141599c2729844798653c
+upstream_blob: 89864c626fdfeb71e784529bf0aecf55a1ae1c3e
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -358,7 +358,7 @@ mcp_servers:
 
 ### 保存される OAuth の状態 {#persisted-oauth-state}
 
-OAuth の状態は、使用中のプロファイルの `$HERMES_HOME/mcp-tokens/` ディレクトリー（既定のプロファイルでは `~/.hermes/mcp-tokens/`）に JSON で保存されます。`<server>.json` にはトークン、`<server>.client.json` にはクライアントの登録、`<server>.meta.json` にはトークンの接続先を含む、見つかった認可サーバーのメタデータが入ります。`oauth.client_id` を設定したサーバーには `<server>.client-binding.json` も作られます。そのクライアントが最初にサインインした認可サーバーを記録し、クライアントの秘密の値が別の認可サーバーに渡らないようにするためのものです。ここでの `<server>` は、ファイル名に使えるように整えたサーバー名です。ファイルは必要になったときに作られます。内部で使うロック、印、バックアップのファイルが置かれることもあります。
+OAuth の状態は、使用中のプロファイルの `$HERMES_HOME/mcp-tokens/` ディレクトリー（既定のプロファイルでは `~/.hermes/mcp-tokens/`）に JSON で保存されます。`<server>.json` にはトークン、`<server>.client.json` にはクライアントの登録、`<server>.meta.json` には見つかった認可サーバーのメタデータ（トークンの接続先と、そのメタデータを提供したホストを含みます）が入ります。`oauth.client_id` を設定したサーバーには `<server>.client-binding.json` も作られます。そのクライアントが最初にサインインした認可サーバーを記録し、クライアントの秘密の値が別の認可サーバーに渡らないようにするためのものです。ここでの `<server>` は、ファイル名に使えるように整えたサーバー名です。ファイルは必要になったときに作られます。内部で使うロック、印、バックアップのファイルが置かれることもあります。
 
 Hermes は起動時に、控えておいたメタデータを読み戻します。メタデータがなく、保存済みのトークンがある場合は、更新の前にメタデータの検出を試みます。メタデータのファイルを残しておけば、この余分な検出が要らず、見つかったトークンの接続先も保たれます。メタデータがないだけで再ログインが必要になるわけではありませんが、検出や更新に失敗すると、もう一度承認が必要になることがあります。
 
@@ -382,6 +382,14 @@ Hermes は承認されるまで問い合わせを続け、`authorization_pending
 唯一認められる違いは、MCP の機能ガイドの「OAuth で認証する HTTP サーバー」で説明している、
 パスを含む形だけです（`https://host/path` として公開されているサーバーの
 `/.well-known/oauth-authorization-server/path` にある文書が `https://host` を名乗る場合）。
+
+保護リソースのメタデータがない場合、デバイスでのログインは、認可サーバーのメタデータを MCP のホストから読み取ります。
+その文書が別のホストの発行者（issuer）を示していて、しかもトークン、登録、デバイスのいずれかのエンドポイントが
+それとは違う場所にあるときは、Hermes は発行者自身のメタデータを読み、そこに書かれているエンドポイントを使います。
+発行者の well-known の場所を、使えるメタデータが返ってくるまで順に試します。どこからも得られなければ、
+`Authorization server metadata issuer mismatch` と最後の理由を表示してログインを止めます。
+`https` の MCP サーバーは、`https` の発行者を示していなければなりません。ブラウザー用のサインインページが
+別のホストにあっても、デバイスでのログインには影響せず、あとでブラウザーからサインインするときのために保存されることもありません。
 
 サーバーに `oauth.flow: device` を書いておくと、`hermes mcp login` と `hermes mcp reauth`
 （`reauth --all` を含みます）がデバイス認可を使うようになります。`login --flow browser` は、その

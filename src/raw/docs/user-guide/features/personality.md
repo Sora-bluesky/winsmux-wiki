@@ -2,7 +2,7 @@
 title: "人格と SOUL.md"
 description: "グローバルな SOUL.md、組み込みの人格、独自のペルソナ定義で Hermes Agent の人格を自分好みにします"
 upstream_path: user-guide/features/personality.md
-upstream_blob: 898b0d43c1eeae9d9fb9129f26260bb78c8037f5
+upstream_blob: 5a4cdcbb8a6a6a3b594ee85ed439cad9b76bf26b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/personality
 ---
@@ -128,6 +128,12 @@ You optimize for truth, clarity, and usefulness over politeness theater.
 - 大きすぎる場合の切り詰め
 
 ファイルが空、空白だけ、あるいは読み取れない場合、Hermes は組み込みの既定の人格（「You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask...」）に戻ります。この動きは `skip_context_files` が設定されているとき（サブエージェントや委任の場面など）にも当てはまります。
+
+### 既定の SOUL.md での作業報告のしかた {#how-the-default-soulmd-reports-work}
+
+自動で作られる `SOUL.md` には、Hermes が作業をどう報告するかも書かれています。ほかの作業がまだ動いているあいだにバックグラウンドのジョブが終わったときは 1 行だけで伝え、すべて終わったら、まとめて 1 回詳しく報告します。この決まりは `SOUL.md` にしか書かれていないので、報告を長くしたい、または短くしたいときは、そこで編集するか削除してください。
+
+一度も編集していない既存の `SOUL.md` には、Hermes をアップデートしたときに、この決まりが一度だけ追加されます。削除した場合は、削除されたままになります。編集済みのファイルには手が加わらないので、必要な部分を自分で書き写してください。
 
 ## セキュリティ検査 {#security-scanning}
 

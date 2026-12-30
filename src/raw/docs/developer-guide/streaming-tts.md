@@ -2,7 +2,7 @@
 title: "ストリーミング TTS の内部"
 description: "文分割チャンカー、ストリーミングプロバイダーの ABC、対応状況の表、ストリーミング TTS プロバイダーの追加方法"
 upstream_path: developer-guide/streaming-tts.md
-upstream_blob: 99dcba264172fed1f8cf065d3b23b70eb1eefae3
+upstream_blob: 999372ce6124f38dbc9442642c19136cfe1365e9
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/streaming-tts
 ---
@@ -91,7 +91,8 @@ tts:
 
 ## プラグインのプロバイダー {#plugin-providers}
 
-プラグインの `TTSProvider`（`ctx.register_tts_provider()` で登録したもの）は、本体に手を入れずにこの経路へ加われます。
+プラグインの [`TTSProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#ttsprovider) は、`plugin.speech(...)` または
+`plugin.provider(...)` で宣言すると（[Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/#bind-speech-providers-to-a-profile)を参照）、本体に手を入れずにこの経路へ加われます。
 `streams_pcm = True` と正の値の `stream_sample_rate` を設定し、
 `stream(text, format="pcm", voice=, model=, speed=)` が int16 モノラルの PCM を順に返すようにします。
 `resolve_streaming_provider` はこれを（`speech.synthesis.streaming._PluginPCMStreamer` で）包み、

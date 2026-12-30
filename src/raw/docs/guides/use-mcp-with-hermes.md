@@ -2,7 +2,7 @@
 title: "Hermes で MCP を使う"
 description: "MCP サーバーを Hermes Agent につなぎ、公開するツールを絞り込み、実際の作業で安全に使うための実践ガイド"
 upstream_path: guides/use-mcp-with-hermes.md
-upstream_blob: 539b7985f65e5efe62caea10c67df02e5718ec2e
+upstream_blob: 9d884854ae106c4ccf25ae00d446838d6b88dd6e
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes
 ---
@@ -92,7 +92,8 @@ Inspect this project and summarize the repo layout.
 - どんなツールが使えるか Hermes に尋ねる
 - 設定を変えたあとは `/reload mcp` を使う
 - サーバーへの接続に失敗した場合はログを確認する
-- シェルから `hermes mcp test <server>` を実行する。接続して、見つかったツールを並べ、
+- シェルから `hermes mcp test <server>` を実行する。接続して、見つかったツールを並べ
+  （`tools.include` や `tools.exclude` の設定で外れるものは、分けて表示されます）、
   接続まで進めたら `0`、接続に失敗したら `1`、そのサーバーが設定に無ければ `3` で終わる
   （`2` は argparse が出す引数の誤りです）ので、動作確認の仕組みや cron の見張り役は、
   出力を読み解かずに `$?` だけで分岐できます

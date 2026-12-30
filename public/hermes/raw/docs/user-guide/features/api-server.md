@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "API サーバー"
 description: "hermes-agent を OpenAI 互換の API として公開し、どんなフロントエンドからでも使えるようにします"
 upstream_path: user-guide/features/api-server.md
-upstream_blob: 6560ac06887f475bbf621a69864c71dba80a7b56
+upstream_blob: 7083b9316d4276ee028b56c0eb9c6e82c9512cd8
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
 ---
@@ -151,8 +151,11 @@ HTTP 409 `unknown_execution` が返ることがあります。これは、保存
 たとえば新しいリクエストや、識別情報が整理されたあとのやり直しは、
 `not_found` で断られます。
 
-`X-Hermes-Session-Id` のない Chat Completions のリクエストは、システムプロンプトと最初のユーザーメッセージから
-セッションを決めます。削除したセッションの id は二度と使われないので、削除した会話と同じ始まり方の新しい会話には
+`X-Hermes-Session-Id` のない Chat Completions のリクエストは、システムプロンプトと最初のユーザーメッセージ、
+それに `X-Hermes-Session-Key` を送った場合はその値も使ってセッションを決めます。キーの違う 2 人の利用者には、
+チャットの始まり方が同じでも別々のセッションが割り当てられます。
+どちらのヘッダーもない場合、同じ始まり方のチャットはひとつのセッションを共有します。
+削除したセッションの id は二度と使われないので、削除した会話と同じ始まり方の新しい会話には
 新しいセッションが割り当てられ、そのあとのターンも、再起動のあとを含めて同じそのセッションに届きます。削除した会話の
 ターンをキー付きでまったく同じにやり直した場合は移されず、上に書いたとおり再生されます。
 
@@ -999,4 +1002,4 @@ Open WebUI では、それぞれを別のつなぎ先として足します。モ
 
 API サーバーは、**ゲートウェイの中継の使い方**の裏側にもなります。別の Hermes のゲートウェイが `GATEWAY_PROXY_URL` をこの API サーバーに向けて設定されていると、そちらは自前でエージェントを動かす代わりに、すべてのメッセージをここへ送ってきます。おかげで、役割を分けた構成にできます。たとえば Matrix の端末間の暗号化を受け持つ Docker のコンテナが、ホスト側のエージェントへ中継するといった形です。
 
-設定の手順は [Matrix の中継の使い方](/hermes/docs/user-guide/messaging/matrix/#proxy-mode-e2ee-on-macos) を見てください。
+設定の手順は [Matrix の中継の使い方](/hermes/docs/user-guide/messaging/matrix/#proxy-mode-matrix-adapter-in-a-separate-environment) を見てください。

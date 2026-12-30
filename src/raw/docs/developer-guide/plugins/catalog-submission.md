@@ -2,7 +2,7 @@
 title: "プラグインカタログへの登録申請"
 description: "Hermes プラグインカタログの登録ガイドライン全文です。申請前に確かめること、すべての掲載項目が従うルール、レビュアーが見る点をまとめています"
 upstream_path: developer-guide/plugins/catalog-submission.md
-upstream_blob: 3350fb8403fceae220fadc382da8b34e433af82e
+upstream_blob: de39109b30fedbf4966de0d1521da183dbd51bba
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission
 ---
@@ -27,18 +27,21 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
   マニフェストに加えて、Hermes が読み込むエントリーポイントが少なくとも1つ必要です。`__init__.py`（Python）、
   `desktop/plugin.js`（Desktop）、`plugin.json`（ポータブルな Agent Plugin）、
   `dashboard/manifest.json`（Web ダッシュボード）のいずれかです。プラグインがモノレポの中にある場合は、
-  `subdir` でそのディレクトリを指定します。構成については
-  [プラグイン開発者ガイド](/hermes/docs/developer-guide/plugins/)で説明しています。
-- **公開 API を使うこと。** 新しい Python プラグインでは、旧来の `register(ctx)` は非推奨です。
+  `subdir` でそのディレクトリを指定します。Python プラグインの構成については
+  [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/#put-one-tool-in-a-package)で説明しています。
+- **公開 API を使うこと。** Python プラグインでは、旧来の `register(ctx)` は非推奨です。
   [Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。Hermes のコードは `hermes_sdk` と
   その公開サブモジュールからだけ import し、手元で `hermes plugins manifest PATH` を実行して結果を
   コミットし、`hermes plugins validate PATH --require-sdk` で確認します。
-  - **猶予期間:** `hermes_sdk` を同梱した Hermes がリリースされるまでの 1 週間、カタログの CI は、
-    SDK を使わない新しい Python の登録を拒否せず、目立つ警告を出します（`--warn-sdk-for-added`）。
-    その後は CI が拒否します（`--require-sdk-for-added`）。
-  - **そのリリースより前に SDK を採用する場合:** `requires_hermes` を設定し、古い環境では
-    プラグインが読み込まれないようにしてください。
-  - **既存のネイティブな登録**は、互換用の経路を引き続き使えます。
+  - **期限:** 2027年1月31日から、カタログの CI は `hermes_sdk` を使わない Python プラグインを
+    拒否します。新規の申請だけでなく、すでにカタログにあるプラグインの更新も対象です。
+    それまでは、CI は警告を出すだけです。
+  - **今のうちに移行する:** [ネイティブプラグインを移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)の手順に沿って、
+    期限の日より前に移行を終えてください。`requires_hermes` を設定し、古い環境では
+    プラグインが読み込まれないようにします。
+  - **必要な継ぎ目が無い場合:** [早めに依頼してください](#asking-for-a-hook)。
+  - **インストール済みのプラグイン:** すでにインストールされている旧来のプラグインは、引き続き読み込まれます。
+    Hermes から旧来の API を削除する時期や進め方は、[非推奨化の方針](/hermes/docs/developer-guide/plugins/#deprecation-policy)に従います。
 
   デスクトップの部品には
   [Desktop プラグイン SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) を使います。Hermes の
@@ -151,7 +154,8 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    （CSS テキスト内や `closest()` での `[data-slot]`、`[data-tree-*]`）については、レビュアー向けに警告を出します。
    SDK に無い機能が必要なプラグインは、回避策で書き換えるのではなく SDK のフックを依頼してください。
 9. **Hermes のコアを実行時に上書きしないこと。** 掲載されるプラグインが Hermes を拡張できるのは、
-   公開されている接続面だけです。フック、ミドルウェア、プロバイダープロファイル、その他の
+   公開されている接続面だけです。具体的には、Python SDK（`hermes_sdk`）、まだ
+   `register(ctx)` を使っているプラグインの場合はフック、ミドルウェア、プロバイダープロファイル、その他の
    `register_*` API、そして Desktop SDK のスロットとルートです。コアの関数、メソッド、
    モジュールの属性、内部の辞書を、その場で置き換えたり、包んだり、差し替えたりしてはいけません
    （`AIAgent.<method> = ...`、`setattr(server, ...)`、
@@ -176,15 +180,18 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    下限が新しいというだけでは、掲載を保留する理由になりません。
 
 11. **認証情報は Hermes を通して受け取り、ファイルからは決して読みません。** プラグインが
-   秘密情報を受け取るのは、Hermes が用意した経路からだけです。宣言した `requires_env` と
-   `config_schema` の秘密情報は `agent.secret_scope.get_secret(NAME)` で読みます。
-   この関数は有効なエージェントに従います（`os.environ` を直接読むと、複数のエージェントを
+   秘密情報を受け取るのは、Hermes が用意した経路からだけです。SDK のプラグインは、
+   `requires_env` か `optional_env` で宣言した秘密情報を `services.secrets.get(NAME)` で読みます。
+   まだ `register(ctx)` を使っているプラグインは、宣言した `requires_env` と
+   `config_schema` の秘密情報を `agent.secret_scope.get_secret(NAME)` で読みます。
+   どちらも有効なエージェントに従います（`os.environ` を直接読むと、複数のエージェントを
    同時に動かしているときに、別のエージェントのキーを拾うことがあります）。サブスクリプションの
-   サインイン（Codex / ChatGPT か Nous Portal）は、`requires_auth` を付けた
+   サインイン（Codex / ChatGPT か Nous Portal）は、`requires_auth` の下に宣言し、SDK では
+   `services.http.request(..., auth=...)`、旧来の経路では
    `credentialed_provider_request` を通してだけ使います。Hermes が自分でトークンを付けて送り、
    認証のオブジェクトをプラグインに渡すことはなく、応答にそのトークンがそのまま含まれていれば伏せます。サードパーティの API 用の
    OAuth クライアント（たとえばユーザー自身の Google Cloud クライアント）は、`plugin.yaml` の `oauth:` の下に宣言し、
-   `hermes auth add <plugin>:<id>` でサインインして、同じヘルパーを通して使います。このトークンも
+   `hermes auth add <plugin>:<id>` でサインインして、それぞれの経路で上と同じ呼び出しを通して使います。このトークンも
    Hermes が保存して更新します。その `authorize_url`、`token_url`、
    `hosts` は `https` のみで、`hosts` はスコープの対象となる API のものでなければなりません。プラグインは `.env` ファイル、Hermes の `auth.json`、
    ほかのツールのログイン情報（ベンダーの CLI のトークンファイル、ブラウザのプロファイル、キーチェーン）、
@@ -308,3 +315,8 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
 何が必要で、なぜ必要なのかを書いてください。書き換えを掲載するより、きちんとした継ぎ目を
 追加するほうをずっと好みます。そのフックを使うプラグインは、新しいフックに必要な具体的な
 利用者そのものです。
+
+SDK に必要な継ぎ目が無いために Python プラグインを `hermes_sdk` へ移行できない場合は、
+[機能リクエストのフォーム](https://github.com/NousResearch/hermes-agent/issues/new?template=feature_request.yml)から、
+2027年1月31日より十分に余裕をもって依頼してください。プラグインの名前、必要なもの、現在使っている旧来の API を
+書き、[Discord](https://discord.gg/NousResearch) でも早めに声をかけてください。

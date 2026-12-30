@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Requesting Code Review — コミット前のレビュー: セキュリティ検査、品質の関門、自動修正"
 description: "コミット前のレビュー: セキュリティ検査、品質の関門、自動修正"
 upstream_path: user-guide/skills/bundled/software-development/software-development-requesting-code-review.md
-upstream_blob: 9baf44d3f56946921552971a32e08970061efa60
+upstream_blob: 41b94aa37b9d54fb35efffc5a9018e3ce02dccef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review
 ---
@@ -252,10 +252,23 @@ Fix each issue precisely. Describe what you changed and why.""",
 検証が通ったら、こうします。
 
 ```bash
-git add -A && git commit -m "[verified] <description>"
+git add -- <files> && git commit -m "[verified] <description>" -- <files>
 ```
 
-`[verified]` を付けておくと、独立したレビュー役がこの変更を認めたことがわかります。
+`<files>` には、新しく作ったものも含めて、この変更に関わるファイルをすべて書き、それ以外は書きません。
+`git commit` の側にもファイル名を書いておくと、ほかの誰かがすでにステージしていた作業はコミットに入らず、
+ステージされたまま残ります。`git rm` や `git mv` ですでに取り除いたパスは、`git add` には書かず、
+`git commit` には残しておきます。`git add -A` や `git add .` は決して使わないでください。対象のファイルに
+この変更とは関係のない編集も混ざっているときは、作業を止めて利用者に確認します。
+
+`git status` で merge、cherry-pick、rebase が進行中と出ているとき、Git は `git commit` でのファイル名の指定を
+受け付けません。この場合は、解決したファイルを名前を指定してステージし、`git diff --cached --name-only` に
+その作業に属するものだけが並んでいることを確かめます（merge では、相手側のブランチのファイルも入ります）。そのうえで
+`git -c core.editor=true merge --continue`（または `cherry-pick` / `rebase`）で完了させます。それ以外のものが
+ステージされていたら、作業を止めて利用者に確認します。
+
+先頭の `[verified]` は、独立したレビュー役（ステップ 5）がまさにこの差分を承認したことを示します。
+ステップ 5 を飛ばしたときや、承認のあとにファイルが変わったときは付けません。
 
 ## 早見表: よくある要注意パターン {#reference-common-patterns-to-flag}
 

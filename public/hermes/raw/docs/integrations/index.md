@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "外部サービス連携"
 description: ""
 upstream_path: integrations/index.md
-upstream_blob: f3567dc7ce81c3a4e54ffa709573489030fc9648
+upstream_blob: 04dcd17d6d19fb3c92c7f053aed5b058b3fffcca
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations
 ---
@@ -125,7 +125,7 @@ Hermes は 27 以上のメッセージングサービスでボットとして動
 ## プラグイン {#plugins}
 
 - **[プラグインの仕組み](/hermes/docs/user-guide/features/plugins/)** — 本体のコードに手を入れずに、独自のツール・ライフサイクルのフック・コマンドを足せます。プラグインは `~/.hermes/plugins/`、プロジェクト内の `.hermes/plugins/`、pip で入れたエントリポイントから読み込まれます。
-- **[プラグインを作る](/hermes/docs/developer-guide/plugins/)** — ツール・フック・コマンドを備えた Hermes のプラグインを、順を追って作っていく手引きです。
+- **[Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)** — ツール・フック・コマンドを備えた Hermes のプラグインを作るための、Python SDK の手引きです。
 
 ## 動作の観測 {#observability}
 

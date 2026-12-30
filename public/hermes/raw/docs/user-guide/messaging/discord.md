@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Discord"
 description: "Hermes Agent を Discord のボットとして設定する"
 upstream_path: user-guide/messaging/discord.md
-upstream_blob: 6759335df63f0acb0cc778d7591db6fc21dbee3b
+upstream_blob: 4bb51efde1598d69f480de92997d46b3e4e4cdde
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord
 ---
@@ -400,6 +400,7 @@ discord:
     roles: false                  # @role pings (default: false)
     users: true                   # @user pings (default: true)
     replied_user: true            # reply-reference pings the author (default: true)
+  allow_all_mentions_in_direct_sends: false  # true: hermes send / send_message / cron REST sends ping every mention
 
 # Session isolation (applies to all gateway platforms, not just Discord)
 group_sessions_per_user: true     # Isolate sessions per user in shared channels
@@ -1036,6 +1037,23 @@ DISCORD_ALLOW_MENTION_ROLES=false
 DISCORD_ALLOW_MENTION_USERS=true
 DISCORD_ALLOW_MENTION_REPLIED_USER=true
 ```
+
+#### 直接送信: `hermes send`、`send_message`、cron {#direct-sends-hermes-send-send_message-and-cron}
+
+同じ方針は、Hermes が会話の外で投稿するメッセージにも適用されます。対象は、`hermes send`、`send_message` ツール、そして接続中のボットを経由しない cron の配信です（ゲートウェイが動いていない場合や、ゲートウェイでの配信に失敗して cron が直接送信に切り替えた場合）。既定値のままだと、こうしたメッセージに含まれる `@everyone`、`@here`、ロールのメンション（`<@&ROLE_ID>`）は、表示はされますが誰にも通知されません。送信時にエラーも出ません。
+
+全員やロールへ意図して通知を飛ばすスクリプトや定期実行のジョブでは、次の 2 つの設定のどちらかが必要です。
+
+- `discord.allow_mentions.everyone` / `discord.allow_mentions.roles`: チャットでのボットの返信も含め、あらゆる場面でこれらの通知を許可します。
+- `discord.allow_all_mentions_in_direct_sends: true`: `allow_mentions` の内容にかかわらず、直接送信では本文中のすべてのメンションで通知が飛びます。チャットでのボットの返信は、引き続き `allow_mentions` に従います。
+
+```yaml
+# ~/.hermes/config.yaml
+discord:
+  allow_all_mentions_in_direct_sends: true   # default: false
+```
+
+警告を通知するスクリプトには、影響範囲の狭い 2 つ目の設定が向いています。この設定に対応する環境変数はありません。また、モデルが行う `send_message` の呼び出しにも適用されるので、動かしているものに必要な場合を除き、オフのままにしてください。接続中のボットが配信する cron ジョブは、この設定にかかわらず `allow_mentions` に従います。この設定を読み取るのは、直接送信に切り替わったときだけです。
 
 :::tip
 必要な理由がはっきり分かっているのでなければ、`everyone` と `roles` は `false` のままにしてください。LLM は、ごくふつうに見える応答の中に `@everyone` という文字列を混ぜてしまうことがよくあります。この保護がなければ、それだけでサーバーの全員に通知が飛びます。

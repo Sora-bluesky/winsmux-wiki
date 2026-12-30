@@ -2,7 +2,7 @@
 title: "パッケージ管理"
 description: "PM のツール固定、Python 環境、オプションの依存関係、インストールの所有者"
 upstream_path: reference/package-management.md
-upstream_blob: 71a218cfdd3172d8118906fe1d6fd8c8a013bc45
+upstream_blob: 7d7e4939c1d29ddb5b0a1ba2dbbe3485f5be6454
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/package-management
 ---
@@ -231,12 +231,12 @@ PM は変更を1つ適用するたびに、その前に共有ロックの下で�
 プラグインを明示的に更新すると、対象のプラグインのファイルが変わることがあります。Python の
 依存関係の宣言を持たないラッパーは、共有環境には加わりません。その外部の
 サイドカーは、別の所有者が管理したままです。
-[プラグインガイド](/hermes/docs/developer-guide/plugins/)を参照してください。
+プラグインガイドの [Python の依存関係](/hermes/docs/developer-guide/plugins/#python-dependencies)の節を参照してください。
 
 PM 導入前の `venv/` や `.venv` を置き換える最初の PM の世代は、
 その venv が持っていた extras（Matrix、FAL など）も引き継ぎます。これまで動いていた機能が、そのまま
 動き続けるようにするためです。これらの extras は、要求されたものではなく引き継がれたものです。そのため、どれかがビルドできなくなっていた場合（
-Matrix の `python-olm` のように、コンパイラーや CMake が
+コンパイラーや CMake が
 無いネイティブパッケージなど）、更新はそれ以外をすべてインストールし、どの extra を外したかを表示して、
 そのことをインストールの依存関係の状態の横に記録します。これにより、あとで
 古い venv を走査しても、その extra が再び引き継がれることはありません。ビルドの問題を直したら、

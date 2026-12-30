@@ -1,16 +1,16 @@
 ---
 license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025 Nous Research. See https://wiki.winsmux.dev/hermes/licenses.txt"
-title: "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
-description: "Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる"
+title: "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する"
+description: "エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する"
 upstream_path: user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md
-upstream_blob: 2ddd627c10d60d7a6b52ecb48f21e612a2463277
+upstream_blob: 66891c8ec56a01d5c2a2e6981258c79d31ae0d14
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent
 ---
 
 # Hermes Agent {#hermes-agent}
 
-Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねるための skill です。
+エージェントやアプリのふるまいを変えたり、Hermes を設定・拡張したりするための skill です。
 
 ## skill の情報 {#skill-metadata}
 
@@ -50,6 +50,39 @@ Hermes ならではの点は次のとおりです。
 **ドキュメント:** https://hermesagent.com/docs/
 
 **設定についての質問には、利用者の言葉で答えます。** 以下のコマンドやパスは、あなた（エージェント）のためのものです。まず、自分に何ができるかと、利用者が次にすることを伝えてください。技術的な詳細は、聞かれたときか必要なときに伝えます。依頼の意味がはっきりしないときは、短い質問を 1 つだけして、そこで止まります。内部の概念のどれかを利用者に選ばせないでください。たとえば、手持ちのボットを移したいと言われたら、最初の返事は次の内容だけで十分です。「まず 1 つから始めましょう。秘密の情報を除いた指示文をここに貼るか、何をするボットか教えてください。作り直すお手伝いをします。」ボットの種類を並べたり、保存のしくみを説明したり、履歴の移行を約束したり、取り込み機能があると決めつけたりしないでください。
+
+## 設定を変える・探す {#change-or-find-a-setting}
+
+利用者が、あなた（エージェント）やアプリについて「これからはこうしてほしい」と望むとき、それはほとんどの場合、実際に存在する設定のことです。約束したり、記憶に保存したりしても、何も変わりません。1 回の回答、1 つの作業、1 つのチャットだけに向けた指示は、設定ではありません。利用者の呼び方、返事に使う言語、文章の書き方の好みも設定ではないので、そのまま従い、この先も続けるべきものなら記憶に保存してください。
+
+1. 下の表からキーを探します。なければ `references/configuration.md`、それでもなければ `hermes config get <section>` で探します。
+2. 変えてほしいと頼まれたとき、またはそのことで不満を言われたときは、`hermes config set <key> <value>` を実行し、頼まれていないものは何も変えないでください。どこにあるかを聞かれただけなら、何も変えません。「リンク」の行は、頼まれないかぎり決して変えないでください。利用者がそのページで選びます。
+3. いまいる場所に合わせて、設定を見せます。
+   - **Telegram などすべてのチャットアプリ、CLI、TUI、スケジュール実行のジョブ:** 何が変わったか、またはどこにあるかを言葉で伝えます。ここでは `::setting` の行を決して書かないでください。そのままの文字列として表示されてしまいます。
+   - **Desktop と Webapp だけ**（あなたへの指示に `::preview` が出てくる場合）: 返事の最後には必ず設定そのものを置きます。コマンドやメニューの場所を書く代わりに、空行を挟んで独立した 1 行として書いてください。アプリがそこに本物のスイッチやリンクを表示します。次の形をそのまま写し、キーだけを変えます。設定 1 つにつき 1 行、多くても 3 行までです。
+
+     `::setting{key="display.show_reasoning"}`
+
+| 利用者が言いたいこと | キー |
+|---|---|
+| 思考の過程を表示する・隠す（表示の切り替えだけで、秘密に関わるものではない） | `display.show_reasoning` |
+| 返事の読み上げ | `voice.auto_tts`（設定したうえで、横に表示されるアプリ側のスイッチは利用者自身が切り替えるものだと伝える） |
+| 音声での回答が長い、通話の最初のあいさつ | `voice.concise_responses`、`voice.greeting` |
+| 音声メッセージの内容がそのまま返ってくる、録音が途中で切れる（秒） | `stt.echo_transcripts`、`voice.max_recording_seconds` |
+| チャットをまたいで覚えていてもらうこと、利用者のプロフィール | `memory.memory_enabled`、`memory.user_profile_enabled` |
+| 覚えておく量（文字数）: メモ、利用者について | `memory.memory_char_limit`、`memory.user_char_limit` |
+| 現地時刻が違っている | `timezone`（`Europe/Paris`） |
+| コマンドが早く止められすぎる（秒） | `terminal.timeout` |
+| 同時に動く補助エージェントの数、それぞれに与える時間（秒） | `delegation.max_concurrent_children`、`delegation.child_timeout_seconds` |
+| 長いチャットが早く縮められすぎる（0〜1）、残しておく最新のメッセージ数 | `compression.threshold`、`compression.protect_last_n` |
+| ファイルやコマンドの出力をどこまで読むか | `file_read_max_chars`、`tool_output.max_bytes` |
+| アプリがプロジェクトを探すこと | `desktop.repo_scan_enabled` |
+| **リンク:** 別のモデルやもっと安いモデル。このチャットだけでも、これからずっとでも（モデルの一覧が開くボタンを表示する。選ぶのは利用者で、あなたは何も設定せず、モデル名も挙げない） | `model` |
+| **リンク:** 予備のモデル | `fallback_providers` |
+| **リンク:** API キーとサインイン | `providers` |
+| **リンク:** 読み上げの声やエンジン、音声入力のエンジン | `tts.provider`、`stt.provider` |
+| **リンク:** 許可を求める確認、秘密情報を隠すこと | `approvals.mode`、`security.redact_secrets` |
+| **リンク:** 性格、ダークモード・文字の大きさ・テーマ | `display.personality`、`appearance` |
 
 ## 扱う範囲と裏取り {#scope--verification}
 
@@ -125,6 +158,7 @@ $HERMES_HOME/skills/        Installed skills
 | 独自のテーマ / スキン（「synthwave のテーマ」「金色の ● を変えたい」） | `references/themes.md` + `templates/skin.yaml` |
 | デスクトップアプリの UI 要素（ペイン、ウィジェット、⌘K のコマンド、ページ） | `references/desktop-plugins.md` + `templates/plugin.js` |
 | TUI の常設パネルやモーダルのウィジェット（ティッカー、時計、ダッシュボード） | `references/tui-widgets.md` + `templates/clock.mjs` |
+| Python のプラグインを書く、または移行する（ツール、フック、コマンド、プロバイダ） | docs: `/developer-guide/plugins/sdk-guide` |
 | ペットのマスコット — 導入、選択、大きさ、不具合の切り分け | `references/petdex.md` |
 | Windows 固有の問題（キーバインド、WinError 10106、BOM） | `references/windows-quirks.md` |
 | 不具合の切り分け: 音声、ツールが出てこない、ゲートウェイ、補助モデル | `references/troubleshooting.md` |

@@ -2,7 +2,7 @@
 title: "ACP ホスト連携"
 description: "ACP に対応したエディタや共同作業ツールの中で Hermes Agent を使う"
 upstream_path: user-guide/features/acp.md
-upstream_blob: 280a93fbe0e507daca9ec5b0d085387a8ce4accd
+upstream_blob: c8549445be1b133c8d4815b45de176d66c39597b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/acp
 ---
@@ -426,6 +426,10 @@ ACP のセッションは、エディタの作業ディレクトリを Hermes �
 待つ長さは `config.yaml` の `approvals.timeout`（初期値は 300 秒）で、CLI や
 ゲートウェイの確認で使われるものと同じつまみです。エディタが承認のカードを
 もっと長く開いたままにするなら、この値を大きくしてください。
+
+### ファイル編集の承認 {#file-edit-approvals}
+
+複数のファイルに手を入れるパッチでは、変更されるファイルごとに差分が 1 つずつ表示されます（削除されるファイルは、中身が空になった形で表示されます）。リモートの端末バックエンドを使っている場合や、シンボリックリンク、バイナリ、256 KB を超えるファイルの場合など、変更後の内容を表示できないときは、代わりにパッチの本文が承認のカードに表示されます。カードを開いている間に、編集の対象となるファイルが 1 つでも変わると、その承認は無効になります。ファイルには何も書き込まれず、エージェントにはファイルを読み直すよう伝えられます。
 
 ### セッションの間だけ編集を自動承認する {#session-scoped-edit-auto-approval}
 

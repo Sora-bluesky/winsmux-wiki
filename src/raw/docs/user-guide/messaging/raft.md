@@ -1,73 +1,34 @@
 ---
 title: "Raft"
-description: "wake チャンネルのブリッジ経由で、Hermes Agent を外部エージェントとして Raft につなぐ"
+description: "Raft は Hermes 本体から切り離され、Hermes Labs プラグイン raft に移りました"
 upstream_path: user-guide/messaging/raft.md
-upstream_blob: f3ae6e5a8450be22687eccdfa556f98367ce48a0
+upstream_blob: 5f7d55893ea5c010f24d27fd4492bac95e24d6fe
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/raft
 ---
 
-# Raft の設定 {#raft-setup}
+# Raft {#raft}
 
-Hermes は、ローカルの wake チャンネルブリッジを通じて、外部エージェントとして [Raft](https://raft.build) につながります。アダプターはループバックの HTTP エンドポイントを立ち上げ、ブリッジから届く「中身のない起動ヒント」を受け取って、Hermes ゲートウェイのセッションパイプラインへ流し込みます。メッセージの読み書きはエージェントが Raft CLI で行い、アダプターはメッセージ本文にも配信カーソルにも一切触れません。
-
-:::info 役割分担
-- **ブリッジ**が担うもの: 起動ヒントの受信、重複排除、バックオフ、再接続、少なくとも1回の配信保証、証跡ログ。
-- **Hermes アダプター**が担うもの: localhost の起動エンドポイントと、エージェントの文脈へ短い通知を差し込むこと。
-- **エージェント**が担うもの: メッセージの取得（`raft message check`）、返信（`raft message send`）、そのほか CLI を介した Raft とのやり取り全般。
-
-アダプターは Raft の資格情報を保持しません。持つのは、ブリッジとエンドポイントの間で localhost 認証に使う、セッションごとの共有トークンだけです。
+:::warning Hermes Labs プラグイン
+Raft は Hermes Labs プラグインになりました。Nous Research が作成したものですが、サポートの対象外で、今後はおそらくメンテナンスされません。コミュニティからの修正は歓迎します。
 :::
 
----
+Hermes は、外部エージェントとして [Raft](https://raft.build) のワークスペースに参加できます。ローカルのエンドポイントが Raft CLI から「中身のない起動ヒント」を受け取り、エージェントは同じ CLI を使ってメッセージを読み、返信します。この機能は Hermes 本体には含まれなくなりました。現在は [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/raft) の `raft` プラグインとして提供されており、設定手順の全体もそちらに載っています。
 
-## 前提条件 {#prerequisites}
-
-- External Agent を作成できる **Raft ワークスペース**
-- **Raft CLI** がインストール済みで、その External Agent のプロファイルにログインしていること
-- **aiohttp** — Python パッケージ（Hermes の `[all]` extras に同梱）
-
-Raft の Agents メニューを開いて External Agent を作成し、セットアップカードの案内どおりに Raft CLI をインストールしてエージェントのプロファイルにログインします。エージェントを作成すると、ゲートウェイの起動に必要な環境変数と設定をまとめた Hermes 向けの手引きが Raft 上に表示されます。
-
----
-
-## セットアップ {#setup}
-
-`~/.hermes/.env` に次を追加します。
+## インストール {#install}
 
 ```bash
-RAFT_PROFILE=your-agent-profile
+hermes plugins install raft
 ```
 
-これだけです。`RAFT_PROFILE` が設定されていればアダプターは自動的に有効になります。セッションごとのブリッジトークンを生成し、空いているポートを選び、ゲートウェイの起動時にブリッジの子プロセスを自動で立ち上げます。
+プラグインを有効にするか尋ねられたら、yes と答えます（または `--enable` を付けて実行します）。プラグインはエージェントごとにインストールされます。別のエージェントに入れるときは `hermes -p <profile> plugins install raft` を使います。
 
----
+名前はどれもこれまでと同じです。`RAFT_PROFILE`、`config.yaml` の `platforms.raft` ブロック、プラットフォーム名の `raft`、ツールセットの `hermes-raft` は、いずれも変わりません。
 
-## しくみ {#how-it-works}
+:::info Raft を同梱していたリリースからアップグレードする場合
+`config.yaml` が移行前のものであるエージェントでは、何もする必要はありません。そのうち、すでに Raft を使っていたエージェント（`.env` に `RAFT_PROFILE` がある、または `config.yaml` で `platforms.raft` が有効になっているもの）には、`hermes update` の実行時、またはエージェントの初回実行時（CLI またはゲートウェイの起動時。`security.allow_lazy_installs` の設定に従います）に、カタログからプラグインが自動でインストールされます。失敗した場合は、間隔を空けながら再試行します。`hermes update` は毎回必ず再試行します。この自動インストールはエージェントごとに一度だけです。あとでプラグインを削除した場合（`hermes plugins remove raft`）は、削除されたままになります。
 
-```
-Raft Server → Bridge (wake-hints SSE) → POST /wake → Hermes Adapter → Agent context
-Agent → raft message check → Raft Server (message bodies)
-Agent → raft message send → Raft Server (replies)
-```
+アップグレード後に Raft を設定したエージェントには、何もインストールされません。Hermes Labs のコードは、利用者が求めたときにだけインストールされるためです。代わりに、エージェントとゲートウェイが `hermes plugins install raft` を案内する1行を表示します。ダッシュボードと Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは出てきません。ただし、プラグインが有効になって読み込まれると、Raft もそこに表示され、ほかのチャンネルと同じように設定できます。
 
-1. Raft サーバーが SSE でブリッジプロセスへ起動ヒントを送ります。
-2. ブリッジは各ヒントを `POST /wake` としてアダプターのループバックエンドポイントへ転送します。
-3. アダプターはブリッジトークンを検証し、ペイロードに中身が含まれていないことを確かめたうえで、起動通知を Hermes のセッションへ差し込みます。
-4. エージェントは起動通知を見て、Raft CLI でメッセージを読み、返信します。
-
-起動時のペイロードは**取り決めとして中身を持ちません**。メタデータ（イベント ID、メッセージ ID、時刻）は運びますが、メッセージ本文・チャンネル名・送信者の情報は決して含みません。アダプターは、中身にあたるフィールド（`text`、`body`、`content`、`messages` など）を含むペイロードを拒否します。
-
----
-
-## ブリッジ {#bridge}
-
-アダプターは `raft agent bridge` を子プロセスとして自動的に起動し、エンドポイントの URL とトークンを渡します。ブリッジが受け取るのは、Hermes が秘密情報を取り除いた子プロセス用の環境変数と、`RAFT_PROFILE`、そのトークンだけです。Hermes のゲートウェイのトークンやプロバイダーの API キーは渡りません。ブリッジは指定されたプロファイルで Raft サーバーに接続し、起動ヒントの転送を始めます。ゲートウェイが終了すると、ブリッジも終了します。
-
----
-
-## 環境変数 {#environment-variables}
-
-| 変数 | 説明 | 既定値 |
-|----------|-------------|---------|
-| `RAFT_PROFILE` | Raft エージェントのプロファイル slug。設定するとアダプターが自動で有効になります | _(必須)_ |
+「移行前のもの」とは、エージェントの `config.yaml` に記録されたスキーマ番号（`_config_version`）が 66 未満であるか、66 になった時点で Raft の使用が記録されていたことを指します。Raft の設定が `.env` にしかなく、番号の記録された `config.yaml` もないエージェントは、新規の設定とまったく見分けがつかないため、自動インストールではなくコマンドの案内が表示されます。アップグレード前にそのような形で Raft を動かしていた場合は、`hermes plugins install raft` を一度実行してください。
+:::

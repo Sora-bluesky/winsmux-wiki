@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "このコンピューターでの実行"
 description: "リモートや Hermes Cloud のエージェントに、Hermes Desktop アプリを開いているコンピューター上でコマンドを実行させたり、ファイルを読んだり編集させたりできます。"
 upstream_path: user-guide/features/execution-on-this-computer.md
-upstream_blob: f17981d7167a82e6c11acb1a8e088d10f8394f0c
+upstream_blob: 884d89be28e2a2a002262e60b8511f60a0b8770e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/execution-on-this-computer
 ---
@@ -78,6 +78,11 @@ Docker コンテナ、クラウドのサンドボックスにいるエージェ�
 Desktop アプリからエージェントを削除すると、その設定も消えます。そのため、あとから同じ名前で作った新しいエージェントについては、
 あらためて尋ねられます。名前を変えただけなら設定は残ります。接続を削除するか、接続先を別のマシンに
 変えると、そこにいるすべてのエージェントの設定が消えます。
+
+**Hermes Light** も同じように尋ね、その答えは通常版の Desktop アプリとは別に保存されます。Windows では、
+**Allow** を選んだあとの最初のコマンドに 1 分ほどかかることがあります。Light が内蔵の Git を展開するためです。
+接続先を別のマシンに変えたときに消えるのは、許可したエージェントの設定だけで、オフにしたエージェントはオフのまま残ります。
+Light に接続が保存されていないゲートウェイの場合は何も保存されず、**Allow** が効くのはそのチャットだけです。
 
 ## エージェントから見える内容 {#what-the-agent-sees}
 

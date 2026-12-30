@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Matrix"
 description: "Hermes Agent を Matrix のボットとして設定する"
 upstream_path: user-guide/messaging/matrix.md
-upstream_blob: a22bba752d2dec922a69d8d2a9dad053065fa89c
+upstream_blob: eac1e0d2655181ac22db3c7b5bfa906d7fc89ac0
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
 ---
@@ -245,6 +245,8 @@ MATRIX_USER_ID=@hermes:your-server.org
 MATRIX_PASSWORD=your-password
 ```
 
+暗号化されたルームで使う場合は、`MATRIX_DEVICE_ID` も設定してください。端末 ID を設定していないと、ホームサーバーは起動のたびに新しい端末を登録し、ボットの暗号上の身元も毎回新しくなってしまいます。
+
 ## 手順 3: 自分の Matrix ユーザー ID を調べる {#step-3-find-your-matrix-user-id}
 
 Hermes Agent は、誰がボットとやり取りできるかを Matrix のユーザー ID で制御します。Matrix のユーザー ID は `@username:server` の形です。
@@ -396,37 +398,34 @@ Hermes は Matrix のエンドツーエンド暗号化に対応しているの�
 
 ### 必要なもの {#requirements}
 
-E2EE には、暗号化用の追加をそろえた `mautrix` ライブラリ（`[matrix-e2ee]` extra）と、C 言語のライブラリ `libolm` が要ります。
+E2EE は [vodozemac](https://github.com/matrix-org/vodozemac) で動きます。Matrix.org Foundation による、監査済みの Rust 製 Olm/Megolm 実装で、ビルド済みの Python wheel を通して使います。C コンパイラも CMake も、システムの `libolm` も要りません。
 
 ```bash
-# Request the E2EE closure (mautrix[encryption] → python-olm; Linux only)
+# Install the E2EE dependencies
 hermes pm install --extra matrix-e2ee
 ```
 
-E2EE を `optional` か `required` に設定している場合（`MATRIX_E2EE_MODE`、または `config.yaml` にあるエージェントの `platforms.matrix.e2ee_mode`）、ゲートウェイはアダプターの接続時にもこれを入れますし、`hermes update` でも追加されます。どちらも、アダプターが接続に使うのと同じ E2EE のモードをもとに判断します。`[matrix]` extra だけなら、暗号化なしの素のクライアントになります。`python-olm` を解決することはないので、E2EE を切った配備では暗号関連の依存は何も入らず、C++ のツールチェーンも要りません。`python-olm` が wheel を配布しているのは Linux の Python 3.11/3.12 向けだけです。それ以外の環境では同梱の libolm をコンパイルするので、`cmake` と C++ コンパイラが必要です。
+E2EE を `optional` か `required` に設定している場合（`MATRIX_E2EE_MODE`、または `config.yaml` にあるエージェントの `platforms.matrix.e2ee_mode`）、ゲートウェイはアダプターの接続時にもこれを入れますし、`hermes update` でも追加されます。どちらも、アダプターが接続に使うのと同じ E2EE のモードをもとに判断します。`[matrix]` extra だけなら、暗号化なしの素のクライアントになり、暗号関連の依存は何も入りません。
 
-`python-olm` には、Hermes が動く Python 向けの wheel がありません。そのためソースからビルドし、同梱されている `libolm` をコンパイルします（システムに入っている `libolm` は使いません）。ビルドには GCC と CMake（または GNU make）が必要で、成功するのは **Linux** だけです。Windows と macOS では同梱の `libolm` をコンパイルできないため、`[matrix-e2ee]` は Linux 限定になっています。macOS や Windows で暗号化されたルームを使うには、プロキシモードが必要です（後述）。
+`MATRIX_E2EE_BACKEND` で、Olm/Megolm のどの実装を使うかを選びます。
 
-ビルドの前に、次のものを入れておきます。
+| 値 | 動作 |
+|-------|-----------|
+| `auto`（既定） | vodozemac を使います。vodozemac が見つからない場合（この変更のあと、まだ同期し直していない環境）に限り、非推奨の警告を出したうえで従来の python-olm/libolm パッケージに切り替わります。 |
+| `vodozemac` | vodozemac だけを使います。libolm に切り替わることはありません。 |
+| `libolm` | 非推奨の python-olm/libolm バックエンドです。vodozemac に不具合が出たときの一時的な代替として使います。Linux 専用で、`hermes pm install --extra matrix-libolm` で入れます。libolm は保守が終わっており、未修正の脆弱性（CVE-2024-45191、CVE-2024-45192、CVE-2024-45193）があります。 |
 
-```bash
-# Debian/Ubuntu
-sudo apt install build-essential cmake
+これ以外の値ではどのバックエンドも選ばれないため、`MATRIX_E2EE_MODE=required` では接続を拒否します。
 
-# Fedora
-sudo dnf install gcc gcc-c++ make cmake
-```
+ゲートウェイ全体で使うバックエンドは 1 つです。1 つのゲートウェイで複数のプロファイルを動かしている場合は、ゲートウェイを起動するプロファイル（通常は既定のプロファイル）の `.env` に `MATRIX_E2EE_BACKEND` を設定します。ほかのプロファイルの `.env` に書いても無視されます。`MATRIX_E2EE_MODE` はプロファイルごとに変えられます。
 
-Hermes の Python には、コンパイラとして Clang が記録されています。Clang が入っていなければ
-Hermes は代わりに GCC でビルドしますが、入っている場合は Clang をそのまま使います。現在の Clang では
-`libolm` をコンパイルできないので、ビルドに GCC を使うよう指定してください。CMake 4 以降では、
-同梱のプロジェクトが指定している古い CMake の最低バージョンも受け入れるようにします。
+:::info[E2EE を使っている既存のボットを libolm から移行する]
+vodozemac で初めて起動すると、`crypto.db` がその場で移行されます。Olm アカウント（身元鍵と端末は同じまま）、Olm セッション、受信用の Megolm セッションはすべて引き継がれるので、既存のルームは引き続き復号できます。libolm が書き込んだ送信用の Megolm セッションは取り込めないため、新しいものに入れ替わります。ボットが次に暗号化メッセージを送るときに、新しいルームの鍵を共有するだけです。移行の前に、Hermes はストアを `crypto.db.libolm-backup-<timestamp>` にコピーします（モードは `0600` で、ボットの秘密鍵が入っています）。このコピーを書き込めない場合、E2EE の準備は中止され、ストアには手を付けません。
 
-```bash
-export CC=gcc CXX=g++
-export CMAKE_POLICY_VERSION_MINIMUM=3.5   # CMake 4 or newer only
-hermes pm install --extra matrix-e2ee
-```
+身元が保たれるのは、ボットが同じ端末を使い続けている間だけです。アクセストークンは 1 つの端末に結び付いているので、トークンを取り替えないかぎり、何もする必要はありません。パスワードでログインしている場合は、更新の前に `MATRIX_DEVICE_ID` へボットの現在の端末 ID を設定してください。一度も設定していなかった場合は、ゲートウェイを止め、`agent.log` でボットの `crypto.db` の名前が出ている最新の `Matrix: E2EE enabled` の行から、`device_id=` の値を取り出します。ボットのプロファイルを別のプロファイルのゲートウェイが動かしている場合は、両方の `agent.log` を確かめてください。
+
+この移行は一方通行です。Linux で libolm に戻すには、ゲートウェイを止め、`matrix-libolm` を入れ、`MATRIX_E2EE_BACKEND=libolm` を設定して、[新しいアクセストークンを発行します](#upgrading-from-a-previous-version-with-e2ee)。新しいトークンでボットは新しい端末になるので、相手からのメッセージが再び届くようになります。ただし、切り替える前のメッセージは読めません。古いトークンのままバックアップを戻すだけ、というのは避けてください。ホームサーバーは、バックアップのあとにボットが作ったワンタイムキーを配り続けるため、それを受け取った相手からのメッセージが失われます。バックアップは最後の手段としてだけ残しておき、ボットが動くようになったら削除してください。
+:::
 
 ### E2EE を有効にする {#enable-e2ee}
 
@@ -530,7 +529,7 @@ Hermes は起動時にこの状態を見つけると E2EE を有効にせず、`
 
 2. ローカルの暗号ストアを消して Hermes を再起動します。
    ```bash
-   rm -f ~/.hermes/platforms/matrix/store/crypto.db*
+   rm -f ~/.hermes/platforms/matrix/store/crypto.db{,-shm,-wal}
    # restart hermes
    ```
 
@@ -538,7 +537,7 @@ Hermes は起動時にこの状態を見つけると E2EE を有効にせず、`
 :::
 
 :::info
-E2EE の依存パッケージが足りない場合（macOS と Windows では常にこの状態です）、`MATRIX_E2EE_MODE=optional` では暗号化なしのクライアントに切り替わり、ログに警告を出します。`required` モードは、`MATRIX_ENCRYPTION=true` を設定したときにも選ばれ、切り替わらずに接続を拒否します。Matrix を暗号化なしで動かすには、`MATRIX_E2EE_MODE=off` か `optional` を設定してください。
+E2EE の依存パッケージが足りない場合、`MATRIX_E2EE_MODE=optional` では暗号化なしのクライアントに切り替わり、ログに警告を出します。`required` モードは、`MATRIX_ENCRYPTION=true` を設定したときにも選ばれ、切り替わらずに接続を拒否します。Matrix を暗号化なしで動かすには、`MATRIX_E2EE_MODE=off` か `optional` を設定してください。
 :::
 
 ## ホームルーム {#home-room}
@@ -670,10 +669,10 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
 
 ### 暗号化のエラー、または "could not decrypt event" {#encryption-errors--could-not-decrypt-event}
 
-**原因**: 暗号鍵が足りない、`python-olm` が入っていない、またはボットの端末が信頼されていません。
+**原因**: 暗号鍵が足りない、E2EE の依存パッケージが入っていない、またはボットの端末が信頼されていません。
 
 **対処**:
-1. E2EE の依存パッケージが入っているか確かめます（Linux のみ。[必要なもの](#requirements)を見てください）。
+1. E2EE の依存パッケージが入っているか確かめます（[必要なもの](#requirements)を見てください）。使われているバックエンドの名前は、ゲートウェイのログに出ます。
 2. `.env` に `MATRIX_ENCRYPTION=true` が設定されているか確かめます。
 3. Matrix のクライアント（Element）でボットのプロフィール → Sessions と進み、ボットの端末を確認・信頼します。
 4. ボットが暗号化されたルームに参加したばかりの場合、復号できるのは参加した*あと*のメッセージだけです。それより前のものは読めません。
@@ -760,16 +759,13 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
 割り当てられるので、ほかのクライアントはすぐに信頼してくれます。
 :::
 
-## プロキシモード（macOS での E2EE） {#proxy-mode-e2ee-on-macos}
+## プロキシモード（Matrix のアダプターを別の環境で動かす） {#proxy-mode-matrix-adapter-in-a-separate-environment}
 
-macOS や Windows で暗号化していないルームを使う場合は、`hermes pm install --extra matrix` を実行し、
-ゲートウェイを再起動します。基本の追加は、`MATRIX_E2EE_MODE=off` ならその端末で直接動きます。
-
-Matrix の E2EE には `python-olm` が必要で、これは Linux にしか入りません（`matrix-e2ee` の
-追加）。macOS や Windows で暗号化されたルームを使う場合は、Matrix のアダプターと
-暗号化の依存パッケージを Linux のコンテナで動かし、リクエストをその端末で直接動く
-エージェントへ転送します。下の例は macOS をホストにしたものです。Windows でも、
-対応するホストのアドレスと認証を使えば、同じように分けて動かせます。
+E2EE は Linux・macOS・Windows でそのまま動くので（vodozemac の wheel を使います）、暗号化の
+ためにプロキシモードを使う必要はなくなりました。Matrix のアダプターをエージェントとは別の場所で
+動かす必要があるとき（ネットワークの分離や、守りを固めたコンテナなど）には、今も役立ちます。
+下の例は macOS をホストにしたものです。Windows でも、対応するホストのアドレスと認証を使えば、
+同じように分けて動かせます。
 
 ### 仕組み {#how-it-works}
 

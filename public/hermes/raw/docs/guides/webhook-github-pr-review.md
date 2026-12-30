@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webhook で GitHub の PR に自動でコメントする"
 description: "Hermes を GitHub につないで、PR の差分を取り、コードの変更をレビューし、コメントを書き込むところまでを自動にします。きっかけは webhook で、こちらから頼む必要はありません"
 upstream_path: guides/webhook-github-pr-review.md
-upstream_blob: 68f01e7987bde1bf159afb8987d7bddda793da09
+upstream_blob: 114181984a20f4035fbce06536259df26be1caa9
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/webhook-github-pr-review
 ---
@@ -338,5 +338,5 @@ platforms:
 
 - **[cron で PR をレビューする](/hermes/docs/guides/github-pr-review-agent/)** — 定期的に PR を見に行く方式。外から届く窓口は要りません
 - **[Webhook の一覧](/hermes/docs/user-guide/messaging/webhooks/)** — webhook の受け口の設定を、ひととおり載せています
-- **[プラグインを作る](/hermes/docs/developer-guide/plugins/)** — レビューの仕組みを、配れるプラグインにまとめます
+- **[Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)** — レビューの仕組みを、配れるプラグインにまとめます
 - **[エージェント](/hermes/docs/user-guide/profiles/)** — レビュー専用のエージェントを、独自の記憶と設定で動かします

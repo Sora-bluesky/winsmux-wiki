@@ -2,7 +2,7 @@
 title: "ミドルウェア"
 description: "LLM 呼び出しとツール呼び出しの挙動を変えるプラグインのミドルウェア。契約、実行順序、例"
 upstream_path: developer-guide/middleware.md
-upstream_blob: edbb5ce850146dc465ee1fc4eea3b45241ab31b7
+upstream_blob: 688e974682b970ff8ade60f0b3ddb3df136dbfae
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/middleware
 ---
@@ -10,8 +10,8 @@ sources:
 # Hermes のミドルウェア {#hermes-middleware}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.register_middleware` は非推奨です。`@plugin.middleware(...)` を[ミドルウェアのターゲット](/hermes/docs/developer-guide/plugins/sdk/middleware/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+Python プラグインでは、`ctx.register_middleware` は非推奨です。`@plugin.middleware(...)` を[ミドルウェアのターゲット](/hermes/docs/developer-guide/plugins/sdk/middleware/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python プラグインを受け付けなくなります。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 Hermes のミドルウェアは、オブザーバーフックと対になる、挙動を変えるための仕組みです。

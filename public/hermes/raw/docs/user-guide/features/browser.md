@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: 94f0a74ca44334564de52b578cd8937e77da5751
+upstream_blob: c51e885e2ba06fed8d3064d54f34a0e5e3d99332
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -165,6 +165,7 @@ browser:
   executable_path: ""     # Chromium binary to launch instead of the packaged one
   user_data_dir: ""       # persistent profile directory; "" = fresh profile per session
   chromium_args: []       # extra Chromium command-line flags, e.g. ["--lang=de-DE"]
+  chromium_sandbox: auto  # required = never start Chromium without its own sandbox
   headed: false           # true = visible window
   command_timeout: 30     # Chromium launch timeout floor (seconds)
   inactivity_timeout: 120 # close an idle browser after N seconds
@@ -173,6 +174,21 @@ browser:
 `browser.user_data_dir` を使うと、Cookie とログインがセッションをまたいで残ります。そのときは
 すべてのセッションが、その1つのプロファイルのディレクトリを共有します。隔離された使い捨ての
 閲覧にしたいなら、空のままにしてください。
+
+**Chromium 自身のサンドボックス。** Chromium は、root で動かすとき、Docker コンテナの中、
+権限のないユーザー名前空間を認めないホストでは、たいてい自分のサンドボックスを用意できません。
+`browser.chromium_sandbox: auto`（既定）なら、Hermes はそうした場所では
+`--no-sandbox` を付けて起動するので、ブラウザは使えます。ただしその場合、開いたページを抑えるのは、
+ブラウザを囲むコンテナかユーザーアカウントだけになります。
+`browser.chromium_sandbox: required` にすると、Hermes がこのフラグを付けることは決してなく、
+`browser.chromium_args` に書かれた `--no-sandbox` も断ります。それで Chromium がサンドボックスを
+用意できない場所では、`browser_exec` はブラウザを起動せずにその理由を返し、
+エージェントの画面の Browser アイコンもブラウザを開きません。空の値は `auto` と見なされ、
+それ以外の値はすべて `required` として読まれます。この設定が効くのは、設定したあとに
+Hermes が自分のホストで起動する Chromium です。動いているエージェントの画面は、
+再起動すると Browser アイコンにも反映されます。すでに動いているブラウザ、
+クラウドのブラウザ、`/browser connect` でつないだブラウザ、
+Lightpanda、[端末のサンドボックスの画面](/hermes/docs/user-guide/features/bot-screen/)の中の Chromium には効きません。
 
 ### 画面ありモード（見えるブラウザの窓） {#headed-mode-visible-browser-window}
 
@@ -265,6 +281,11 @@ API キーは [firecrawl.dev](https://firecrawl.dev) で取れます。そのう
 :::note プロバイダの選び方
 上の `.env` の鍵が渡すのは**資格情報だけ**です。どのブラウザを使うかは、`hermes tools` → Browser Automation が書き込む `browser.cloud_provider` の選択で決まります（`local`、`browserbase`、`browser-use`、`firecrawl`、あるいは Nous Subscription なら `nous`。プロバイダのプラグインはそれぞれ自分の名前を足します）。いったん選択があると、鍵を足したり消したりしてもプロバイダは切り替わりません。選ばれているプロバイダの鍵が欠けているときは、黙って別の経路に回すのではなく、`hermes tools` を実行するよう案内してエラーになります。一度も設定したことのない状態なら、今ある資格情報から自動で見つけます。
 :::
+
+プロバイダがセッションを始められないとき（回数の制限、障害、鍵がない、鍵の期限切れ）、
+Hermes はそのセッションでは代わりに手元のブラウザを使います。そのため、ページは
+自分のネットワークから読み込まれます。このとき `browser_exec` の結果には毎回、`cloud_fallback` に
+その旨とプロバイダのエラーが入り、こちらに伝えるようエージェントに求めます。
 
 クラウドのセッションはプロバイダの残高を使います。Hermes は、
 会話が終わったとき、`browser.inactivity_timeout` のあと、そしてプロセスの終了時にセッションを手放します。
@@ -436,6 +457,16 @@ Hermes が勝手に閉じることは決してありません。エージェン�
 - **安全の位置づけ:** これは同意を前提にした便利さであって、隔離の
   境目ではありません。エージェントが開いたページは、こちらの本物のログインとともに動きます。
   エージェントに自分として振る舞ってほしいときにだけ有効にしてください。既定では無効です。
+- **自分のブラウザとエージェントのブラウザが、同じログインを共有することがあります。** 写しには自分の Cookie が入っているので、
+  両方のブラウザが同時に、あるサイトの同じセッションに入っていることがあります。エージェントが
+  サイトからサインアウトすると、こちらもそのサイトからサインアウトされることがあります。また、使っているあいだにログインを
+  更新するサイトや、2つのブラウザで使われているログインを打ち切るサイトでは、自分のブラウザまで
+  サインアウトされることがあります。これはどの OS でも起こります。macOS では Chrome 158 以降も含まれます。
+  そこでは、写しから Cookie を読めなくしてしまう Chrome の機能
+  （`KeychainKeyProviderUserDataDirProtection`）を Hermes がオフにするためです。これが起きたら、代わりに
+  エージェント専用のログインを持たせてください。`browser.use_real_profile` をオフにし、
+  [手元の Chromium](#local-chromium-default) を、`browser.user_data_dir` に空のフォルダーを
+  指定して使い、`browser.headed: true` にしてそのブラウザで一度サインインします。
 - **デスクトップ:** **Capabilities → Tools → Browser → Use My Real
   Browser Profile**（切り替えは裏方の選択肢の上にあります）か、
   Settings → Config の `browser` の節で切り替えます。

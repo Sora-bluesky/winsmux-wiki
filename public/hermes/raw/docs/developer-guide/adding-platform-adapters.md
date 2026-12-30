@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: 3d97be80ef79e908ebc1a160f6921751e83824cc
+upstream_blob: a429eff579cd30999e3c110d63ae8017db8fe114
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -11,8 +11,8 @@ sources:
 # プラットフォームアダプターを追加する {#adding-a-platform-adapter}
 
 :::caution 旧来のネイティブ API
-`ctx.register_platform` は、新しい Python プラグインでは非推奨です。[`Platform` と `PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/) を使って `plugin.platform(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。コアの開発に参加する人向けの、本体に組み込む手順は変わりません。
+`ctx.register_platform` は、Python プラグインでは非推奨です。[`Platform` と `PlatformAdapter`](/hermes/docs/developer-guide/plugins/sdk/platform/) を使って `plugin.platform(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日から、プラグインカタログの CI は、これをまだ使っている Python プラグインを受け付けなくなります。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。コアの開発に参加する人向けの、本体に組み込む手順は変わりません。
 :::
 
 このページでは、Hermes のゲートウェイに新しいメッセージングのプラットフォームを足す方法を説明します。プラットフォームアダプターは、Hermes を外部のメッセージングサービス（Telegram、Discord、WeCom など）につなぐもので、これがあると利用者はそのサービスからエージェントとやり取りできるようになります。
@@ -348,6 +348,7 @@ validate` はこれらについて非公開 import の警告を出さず、名�
 | SSRF に安全な HTTP クライアント（接続時の IP 検証、リダイレクトごとの再確認、共有の keepalive 上限） | `from gateway.platforms.helpers import platform_http_client` |
 | 自前で組み立てるための、そのクライアントの部品 | `gateway.platforms.base.ssrf_redirect_guard`（httpx の `response` フック）、`tools.url_safety.create_ssrf_safe_async_client`（同期版: `create_ssrf_safe_client`）、`tools.url_safety.is_safe_url`、`gateway.platforms._http_client_limits.platform_httpx_limits` |
 | 手元の `aiohttp.ClientSession` を使って URL を取得し、リダイレクトのたびに転送先を SSRF の観点で確かめる（認証情報を載せたまま別のオリジンへ移る転送は断り、転送をたどる全体に `total` のタイムアウトを 1 つだけかける） | `async with gateway.platforms.helpers.ssrf_checked_aiohttp_get(session, url, **get_kwargs) as resp:`（弾かれた転送先があると `ValueError` を投げます） |
+| 直接張る接続のすべてで接続先のアドレスを検証する `aiohttp.ClientSession`（IP アドレスを直に書いた場合も含む）。`is_safe_url` を通ったあとでプライベートアドレスに解決される名前（DNS リバインディング）も拒否する | `tools.url_safety.create_ssrf_safe_aiohttp_session(**session_kwargs)`：検証の対象外になるのはプロキシへの接続だけなので、自分で設定したサーバーには通常のセッションを使い続けてください。拒否するときは、接続時に `SSRFConnectionBlocked`（`ValueError` の一種）を投げます。リダイレクトも確かめられるよう、取得は `ssrf_checked_aiohttp_get` を通して行ってください |
 | 独自の DM / グループの方針（`dm_policy` / `group_policy` / 許可リスト） | `from gateway.platforms.access_policy_mixin import OwnAccessPolicyMixin` |
 | ネイティブのボタンから承認を確定する | `from tools.approval import resolve_gateway_approval_card`（カードのリクエスト ID を渡します。ID なしで呼んでも何も確定しません。どのリクエストも、最初は「拒否」しか選べない状態で始まります。`_send_exec_approval_prompt` を通して描画してください。そうすれば、カードにコマンド全体が表示された時点で、基底の `send_exec_approval` がその印を外せます。`resolve_gateway_approval` のほうは、保留中のリクエストのうち一番古いものに答えます） |
 | 承認に答えてはいけない人からのクリックを断る（`approvals.approvers` で承認できる人を絞っているときの、承認を求めた本人以外の人。チャットで `allow_admin_from` を設定しているときの、`/approve` / `/deny` を許されていない人） | `from gateway.approval_actor import approval_refusal, approval_is_list_only, refusal_text`：確定する前に `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` を呼びます（`choice` を渡すと、チャットのスラッシュコマンドの管理者チェックが、その回答に当たる `/approve` か `/deny` で判定できます）。結果が `None` でなければ、それは承認を求めた人の名前です。その場合は `refusal_text(name)` を使ってクリックした人にだけ返事をし、承認は保留のままにします（ただし `approval_is_list_only(session_key, request_id)` が真のときは、返事をせずに黙っておきます。`approvals.approvers_only` のもとでは、ほかのボットもいる部屋で断りの返事が見えると、それが別のボットへの入力になってしまうことがあるからです）。そのあと `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)` で確定します。この関数は、確定する項目と照らし合わせて、クリックした人を同じクリティカルセクションの中で確かめ直します。スラッシュコマンドの確認（slash-confirm）や確認（clarify）のボタンが押されたときも、同じように `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` と `clarify_refusal(clarify_id, clicker_id, extra=...)` を使います。呼ぶのは `approval.slash_confirm.resolve`（§ ネイティブのカードからスラッシュコマンドの確認を確定する）/ `resolve_gateway_clarify` / `mark_awaiting_text` の前です |

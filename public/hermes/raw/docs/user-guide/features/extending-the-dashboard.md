@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ダッシュボードを広げる"
 description: "非推奨 — 旧来の Hermes Web ダッシュボード向けにテーマとプラグインを作ります。新しい拡張はデスクトップのプラグイン SDK に向けて作ってください"
 upstream_path: user-guide/features/extending-the-dashboard.md
-upstream_blob: f240fc18b1c81b1724757833620b8dffe1348715
+upstream_blob: 501e314c04468747e913aaa103dbfb75abf1515f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/extending-the-dashboard
 ---
@@ -800,7 +800,7 @@ async def do_action(body: dict):
 - `GET  /api/plugins/my-plugin/data`
 - `POST /api/plugins/my-plugin/action`
 
-プラグインの API のルートは、ダッシュボードのふだんの認証の関門の後ろにあります。認証していない HTTP の要求は、プラグインのルートに届く前に `401` になります。サインインが必要な構成では、資格情報の無い WebSocket へのアップグレードも、プラグインのハンドラーが動く前にダッシュボードが断ります。断られたハンドシェイクには、Uvicorn が HTTP `403` を返します。止めてあるプラグインのルートへの要求はその場で断られます。とはいえ、**信用できないプラグインを動かしているなら `--host 0.0.0.0` で外に向けてダッシュボードを開かないでください** — 認証を通ったセッションからは、そのルートにも手が届いてしまいます。
+プラグインの API のルートは、ダッシュボードのふだんの認証の関門の後ろにあります。認証していない HTTP の要求は、プラグインのルートに届く前に `401` になります。資格情報の無い WebSocket へのアップグレードも、プラグインのハンドラーが動く前にダッシュボードが断ります。これは、サインインの関門の後ろにある場合だけでなく、ループバックアドレスでも同じです。プラグインのページは、資格情報を含んだ URL を `SDK.buildWsUrl(path)` から受け取れます。自作のスクリプトからつなぐときは、ループバックアドレスならセッショントークンを `?token=` として送り、サインインの関門の後ろなら `POST /api/auth/ws-ticket` で得た一度きりの `?ticket=` を送ります。断られたハンドシェイクには、Uvicorn が HTTP `403` を返します。止めてあるプラグインのルートへの要求はその場で断られます。とはいえ、**信用できないプラグインを動かしているなら `--host 0.0.0.0` で外に向けてダッシュボードを開かないでください** — 認証を通ったセッションからは、そのルートにも手が届いてしまいます。
 
 #### イベントループを止めない {#dont-block-the-event-loop}
 

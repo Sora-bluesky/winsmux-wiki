@@ -2,15 +2,15 @@
 title: "プラグインが提供する skill カタログ"
 description: "プラグインのカタログを Skills に表示し、同意の確認とインストールをプロバイダー側で受け持つ方法"
 upstream_path: developer-guide/skill-catalog-provider.md
-upstream_blob: d0630383109673a11c2738be9861f8aaa98f0e1c
+upstream_blob: 0f890c44579d6fdee62e035e661109b5e6b6ae0a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/skill-catalog-provider
 ---
 
 # プラグインが提供する skill カタログ {#plugin-served-skill-catalogs}
 
-:::info 現在の Python SDK の対象外
-`hermes_sdk` は `ctx.register_skill_catalog` に対応していません。これが必要なプラグインは、引き続きこのネイティブ API を使います。この API は非推奨ではありません。それ以外の新しい Python プラグインでは、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。
+:::caution Python SDK ではまだ対応していません
+`hermes_sdk` は `ctx.register_skill_catalog` にまだ対応していません。カタログの期限は、この API を使うプラグインにも適用されます。2027年1月31日以降、プラグインカタログの CI は、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使っていない Python プラグインを受け付けません。プラグインにこの API が必要な場合は、[今のうちに接続口（seam）の追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 :::caution 実験的な機能

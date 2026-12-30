@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セキュリティ"
 description: "セキュリティモデル、危険なコマンドの承認、利用者の認可、コンテナによる隔離、本番運用のベストプラクティス"
 upstream_path: user-guide/security.md
-upstream_blob: 978319c6c09b4c31edb09024c7bf9f74cfef2d21
+upstream_blob: 8689494b7c0be61557b157cce8c177e2b0471608
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/security
 ---
@@ -57,6 +57,7 @@ approvals:
 | `approvers` | `["*"]` | メッセージングのチャットで、保留中の承認に誰が答えられるかです。`["*"]` なら、参加を認められたメンバーの誰でも答えられます。`[]` または利用者 ID の一覧にすると、依頼した本人、一覧の ID の利用者、プラットフォームの管理者だけが答えられます。[共有チャットで承認に答えられる人](#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers)を参照してください。 |
 | `approvers_only` | `false` | 危険なコマンドを独立して承認させるための、必要なときだけ有効にする設定です。依頼した本人を自動では信頼せず、はっきり挙げた ID の人か、チャットの範囲の管理者だけが承認できます。拒否は、参加を認められたメンバーなら引き続きできます。`approvers` には有限の一覧を使ってください（`["*"]` は使いません）。 |
 | `shared_chat_always` | `true` | `false` にすると、グループ、チャンネル、共有スレッドのうち、`approvers` を絞っているか `approvers_only` を有効にしている場所で、危険なコマンドの確認カードから **Always Allow** を外します。そこで `/approve always` と入力しても、許可はそのセッションだけのもので、`command_allowlist` には何も書かれません。[共有チャットで承認に答えられる人](#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers)を参照してください。 |
+| `ask_in_local_turns` | `{execute_code: false, browser_exec: false}` | 必要なときだけ有効にする設定です。スクリプトを動かすツールごとに 1 項目ずつ、入れ子の対応表の形で書きます（`ask_in_local_turns: {execute_code: true}`）。ブロックそのものに `true` とだけ書いても何も起きません。ツールの項目を true にすると、ローカルの CLI、TUI、Desktop、ACP のセッションで自分が打ち込んだターンでも、そのツールについて、メッセージングのターンと同じ台本全体の承認が求められます。[`execute_code` の台本](#execute-code-scripts)を参照してください。 |
 | `mcp_reload_confirm` | `true` | true のとき、`/reload mcp` は MCP のツール一式を組み直す前に確認します。組み直すとプロバイダー側のプロンプトキャッシュが効かなくなるため（ツールのスキーマはシステムプロンプトに入っています）、次のメッセージで入力トークンを丸ごと送り直すことになります。**常に承認** を選ぶと、このキーが `false` に変わります。 |
 | `destructive_slash_confirm` | `true` | true のとき、セッションを壊す種類のスラッシュコマンド（`/clear`、`/new`、`/reset`、`/undo`）は、会話の状態を捨てる前に確認します。3 択のダイアログ（今回だけ承認 / 常に承認 / 取り消し）で、Telegram、Discord、Slack では各プラットフォームの はい / いいえ ボタンを使い、それ以外ではテキストで代替します。**常に承認** を選ぶと、このキーが `false` に変わります。TUI も `/clear`、`/new`、`/reset` のダイアログでこの設定に従います。`HERMES_TUI_NO_CONFIRM=1` を立てると、設定値にかかわらずそのダイアログを飛ばします。 |
 
@@ -312,6 +313,10 @@ approvals:
 `cron_mode`/`unattended_mode` が `deny` のとき、代わりに次の操作を断ります。
 
 - `gh pr merge`
+- `gh repo delete`、`edit`、`archive`、`unarchive`、`rename`
+- `gh secret` と `gh variable` の `set` / `delete`
+- `gh issue delete` と `gh issue transfer`
+- `gh workflow run`、および `gh run rerun` / `cancel` / `delete`（これだけ別のルールキーです）
 - `gh release create` / `gh release delete`、および `gh release edit`（これだけ別のルールキーです）
 - `gh api` による書き込み: `-X`/`--method` での POST、PUT、PATCH、DELETE、REST のエンドポイントに対するフィールドのフラグ（`-f`/`-F`/`--input`）、GraphQL のミューテーション
 - `main` または `master` への `git push`（`HEAD:main`、`+main`、`:main`、`--delete main` も含みます）、`git push --all` と `--mirror`。git の全体オプションを前に付けても同じです（`git --git-dir=<repo>/.git push origin main`）
@@ -331,7 +336,10 @@ approvals:
 それらを止めます。エージェント自身の一回きりの実行でそれらが必要なら、`approvals.single_query_mode: approve` を設定してください。
 
 ほかのブランチへのプッシュはこれまでどおり動くので、cron ジョブや起こされたターンは作業用ブランチへのプッシュを続けられます。
-人のいないジョブにこうした操作をさせたい場合は、そのルールキー（断られたときに表示されます。たとえば
+ほかの `gh` のサブコマンドも同じです。プルリクエストや issue を開く、レビューする、コメントする、編集する、閉じるといった操作は、
+人がいないときのふつうの作業として扱われます。`gh repo sync --force` と `gh release upload --clobber` も
+断られません。これらのサブコマンドのルールは、オプションまでは読まないためです。
+人のいないジョブに、断られるコマンドを実行させたい場合は、そのルールキー（断られたときに表示されます。たとえば
 `git push to main/master (default branch)`）を `command_allowlist` に足すか、その文脈のモードを `approve` にしてください。
 
 ### 連携したアプリの操作で何が起きるか {#what-a-connected-app-action-will-do}
@@ -410,6 +418,19 @@ approvals:
 - そのセッションで誰も打ち込んでいないターン: プラグインの `inject_message` のターン、委任の完了、バックグラウンドのプロセスや監視パターンのお知らせ、`/loop` の刻み、ハートビート、ホストされたルームのタスク
 - `delegate_task` の子と、`/bg` / `/btw` の脇のタスク
 - 承認できる利用者が誰もつながっていない間に動く、利用者のターン
+
+自分が打ち込んだターンでも確認してほしい場合は、ツールごとに有効にします。
+
+```yaml
+approvals:
+  ask_in_local_turns:
+    execute_code: true   # execute_code scripts in the turns I type go through approval too
+    browser_exec: true   # the same for browser_exec
+```
+
+どちらの項目も既定では無効で、設定するまでは上で説明した動きは何も変わりません。項目を有効にすると、自分が打ち込んだターンも、メッセージングのターンと同じように判断されます。`manual` では、確認に台本全体が示され（従来の CLI では、先頭の数行と **Show full command**（コマンド全体を表示）の選択肢が出ます）、拒否された台本や答えのなかった台本は動きません。`smart` では、審査役が先に台本を読み、確認を出さずに承認することがあります。YOLO と `mode: off` では、これまでどおり確認を省きます。セッションのあいだ許可すると、示された台本だけでなく、そのセッションでそのツールが以後に動かす台本すべてに及びます。**Always** を選ぶと、ツールの名前がプロファイルの `command_allowlist` に保存されます（ファイルに書き込める場合）。この一覧はそのプロファイルのすべてのセッションで共有されるので、メッセージングや API のセッションでも確認が出なくなります。すでに一覧に入っている場合も、確認は出ません。値はプロファイルごとに自分のものが読まれ、管理者は[管理者による適用範囲](/hermes/docs/user-guide/managed-scope/)で固定できます。このキーによって、ほかの場面で確認が増えることはありません。cron ジョブ、`-q` の実行、サブエージェント、脇のタスクは、これまでどおりに判断されます。
+
+[`approvals.tools`](#per-tool-approval-policy-approvalstools) は、より厳しい選択肢です。そこで `execute_code: ask` にすると、まだ許可されていない台本のすべてに人の答えが必要になります。これはどのセッションでも、YOLO のもとでも同じです。セッションや Always の答えが及ぶのは、それとまったく同じ台本だけです。答えられる人がいない場面（cron ジョブ、`-q` の実行）では、誰も許可していない台本は止められます。
 
 ### バックグラウンドのプロセスに送る文字列 {#process-stdin}
 
@@ -654,7 +675,7 @@ Proposed command_allowlist additions (from approval history, last 90 days):
 | Hermes の秘密情報の保管場所 | HERMES_HOME 配下（有効なエージェント、`profiles/` 配下のすべてのエージェント、全体の root）の `.env`、`.anthropic_oauth.json`、`auth/google_oauth.json`、google-workspace スキルの `google_token.json`、`google_client_secret.json`、`google_oauth_pending.json`、Bitwarden と 1Password のキャッシュ（`bws_cache.json`、`bws_cache.enc.json`、`op_cache.json`）、Photon サイドカーのトークン（`photon-sidecar.json`）、`vault/`、`browser-profile/`、`mcp-tokens/`、`pairing/`。制御用のファイル（`auth.json`、`config.yaml`、`webhook_subscriptions.json`）は読み取りが拒否されますが、書き込みはできます。 |
 | Windows の NT / デバイス名前空間のパス | `\??\...`、`\\.\...`、`\\?\UNC\...`、`\\?\GLOBALROOT...` — どのプラットフォームでも、読み取りも書き込みも拒否されます。Windows では、こうしたパスを *解決するだけ* で（たとえば `\??\UNC\host\share`）外向きの SMB 認証が走り、利用者の NTLM ハッシュが漏れることがあります。これらの接頭辞は、ふつうのパス正規化も回避します。ふつうの長いローカルパス（`\\?\C:\...`）や素の UNC 共有（`\\server\share`）は影響を受けません。 |
 
-プロジェクトの中にある `.env`、`.env.local`、`.env.production`、`.envrc` は、ディスク上のどこにあっても **読み取りが拒否** されますが（ファイル系のツールは読み取りを断ります）、書き込みはできます。エージェントは代わりに作ったり編集したりできて、ただ中身を読み返せない、ということです。
+プロジェクトの中にある `.env`、`.env.local`、`.env.production`、`.envrc` と、`.env` のバックアップの写し（`.env.bak*`、`.env.pre-docker-migrate.<stamp>`）は、ディスク上のどこにあっても **読み取りが拒否** されますが（ファイル系のツールは読み取りを断ります）、書き込みはできます。エージェントは代わりに作ったり編集したりできて、ただ中身を読み返せない、ということです。
 
 安全なルートの内側にあっても、重要なパスは止められたままです。`HERMES_WRITE_SAFE_ROOT` を `$HOME` に向けても、`~/.ssh/id_rsa` に書けるようにはなりません。
 
@@ -981,7 +1002,7 @@ Claude Code そのものを動かすプロバイダーのプラグイン（た�
 
 | サンドボックス | 既定のふるい | 受け渡しによる例外 |
 |---------|---------------|---------------------|
-| **execute_code** | 名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む変数と、入れてあるプラグインが宣言した秘密情報（`type: secret` の設定。プラットフォームのプラグイン以外では、`secret`/`password` の印が付いた `requires_env` の項目も含みます）を止め、安全な接頭辞の変数だけを通します | ✅ 受け渡しの変数はこれらの検査を素通りします |
+| **execute_code** | 名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む変数、名前が `_PASS` で終わる変数、パスワードの入ったデータベースの URL、それに入れてあるプラグインが宣言した秘密情報（`type: secret` の設定。プラットフォームのプラグイン以外では、`secret`/`password` の印が付いた `requires_env` の項目も含みます）を止め、安全な接頭辞の変数だけを通します | ✅ 受け渡しの変数はこれらの検査を素通りします |
 | **terminal**（ローカル） | Hermes の基盤にあたる変数（プロバイダーの鍵、ゲートウェイのトークン、ツールの API キー）と、入れてあるプラグインが宣言した秘密情報（`type: secret` の設定、`secret`/`password` の印が付いた `requires_env` の項目）を名指しで止めます | ✅ 受け渡しの変数は拒否リストを素通りします |
 | **terminal**（Docker） | 既定ではホストの環境変数を渡しません | ✅ 受け渡しの変数と `docker_forward_env` を `-e` で転送します |
 | **terminal**（SSH） | 既定ではホストの環境変数を渡しません | ✅ 受け渡しの変数を `SendEnv` で転送します。相手側の `sshd_config` に対応する `AcceptEnv` が必要です（[SSH バックエンド](/hermes/docs/user-guide/configuration/#ssh-backend)を参照） |
@@ -1180,6 +1201,11 @@ security:
 持ち込む `SOUL.md` には及びません。`hermes profile install <git-url>` と `hermes profile update` は、
 第三者の `SOUL.md` を走査も承認の確認もなくエージェントのホームへ複製するので、`distribution.yaml` が
 そのファイルを持っている場合は、走査に当たれば止められます。
+
+システムプロンプトのスキル一覧に載るスキルの名前と説明も、走査の対象です。走査に当たった説明は
+`[BLOCKED: description contained potential prompt injection]` に置き換えられますが、スキルはこれまでどおり名前で読み込めます。
+名前が走査に当たったスキルは、パスで一覧に載ります。そのパスが使えない場合は、一覧から外されます。Hermes は、
+元の文字列を添えた警告をログに残します。
 
 ## 本番運用のベストプラクティス {#best-practices-for-production-deployment}
 

@@ -2,12 +2,19 @@
 title: "Python プラグインを書く"
 description: "ツールと返信フックを作り、plugin.yaml を用意し、データを動かさずに register(ctx) プラグインを移行します。"
 upstream_path: developer-guide/plugins/sdk-guide.md
-upstream_blob: acf1a8c6b8e80f5d9232bdc2c90f46fafc892933
+upstream_blob: e2b3b20a0bbe6e774eebed6dc0877705493591fc
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk-guide
 ---
 
 # Python プラグインを書く {#write-a-python-plugin}
+
+:::caution カタログのプラグインは2027年1月31日までに SDK へ移行してください
+2027年1月31日から、プラグインカタログの CI は、`hermes_sdk` を使っていない Python プラグインを拒否します。新規の登録申請だけでなく、すでにカタログにあるプラグインの更新も対象です。それまでは、CI は警告を出すだけです。
+
+- **今すぐ移行してください。** [ネイティブプラグインを移行する](#migrate-a-native-plugin)から取りかかり、この日付より前に終えてください。
+- **足りないものがありますか？** プラグインに必要な拡張ポイントが SDK にない場合は、早めに [issue を作成](https://github.com/NousResearch/hermes-agent/issues/new?template=feature_request.yml)し、[Discord](https://discord.gg/NousResearch) でも連絡してください。書くべき内容は[現在の SDK の対象外](#outside-the-current-sdk)に挙げています。
+:::
 
 Python SDK は Hermes Agent に同梱されています。プラグインを動かす予定のチェックアウト、またはインストール環境を使ってください。そのバージョンに作者向けコマンドが含まれているかは、`hermes plugins manifest --help` で分かります。このバージョンの Hermes Agent の API は [SDK 一覧](/hermes/docs/developer-guide/plugins/sdk/)で説明しています。[デスクトップ SDK](/hermes/docs/developer-guide/desktop-plugin-sdk/) は、これとは別の JavaScript API です。
 
@@ -77,7 +84,7 @@ hermes plugins validate ./reply-note --require-sdk
 
 `--require-sdk` が受け付ける Hermes のインポートは、`hermes_sdk` とその[公開 SDK モジュール](/hermes/docs/developer-guide/plugins/sdk/)だけです。自分のファイルには相対インポートを使ってください。このルールは、ヘルパー、型だけのインポート、フォールバックの分岐にも適用されます。通常の `register(ctx)` の検証には、引き続き[従来のインポート一覧](/hermes/docs/developer-guide/plugins/public-api/)が適用されます。単独の `dashboard/plugin_api.py` は別に動きます。SDK パッケージがこのエントリーポイントをインポートする場合は、同じ SDK のルールに従う必要があります。共有の Python ヘルパーは常に対象です。
 
-[プラグインの導入ガイド](/hermes/docs/developer-guide/plugins/)に従ってディレクトリをインストールします。Hermes に、`text` を `draft` にして `attach_note` を呼び出すよう頼んでください。`plugins.isolation` を `in_process` にした場合と `host` にした場合を、それぞれ別の使い捨てプロファイルで試します。検証に通っても、プロバイダーが接続できることや、フックがメッセージを配信できることの証明にはなりません。
+[プラグインの導入ガイド](/hermes/docs/user-guide/features/plugins/#managing-plugins)に従ってディレクトリをインストールします。Hermes に、`text` を `draft` にして `attach_note` を呼び出すよう頼んでください。`plugins.isolation` を `in_process` にした場合と `host` にした場合を、それぞれ別の使い捨てプロファイルで試します。検証に通っても、プロバイダーが接続できることや、フックがメッセージを配信できることの証明にはなりません。
 
 ## 必要に応じて機能を足す {#add-optional-capabilities}
 
@@ -137,6 +144,7 @@ summary がない場合、レジストリには説明の全文が使われます
 | MCP サーバーを呼び出す | `services.mcp.call(server, tool, args)` | 運用者がプラグインの `mcp_allowlist` でそのサーバーを許可している必要があります。 |
 | 作業を予約する | `services.cron.create(schedule, prompt)` | 一覧、編集、一時停止、再開、削除ができるのは、このプラグインのジョブだけです。スケジューラーが失敗しても、ジョブが保存されたまま残ることがあります。再試行の前に一覧を確認してください。 |
 | バックエンドを選ぶ | `services.models` と `services.backends` | 自分が登録したバックエンドには `update_config` を使います。プロファイルのファイルは編集しないでください。 |
+| モデルが選べるサブエージェントの選択肢をユーザーにも示す | `services.backends.task_choices()` | 選択中のバックエンドがタスクごとに受け付けるフィールドと値を返します。バックエンドの設定は決して含まれません。選択肢がない場合や、バックエンドが読み込まれていない場合は空になります。 |
 | データを取得する | `services.http.request` | 接続先の確認と、宣言済みの認証の適用はホストが行います。 |
 | プラグインの状態を保存する | `services.state`（[`StateService`](/hermes/docs/developer-guide/plugins/sdk/services/#state-service)） | `data_dir` のファイルとは別の、JSON のキーバリューストアです。 |
 
@@ -275,7 +283,9 @@ Hermes は、有効化のときと、専用のローダーが新しいプロバ�
 - **環境ファイル:** プラグインは、宣言したシークレットを読み、ユーザーがどこで設定できるかを案内できます。SDK を通じて `.env` に任意の項目を書き込むことはできません。
 - **保管庫と経路選択:** ブラウザ保管庫からの入力、プロバイダーの生の認証ヘッダー、認証情報ストア、内部の階層ルーティングはホストが担当します。ブラウザプロバイダーになっても、保管庫の操作はできません。宣言済みの OAuth クライアントには `services.oauth` を使ってください。
 
-こうした操作が必要な連携は、既存のネイティブ契約のままにしてください。SDK のインポート検査は、代わりに Hermes の内部モジュールを使うことを認めません。
+プラグインがこれらのどれか、または SDK にないほかの何かに依存している場合は、今のうちに拡張ポイントの追加を依頼してください。プラグイン名、必要なもの、現在使っている従来の API を書いて [issue を作成](https://github.com/NousResearch/hermes-agent/issues/new?template=feature_request.yml)し、[Discord](https://discord.gg/NousResearch) でも早めに連絡してください。2027年1月31日のカタログの期限より、十分に余裕を持って行ってください。
+
+SDK のインポート検査は、代わりに Hermes の内部モジュールを使うことを認めません。
 
 ### モデルプロバイダーを別のプラグインに同梱する {#ship-a-model-provider-with-another-plugin}
 
@@ -361,4 +371,6 @@ setup がバックグラウンドのタスクを起動する非同期テスト�
 
 SDK の購読者がいる場合、出力の編集結果は次の変換に渡されます（`model.output` のフックでユーザーに見せる返信を書き換える必要があるときは、`@plugin.on(model.output, hold_stream=True)` のように `hold_stream=True` を渡します）。ネイティブだけのリストでは、既存の集約ルールがそのまま使われます。中断されたターンも含めて、ターンごとの後始末には `turn.end` を、会話全体の解放には `session.close` を使ってください。2つのプラグインが返信を編集する場合は、両方の順序でテストし、次のターンで出力が繰り返されていないかも確認します。
 
-プラグイン ID と保存場所の構成は変えないでください。マニフェストを手元で再生成し、変更の前後で実際の結果を比べます。対象となる新しい Python の[カタログへの登録申請](/hermes/docs/developer-guide/plugins/catalog-submission/)で公開 SDK を使っていないものは、`hermes_sdk` を含む Hermes のリリースが出るまでの1週間の猶予期間中、CI で目立つ警告が出ます。その後は SDK の使用が必須になります。既存のインストールは引き続き読み込まれます。削除の予定はありません。[非推奨ポリシー](/hermes/docs/developer-guide/plugins/#deprecation-policy)では、移行の案内と、その後の少なくとも2回のマイナーリリースにわたる対応の継続を求めています。加えて、告知から少なくとも丸1か月の期間を置いてください。
+プラグイン ID と保存場所の構成は変えないでください。マニフェストを手元で再生成し、変更の前後で実際の結果を比べます。古いインストール環境でプラグインが読み込まれないよう、`requires_hermes` には `hermes_sdk` を含む Hermes のバージョンを設定してください。
+
+2027年1月31日から、カタログの CI は、SDK を使っていない Python プラグインの[カタログへの登録申請と更新](/hermes/docs/developer-guide/plugins/catalog-submission/)を拒否します。それまでは警告を出すだけです。これはカタログでの検査なので、インストール済みの従来型プラグインは引き続き読み込まれます。Hermes から従来の API を削除する時期や手順は、[非推奨ポリシー](/hermes/docs/developer-guide/plugins/#deprecation-policy)に従います。

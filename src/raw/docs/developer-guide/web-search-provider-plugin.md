@@ -2,7 +2,7 @@
 title: "ウェブ検索プロバイダのプラグイン"
 description: "Hermes Agent 向けに、ウェブ検索・本文抽出・巡回のバックエンドとなるプラグインを作る方法"
 upstream_path: developer-guide/web-search-provider-plugin.md
-upstream_blob: 46e14cd4931d75e3e429329821d3b3ed0da55ced
+upstream_blob: a6b6da232d187525a0a8fbbabae41da13246f63e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/web-search-provider-plugin
 ---
@@ -10,14 +10,14 @@ sources:
 # ウェブ検索プロバイダのプラグインを作る {#building-a-web-search-provider-plugin}
 
 :::caution 旧来のネイティブ API
-`ctx.register_web_search_provider` は、新しい Python プラグインでは非推奨です。[`WebSearchProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#web-search-provider) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、その API を説明します。
+`ctx.register_web_search_provider` は、Python プラグインでは非推奨です。[`WebSearchProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#web-search-provider) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、この API をまだ使っている Python プラグインを受け付けません。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 ウェブ検索プロバイダのプラグインは、`web_search`、`web_extract`、そして必要なら深い巡回のツール呼び出しを引き受けるバックエンドを登録します。組み込みのプロバイダ（Firecrawl、SearXNG、Tavily、Perplexity、Exa、Parallel、Keenable、Brave Search の無料枠、xAI、DDGS）は、すべて `plugins/web/<name>/` の下のプラグインとして同梱されています。その隣にディレクトリを置くだけで、新しいものを足したり、同梱のものを上書きしたりできます。
 
 :::tip
-ウェブ検索は、Hermes が対応する**バックエンドのプラグイン**のひとつです。ほかにも（それぞれ独自の抽象基底クラスを持つものとして）[画像生成プロバイダのプラグイン](/hermes/docs/developer-guide/image-gen-provider-plugin/)、[動画生成プロバイダのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/)、[メモリプロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/)、[モデルプロバイダのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/)があります。一般的なツール・フック・CLI のプラグインについては [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)をご覧ください。
+ウェブ検索は、Hermes が対応する**バックエンドのプラグイン**のひとつです。ほかにも（それぞれ独自の抽象基底クラスを持つものとして）[画像生成プロバイダのプラグイン](/hermes/docs/developer-guide/image-gen-provider-plugin/)、[動画生成プロバイダのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/)、[メモリプロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/)、[モデルプロバイダのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/)があります。一般的なツール・フック・CLI のプラグインを作る場合は、まず [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
 :::
 
 ## 見つけ方の仕組み {#how-discovery-works}
@@ -270,4 +270,4 @@ my-backend-web = "my_backend_web_package"
 
 - [ウェブ検索](/hermes/docs/user-guide/features/web-search/) — 利用者向けの機能の説明と、バックエンドごとの設定
 - [プラグインの概要](/hermes/docs/user-guide/features/plugins/) — プラグインの種類を一望する
-- [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) — 一般的なツール・フック・スラッシュコマンドの案内
+- [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/) — Python SDK で作るツール・フック・スラッシュコマンド

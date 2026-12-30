@@ -2,7 +2,7 @@
 title: "管理者による適用範囲"
 description: "システム全体の管理用ディレクトリを使い、管理者が固定して利用者側では変更できない設定と秘密情報を配る仕組みです"
 upstream_path: user-guide/managed-scope.md
-upstream_blob: d5ea824fdbc8e92a5d1c9f91aa01ddd58cbcf159
+upstream_blob: 7735f136e59bcee3146a8e8781286966d11cc21c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
 ---
@@ -171,6 +171,12 @@ sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
 - **管理下の `.env` は誰でも読める状態です**（`0644`）。したがって、そこに置いた秘密情報は
   同じ端末の利用者なら誰でも読めます。機微性の高い秘密情報ではなく、共有できて機微でない値
   （組織の API のベース URL、機能の既定値など）に使ってください。
+- **リモート設定のバックエンドは、管理下の `config.yaml` を読みません。** 利用者自身の
+  `~/.hermes/.env` からこのバックエンドを選べます（`HERMES_CONFIG_BACKEND=remote`。
+  [リモート設定](/hermes/docs/user-guide/remote-config/) を参照）。ファイルで配った設定を管理下の
+  `config.yaml` に固定しておくには、管理下の `.env` に `HERMES_CONFIG_BACKEND=file` を指定してください。
+  この値は利用者側の値より優先され、`/reload`、`hermes send`、動作中のゲートウェイが利用者のファイルを
+  読み直したときも同じです。
 - **エージェント自身のツールは、管理下の*環境変数*の値から完全には遮断されていません。** 管理下の
   環境変数は起動時に適用されますが、エージェントが自分のサブプロセスのシェルの中で別の値を設定することは
   妨げられません。v1 は、通常の利用者に対する運用上の線引きであって、抜け出せない

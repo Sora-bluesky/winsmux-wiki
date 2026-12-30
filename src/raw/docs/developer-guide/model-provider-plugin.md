@@ -2,7 +2,7 @@
 title: "モデルプロバイダーのプラグイン"
 description: "Hermes Agent 向けにモデルプロバイダー（推論バックエンド）のプラグインを作る方法"
 upstream_path: developer-guide/model-provider-plugin.md
-upstream_blob: 49bcbd5a2615ae742520434d90a7b46290c32632
+upstream_blob: f8675da7260e0939db1a5fd458bbe83cb731120d
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin
 ---
@@ -10,8 +10,8 @@ sources:
 # モデルプロバイダーのプラグインを作る {#building-a-model-provider-plugin}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`register_provider` は非推奨です。`plugin.provider(...)` か `plugin.model_provider(factory)` を、[`ModelProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#model-provider) か [`ProviderProfile`](/hermes/docs/developer-guide/plugins/sdk/provider-profile/) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+Python プラグインでは、`register_provider` は非推奨です。`plugin.provider(...)` か `plugin.model_provider(factory)` を、[`ModelProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#model-provider) か [`ProviderProfile`](/hermes/docs/developer-guide/plugins/sdk/provider-profile/) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python プラグインを受け付けません。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 モデルプロバイダーのプラグインは、推論バックエンドを宣言します。OpenAI 互換のエンドポイント、Anthropic Messages のサーバー、Codex 形式の Responses API、Bedrock ネイティブの窓口などで、Hermes は `AIAgent` の呼び出しをここへ振り分けます。組み込みのプロバイダー（OpenRouter、Anthropic、GMI、DeepSeek、Nvidia など）は、すべてこの形のプラグインとして同梱されています。第三者も、`$HERMES_HOME/plugins/model-providers/` の下にディレクトリを置くだけで、リポジトリに手を入れずに独自のものを追加できます。
@@ -886,4 +886,4 @@ acme-inference = "acme_hermes_plugin:register"
 - [プロバイダーを追加する](/hermes/docs/developer-guide/adding-providers/) — 新しい推論バックエンドを足すときの一連の確認事項（手早いプラグイン経路と、CLI と認証まで含めた完全な組み込みの両方を扱います）
 - [メモリプロバイダーのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)
 - [コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/)
-- [Hermes のプラグインを作る](/hermes/docs/developer-guide/plugins/) — プラグイン作りの全般
+- [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/) — プラグイン作りの全般

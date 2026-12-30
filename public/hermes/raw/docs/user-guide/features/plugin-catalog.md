@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラグインカタログ"
 description: "審査済みのプラグインをワンクリックで入れて、Hermes に新しい力を足す"
 upstream_path: user-guide/features/plugin-catalog.md
-upstream_blob: 5b60545dbb3cbfbe7f6ce3822b8477b80ed1cf64
+upstream_blob: 334485ada493c430d44d9eccfde75a0a311a7295
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugin-catalog
 ---
@@ -264,6 +264,6 @@ git URL の経路は自分のプラグインや、すでに信頼しているリ
 - [プラグイン](/hermes/docs/user-guide/features/plugins/) — プラグインの仕組みそのもの。マニフェストの形式、有効化、
   設定
 - [組み込みプラグイン](/hermes/docs/user-guide/features/built-in-plugins/) — Hermes に同梱されているプラグイン
-- [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) — 自分で書く
+- [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/) — Python SDK で自分のプラグインを作る
 - [Hermes Marketplace](https://hermesagent.com/marketplace) — カタログを見て選ぶ
 - [プラグインカタログへの応募](/hermes/docs/developer-guide/plugins/catalog-submission/) — 受け入れの規則と応募のガイド

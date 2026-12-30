@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "学習パス"
 description: "'経験の度合いと目的に合わせて、Hermes Agent のドキュメントを読み進める順番を選びます。'"
 upstream_path: getting-started/learning-path.md
-upstream_blob: f7a63db3eb6c23c597734c88dbf8eb2d85b31ac9
+upstream_blob: eb7e46bc94f9bebdf9ff8be39af14cacc63b53f2
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/learning-path
 ---
@@ -99,7 +99,7 @@ cron ジョブを使うと、日次のまとめ、定期的なチェック、レ
 自作のツールや、再利用できるスキルのパッケージで Hermes Agent を拡張します。
 
 1. [プラグイン](/hermes/docs/user-guide/features/plugins/)
-2. [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)
+2. [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)
 3. [ツールの概要](/hermes/docs/user-guide/features/tools/)
 4. [スキルの概要](/hermes/docs/user-guide/features/skills/)
 5. [MCP（Model Context Protocol）](/hermes/docs/user-guide/features/mcp/)

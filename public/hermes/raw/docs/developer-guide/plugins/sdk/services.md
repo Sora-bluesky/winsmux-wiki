@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プロファイルのサービスとメディア"
 description: "Python プラグイン SDK の、プロファイルのサービスとメディアです。"
 upstream_path: developer-guide/plugins/sdk/services.md
-upstream_blob: 6e819b1ca87fca3edc93541c4dedb67879c52e56
+upstream_blob: fe0425be57c6c6b5663da6fa4af012cdca6a0233
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/services
 ---
@@ -46,7 +46,7 @@ BackendInfo(
 - `web`: `web.backend` と `web.<name>`
 - `browser`: `browser.cloud_provider` と `browser.<name>`
 
-`list` と `section` が使えるのは `delegation` だけです。対応していない系統では `ValueError` を送出します。
+`list`、`section`、`task_choices` が使えるのは `delegation` だけです。対応していない系統では `ValueError` を送出します。
 書き込みはすべて、ロックを取った1回のトランザクションで、有効なプロファイルの config.yaml に対して行われます。パッケージマネージャーが管理するインストールでは `PermissionError` を送出します。
 `delegation` 以外では、管理者が固定した値を変えようとしたときにも同じ例外を送出します。
 Remote Config がロックしているキーが含まれると、書き込み全体が拒否されます。
@@ -102,6 +102,23 @@ Backends.section(family: str) -> Mapping[str, Json]
 ```
 
 [`Json`](/hermes/docs/developer-guide/plugins/sdk/hook-types/#json) も参照してください。
+
+### Backends.task_choices {#backends-task-choices}
+
+新しいセッションの `delegate_task` がモデルに示す、タスクごとの選択肢を返します。プラグイン独自のフォームで使うためのものです。
+
+どのプラグインがバックエンドを提供していても、処理中のプロファイルの現在の設定から読み取ります。バックエンドの設定内容を返すことは決してありません。
+実行中のチャットは、ツールが作られたときの選択肢を使い続けます。
+選ばれているバックエンドに選択肢がない場合（`default` には常にありません）、ここでは動かせない場合、応答に失敗した場合は空になります。
+
+この呼び出しがプラグインを読み込むことはありません。ダッシュボードのプロセスでは、プロファイルのプラグインがまだ読み込まれていないことがあります。その場合、結果は空になり、`selected` が返す名前も `list` には含まれません。
+この呼び出しに対応していない Hermes のリリースには、メソッド自体がありません。`hasattr(services.backends, "task_choices")` で確認してください。
+
+```python
+Backends.task_choices(family: str = 'delegation') -> tuple[TaskChoice, ...]
+```
+
+[`TaskChoice`](/hermes/docs/developer-guide/plugins/sdk/services/#task-choice) も参照してください。
 
 ### Backends.config {#backends-config}
 
@@ -1789,6 +1806,19 @@ StateService.set(key: str, value: object) -> None
 
 ```python
 StateService.delete(key: str) -> None
+```
+
+## TaskChoice {#task-choice}
+
+`delegate_task` でタスクごとに指定する、決まった値から選ぶフィールド1つです。モデルに示されるとおりの内容を表します。
+
+`parameter` は、`option` のような、設定するフィールドの名前です。`values` は、そのフィールドが受け付ける値で、バックエンドが定めた順に並びます。
+`description` は、そのフィールドについてモデルが読む説明文です。
+
+`from hermes_sdk import TaskChoice` または `from hermes_sdk.services import TaskChoice`
+
+```python
+TaskChoice(parameter: str, values: tuple[str, ...], description: str = '')
 ```
 
 ## ToolsService {#tools-service}

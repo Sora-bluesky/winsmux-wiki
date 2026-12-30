@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "A2A（エージェント間連携）"
 description: ""
 upstream_path: user-guide/messaging/a2a.md
-upstream_blob: 33f6ba987f0ae7cc951ff2a86a42ddfebb63b7aa
+upstream_blob: a22468bdf54e40b210247587877fbaeb30d967a6
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/a2a
 ---
@@ -127,6 +127,7 @@ a2a_agents:
 - **`@` の参照は文字のまま** — 相手から届いたテキストにある `@` のコンテキスト参照は展開されません。ゲートウェイがファイル、フォルダー、git、URL の内容を添付することはありません。
 - **送信時の伏せ字化** — 返信からは、認証情報らしい文字列（API キー、JWT、トークン）が取り除かれます。
 - **相手への呼び出しは設定したオリジンにとどまる** — 相手の Agent Card が選べるのは、`a2a_agents` の URL と同じスキーム、ホスト、ポートの上での RPC のパスとテナントです。別のオリジンを示すカードは、リダイレクトの先の別のホストから配られたものも含めて、警告を出して無視され、呼び出しは設定した URL へ送られます。相手の RPC エンドポイントがそちらにある場合は、カードが示すオリジンを `url:` に指定してください。
+- **稼働状況のカウンターにはトークンが必要** — トークンを設定している場合、`GET /metrics` は、リクエストに `Authorization: Bearer <token>` が付いていなければ `401` を返します。そのため、これを読み取る監視ツールはトークンを送る必要があります。`GET /health` は、稼働しているかどうかを確認できるように、これまでどおりトークンなしでも応答します。
 - **監査ログ** — やり取りはすべて `~/.hermes/a2a_audit.jsonl` に追記されます。
 - **ループ防止** — コンテキストごとにターン数の上限があり、2 つのエージェントが延々と応酬するのを止めます。
 - **相手の Agent Card の署名**（A2A v1.0 §8.4） — `A2A_TRUSTED_SIGNERS` に信頼する公開鍵の JWKS を設定するまでは無効です。設定すると、そのどの鍵でも署名を検証できない相手のカードは、`a2a_discover`、`a2a_call`、`a2a_orchestrate` で拒否されます。ただし、カードを乗っ取った攻撃者は署名ごと取り除くこともできます。そのため、署名のないカードや取得できないカードも拒否したい場合は `A2A_REQUIRE_CARD_SIGNATURE=true` を設定してください。これを設定しなければ、署名のないカードはそのまま受け入れられます。

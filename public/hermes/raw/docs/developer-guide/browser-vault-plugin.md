@@ -3,15 +3,15 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ブラウザ保管庫プラグイン"
 description: "ctx.register_login_backend でパスワードマネージャーを browser_vault に追加する方法と、その際に適用される分離ルール"
 upstream_path: developer-guide/browser-vault-plugin.md
-upstream_blob: b97303bd10f1a9037ec53527a8258c67932a399e
+upstream_blob: e9647d5229862603e199d162cbad3da64567319e
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-vault-plugin
 ---
 
 # ブラウザ保管庫プラグイン {#browser-vault-plugins}
 
-:::info 現在の Python SDK の対象外
-`hermes_sdk` は `ctx.register_login_backend` に対応していません。これが必要なプラグインは、引き続きこのネイティブ API を使います。この API は非推奨ではありません。それ以外の新しい Python プラグインでは、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。
+:::caution Python SDK ではまだ対応していません
+`hermes_sdk` は `ctx.register_login_backend` にまだ対応していません。カタログの期限は、この API を使うプラグインにも適用されます。2027 年 1 月 31 日以降、プラグインカタログの CI は、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使っていない Python プラグインを拒否します。プラグインにこの API が必要な場合は、[今のうちに SDK への拡張ポイントの追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 プラグインを使うと、パスワードマネージャー（KeePass、チーム向けの保管庫、ハードウェアで保護されたストアなど）を

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ターミナル環境プロバイダプラグイン"
 description: ""
 upstream_path: developer-guide/terminal-environment-plugin.md
-upstream_blob: ef7135b4178a4676b72c9c932995800e4274974e
+upstream_blob: bd74c4ae42c0e412c9102b4104cbcbbfa63a18fd
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/terminal-environment-plugin
 ---
@@ -11,8 +11,8 @@ sources:
 # ターミナル環境プロバイダプラグイン {#terminal-environment-provider-plugins}
 
 :::caution 旧来のネイティブ API
-`ctx.register_terminal_environment_provider` は、新しい Python プラグインでは非推奨です。[`TerminalEnvironmentProvider`](/hermes/docs/developer-guide/plugins/sdk/terminal/) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、その API を説明します。
+`ctx.register_terminal_environment_provider` は、Python プラグインでは非推奨です。[`TerminalEnvironmentProvider`](/hermes/docs/developer-guide/plugins/sdk/terminal/) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、この API をまだ使っている Python プラグインを拒否します。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 Hermes は、差し替えのきく**ターミナルバックエンド**の集まりを通してシェルコマンドを実行します。

@@ -2,7 +2,7 @@
 title: "同梱 skill カタログ"
 description: "Hermes Agent に最初から入っている skill の一覧"
 upstream_path: reference/skills-catalog.md
-upstream_blob: 45736513c7073b0665f359d4b96f8e340eb1de9d
+upstream_blob: b02b44cae8c5c53e907319e969f7743f83f69ec5
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
 ---
@@ -31,7 +31,7 @@ Hermes は `hermes update` のたびに同梱 skill を同期しますが、同�
 | [`claude-code`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code/) | コーディングを Claude Code CLI に任せます（機能追加や PR）。 | `autonomous-ai-agents/claude-code` |
 | [`codex`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex/) | コーディングを OpenAI Codex CLI に任せます（機能追加や PR）。 | `autonomous-ai-agents/codex` |
 | [`computer-use`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use/) | スクリーンショットと画面上の部品を使って、デスクトップアプリを操作します。 | `autonomous-ai-agents/computer-use` |
-| [`hermes-agent`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | Hermes Agent を使い、設定し、見た目を変え、拡張し、まとめて動かします。 | `autonomous-ai-agents/hermes-agent` |
+| [`hermes-agent`](/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/) | エージェント自身やこのアプリの振る舞いを変えます。Hermes の設定や拡張もできます。 | `autonomous-ai-agents/hermes-agent` |
 
 ## creative {#creative}
 

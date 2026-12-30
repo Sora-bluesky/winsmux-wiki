@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webhook"
 description: "GitHub や GitLab などのサービスからイベントを受け取り、Hermes のエージェント実行を起こす"
 upstream_path: user-guide/messaging/webhooks.mdx
-upstream_blob: 617048178a2592bcf4c5119ad9865b4ec2d0b71e
+upstream_blob: e14b9c98a1cc21ae1267b1bab9ef113005a94f10
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks
 ---
@@ -343,7 +343,7 @@ platforms:
 | 配信の種類 | 説明 |
 |-------------|-------------|
 | `log` | 応答をゲートウェイのログに書き出します。これが既定で、動作を試すときに便利です。 |
-| `github_comment` | `gh` CLI を使って、応答を PR や issue のコメントとして投稿します。`deliver_extra.repo` と `deliver_extra.pr_number` が必要です。ゲートウェイを動かしているホストに `gh` CLI が入っていて、認証済み（`gh auth login`）である必要があります。 |
+| `github_comment` | `gh` CLI を使って、応答を PR や issue のコメントとして投稿します。`deliver_extra.repo` と `deliver_extra.pr_number` が必要です。ゲートウェイを動かしているホストに `gh` CLI が入っていて、認証済み（`gh auth login`）である必要があります。投稿されるのはエージェントの回答だけです。再試行の通知、推論の内容、プロバイダーのエラーの詳細はゲートウェイのログにとどまります。実行が失敗したときは、エージェントがそれまでに書いた文章があればそれを投稿し、そのあとに当たり障りのない 1 行を添えます。 |
 | `telegram` | 応答を Telegram へ送ります。ホームチャンネルを使うか、`deliver_extra` に `chat_id` を書きます。 |
 | `discord` | 応答を Discord へ送ります。ホームチャンネルを使うか、`deliver_extra` に `chat_id` を書きます。 |
 | `slack` | 応答を Slack へ送ります。ホームチャンネルを使うか、`deliver_extra` に `chat_id` を書きます。 |

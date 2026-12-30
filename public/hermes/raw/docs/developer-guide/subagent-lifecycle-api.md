@@ -3,15 +3,15 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "公開されたサブエージェントのライフサイクル API"
 description: ""
 upstream_path: developer-guide/subagent-lifecycle-api.md
-upstream_blob: 67c4cdd07f5ff422babac50f92032d981db32f39
+upstream_blob: bd1b76319f124475c02882b3e4ce5d541c67312a
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/subagent-lifecycle-api
 ---
 
 # 公開されたサブエージェントのライフサイクル API {#public-subagent-lifecycle-api}
 
-:::info 現在の Python SDK の対象外です
-`hermes_sdk` は `agent.subagent_lifecycle` を扱っていません。これが必要なプラグインは、このネイティブ API を使い続けてください。非推奨ではありません。そのほかの新しい Python プラグインには、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使ってください。
+:::caution Python SDK はまだ対応していません
+`hermes_sdk` は、まだ `agent.subagent_lifecycle` を扱っていません。カタログの期限は、これを使うプラグインにも適用されます。2027 年 1 月 31 日から、プラグインカタログの CI は、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使っていない Python プラグインを拒否します。プラグインにこの API が必要な場合は、[今のうちに接続口（seam）の追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 プラグインは、`agent.subagents.spawn` やゲートウェイの内部、TUI の状態、`AIAgent` の

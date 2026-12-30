@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Microsoft Foundry"
 description: "Hermes Agent を Microsoft Foundry で使う — OpenAI 形式と Anthropic 形式のエンドポイント、通信方式とデプロイ済みモデルの自動判別"
 upstream_path: guides/azure-foundry.md
-upstream_blob: 24931a09a73ff00dba2219eb99d49a11ef468ae6
+upstream_blob: 38353be296d12bebc65e1d2c65cffe2953fd1d04
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/azure-foundry
 ---
@@ -237,9 +237,9 @@ model:
 
 押さえておきたい動きは次のとおりです。
 
-- **GPT-5.x、codex、o シリーズは自動的に Responses API へ回ります。** Microsoft Foundry は GPT-5 / codex / o1 / o3 / o4 のモデルを Responses API 専用としてデプロイするため、これらに `/chat/completions` を呼ぶと `400 "The requested operation is unsupported."` が返ります。Hermes は名前からこれらのモデルファミリーを見分け、`config.yaml` が `api_mode: chat_completions` のままでも、気づかれない形で `api_mode` を `codex_responses` へ引き上げます。GPT-4、GPT-4o、Llama、Mistral などのデプロイは `/chat/completions` のままです。
+- **GPT-5.x、GPT-6.x、codex、o シリーズは自動的に Responses API へ回ります。** Microsoft Foundry は GPT-5 / GPT-6 / codex / o1 / o3 / o4 のモデルを Responses API 専用としてデプロイするため、これらに `/chat/completions` を呼ぶと `400 "The requested operation is unsupported."` が返ります。Hermes は名前からこれらのモデルファミリーを見分け、`config.yaml` が `api_mode: chat_completions` のままでも、気づかれない形で `api_mode` を `codex_responses` へ引き上げます。GPT-4、GPT-4o、Llama、Mistral などのデプロイは `/chat/completions` のままです。
 - **`api_mode: responses` は `codex_responses` の別の書き方として受け付けられます。** この別名は `model.api_mode`、`fallback_providers` の項目、タスクごとの `auxiliary.<task>.api_mode`（たとえば `auxiliary.vision` を GPT-5.x のデプロイへ向ける場合）のいずれでも使えて、どれも同じ Responses のアダプターを選びます。
-- **`max_completion_tokens` が自動で使われます。** Azure OpenAI は（本家 OpenAI と同じく）gpt-4o、o シリーズ、gpt-5.x のモデルで `max_completion_tokens` を要求します。Hermes はエンドポイントに応じて正しいパラメーターを送ります。
+- **`max_completion_tokens` が自動で使われます。** Azure OpenAI は（本家 OpenAI と同じく）gpt-4o、o シリーズ、gpt-5.x、gpt-6.x のモデルで `max_completion_tokens` を要求します。Hermes はエンドポイントに応じて正しいパラメーターを送ります。
 - **`api-version` が必要な v1 より前のエンドポイント。** `https://<resource>.openai.azure.com/openai?api-version=2025-04-01-preview` のような従来のベース URL を使っている場合、Hermes はクエリ文字列を取り出し、リクエストのたびに `default_query` で渡します（そうしないと OpenAI SDK がパスをつなぐときに落としてしまいます）。
 
 ## Anthropic 形式のエンドポイント（Microsoft Foundry 経由の Claude） {#anthropic-style-endpoints-claude-via-microsoft-foundry}

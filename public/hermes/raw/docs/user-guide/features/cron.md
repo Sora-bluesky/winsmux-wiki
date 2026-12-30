@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "定期実行タスク（cron）"
 description: "自然な言葉で自動タスクを予約し、ひとつの cron ツールで管理して、1 つ以上のスキルをひも付けます"
 upstream_path: user-guide/features/cron.md
-upstream_blob: 3b885189cb8e37709d16c7f6b393115a41488a53
+upstream_blob: 55807e6a62d53e995352684c06c6c36c68783b44
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 ---
@@ -1306,6 +1306,11 @@ CLI からは `hermes cron create "every 6h" "Scan for news" --continuity`、既
 認証情報のパターンと、URL に埋め込まれた認証情報は伏せられます（以前に保存されたエラーも同じです）。
 これは `last_fire_error`（スケジューラーからの受け渡し）や `last_delivery_error`（配信）とは別ものです。
 エージェント自身が失敗したとき、それらのフィールドが空なのは正しい状態です。
+
+スクリプトや監視の取得元が失敗した場合、`last_error` に入るのは、そのスクリプト自身の出力を取り込んだものです。CLI、
+Desktop、API では、保存されている内容がそのまま表示されます。エージェントの `cronjob_manage` ツールと、エージェントが
+始めた手動実行の結果に出るのは、`Script exited with code 1` のような短い 1 行と、`hermes cron runs <job_id>` を
+見るようにという案内だけです。エージェントが読んだ内容は、チャットの返信に出てしまうことがあるためです。
 
 接続の失敗については、いまの Hermes ホームの `cron/output/<job_id>/` にある実行の記録を見てください。
 その `## Error` の節には、認証情報のパターンと URL に埋め込まれた認証情報を伏せたうえで、連なった

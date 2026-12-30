@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Subagent Driven Development — delegate_task のサブエージェントで計画を実行する（2 段階レビュー）"
 description: "delegate_task のサブエージェントで計画を実行する（2 段階レビュー）"
 upstream_path: user-guide/skills/optional/software-development/software-development-subagent-driven-development.md
-upstream_blob: b72d2492b7833822e459a0f4ab3b5a7847127515
+upstream_blob: 973f8ad00bd549342b1c4f58b548ac5673d0e117
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development
 ---
@@ -97,7 +97,7 @@ delegate_task(
     3. Write minimal implementation
     4. Run: pytest tests/models/test_user.py -v (verify PASS)
     5. Run: pytest tests/ -q (verify no regressions)
-    6. Commit: git add -A && git commit -m "feat: add User model with password hashing"
+    6. Commit only your files: git add -- src/models/user.py tests/models/test_user.py && git commit -m "feat: add User model with password hashing" -- src/models/user.py tests/models/test_user.py
 
     PROJECT CONTEXT:
     - Python 3.11, Flask app in src/app.py
@@ -203,9 +203,11 @@ pytest tests/ -q
 # Review all changes
 git diff --stat
 
-# Final commit if needed
-git add -A && git commit -m "feat: complete [feature name] implementation"
+# Final commit if needed: only files these tasks changed, new ones included
+git add -- <files> && git commit -m "feat: complete [feature name] implementation" -- <files>
 ```
+
+マージ、チェリーピック、リベースの途中では、代わりに、競合を解消したファイルを名前で指定してステージし、`git -c core.editor=true merge --continue`（または `cherry-pick` / `rebase`）で完了させます。こうした途中の状態では、`git commit` にファイル名を指定しても Git が受け付けないためです。
 
 ## 作業の粒度 {#task-granularity}
 

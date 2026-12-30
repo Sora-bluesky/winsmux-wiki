@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Webapp の認証"
 description: "Hermes gateway の Webapp とリモート Desktop 接続のリモートサインインを設定します — Nous Portal OAuth、ユーザー名とパスワード、デプロイ用セッショントークン、セルフホスト OIDC"
 upstream_path: user-guide/features/webapp-auth.md
-upstream_blob: c40d4231151bc5a51fc944078778bb6a43b126ec
+upstream_blob: e4b8dd11f42893ed01ef7f7c04810f3fd83f5dcd
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth
 ---
@@ -101,7 +101,7 @@ hermes webapp --host 0.0.0.0
 
 ## Hermes 1 つにつき持ち主は 1 人 {#one-owner-per-hermes}
 
-Hermes は持ち主が 1 人だけの個人用エージェントです。サインインで決まるのは、ブラウザーやリモートアプリが Webapp を開けるかどうかだけで、2 つ目の ID が作られることはありません。**サインインした人は全員、あなたとして振る舞います**。同じチャットを見て再開でき、同じメモリを共有し、同じツールで同じエージェントを操作し、このマシン上の同じターミナルを使います。1 つのプロファイルの中にユーザーごとのチャット一覧、メモリ、権限はなく、今後追加される予定もありません。
+Hermes は持ち主が 1 人だけの個人用エージェントです。サインインで決まるのは、ブラウザーやリモートアプリが Webapp を開けるかどうかだけで、2 つ目の ID が作られることはありません。**サインインした人は全員、あなたとして振る舞います**。同じチャットを見て再開でき、同じメモリを共有し、同じツールで同じエージェントを操作し、このマシン上の同じターミナルを使います。ターミナルは gateway を実行している OS ユーザーの権限で動きます（そのため、ほかのマシンから接続できる gateway を `root` で動かしては絶対にいけません）。1 つのプロファイルの中にユーザーごとのチャット一覧、メモリ、権限はなく、今後追加される予定もありません。
 
 複数の人に Hermes を使ってもらうには、1 人ずつ次のどちらかを用意します。
 
@@ -452,6 +452,21 @@ dashboard:
 - **別のコンテナーやホストにあるプロキシ**は、正確な IP か、専用プロキシネットワーク用に範囲を絞った CIDR で明示的に記載する必要があります。Hermes は `*`、`0.0.0.0/0`、`::/0` を拒否します。
 - `X-Forwarded-Proto`（セッション cookie と PKCE cookie の `Secure` フラグを決める）と `X-Forwarded-For`（パスワードログインのレート制限、ネイティブサインインの上限、認証監査ログの IP に使われる）を渡せるのは、信頼されたピアだけです。信頼するプロキシとして登録しないと、そのプロキシの背後にあるクライアントはすべてプロキシと同じレート制限枠を共有し、監査ログにはプロキシの IP が記録されます。
 
+### `dashboard.hsts` {#dashboardhsts}
+
+HSTS（`Strict-Transport-Security`）は、あるホスト名に対して HTTPS だけを使うようブラウザーに伝える仕組みです。Hermes は、有効にしない限りこのヘッダーを送りません。
+
+```yaml
+dashboard:
+  hsts: true
+```
+
+有効にすると、Webapp のリスナーと `hermes dashboard` は、HTTPS で届いたリクエストに返すページと API の応答に `Strict-Transport-Security: max-age=86400`（1 日）を付けます。HTTPS で届いたかどうかは、サインインゲートが有効な状態で、ループバックまたは `trusted_proxies` の TLS 終端が `X-Forwarded-Proto` で伝える内容から判断します。素の HTTP の応答にこのヘッダーが付くことはありません。設定を変えたら、gateway またはダッシュボードを再起動してください。
+
+- **対象はポートではなくホスト名です。** ヘッダーを受け取ったブラウザーは、1 日が過ぎるまで、そのホスト名への素の `http://` 接続をどのポートでも拒否します。`http://<same name>:3000` のように同じ名前で使っている別のサービスも、そのブラウザーでは開けなくなります。そのホスト名で動くものすべてを HTTPS で配信している場合にだけ有効にしてください。
+- **無効にしても、ブラウザー側の記録は消えません。** ブラウザーは期限が切れるまでこのルールを保持します。期限は、最後のアクセスから最長で 1 日です。
+- **TLS の終端側がすでに送っている場合があります。** nginx、Caddy、Cloudflare にはそれぞれ独自の HSTS 設定があり、そちらで値を送っていれば、Hermes 側の設定は必要ありません。
+
 ### 例：Tailscale Serve {#example-tailscale-serve}
 
 Tailscale Serve は、tailnet 内限定の HTTPS を `https://<machine>.<tailnet>.ts.net` で終端し、ループバックの `127.0.0.1:9120` に転送します。**MagicDNS** は新しい tailnet では既定で有効です。tailnet で **Serve** や **HTTPS Certificates** がまだ有効になっていない場合は、`tailscale serve` が、ブラウザーでワンクリックで承認できるリンクを表示します。
@@ -537,6 +552,10 @@ Nous プロバイダーは [Nous Portal OAuth contract v1](https://github.com/No
 ログインの開始、成功、失敗、セッション検証の失敗、`peer_control` の操作は、すべて JSON 行として `$HERMES_HOME/logs/dashboard-auth.log` に書き込まれます。機密性の高いフィールド（`access_token`、`refresh_token`、`code`、`code_verifier`、`state`、`Authorization` ヘッダー）は、書き込む前に伏せ字にされます。
 
 ## カスタムプロバイダー {#custom-providers}
+
+:::caution Python SDK はまだ対応していません
+`hermes_sdk` は、まだ `ctx.register_dashboard_auth_provider` に対応していません。カタログの期限は、この API を使うプラグインにも適用されます。2027 年 1 月 31 日以降、プラグインカタログの CI は、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使っていない Python プラグインを拒否します。プラグインにこの API が必要な場合は、[今のうちに接続口（seam）の追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
+:::
 
 独自の OAuth、OIDC、パスワードの ID プロバイダーを組み込むには、`DashboardAuthProvider` を登録する Hermes プラグインを書きます。
 

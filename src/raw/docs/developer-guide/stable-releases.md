@@ -2,7 +2,7 @@
 title: "安定版リリースの受け入れと昇格"
 description: ""
 upstream_path: developer-guide/stable-releases.md
-upstream_blob: d7caa1b0a87738096acffac717d12cd36b6f27fa
+upstream_blob: 958f84cf646485019b823065d878468aa54f52f0
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/stable-releases
 ---
@@ -751,7 +751,8 @@ Termux パッケージは、タグの名前を付けたプール接頭辞の下�
 定期実行では `--no-require-green` を渡すので、候補のビルドとスモークテストが通っていれば、
 赤のスイートは報告されるだけで、カナリアの公開は止まりません。また `stable-release.yml` の `track-canary-red` ジョブが、
 最新のカナリアの実行が赤のあいだ `install-e2e-red` の issue を1つ開いたままにします（`install-e2e-red.yml`
-は、手動でのドライランによるプレビューや再実行のために引き続き使えます）。
+は、手動でのドライランによるプレビューや再実行のために引き続き使えます）。`notify-canary-discord`
+ジョブは、カナリアの実行が1つ終わるたびに、✅ か ❌ の付いた1行をプロジェクトの Discord に投稿します。
 
 ## カナリアと単発のデスクトップ識別情報 {#canary-and-one-off-desktop-identities}
 

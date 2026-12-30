@@ -2,7 +2,7 @@
 title: "コードベース所有マップ"
 description: "どのディレクトリがどのサブシステムに属し、それぞれの正しいドキュメント入口はどこにあるか"
 upstream_path: developer-guide/codebase-ownership.md
-upstream_blob: 0b8acb132f6c75391a079ff090a1a96fb6df30d7
+upstream_blob: cbced4f7775b509742a2b04fa3c6d1de5d0cbb50
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/codebase-ownership
 ---
@@ -19,7 +19,7 @@ Hermes は大きなリポジトリですが、たいていの変更はちょう�
 | 組み込みツール | `tools/` | [ツールを追加する](/hermes/docs/developer-guide/adding-tools/), [ツールのランタイム](/hermes/docs/developer-guide/tools-runtime/) |
 | メッセージングのゲートウェイ | `gateway/`, `plugins/platforms/` | [ゲートウェイの内部構造](/hermes/docs/developer-guide/gateway-internals/), [プラットフォームアダプタを追加する](/hermes/docs/developer-guide/adding-platform-adapters/) |
 | CLI | `hermes_cli/` | [CLI を拡張する](/hermes/docs/developer-guide/extending-the-cli/) |
-| プラグインの仕組み | `plugins/` | [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) |
+| プラグインの仕組み | `plugins/` | [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/) |
 | スキル（同梱・追加） | `skills/`, `optional-skills/` | [スキルを作る](/hermes/docs/developer-guide/creating-skills/) |
 | cron / 定時実行のジョブ | `cron/` | [cron の内部構造](/hermes/docs/developer-guide/cron-internals/) |
 | セッションの保存 | `persistence/`, `persistence/sqlite/`, `persistence_assembly.py` | [セッションの保存](/hermes/docs/developer-guide/session-storage/) |

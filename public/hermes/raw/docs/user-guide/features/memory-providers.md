@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "記憶プロバイダー"
 description: "外部の記憶プロバイダーのプラグイン — Honcho、OpenViking、Mem0、Hindsight、Holographic、Supermemory、ByteRover、RetainDB"
 upstream_path: user-guide/features/memory-providers.md
-upstream_blob: 626a04c4bf5bcb613dbb69850889c04ccf6c845a
+upstream_blob: 2e2e53519a314476932c523a81ca92d15edc826f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/memory-providers
 ---
@@ -21,6 +21,16 @@ hermes memory off        # disable external provider
 ```
 
 動かす記憶プロバイダーは、`hermes plugins` → Provider Plugins → Memory Provider からも選べます。
+
+入れてあってもまだ有効にしていないプロバイダーは、一覧に名前と説明だけが表示されます。Hermes がプロバイダーを読み込んで
+依存関係を確認するのは、それを選んだとき、その設定を開いたとき、または `hermes memory setup <name>` を実行したときです。
+
+`plugins.disabled` に載っているプロバイダーは、pip で入れたものも含めて無効になります。一覧では
+使えないものとして表示され、エージェントはそのプロバイダーなしで起動し、`hermes <provider>` コマンドも追加されません。設定の画面には、
+もう一度有効にする方法が示されます。`hermes plugins enable <name>` を実行するか、pip で入れたプロバイダーの場合は
+`config.yaml` の `plugins.disabled` からその名前を取り除いてください。`hermes memory setup`、`hermes memory status`、`hermes doctor` でも
+同じ戻し方が表示されます。選択中のプロバイダーが無効になっている間は、そのプロバイダーが Hermes のホームの外に置いているファイルが
+アーカイブに含まれていないことを、`hermes backup` が知らせます。
 
 あるいは `~/.hermes/config.yaml` に手で設定します。
 

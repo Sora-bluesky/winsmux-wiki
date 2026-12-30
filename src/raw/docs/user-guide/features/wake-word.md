@@ -2,7 +2,7 @@
 title: "ウェイクワード"
 description: "手を使わずに済む Hey Hermes のウェイクワード — 話しかけるだけで音声対話が始まる、Hey Siri と同じ感覚で"
 upstream_path: user-guide/features/wake-word.md
-upstream_blob: f41184d2bbf253c007f0df19bd3fb025d4aee7b6
+upstream_blob: 18d994f24a0ceb7ba03acf172933a91f700d4316
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/wake-word
 ---
@@ -34,6 +34,14 @@ sources:
 **「stop」と言うだけ**（「never mind」「goodbye」「cancel」「that's all」でも）で終わらせられます。
 その言葉はエージェントに送られず、会話を閉じます。発話まるごとが
 終わりの言葉と一致したときだけ反応するので、「stop the docker container」のような本当の用件はいつもどおり通ります。
+
+デスクトップアプリでは、合図の言葉のあと、発話ひとつで終わりにはなりません。通話ボタンと同じ
+手ぶらでの音声会話が始まるので、続けて質問するときに「Hey Hermes」をもう一度言う必要はありません。
+合図の言葉で始まった会話は、誰も話さない時間が約 30 秒続くと自動で終わり、聞き役は
+次の合図を待つ状態に戻ります。Hermes が作業している時間や話している時間は、この秒数に入りません。
+これにより、誤って反応したときにマイク（リアルタイムの音声エンジンを使っている場合は、
+料金のかかる通話も）が開いたままになるのを防ぎます。通話ボタンで自分から始めた会話には
+この制限がなく、自分で終わらせるまで続きます。
 
 ## 離れた場所のデスクトップ（手元で音を拾う） {#remote-desktop-client-capture}
 

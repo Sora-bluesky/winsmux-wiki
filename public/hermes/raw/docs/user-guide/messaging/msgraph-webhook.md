@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Microsoft Graph webhook リスナー"
 description: "Microsoft Graph の変更通知（会議・予定表・チャットなど）を Hermes で受け取る"
 upstream_path: user-guide/messaging/msgraph-webhook.md
-upstream_blob: dbc35c5ae84d99a25da41f1a507c367819450a58
+upstream_blob: 78c265907cb85c2f42464dc300440c81c95b7edf
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/msgraph-webhook
 ---
@@ -12,7 +12,7 @@ sources:
 
 `msgraph_webhook` というゲートウェイプラットフォームは、受信専用のイベントリスナーです。「Teams の会議が終わった」「このチャットに新しいメッセージが届いた」「この予定が更新された」といった、Microsoft Graph からの**変更通知**を Hermes が受け取るための仕組みです。`teams` プラットフォーム（利用者が話しかけるチャットボット）とは役割が違い、こちらは人ではなく M365 が「何かが起きた」と Hermes に伝えてくるものです。
 
-いまのところ主な使い手は Teams の会議要約パイプラインで、公式のカタログプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) として提供されています（`hermes plugins install teams-pipeline --enable` で導入して有効にできます）。会議の文字起こしができたと Graph が知らせ、パイプラインがそれを取得し、Hermes が要約を Teams へ投稿します。リスナー自体は本体（コア）に残っており、プラグインはプラグイン用のプラットフォームハンドラー API（`ctx.register_platform_handler("msgraph_webhook", ...)`）を通じてリスナーにつながります。ほかの Graph リソース（`/chats/.../messages`、`/users/.../events`）も同じリスナーを使い、それらを消費する側はそれぞれの PR で入ってきます。
+いまのところ主な使い手は Teams の会議要約パイプラインで、公式のカタログプラグイン [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) として提供されています（`hermes plugins install teams-pipeline --enable` で導入して有効にできます）。会議の文字起こしができたと Graph が知らせ、パイプラインがそれを取得し、Hermes が要約を Teams へ投稿します。リスナー自体は本体（コア）に残っており、プラグインはプラグイン用のプラットフォームハンドラー API（`ctx.register_platform_handler("msgraph_webhook", ...)`）を通じてリスナーにつながります。この API は、Python SDK では[まだ対応していません](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。ほかの Graph リソース（`/chats/.../messages`、`/users/.../events`）も同じリスナーを使い、それらを消費する側はそれぞれの PR で入ってきます。
 
 ## 前提条件 {#prerequisites}
 

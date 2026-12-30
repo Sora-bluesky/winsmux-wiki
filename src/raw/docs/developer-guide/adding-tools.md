@@ -2,7 +2,7 @@
 title: "ツールを追加する"
 description: "Hermes Agent に新しいツールを追加する方法 — スキーマ、ハンドラー、登録、ツールセット"
 upstream_path: developer-guide/adding-tools.md
-upstream_blob: a046d441357ba962243ad5b041562592a8c91b9c
+upstream_blob: d5f8be18c121b4107bd408ea5fad40934e348d6b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-tools
 ---
@@ -17,7 +17,7 @@ sources:
 プラグインの経路を使ってください。
 
 - [プラグイン](/hermes/docs/user-guide/features/plugins/)
-- [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)
+- [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)
 
 独自ツールを作るときは、まずプラグインを選んでください。新しい組み込みツールを `tools/` と
 `tools/toolsets.py` に載せて配布したいと自分で決めているときだけ、このページの手順に進みます。

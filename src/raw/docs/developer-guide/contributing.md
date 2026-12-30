@@ -2,7 +2,7 @@
 title: "コントリビュート"
 description: "Hermes Agent へのコントリビュート方法（開発環境のセットアップ、コードスタイル、PR の流れ）"
 upstream_path: developer-guide/contributing.md
-upstream_blob: e3cd352ca588fb62e48a905ec96e661da9e4ec37
+upstream_blob: 441b821f121cc44a01b904f0ae638d4ea3a92331
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/contributing
 ---
@@ -165,7 +165,7 @@ sweeper には PR を閉じてはいけない場面を示します（迷った�
 
 ## よくあるコントリビュートの入口 {#common-contribution-paths}
 
-- Hermes のコアを変更せずに、独自のツールやローカル用のツールを作る場合は、[Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)から始めてください
+- Hermes のコアを変更せずに、独自のツールやローカル用のツールを作る場合は、[Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)から始めてください
 - Hermes 本体に組み込むコアツールを新しく作る場合は、[ツールの追加](/hermes/docs/developer-guide/adding-tools/)から始めてください
 - 新しいスキルを作る場合は、[スキルの作成](/hermes/docs/developer-guide/creating-skills/)から始めてください
 - 新しい推論プロバイダーを作る場合は、[プロバイダーの追加](/hermes/docs/developer-guide/adding-providers/)から始めてください

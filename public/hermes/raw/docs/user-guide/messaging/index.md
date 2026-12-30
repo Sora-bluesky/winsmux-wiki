@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: b01cded78634ec8015b93053acaefface2973e72
+upstream_blob: 100ae58d1f7bcc6bbc9e43599848fa8c765d7b65
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -48,7 +48,7 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 | WhatsApp | — | ✅ | ✅ | — | — | ✅ | ✅ |
 | WhatsApp Cloud API | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | Signal | — | ✅ | ✅ | — | — | ✅ | — |
-| SMS | — | — | — | — | — | — | — |
+| SMS（Labs プラグイン） | — | — | — | — | — | — | — |
 | メール | — | ✅ | ✅ | ✅ | — | — | — |
 | Home Assistant（プラグイン） | — | — | — | — | — | — | — |
 | Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
@@ -65,10 +65,10 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 | Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
 | ntfy | — | — | — | — | — | — | — |
-| Raft | — | — | — | — | — | — | — |
+| Raft（Labs プラグイン） | — | — | — | — | — | — | — |
 | IRC | — | — | — | — | — | — | — |
 | Buzz | — | ✅ | — | ✅ | — | — | — |
-| SimpleX | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| SimpleX（Labs プラグイン） | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | A2A（エージェント間） | — | — | — | — | — | — | — |
 
 **音声** = TTS による音声返信、または音声メッセージの文字起こし。**画像** = 画像の送受信。**ファイル** = 添付ファイルの送受信。**スレッド** = スレッド形式の会話。**リアクション** = メッセージへの絵文字リアクション。**入力中表示** = 処理中に出る入力中インジケーター。**逐次表示** = メッセージを編集しながら少しずつ更新していく表示。
@@ -89,7 +89,7 @@ flowchart TB
             sl[Slack]
             gc[Google Chat]
             sig[Signal]
-            sms[SMS]
+            sms["SMS (plugin)"]
             em[Email]
             ha[Home Assistant]
             mm[Mattermost]
@@ -531,7 +531,7 @@ platforms:
 
 ボットからのメッセージを受け入れるのは、そのプラットフォームの `*_ALLOW_BOTS` の設定で許可したときだけです。リレーでは、誰を受け入れるかはコネクターが決め、`bot_users` は送信者がボットだという印を付けるだけです。Hermes がボットに送るのはモデルの返信だけで、動作中の通知（作業中や割り込みの受け取り確認、進捗、「処理されませんでした」や再試行の案内、モデルのフォールバックや無応答の警告、委任の失敗の通知）は一切送りません。また、ボットから呼びかけられても、黙ったまま返事をしないことがあります。やり取りを打ち切るのは `gateway.bot_loop_guard` です。あなたが最後にメッセージを送ってからボットのメッセージが `max_hops` 件（既定は 4）に達したところで止め、同じメッセージの繰り返しは 1 件と数えます。また、Hermes が届けた返信にボットが答えてきても、`bot_replies_expect_reply: true` でないかぎり、それには返事をしません。課金や認証の問題（HTTP 402、期限切れや失効したキー）でターンが失敗したあとは、人が書き込む（またはそのチャットでターンが成功する）まで、どれだけ時間が経っても、ボットのメッセージでそのチャットのターンが始まることはありません。どのメッセージも同じ理由で失敗するだけだからです。いつリセットされるかが示される利用上限（Nous のプランの期間枠）の場合は、その時刻までだけ止めます。`enabled: false` にすると、これらの決まりはすべて無効になります。
 
-**ボットがスラッシュコマンドを実行できるのは、一覧で許可されている場合だけです。** どのプラットフォームでも、ボットだと分かっている送信者（Slack のワークフローや Discord の Webhook も含みます）が実行できるのは `/help` と `/whoami` だけです。それ以外を実行させるには、そのボットを `allow_admin_from` / `group_allow_admin_from` に加えるか、コマンドを `user_allowed_commands` / `group_user_allowed_commands` で許可してください（後述の[管理者の一覧](#admins-vs-regular-users)）。許可がなければ、Hermes は *⛔ /new is admin-only here* と返します。ボットのふつうのメッセージは、これまでどおりエージェントに届きます。
+**ボットがスラッシュコマンドを実行できるのは、一覧で許可されている場合だけです。** どのプラットフォームでも、ボットだと分かっている送信者（Slack のワークフローや Discord の Webhook も含みます）が実行できるのは `/help` と `/whoami` だけです。それ以外を実行させるには、そのボットを `allow_admin_from` / `group_allow_admin_from` に加えるか、コマンドを `user_allowed_commands` / `group_user_allowed_commands` で許可してください（後述の[管理者の一覧](#admins-vs-regular-users)）。許可がなければ、Hermes は *⛔ /new is admin-only here* と返します。ボットのふつうのメッセージは、これまでどおりエージェントに届きます。例外はスキルとバンドルのコマンド（`/<skill>`、`/<bundle>`）です。管理者の一覧を設定していない範囲では、ボットは一覧に載っていなくてもこれらを実行できます。管理者の一覧を設定している範囲では、一般の利用者と同じく、一覧で許可されている必要があります。
 
 ```yaml
 platforms:
@@ -554,7 +554,7 @@ platforms:
 
 層はプラットフォームごと、範囲ごとに設定します。DM で管理者だからといってグループやチャンネルでも管理者になるわけではありません。範囲ごとに別の管理者一覧を持ちます。
 
-**いま層で分けているもの:** スラッシュコマンドです。この区分は動作中のコマンド登録簿を通して働くため、組み込みのコマンドもプラグインが登録したコマンドも、機能ごとの配線なしでカバーされます。ふつうの会話には影響しません。管理者でない人もエージェントと話せます。
+**いま層で分けているもの:** スラッシュコマンドです。この区分は動作中のコマンド登録簿を通して働くため、組み込みのコマンドもプラグインが登録したコマンドも、機能ごとの配線なしでカバーされます。スキルとバンドルのコマンド（`/<skill>`、`/<bundle>`）も対象です。一般の利用者にも実行を許可するには、先頭のスラッシュを除いたコマンド名（`/my-skill` なら `my-skill`）を `user_allowed_commands` に加えてください。1 つのメッセージで複数のスキルを重ねて呼び出す場合は、そのすべてが一覧に載っている必要があります。ふつうの会話には影響しません。管理者でない人もエージェントと話せます。
 
 **将来的に層で分けるかもしれないもの:** 今後は、ツールの利用、モデルの切り替え、コストのかかる操作など、より多くの機能面が同じ管理者と利用者の区分にぶら下がっていきます。いま区分を設定しておけば、そうした将来の制限が、誰が管理者かを組み直さなくてもそのまま効くようになります。
 
@@ -911,7 +911,7 @@ hermes gateway status                # Check status, including registration drif
 | Slack | `hermes-slack` | ターミナルを含む全ツール |
 | Google Chat | `hermes-google_chat` | ターミナルを含む全ツール |
 | Signal | `hermes-signal` | ターミナルを含む全ツール |
-| SMS | `hermes-sms` | ターミナルを含む全ツール |
+| SMS（Labs プラグイン） | `hermes-sms` | ターミナルを含む全ツール。`sms` Hermes Labs プラグインが提供します |
 | メール | `hermes-email` | ターミナルを含む全ツール |
 | Home Assistant（プラグイン） | `hermes-homeassistant` | 全ツール + HA の機器操作（ha_list_entities, ha_get_state, ha_call_service, ha_list_services）。`homeassistant` カタログプラグインが提供します |
 | Mattermost | `hermes-mattermost` | ターミナルを含む全ツール |
@@ -927,7 +927,7 @@ hermes gateway status                # Check status, including registration drif
 | Microsoft Teams | `hermes-teams` | ターミナルを含む全ツール |
 | API Server | `hermes-api-server` | 全ツール（`clarify` と `text_to_speech` を除く。プログラムからの利用には対話する相手がいないため） |
 | Webhooks | `hermes-webhook` | ターミナルを含む全ツール |
-| Raft | `hermes-raft` | 起こすためだけの経路。メッセージの入出力にはエージェントが Raft の CLI を使う |
+| Raft（Labs プラグイン） | `hermes-raft` | 起こすためだけの経路。メッセージの入出力にはエージェントが Raft の CLI を使う。`raft` Hermes Labs プラグインが提供します |
 
 ## 複数のプラットフォームをまたぐゲートウェイの運用 {#operating-a-multi-platform-gateway}
 
@@ -1168,7 +1168,7 @@ display:
 - [WhatsApp の設定](/hermes/docs/user-guide/messaging/whatsapp/)
 - [WhatsApp Business Cloud API の設定](/hermes/docs/user-guide/messaging/whatsapp-cloud/)
 - [Signal の設定](/hermes/docs/user-guide/messaging/signal/)
-- [SMS の設定（Twilio）](/hermes/docs/user-guide/messaging/sms/)
+- [SMS（Twilio）](/hermes/docs/user-guide/messaging/sms/)（Hermes Labs プラグイン）
 - [メールの設定](/hermes/docs/user-guide/messaging/email/)
 - [Home Assistant との連携](/hermes/docs/user-guide/messaging/homeassistant/)（プラグインカタログ）
 - [Mattermost の設定](/hermes/docs/user-guide/messaging/mattermost/)
@@ -1187,9 +1187,9 @@ display:
 - [Microsoft Graph の Webhook 受信](/hermes/docs/user-guide/messaging/msgraph-webhook/)
 - [LINE の設定](/hermes/docs/user-guide/messaging/line/)
 - [ntfy の設定](/hermes/docs/user-guide/messaging/ntfy/)
-- [SimpleX Chat の設定](/hermes/docs/user-guide/messaging/simplex/)
+- [SimpleX Chat](/hermes/docs/user-guide/messaging/simplex/)（Hermes Labs プラグイン）
 - [Open WebUI と API サーバー](/hermes/docs/user-guide/messaging/open-webui/)
-- [Raft の設定](/hermes/docs/user-guide/messaging/raft/)
+- [Raft](/hermes/docs/user-guide/messaging/raft/)（Hermes Labs プラグイン）
 - [IRC の設定](/hermes/docs/user-guide/messaging/irc/)
 - [Buzz の設定](/hermes/docs/user-guide/messaging/buzz/)
 - [A2A（エージェント間の連携）の設定](/hermes/docs/user-guide/messaging/a2a/)

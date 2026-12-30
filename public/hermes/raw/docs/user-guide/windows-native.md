@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Windows（ネイティブ）ガイド"
 description: "Windows 10 / 11 で Hermes Agent をそのまま動かすためのガイド。インストール、機能の対応表、UTF-8 コンソール、Git Bash、タスクスケジューラでのゲートウェイ常駐、エディタの扱い、PATH、アンインストール、よくあるつまずきをまとめます"
 upstream_path: user-guide/windows-native.md
-upstream_blob: 463cbef0cbae7432d2c57ac1a42bfa3cff89b124
+upstream_blob: a686ffffc32db591e3b082d7e7509051181f043a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-native
 ---
@@ -142,8 +142,6 @@ WSL は代わりの手段の 1 つであって、現在の設計で必須とい�
 
 ### 任意の依存関係の制限 {#optional-dependency-limits}
 
-- Matrix のネイティブの暗号化対応アダプタは Linux 専用です。Windows では、対応している
-  プロキシ経由の方法か、Linux の実行先を使ってください。
 - Windows ネイティブの ARM64 では、`google-chat` の SDK の追加機能と
   openWakeWord のエンジンが除外されます。Sherpa は Windows ネイティブの ARM64 に対応しており、
   その環境では呼びかけ語の検出に自動で使われる既定のエンジンです。
@@ -191,6 +189,8 @@ Windows は、名前だけで指定されたプログラム（`git`、`rg`、`no
 Hermes の入口（CLI、ゲートウェイ、TUI、デスクトップアプリのバックエンド）は、最初に `hermes_bootstrap` を読み込みます。これがプロセスの環境に `NoDefaultCurrentDirectoryInExePath` を定義します。単独で動く更新の確認も、同じ変数を設定します（OS が見るのは変数があるかどうかだけで、値は見ません）。これでなくなるのは、現在のディレクトリを**暗黙に**探す動きだけです。明示したパス（`.\tools\foo.exe`）と、自分で `PATH` に入れた相対指定（`.`）は、これまでどおり使えます。Python 3.11 では、これらの入口から起動したプロセスで、プログラム名だけを実行ファイルとして探すとき、`shutil.which()` が暗黙の項目を飛ばします。変数が設定されているときの Python 3.12 以降と同じ動きです。単独で動く更新の確認が行うのは、変数の設定だけです。
 
 この変数は、MCP の stdio サーバーも含めて、子プロセスに引き継がれます。bash（Hermes の端末ツール）は、もともと自分の検索で現在のフォルダーを探さないので、何も変わりません。npm/npx のライフサイクルスクリプトを含む `cmd.exe` の子プロセスの中では、現在のフォルダーにあるプログラムは、そのフォルダーが `PATH` に入っていなければ、`foo` ではなく `.\foo` と呼ぶ必要があります。npm が `node_modules\.bin` に置くツールは `PATH` に入っているので、そのまま動きます。
+
+Hermes が自身の処理のために実行する Windows のツール（クリップボード用の PowerShell、`taskkill`、`icacls` など）のほとんどは、Windows のシステムフォルダーにある完全なパスを指定して起動されます。そのため、`PATH` 上の別の場所に同じ名前のプログラムがあっても、そちらが使われることはありません。ただし、ゲートウェイが自分のプロセスを一覧にしたり、タスクスケジューラのタスクを管理したりするときに使うものなど、一部のツールは今も名前で探されます。
 
 ## エディタ（`Ctrl-X Ctrl-E`、`/edit`） {#the-editor-ctrl-x-ctrl-e-edit}
 

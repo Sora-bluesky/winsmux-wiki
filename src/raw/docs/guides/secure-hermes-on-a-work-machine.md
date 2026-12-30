@@ -2,7 +2,7 @@
 title: "個人の端末や仕事用の端末で Hermes を動かす"
 description: "普段使いの端末で Hermes Agent を動かすときの安全策をひととおり見ていきます。既定で守られること、さらに締めるための設定、そして失敗を取り消す方法です"
 upstream_path: guides/secure-hermes-on-a-work-machine.md
-upstream_blob: be805c48ad1f17e676d042047906913216b8cae7
+upstream_blob: 142a3c33cb0d3ebfe29883be61c181aa480e2e0f
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/secure-hermes-on-a-work-machine
 ---
@@ -26,6 +26,8 @@ sources:
 **重要な場所へのファイル書き込みは遮断されます。** `write_file` と `patch` のツールは、OS の認証情報の保管場所（`~/.ssh/`、`~/.aws/`、`~/.kube/`、`/etc/sudoers`、`~/.netrc`）、Hermes の認証情報の保管場所（`auth.json`、`.env`、ペアリングのデータ）、プロジェクトの秘密情報のファイル（`.env`、`.env.local`、`.envrc`）に、ディスク上のどこにあっても触れません。遮断された書き込みはその場でエラーになります。承認の確認は出ませんし、チャットの画面から無効にする方法もありません。
 
 **秘密情報は出力から伏せられます。** `security.redact_secrets` は既定で有効です。ツールの出力に含まれる API キー、トークン、パスワードらしき文字列は、会話の文脈やログに入る前に伏せ字にされます。
+
+**認証情報は入力履歴に残りません。** 対話型の CLI と TUI は、上矢印キーで呼び出せるように、入力した内容を `~/.hermes/.hermes_history` に記録します。伏せ字の処理に引っかかる入力（提供元ごとの接頭辞が付いたトークン、Bearer ヘッダー、秘密鍵、URL に含まれる認証情報）には通常どおり応答しますが、このファイルには書き込みません。ファイル自体も、所有者だけが読み書きできる権限（`0600`）で作成されます。終了するまでは、そうした入力も上矢印キーで呼び出せます。この動作は `redact_secrets: false` にしていても変わりません。古いバージョンで保存された入力はファイルに残ったままなので、キーを貼り付けたことがある場合はファイルを削除してください。なお、`HERMES_TUI_GATEWAY_URL` で別のゲートウェイに接続した TUI は、今もすべての入力を保存します。
 
 **データは指定した先にしか行きません。** API の呼び出しは、**設定した LLM のプロバイダーにだけ**送られます。Hermes Agent は利用状況の計測や分析情報の収集を行いません。会話、記憶、スキルはすべて手元の `~/.hermes/` に保存されます。[よくある質問](/hermes/docs/reference/faq/#is-my-data-sent-anywhere) も参照してください。
 

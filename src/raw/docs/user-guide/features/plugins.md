@@ -2,7 +2,7 @@
 title: "プラグイン"
 description: "プラグインの仕組みで、独自のツール・フック・連携を Hermes に足す"
 upstream_path: user-guide/features/plugins.md
-upstream_blob: 170858c5c52d0da63e435047ae4e20a3d78249be
+upstream_blob: b1224e200df0cc3f46c10444d849749cb20912bb
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins
 ---
@@ -16,9 +16,14 @@ Hermes には、本体のコードに手を入れずに独自のツール・フ�
 [ツールを足す](/hermes/docs/developer-guide/adding-tools/)のページは、`tools/` と `tools/toolsets.py` に置かれる
 Hermes 本体の組み込みツール向けです。
 
-**→ [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/)** — 動く例をひととおり載せた手順つきのガイドです。
+**→ [Python のプラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/)** — 動く例をひととおり載せた Python SDK のガイドです。
 
 ## ざっと見る {#quick-overview}
+
+:::caution 旧来のネイティブ API
+この節の構成と例は `register(ctx)` を使っていますが、Python のプラグインでは非推奨になりました。[`@plugin.tool`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-tool) と [`@plugin.on(...)`](/hermes/docs/developer-guide/plugins/sdk/hooks/) を使ってください。まずは[パッケージにツールを1つ入れる](/hermes/docs/developer-guide/plugins/sdk-guide/#put-one-tool-in-a-package)から読むのがおすすめです。
+2027年1月31日から、プラグインカタログの CI は、これをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
 
 `plugin.yaml` と Python のコードを入れたディレクトリを `~/.hermes/plugins/` に置くだけです。
 
@@ -105,7 +110,12 @@ def register(ctx):
 
 ## プラグインにできること {#what-plugins-can-do}
 
-下の `ctx.*` の API は、どれもプラグインの `register(ctx)` 関数の中で使えます。
+:::caution 旧来のネイティブ API
+この表の `ctx.*` の呼び出しは、Python のプラグインでは非推奨になりました。[`Plugin`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin) の宣言と [`Services`](/hermes/docs/developer-guide/plugins/sdk/services/#services) を使ってください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読むのがおすすめです。プラグインの種類ごとの SDK の呼び出しは、[差し替えられる仕組み](#pluggable-interfaces--where-to-go-for-each)に載っています。
+2027年1月31日から、プラグインカタログの CI は、これらをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
+下の `ctx.*` の API は、どれも旧来のプラグインの `register(ctx)` 関数の中で使えます。
 
 | できること | 方法 |
 |-----------|-----|
@@ -135,7 +145,7 @@ def register(ctx):
 | 推論のバックエンド（LLM プロバイダー）を登録する | `plugins/model-providers/<name>/__init__.py` で `register_provider(ProviderProfile(...))` — [モデルプロバイダーのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/)を参照（別の探索の仕組みを使います） |
 
 :::note スラッシュコマンドのハンドラーはゲートウェイで動く
-`ctx.register_command()` で登録した `/command` は、そのセッションを持つゲートウェイのプロセスの中で、プラグインのフック・ツール・MCP サーバーと並んで動きます。従来の `hermes chat` CLI で打ったコマンドも同じです。そのため、ハンドラーは次のように書きます。
+[`@plugin.command(...)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-command) か旧来の `ctx.register_command()` で宣言した `/command` は、そのセッションを持つゲートウェイのプロセスの中で、プラグインのフック・ツール・MCP サーバーと並んで動きます。従来の `hermes chat` CLI で打ったコマンドも同じです。SDK のハンドラーは、呼び出し元のセッションが入った [`CommandContext`](/hermes/docs/developer-guide/plugins/sdk/commands/#command-context) を受け取り、作業ディレクトリは `ctx.session.cwd` から読みます。旧来のハンドラーは次のように書きます。
 
 - `print()` を呼ぶのではなく、**文章を戻り値として返します**。print した出力はゲートウェイの標準出力に出るだけで、利用者のチャットには届きません。
 - **セッションの作業ディレクトリは `agent.runtime_cwd.resolve_agent_cwd()` で読みます**。`os.getcwd()` はゲートウェイ自身のディレクトリを返すので使いません。ハンドラーが動いているあいだ、ゲートウェイはセッションのディレクトリを固定しています。
@@ -143,7 +153,7 @@ def register(ctx):
 
 従来の CLI は、ハンドラーが動いているあいだずっと返事を待ちます。Ctrl+C で止まるのは待つことであって、ハンドラーではありません。ハンドラーはゲートウェイの中で最後まで動き、その返事は表示されません。コマンドはゲートウェイへの専用のつながりで動くので、実行中もそのセッションの入力・割り込み・ほかのコマンドが止められることはありません。
 
-[スラッシュコマンドを登録する](/hermes/docs/developer-guide/plugins/#register-slash-commands)を参照してください。
+[Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)か、[スラッシュコマンドを登録する（旧来の方法）](/hermes/docs/developer-guide/plugins/#register-slash-commands)を参照してください。
 :::
 
 ## プラグインの見つけ方 {#plugin-discovery}
@@ -171,6 +181,8 @@ def register(ctx):
 | `plugins/memory/<name>/` | メモリのプロバイダー（`MemoryProvider` を継承） | `plugins/memory/__init__.py` にある**専用の読み込み**（種別: `exclusive` — 同時に有効なのは1つ） |
 | `plugins/context_engine/<name>/` | 文脈を圧縮するエンジン（`ctx.register_context_engine()`） | `plugins/context_engine/__init__.py` にある**専用の読み込み**（同時に有効なのは1つ） |
 | `plugins/model-providers/<name>/` | LLM プロバイダーの定義（`register_provider(ProviderProfile(...))`） | `providers/__init__.py` にある**専用の読み込み**（最初の `get_provider_profile()` の呼び出しで初めて走査されます） |
+
+この表にある登録の呼び出しは、旧来のものです。種類ごとの Python SDK の呼び出しは、[差し替えられる仕組み](#pluggable-interfaces--where-to-go-for-each)を参照してください。
 
 `~/.hermes/plugins/model-providers/<name>/` に置いた利用者側のプラグインは、同じ名前の同梱のモデルプロバイダーを上書きします（`register_provider()` では最後に書いたものが勝ちます）。そのためリポジトリを編集せずに組み込みのプロバイダー定義を差し替えられます。メモリのプロバイダーは逆向きです。`~/.hermes/plugins/memory/<name>/` については、名前がぶつかると**同梱側**が勝ちます（同梱、利用者、プロジェクト、entry points の順で、最初に見つかったものが勝ちます）。ですから利用者側のメモリプロバイダーには固有の名前が要ります。
 
@@ -300,15 +312,21 @@ git の URL から取得するエージェントの配布にも当てはまり�
 権限の方針を書くための API でもありません。
 
 ```python
+from hermes_sdk import Plugin
+
+plugin = Plugin()
+
 def present(request):
     # Deliver request.command and request.description to your UI, wait for
     # its authenticated human response, then return a request-bound decision.
     choice = send_to_my_ui_and_wait(request)  # once/session/always/deny
     return request.respond(choice)
 
-def register(ctx):
-    ctx.register_approval_transport("my-ui", present)
+plugin.approval_transport("my-ui", present)
 ```
+
+まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読んでください。詳しい仕様は [`Plugin.approval_transport`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-approval-transport) に載っています。
+旧来のプラグインでは、`register(ctx)` の中で `ctx.register_approval_transport("my-ui", present)` を呼びます。
 
 `present` は同期でも非同期でもかまいません。Hermes はこれを上限つきのワーカーで実行し、
 プラグインがやらなくても正式な `approvals.timeout` を守ります。
@@ -319,7 +337,7 @@ def register(ctx):
 要求の ID やダイジェストは拒まれます。ホストが提示していない範囲をプラグインが返すことはできません
 （たとえば1回かぎりの要求に対する `always`）。
 
-登録しただけでは何も起きません。プラグインを有効にすることと、その伝え方を明示的に選ぶことは、
+登録しただけでは何も起きません。プラグインを有効にすることと、その伝え方を `security.approval.transport` で明示的に選ぶことは、
 別々の同意の手順です。
 
 ```yaml
@@ -351,7 +369,7 @@ CLI / TUI / ゲートウェイ / ACP の画面に承認を出したいなら、
 
 ## 使えるフック {#available-hooks}
 
-プラグインは、いま `hermes_cli.plugins.VALID_HOOKS` が受け付ける51個の生涯イベントを登録できます。正確なタイミング、戻り値の扱い、渡される項目、プライバシー上の注意については、**[イベントフックの一覧](/hermes/docs/user-guide/features/hooks/#shipped-plugin-hook-catalog)**が正本です。
+プラグインは、いま `hermes_cli.plugins.VALID_HOOKS` が受け付ける51個の生涯イベントを登録できます。正確なタイミング、戻り値の扱い、渡される項目、プライバシー上の注意については、**[イベントフックの一覧](/hermes/docs/user-guide/features/hooks/#shipped-plugin-hook-catalog)**が正本です。Python SDK のプラグインは `@plugin.on(...)` でイベントを受け取ります。それぞれの指定がどのイベントに当たるかは、[フックの対象](/hermes/docs/developer-guide/plugins/sdk/hooks/)に載っています。
 
 | 説明のための分類 | 同梱のフック |
 |---|---|
@@ -375,25 +393,25 @@ Hermes のプラグインは4種類です。
 
 ## 差し替えられる仕組み — それぞれの行き先 {#pluggable-interfaces--where-to-go-for-each}
 
-上の表はプラグインの4分類を示していますが、「一般のプラグイン」の中でも `PluginContext` はいくつも別々の拡張の口を出していますし、Hermes は Python のプラグインの仕組みの外にある拡張（設定で動くバックエンド、シェルのフックで動くコマンド、外部のサーバーなど）も受け入れます。作りたいものに合ったドキュメントは、この表から探してください。
+上の表はプラグインの4分類を示していますが、「一般のプラグイン」の中でも Python SDK の `Plugin` オブジェクトはいくつも別々の拡張の口を宣言できますし、Hermes は Python のプラグインの仕組みの外にある拡張（設定で動くバックエンド、シェルのフックで動くコマンド、外部のサーバーなど）も受け入れます。作りたいものに合ったドキュメントは、この表から探してください。
 
 | 足したいもの | 方法 | 書き方のガイド |
 |---|---|---|
-| LLM が呼べる**ツール** | Python のプラグイン — `ctx.register_tool()` | [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) · [ツールを足す](/hermes/docs/developer-guide/adding-tools/) |
-| **生涯イベントのフック**（LLM の前後、セッションの開始・終了、ツールの絞り込み） | Python のプラグイン — `ctx.register_hook()` | [フックの一覧](/hermes/docs/user-guide/features/hooks/) · [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) |
-| CLI / ゲートウェイ向けの**スラッシュコマンド** | Python のプラグイン — `ctx.register_command()` | [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) · [CLI を広げる](/hermes/docs/developer-guide/extending-the-cli/) |
-| `hermes <thing>` の**サブコマンド** | Python のプラグイン — `ctx.register_cli_command()` | [CLI を広げる](/hermes/docs/developer-guide/extending-the-cli/) |
-| プラグインが同梱する**スキル** | Python のプラグイン — `ctx.register_skill()` | [スキルを作る](/hermes/docs/developer-guide/creating-skills/) |
-| **推論のバックエンド**（LLM のプロバイダー: OpenAI 互換、Codex、Anthropic-Messages、Bedrock） | プロバイダーのプラグイン — `plugins/model-providers/<name>/` で `register_provider(ProviderProfile(...))` | **[モデルプロバイダーのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/)** · [プロバイダーを足す](/hermes/docs/developer-guide/adding-providers/) |
-| **ゲートウェイのチャンネル**（Discord / Telegram / IRC / Teams など） | プラットフォームのプラグイン — `plugins/platforms/<name>/` で `ctx.register_platform()` | [プラットフォームのアダプターを足す](/hermes/docs/developer-guide/adding-platform-adapters/) |
-| **メモリのバックエンド**（Honcho、Mem0、Supermemory など） | メモリのプラグイン — `plugins/memory/<name>/` で `MemoryProvider` を継承 | [メモリプロバイダーのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/) |
-| **文脈の圧縮のやり方** | コンテキストエンジンのプラグイン — `ctx.register_context_engine()` | [コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/) |
-| **画像生成のバックエンド**（DALL·E、SDXL など） | バックエンドのプラグイン — `ctx.register_image_gen_provider()` | [画像生成プロバイダーのプラグイン](/hermes/docs/developer-guide/image-gen-provider-plugin/) |
-| **委任の方針**（サブエージェントごとにエージェントや名前付きのモデルを選ぶもの） | バックエンドのプラグイン — `ctx.register_delegation_provider()`。`delegation.backend` で選ばれます | [委任プロバイダーのプラグイン](/hermes/docs/developer-guide/delegation-provider-plugin/) |
-| **動画生成のバックエンド**（Veo、Kling、Pixverse、Grok-Imagine、Runway など） | バックエンドのプラグイン — `ctx.register_video_gen_provider()` | [動画生成プロバイダーのプラグイン](/hermes/docs/developer-guide/video-gen-provider-plugin/) |
-| **コンピュータ操作のドライバー**（`computer_use` ツールの裏でデスクトップを操作するもの） | 1つだけ選ぶプロバイダーのプラグイン — `ctx.register_computer_use_provider()`。`computer_use.backend` で選ばれます | [コンピュータ操作バックエンドのプラグイン](/hermes/docs/developer-guide/plugins/#computer-use-backend-plugins) |
-| **音声合成のバックエンド**（Piper、VoxCPM、Kokoro、xtts、声の複製のスクリプトなど、どんな CLI でも） | 設定で書く方法（おすすめ） — `config.yaml` の `tts.providers.<name>` に `type: command` で宣言します。または Python のバックエンドのプラグイン — シェルのひな形では足りない Python SDK やストリーミングのエンジンには `ctx.register_tts_provider()` を使います。 | [音声合成の設定](/hermes/docs/user-guide/features/tts/#custom-command-providers) · [Python のプラグインのガイド](/hermes/docs/user-guide/features/tts/#python-plugin-providers) |
-| **音声認識のバックエンド**（whisper.cpp、独自の whisper のバイナリ、手元の音声認識の CLI など） | 設定で書く方法（おすすめ） — `config.yaml` の `stt.providers.<name>` に `type: command` で宣言するか、従来からある単一コマンドの抜け道として `HERMES_LOCAL_STT_COMMAND` を設定します。または Python のバックエンドのプラグイン — Python SDK のエンジン（OpenRouter、SenseAudio、Gemini-STT など）には `ctx.register_transcription_provider()` を使います。 | [音声認識の設定](/hermes/docs/user-guide/features/tts/#stt-custom-command-providers) · [Python のプラグインのガイド](/hermes/docs/user-guide/features/tts/#python-plugin-providers-stt) |
+| LLM が呼べる**ツール** | Python SDK — [`@plugin.tool`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-tool) | [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) · [旧来のガイド](/hermes/docs/developer-guide/plugins/) · [ツールを足す](/hermes/docs/developer-guide/adding-tools/)（本体のツール） |
+| **生涯イベントのフック**（LLM の前後、セッションの開始・終了、ツールの絞り込み） | Python SDK — [`@plugin.on(...)`](/hermes/docs/developer-guide/plugins/sdk/hooks/) | [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) · [フックの一覧](/hermes/docs/user-guide/features/hooks/)（旧来の名前と渡される項目） |
+| CLI / ゲートウェイ向けの**スラッシュコマンド** | Python SDK — [`@plugin.command(...)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-command) | [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) · [旧来のガイド](/hermes/docs/developer-guide/plugins/#register-slash-commands) · [CLI を広げる](/hermes/docs/developer-guide/extending-the-cli/) |
+| `hermes <thing>` の**サブコマンド** | Python SDK — [`@plugin.cli_command(...)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-cli-command) | [CLI のサブコマンドを足す](/hermes/docs/developer-guide/plugins/sdk-guide/#add-a-cli-subcommand) · [旧来のガイド](/hermes/docs/developer-guide/plugins/#register-cli-commands) · [CLI を広げる](/hermes/docs/developer-guide/extending-the-cli/) |
+| プラグインが同梱する**スキル** | Python SDK — [`plugin.skill(...)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-skill) | [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/) · [旧来のガイド](/hermes/docs/developer-guide/plugins/#bundle-skills) · [スキルを作る](/hermes/docs/developer-guide/creating-skills/) |
+| **推論のバックエンド**（LLM のプロバイダー: OpenAI 互換、Codex、Anthropic-Messages、Bedrock） | Python SDK — `plugin.model_provider(...)` か `plugin.provider(...)` に [`ProviderProfile`](/hermes/docs/developer-guide/plugins/sdk/provider-profile/#provider-profile) を渡します。置き場所は `plugins/model-providers/<name>/` です | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/model-provider-plugin/) · [プロバイダーを足す](/hermes/docs/developer-guide/adding-providers/) |
+| **ゲートウェイのチャンネル**（Discord / Telegram / IRC / Teams など） | Python SDK — `plugin.platform(...)` に [`Platform`](/hermes/docs/developer-guide/plugins/sdk/platform/#platform) を渡します | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/adding-platform-adapters/) |
+| **メモリのバックエンド**（Honcho、Mem0、Supermemory など） | Python SDK — `plugin.memory(factory)` を [`MemoryProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#memory-provider) と組み合わせて使います | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/memory-provider-plugin/) |
+| **文脈の圧縮のやり方** | Python SDK — `plugin.provider(...)` に [`ContextEngine`](/hermes/docs/developer-guide/plugins/sdk/providers/#context-engine) を渡します | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/context-engine-plugin/) |
+| **画像生成のバックエンド**（DALL·E、SDXL など） | Python SDK — `plugin.provider(...)` に [`ImageGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#image-gen-provider) を渡します | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/image-gen-provider-plugin/) |
+| **委任の方針**（サブエージェントごとにエージェントや名前付きのモデルを選ぶもの） | Python SDK — `plugin.provider(...)` に [`DelegationProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#delegation-provider) を渡します。`delegation.backend` で選ばれます | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/delegation-provider-plugin/) |
+| **動画生成のバックエンド**（Veo、Kling、Pixverse、Grok-Imagine、Runway など） | Python SDK — `plugin.provider(...)` に [`VideoGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#video-gen-provider) を渡します | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/video-gen-provider-plugin/) |
+| **コンピュータ操作のドライバー**（`computer_use` ツールの裏でデスクトップを操作するもの） | Python SDK — `plugin.provider(...)` に [`ComputerUseProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#computer-use-provider) を渡します。`computer_use.backend` で選ばれます | [プロバイダーとプラットフォーム](/hermes/docs/developer-guide/plugins/sdk-guide/#providers-and-platforms) · [旧来のガイド](/hermes/docs/developer-guide/plugins/#computer-use-backend-plugins) |
+| **音声合成のバックエンド**（Piper、VoxCPM、Kokoro、xtts、声の複製のスクリプトなど、どんな CLI でも） | 設定で書く方法（おすすめ） — `config.yaml` の `tts.providers.<name>` に `type: command` で宣言します。または Python SDK — シェルのひな形では足りない Python SDK やストリーミングのエンジンには、`plugin.speech(...)` に [`TTSProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#ttsprovider) を渡します。 | [音声合成の設定](/hermes/docs/user-guide/features/tts/#custom-command-providers) · [音声のプロバイダーを結び付ける](/hermes/docs/developer-guide/plugins/sdk-guide/#bind-speech-providers-to-a-profile) · [旧来の Python のガイド](/hermes/docs/user-guide/features/tts/#python-plugin-providers) |
+| **音声認識のバックエンド**（whisper.cpp、独自の whisper のバイナリ、手元の音声認識の CLI など） | 設定で書く方法（おすすめ） — `config.yaml` の `stt.providers.<name>` に `type: command` で宣言するか、従来からある単一コマンドの抜け道として `HERMES_LOCAL_STT_COMMAND` を設定します。または Python SDK — Python SDK のエンジン（OpenRouter、SenseAudio、Gemini-STT など）には、`plugin.speech(...)` に [`TranscriptionProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#transcription-provider) を渡します。 | [音声認識の設定](/hermes/docs/user-guide/features/tts/#stt-custom-command-providers) · [音声のプロバイダーを結び付ける](/hermes/docs/developer-guide/plugins/sdk-guide/#bind-speech-providers-to-a-profile) · [旧来の Python のガイド](/hermes/docs/user-guide/features/tts/#python-plugin-providers-stt) |
 | **MCP 経由の外部のツール**（ファイルシステム、GitHub、Linear、Notion など、どの MCP サーバーでも） | 設定で書く方法 — `config.yaml` に `command:` か `url:` を添えて `mcp_servers.<name>` を宣言します。Hermes がそのサーバーのツールを自動で見つけ、組み込みのツールと並べて登録します。 | [MCP](/hermes/docs/user-guide/features/mcp/) |
 | **スキルの入手元を足す**（独自の GitHub リポジトリ、非公開のスキルの索引） | CLI — `hermes skills tap add <repo>` | [スキルのハブ](/hermes/docs/user-guide/features/skills/#skills-hub) · [独自の tap を公開する](/hermes/docs/user-guide/features/skills/#publishing-a-custom-skill-tap) |
 | **ゲートウェイのイベントフック**（`gateway:startup`、`session:start`、`agent:end`、`command:*` で発火） | `HOOK.yaml` と `handler.py` を `~/.hermes/hooks/<name>/` に置く | [イベントフック](/hermes/docs/user-guide/features/hooks/#gateway-event-hooks) |
@@ -817,7 +835,7 @@ hermes plugins pack export --enabled-only       # only plugins.enabled
 カタログと同じ規則です。まとめのインストールは `hermes plugins install --ref <sha>` と
 まったく同じ固定つきの経路を通り、`plugins/.install-metadata.json` に同じ出どころを記録するので、
 同じまとめを2回入れれば同じ結果になります。まとめは
-[マニフェスト v2 の項目](/hermes/docs/developer-guide/plugins/)（`manifest_version`、
+[マニフェスト v2 の項目](/hermes/docs/developer-guide/plugins/#manifest-v2-reference)（`manifest_version`、
 `api_version`、`requires_plugins`）の上に作られていて、各プラグイン自身のマニフェストは
 通常のインストールの経路でこれまでどおり検証されます。
 
@@ -976,6 +994,11 @@ plugins:
 - **Cookie は使えません。** ホストで動くプラグインの API の応答はゲートウェイ自身のアドレスから返されるので、
   プラグインがダッシュボードの Cookie を設定したり上書きしたりできないよう、Hermes は応答に含まれる `Set-Cookie` ヘッダーを取り除きます（プラグインごとに1回ログに記録します）。
   これは、常にホストで動くほかのエージェントのプラグインにも当てはまります。
+- **ゲートウェイの資格情報は渡りません。** ホストで動くプラグインの API へ Hermes が転送する要求からは、
+  ダッシュボード自身の `Authorization`、`Cookie`、セッショントークン、ゲートウェイのチケットのヘッダーと、
+  ゲートウェイが自分で読むクエリのキー（`token`、`ticket`、`internal`、`display_ticket`、`attach`、
+  `profile`）が取り除かれています。独自のクエリパラメーターには別の名前を付けてください。`_require_token` を呼ぶ経路は
+  これまでどおり動きます。ゲートウェイの判断が、専用の通信路でホストに届くからです。
 
 **ランチャーが閉じ込める範囲。** `plugins.host.launcher` が閉じ込めるのは、プラグイン自身のプロセスです。開くファイル、起動するプログラム、
 張る接続を、使っているサンドボックスの実行ツールが制限できる範囲で制限します。これには、プラグインが
@@ -1054,6 +1077,11 @@ CLI は次の状態を表示します。
 
 ## 書き換えられるメッセージを投稿する {#posting-a-live-message}
 
+:::caution 旧来のネイティブ API
+`ctx.post_message` は、Python のプラグインでは非推奨になりました。[`ctx.session.post(text)`](/hermes/docs/developer-guide/plugins/sdk/services/#session-service-post) を使い、返ってきた受け取り情報（receipt）を通して書き換えてください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読むのがおすすめです。
+2027年1月31日から、プラグインカタログの CI は、これをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
 プラグインは、自分が働いている会話にメッセージを 1 つ投稿し、あとからその同じメッセージを書き換えられます。
 どのチャンネルでも使え、プラットフォームごとのコードは要りません。進み具合をその場で見せたいとき（時間のかかる
 ツールが動いている間のチェックリストや、計画の見直しに合わせて変わる計画カードなど）に使います。
@@ -1104,6 +1132,10 @@ def run_migration(args, **kwargs):
 ハンドルがゲートウェイのイベントループと動いているアダプターに結びついているためです。
 
 ## カードを投稿する {#posting-a-card}
+
+:::caution Python SDK はまだ対応していません
+`hermes_sdk` は、まだ `ctx.post_card` に対応していません。2027年1月31日から、プラグインカタログの CI は、[Python SDK](/hermes/docs/developer-guide/plugins/sdk-guide/) を使っていない Python のプラグインを受け付けなくなります。プラグインにこの API が必要なら、[いまのうちに拡張の口を要望してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
+:::
 
 :::caution 実験的な機能
 `ctx.post_card` は、[`ctx.fork_session`](/hermes/docs/developer-guide/plugin-llm-access/#forking-the-sessions-own-agent-ctxfork_session) と同じく実験的な機能です。
@@ -1185,6 +1217,11 @@ result = ctx.post_card(
 カードが投稿されたことだけで、その文章ではありません。
 
 ## メッセージを差し込む {#injecting-messages}
+
+:::caution 旧来のネイティブ API
+`ctx.inject_message` は、Python のプラグインでは非推奨になりました。呼び出し元のセッションには [`ctx.session.inject(text)`](/hermes/docs/developer-guide/plugins/sdk/services/#session-service-inject) を使ってください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読むのがおすすめです。SDK は `session_key`、`origin`、`role` の引数にまだ対応していません。必要な場合は、[拡張の口を要望してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
+2027年1月31日から、プラグインカタログの CI は、これをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
 
 プラグインは `ctx.inject_message()` を使って、CLI の会話、分かっているゲートウェイのセッション、または指定したチャットで始める新しいゲートウェイのセッションへメッセージを差し込めます。
 
@@ -1275,6 +1312,11 @@ plugins:
 
 ## ゲートウェイの中で動くプラグインのコード {#plugin-code-inside-the-gateway}
 
+:::caution 旧来のネイティブ API
+この節の `ctx.*` と `hermes_cli.plugin_session` の呼び出しは、Python のプラグインでは非推奨になりました。[`ctx.session`](/hermes/docs/developer-guide/plugins/sdk/services/#session-service) を使ってください。作業ディレクトリ、画面の種類、source、ターンを送ったクライアント、接続中のクライアント、フォークの発生元がそろっています。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読むのがおすすめです。SDK は `active_clients()` にまだ対応していません。必要な場合は、[拡張の口を要望してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
+2027年1月31日から、プラグインカタログの CI は、これらをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
 すべてのチャットと、すべてのローカルのセッション（CLI、TUI、Desktop）のフック、ツール、差し込まれたターンは、起動したクライアントの中ではなく、1つのゲートウェイのプロセスの中で動きます。従来の CLI でのプロセス単位の書き方には、そのまま通じないものがあります。
 
 - `os.getcwd()` はゲートウェイ自身のディレクトリで、すべてのセッションで共通です。Hermes がこれを変えることはありません。フックやツールが動いているセッションの作業ディレクトリが欲しいときは `ctx.session_cwd()` を使ってください。CLI・TUI・Desktop のセッションなら始めたときのワークスペース、チャットならエージェントのターミナルの cwd を返します（無いときは `""`）。サブプロセスには `cwd=` として渡してください。動いているターンからセッションを読むので、セッションのために動くコード、つまりターンのフック、ツールのハンドラー、承認のフックで使えます。`pre_gateway_dispatch` のような受信時のフックは、メッセージがどのセッションにも受け付けられる前に動きます。そこではエージェントのターミナルの cwd を返し、設定が無ければ `""` を返します。
@@ -1291,6 +1333,11 @@ plugins:
 従来の CLI のプロセスそのもの（たとえばプラグインのスラッシュコマンド）では、`ctx.session_cwd()` は起動したディレクトリで、`ctx.session_surface()` は `"cli"` です。
 
 ## 独自のチャットクライアントを持つプラグイン {#a-plugin-with-its-own-chat-client}
+
+:::caution 旧来のネイティブ API
+`ctx.register_cli_command` は、Python のプラグインでは非推奨になりました。[`@plugin.cli_command(...)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-cli-command) を使ってください。まずは [CLI のサブコマンドを足す](/hermes/docs/developer-guide/plugins/sdk-guide/#add-a-cli-subcommand)から読むのがおすすめです。SDK は、この節にある `hermes_cli` のランチャーと worktree の補助関数にまだ対応していません。必要な場合は、[拡張の口を要望してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
+2027年1月31日から、プラグインカタログの CI は、これをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
 
 プラグインは、独自のチャットの画面（フロントエンド）を起動するコマンド（`hermes <name>`。`ctx.register_cli_command` で足します）を加えられます。そのフロントエンドは `hermes gateway attach --json` を使って、エージェントが共有するゲートウェイにつながります（[プログラムからの連携](/hermes/docs/developer-guide/programmatic-integration/)を参照）。
 
@@ -1386,6 +1433,11 @@ finally:
 
 ## プラグインから MCP サーバーを呼ぶ {#calling-mcp-servers-from-plugins}
 
+:::caution 旧来のネイティブ API
+`ctx.call_mcp` は、Python のプラグインでは非推奨になりました。[`services.mcp.call(server, tool, args)`](/hermes/docs/developer-guide/plugins/sdk/services/#mcp-service-call) を使ってください。こちらにも同じ `mcp_allowlist` の付与が必要です。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)から読むのがおすすめです。
+2027年1月31日から、プラグインカタログの CI は、これをまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
 `ctx.call_mcp()` を使うと、プラグインが、利用者の設定した MCP サーバーのツールを同期的に、どのフックやツールのハンドラーからでも呼べます。呼び出しは Hermes が元から持っている MCP のクライアントを通ります（モデルが呼ぶ MCP のツールと同じ接続、同じ信頼の段階の関門、同じ遮断器、同じ再接続の仕組みで、別のクライアントが並び立つことはありません）。
 
 ```python
@@ -1425,4 +1477,4 @@ plugins:
 `mcp_allowlist` を与えると、そのプラグインはその MCP サーバーに対してモデルと同じアクセスを持ちます。サーバーが出している書き込みのできるツールも含みます（サーバーの `trust` の段階の関門には従います）。そのプラグインに本当に必要なサーバーだけを与えてください。
 :::
 
-ハンドラーの約束ごと、スキーマの形式、フックの動き、エラーの扱い、よくある間違いについては、**[詳しいガイド](/hermes/docs/developer-guide/plugins/)**を参照してください。
+ツール、フック、サービス、テスト、移行については、**[Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)**を参照してください。[旧来のガイド](/hermes/docs/developer-guide/plugins/)には、既存のプラグイン向けに、`register(ctx)` のハンドラーの約束ごととスキーマの形式が載っています。

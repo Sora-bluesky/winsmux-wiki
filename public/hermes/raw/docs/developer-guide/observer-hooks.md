@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "オブザーバーフック"
 description: "プラグイン向けの読み取り専用テレメトリ契約。イベントの系統、相関 ID、ペイロードの安全性"
 upstream_path: developer-guide/observer-hooks.md
-upstream_blob: ea8fe64794fb972a4d7f00827d2192f01c87b76d
+upstream_blob: beaad832ea44e49a47a47015c0bbdeb82ddf3a7b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/observer-hooks
 ---
@@ -11,8 +11,8 @@ sources:
 # Hermes のオブザーバーフック {#hermes-observer-hooks}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.register_hook` は非推奨です。`@plugin.on(...)` を[フックのターゲット](/hermes/docs/developer-guide/plugins/sdk/hooks/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。`llm_http_response` に対応する SDK のターゲットは無いので、これを必要とするプラグインは引き続きこの API を使います。
+Python プラグインでは、`ctx.register_hook` は非推奨です。`@plugin.on(...)` を[フックのターゲット](/hermes/docs/developer-guide/plugins/sdk/hooks/)と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、この API をまだ使っている Python プラグインは、プラグインカタログの CI で却下されます。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。`llm_http_response` に対応する SDK のターゲットはまだありません。プラグインで必要な場合は、[今のうちに拡張ポイントの追加を依頼してください](/hermes/docs/developer-guide/plugins/sdk-guide/#outside-the-current-sdk)。
 :::
 
 Hermes のオブザーバーフックは、実行時の挙動を変えずにエージェントの実行内容を

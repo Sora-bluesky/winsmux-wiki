@@ -2,7 +2,7 @@
 title: "コンテキストエンジンのプラグイン"
 description: "組み込みの ContextCompressor を置き換えるコンテキストエンジンのプラグインを作る方法"
 upstream_path: developer-guide/context-engine-plugin.md
-upstream_blob: d0c5fa96b2c42bce1d47dceb6886ae9a3c848214
+upstream_blob: fcdc387351519845f8720b36c3925420809e3dec
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/context-engine-plugin
 ---
@@ -10,8 +10,8 @@ sources:
 # コンテキストエンジンのプラグインを作る {#building-a-context-engine-plugin}
 
 :::caution 旧来のネイティブ API
-`ctx.register_context_engine` は、新しい Python プラグインでは非推奨です。[`ContextEngine`](/hermes/docs/developer-guide/plugins/sdk/providers/#context-engine) と[コンテキストの型](/hermes/docs/developer-guide/plugins/sdk/context/)を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。
+`ctx.register_context_engine` は、Python プラグインでは非推奨です。[`ContextEngine`](/hermes/docs/developer-guide/plugins/sdk/providers/#context-engine) と[コンテキストの型](/hermes/docs/developer-guide/plugins/sdk/context/)を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python プラグインを受け付けません。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 コンテキストエンジンのプラグインは、組み込みの `ContextCompressor` を、会話のコンテキストを管理する別の方式に差し替えます。たとえば、情報を削る要約の代わりに知識の DAG を組み立てる Lossless Context Management（LCM）エンジンのようなものです。
@@ -115,7 +115,7 @@ compression_count: int = 0       # how many times compress() has run
 
 Hermes は、各エージェントのエンジンのインスタンスに対して `bind_host(host)` を 1 回だけ呼びます。呼ぶのは、構築のあと、`on_session_start()` の前です。渡される `EngineHost` には、呼び出せるものが 2 つあります。
 
-- `host.owner()` は、変更できない `ContextOwner` を返します。中身は `session_id`、`parent_session_id`、`role`（`OwnerRole.PRIMARY`、`SUBAGENT`、`BACKGROUND_REVIEW` のいずれか）、`delegate_depth` です。バックグラウンドのレビュー用に分岐したエージェントには構築後に印が付くため、エージェントの状態は呼び出した時点で読み取ります。コールスタックを調べる代わりに、これを使ってください。
+- `host.owner()` は、変更できない `ContextOwner` を返します。中身は `session_id`、`parent_session_id`、`role`（`OwnerRole.PRIMARY`、`SUBAGENT`、`BACKGROUND_REVIEW` のいずれか）、`delegate_depth` です。役割と深さはエージェントの構築時に決まるため、`bind_host()` の中で読み取った持ち主は、そのエージェントの各ターンから見える持ち主と同じです。コールスタックを調べる代わりに、これを使ってください。
 - `host.stock_compressor()` は、利用者の `compression.*` の設定に従い、エージェントの現在のモデルに合わせた組み込みの圧縮機構を新しく作ります。`ContextCompressor` を継承するのではなく、これに処理を任せてください（たとえば、ツールの結果は自分で整えてから、その `compress()` を呼びます）。モデルを切り替えたあとは、圧縮機構を新しく取り直します。隔離されたエンジンでは、結び付け 1 つにつき有効な圧縮機構は 1 つです。新しく作ると、前のハンドルは使えなくなります。使用量、しきい値、圧縮の呼び出しは Hermes 側で実行されます。
 
 `on_turn_snapshot(turn)` は、確定した `TurnSnapshot` を受け取ります。中身は、メッセージの行、使用量、ターンとタスクの ID、呼び出し回数、終了の情報です。このフックは、既存の `on_turn_complete` とは独立しています。ターンのスナップショットでも圧縮のスナップショットでも、入れ子のリストはタプルに、辞書は読み取り専用のマッピングに固定されます。中身の分からない実行時オブジェクトは `None` になります。

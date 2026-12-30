@@ -2,7 +2,7 @@
 title: "コードの実行"
 description: "RPC でツールを呼べる Python の実行環境。何手もかかる作業を1ターンに畳み込みます"
 upstream_path: user-guide/features/code-execution.md
-upstream_blob: a0c1c29cbe7836b39e7f767e303816a98cfd7b33
+upstream_blob: 94c72b5a36f08544dbf89ce11f64650f0814ac0c
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution
 ---
@@ -249,9 +249,9 @@ code_execution:
 子プロセスは**最小限の環境**で走ります。API のキー、トークン、認証情報は既定で取り除かれます。台本はもっぱら RPC の経路からツールを使い、明示的に許さない限り環境変数から秘密の情報を読むことはできません。
 :::
 
-名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む環境変数は除かれます。インストール済みのプラグインが秘密と宣言した名前も同じく除かれます（`type: secret` の設定が当てはまります。プラットフォームのプラグイン以外では、`secret` または `password` の印が付いた `requires_env` の項目も含みます）。渡されるのは安全な系統の変数（`PATH`、`HOME`、`LANG`、`SHELL`、`PYTHONPATH`、`VIRTUAL_ENV` など）だけです。1つの Hermes のプロセスが複数のプロファイルを受け持つとき、別のプロファイルのために走る台本は、ターミナルのコマンドと同じように、Hermes の起動に使ったプロファイルの値（その `.env` の中身）を持たずに始まります。ただし `PATH`、`LANG`、`PYTHONPATH`、`VIRTUAL_ENV` のようなプロセス全体で共通の名前は、台本を走らせる側のプロファイルの `.env` が独自の値を設定していても、Hermes が起動したときの値のままです。
+名前に `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` を含む環境変数は除かれます。名前が `_PASS` で終わるものと、パスワードを含むデータベースの URL（`postgres://user:password@host` など。PostgreSQL、CockroachDB、MySQL、MariaDB、SQL Server、Oracle、ClickHouse、MongoDB、Redis、AMQP の URL を確かめます）も除かれます。インストール済みのプラグインが秘密と宣言した名前も同じく除かれます（`type: secret` の設定が当てはまります。プラットフォームのプラグイン以外では、`secret` または `password` の印が付いた `requires_env` の項目も含みます）。渡されるのは安全な系統の変数（`PATH`、`HOME`、`LANG`、`SHELL`、`PYTHONPATH`、`VIRTUAL_ENV` など）だけです。1つの Hermes のプロセスが複数のプロファイルを受け持つとき、別のプロファイルのために走る台本は、ターミナルのコマンドと同じように、Hermes の起動に使ったプロファイルの値（その `.env` の中身）を持たずに始まります。ただし `PATH`、`LANG`、`PYTHONPATH`、`VIRTUAL_ENV` のようなプロセス全体で共通の名前は、台本を走らせる側のプロファイルの `.env` が独自の値を設定していても、Hermes が起動したときの値のままです。
 
-承認: ゲートウェイのセッションでは、台本が動く前に台本全体を承認します。ローカルの CLI、TUI、Desktop、ACP のセッションでは、自分で打ち込んだターンに台本全体の確認は出ません。台本の中の Python レベルのファイル操作やプロセス操作は確認なしで動き、確認が出るのは `terminal()` の呼び出しだけです。差し込まれたターンや自動処理のターンでは、台本全体の確認が残ります。詳しくは [`execute_code` の台本](/hermes/docs/user-guide/security/#execute-code-scripts) を参照してください。
+承認: ゲートウェイのセッションでは、台本が動く前に台本全体を承認します。ローカルの CLI、TUI、Desktop、ACP のセッションでは、自分で打ち込んだターンに台本全体の確認は出ません。台本の中の Python レベルのファイル操作やプロセス操作は確認なしで動き、確認が出るのは `terminal()` の呼び出しだけです。差し込まれたターンや自動処理のターンでは、台本全体の確認が残ります。自分で打ち込んだターンでも台本全体の確認を出したいときは、`approvals.ask_in_local_turns.execute_code: true` を設定します。詳しくは [`execute_code` の台本](/hermes/docs/user-guide/security/#execute-code-scripts) を参照してください。
 
 ### スキルが宣言した環境変数の受け渡し {#skill-environment-variable-passthrough}
 

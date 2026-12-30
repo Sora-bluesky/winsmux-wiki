@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "繰り返しのループ"
 description: "セッションの中で、決まった間隔ごとにプロンプトを流し直す — Claude Code の /loop に対する Hermes なりの答え"
 upstream_path: user-guide/features/loops.md
-upstream_blob: 831d5758c9b4004b4099832ded3a382881d67400
+upstream_blob: df305abc1f1a4f0251e7752b15f202672f4379ab
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/loops
 ---
@@ -96,7 +96,7 @@ sources:
 | `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <cond>]` | このセッションのループを開始（または置き換え）します。1回目はすぐ発火し（`--later` を付けたときは1間隔ぶん待ってから）、以降はテンポに従います。 |
 | `/loop` または `/loop status` | テンポ、これまでに発火した回数、次に起きるまでの時間を表示します。 |
 | `/loop pause` | ループを失わずに、発火だけ止めます。 |
-| `/loop resume` | 続きから再開します。 |
+| `/loop resume` | 続きから再開します。[管理者リスト](/hermes/docs/user-guide/messaging/)のあるチャットでは、スラッシュコマンドを繰り返すループを再開できるのは、そのループを設定したメンバーか管理者だけです。 |
 | `/loop stop`（または `/loop off`） | ループを終わらせます。 |
 
 CLI、TUI（`hermes --tui`）、Web ダッシュボードのチャット、デスクトップアプリ、そしてすべてのゲートウェイ（Telegram、Discord、Slack、WhatsApp、…）で動きます。メッセージ系のサービスでは、こちらのメッセージとメッセージのあいだでもゲートウェイが起床の合図を送ります — ループはそのチャットのセッションのものなので、結果は普通の返信として届きます — そのセッションを TUI やデスクトップアプリで開いているときも同じで、振り分けられた起床はゲートウェイに任されます。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "スラッシュコマンド一覧"
 description: "対話型 CLI とメッセージングで使えるスラッシュコマンドの完全な一覧"
 upstream_path: reference/slash-commands.md
-upstream_blob: bab2bc1ccaeaeeaa7ac30d7fb9cb33b443020c1e
+upstream_blob: 99f844aa75cac5fcaf2a67d56eab4d44dccd5bc0
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/slash-commands
 ---
@@ -19,7 +19,7 @@ Hermes のスラッシュコマンドは 2 つの場所で使えます。どち�
 
 ## 権限と、管理者・一般ユーザーの区別 {#permissions-and-adminuser-split}
 
-ユーザーごとの許可リストに対応しているメッセージングプラットフォーム（Telegram、Discord、Slack、Matrix、Mattermost、Signal など）では、スラッシュコマンドを 2 段階に分けることもできます。**管理者**は登録済みのすべてのコマンドを使えます。**一般ユーザー**が使えるのは、`user_allowed_commands` に書いたコマンドと、常に許可される `/help` と `/whoami` だけです。設定は `~/.hermes/config.yaml` の各プラットフォームの `extra:` ブロックに書きます。使うキーは `allow_admin_from` と `user_allowed_commands` で、グループ単位なら `group_allow_admin_from` / `group_user_allowed_commands` です。
+ユーザーごとの許可リストに対応しているメッセージングプラットフォーム（Telegram、Discord、Slack、Matrix、Mattermost、Signal など）では、スラッシュコマンドを 2 段階に分けることもできます。**管理者**は登録済みのすべてのコマンドを使えます。**一般ユーザー**が使えるのは、`user_allowed_commands` に書いたコマンドと、常に許可される `/help` と `/whoami` だけです。設定は `~/.hermes/config.yaml` の各プラットフォームの `extra:` ブロックに書きます。使うキーは `allow_admin_from` と `user_allowed_commands` で、グループ単位なら `group_allow_admin_from` / `group_user_allowed_commands` です。スキルとバンドルのコマンドも、この制限の対象です。一般ユーザーが実行できるようにするには、先頭のスラッシュを除いたコマンド名をリストに書きます（`/my-skill` なら `my-skill`）。1 つのメッセージで複数のスキルを重ねて使う場合は、そのすべてがリストに載っている必要があります。
 
 別のコマンドに統合された一部の形式は、`user_allowed_commands` のキーが今も別になっています。そのため、親コマンドを許可しただけでは、次の形式は使えるようになりません: `goal-add`（`/goal add`、`/goal remove`、`/goal subgoals`）、`model-runtime`（`/model --runtime`）、`status-egress`（`/status` のエグレス欄）、`help-pages`（`/help <page>`）。旧コマンド名（`subgoal`、`codex-runtime`、`egress`、`commands`）が残ったリストでは、対応する新しいキーが許可されます。`topup` を書いた場合は `billing` が許可されます。`reload-mcp` と `reload-skills` は、今もそれぞれ `/reload mcp` と `/reload skills` だけを許可します。`reload` は両方を許可します。`/memory approval on|off` と `/skills approval on|off` はエージェントの設定を変えるコマンドです。そのため、`memory` や `skills` を許可すると、保留中の書き込みの確認はできるようになりますが、この切り替えはできません。切り替えも許可するには、`memory approval` や `skills approval` をリストに書きます。
 

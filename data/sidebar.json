@@ -1103,9 +1103,6 @@
             },
             {
               "id": "user-guide/messaging/email"
-            },
-            {
-              "id": "user-guide/messaging/sms"
             }
           ]
         },
@@ -1184,6 +1181,9 @@
             },
             {
               "id": "user-guide/messaging/ntfy"
+            },
+            {
+              "id": "user-guide/messaging/sms"
             },
             {
               "id": "user-guide/messaging/irc"
@@ -1421,9 +1421,6 @@
               "label": "プラグイン",
               "items": [
                 {
-                  "id": "developer-guide/plugins/index"
-                },
-                {
                   "id": "developer-guide/plugins/sdk-guide"
                 },
                 {
@@ -1481,6 +1478,9 @@
                       "id": "developer-guide/plugins/sdk/testing"
                     }
                   ]
+                },
+                {
+                  "id": "developer-guide/plugins/index"
                 },
                 {
                   "id": "developer-guide/plugin-llm-access"
@@ -1971,7 +1971,6 @@
     "user-guide/messaging/whatsapp-cloud",
     "user-guide/messaging/signal",
     "user-guide/messaging/email",
-    "user-guide/messaging/sms",
     "user-guide/messaging/teams",
     "user-guide/messaging/teams-meetings",
     "user-guide/messaging/msgraph-webhook",
@@ -1993,6 +1992,7 @@
     "user-guide/messaging/line",
     "user-guide/messaging/simplex",
     "user-guide/messaging/ntfy",
+    "user-guide/messaging/sms",
     "user-guide/messaging/irc",
     "user-guide/messaging/open-webui",
     "user-guide/messaging/relay",
@@ -2062,7 +2062,6 @@
     "developer-guide/adding-tools",
     "developer-guide/adding-providers",
     "developer-guide/adding-platform-adapters",
-    "developer-guide/plugins/index",
     "developer-guide/plugins/sdk-guide",
     "developer-guide/plugins/sdk/index",
     "developer-guide/plugins/sdk/plugin",
@@ -2081,6 +2080,7 @@
     "developer-guide/plugins/sdk/provider-profile",
     "developer-guide/plugins/sdk/surface",
     "developer-guide/plugins/sdk/testing",
+    "developer-guide/plugins/index",
     "developer-guide/plugin-llm-access",
     "developer-guide/skill-catalog-provider",
     "developer-guide/observer-hooks",

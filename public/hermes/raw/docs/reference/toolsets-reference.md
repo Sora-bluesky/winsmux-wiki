@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ツールセット一覧"
 description: "Hermes の中核・複合・プラットフォーム・動的の各ツールセットをまとめた一覧です。"
 upstream_path: reference/toolsets-reference.md
-upstream_blob: 309ac6f3c3ffb06ca2995f01e119b87ec5936a55
+upstream_blob: c1df1efbdd7fa1f9340f3c346880af0334203627
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/toolsets-reference
 ---
@@ -106,12 +106,11 @@ hermes tools                            # curses UI to enable/disable per platfo
 | `hermes-matrix` | `hermes-cli` と同じです。 |
 | `hermes-mattermost` | `hermes-cli` と同じです。 |
 | `hermes-email` | `hermes-cli` と同じです。 |
-| `hermes-sms` | `hermes-cli` と同じです。 |
 | `hermes-bluebubbles` | `hermes-cli` と同じです。 |
 | `hermes-webhook` | 安全な範囲に絞った内容で、`web_search`、`web_extract`、`vision_analyze`、`clarify` だけです。webhook から始まった実行には、端末もファイルもブラウザも渡しません。 |
 | `hermes-gateway` | gateway が内側で使う差配用のツールセットで、`hermes-<platform>` のすべてを合わせたものです。gateway がどんな送り元のメッセージでも受け取る必要があるときに使います。 |
 
-プラグインが提供するプラットフォームには、`hermes-gateway` に含まれない `hermes-<platform>` のまとまりが暗黙に用意されます。たとえば `hermes-homeassistant`、`hermes-yuanbao`、`hermes-dingtalk`、`hermes-feishu`、`hermes-wecom` / `hermes-wecom-callback`、`hermes-weixin`、`hermes-qqbot` は、カタログの `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `qqbot` プラグインを入れれば引き続き解決されます（`weixin` は最初から入っています）。ただし、いずれも初めから組み込まれたツールセットではなくなりました。
+プラグインが提供するプラットフォームには、`hermes-gateway` に含まれない `hermes-<platform>` のまとまりが暗黙に用意されます。たとえば `hermes-homeassistant`、`hermes-yuanbao`、`hermes-dingtalk`、`hermes-feishu`、`hermes-wecom` / `hermes-wecom-callback`、`hermes-weixin`、`hermes-sms`、`hermes-qqbot` は、カタログの `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `sms` / `qqbot` プラグインを入れれば引き続き解決されます（`weixin` は最初から入っています）。ただし、いずれも初めから組み込まれたツールセットではなくなりました。
 
 ## 動的なツールセット {#dynamic-toolsets}
 
@@ -133,7 +132,7 @@ mcp_servers:
 
 ### プラグインのツールセット {#plugin-toolsets}
 
-プラグインは、自分の初期化のときに `ctx.register_tool()` を呼んで、自前のツールセットを登録できます。登録されたものは初めから入っているツールセットと並んで現れ、同じやり方で有効にも無効にもできます。
+プラグインは、[`@plugin.tool(toolset="name")`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-tool) を使って、自前のツールセットを宣言できます。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)からご覧ください。宣言したものは初めから入っているツールセットと並んで現れ、同じやり方で有効にも無効にもできます。
 
 最初からインストールされている Hermes Mobile プラグインは、`mobile_device` ツールセットを追加します。ペアリングしたスマートフォンを操作する 16 個のツールで、利用者がスマートフォン側でアクセスを許可すると使えるようになります。[`mobile_device` ツールセット](/hermes/docs/reference/tools-reference/#mobile_device-toolset-hermes-mobile-plugin)を参照してください。
 
@@ -150,7 +149,7 @@ platform_toolsets:
   cli: [file, terminal, code_execution, web, vision]
 ```
 
-プラグインは、`ctx.register_tool()` でツールセット名を付けてツールを登録することで、コードから新しいツールセットを作れます（[プラグインのツールセット](#plugin-toolsets)を参照してください）。
+プラグインは、`@plugin.tool(toolset="name")` でツールセット名を付けてツールを宣言することで、コードから新しいツールセットを作れます（[プラグインのツールセット](#plugin-toolsets)を参照してください）。
 
 ### まとめ指定 {#wildcards}
 

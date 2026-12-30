@@ -2,7 +2,7 @@
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: daa6e8c29434ffed58977df317c83549cfac36b0
+upstream_blob: adaa19090f1858e2dafa7fb383bb790198d6e30f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -14,7 +14,7 @@ Hermes には、節目となるタイミングで独自のコードを走らせ�
 | 仕組み | 登録のしかた | 動く場所 | 使いどころ |
 |--------|---------------|---------|----------|
 | **[ゲートウェイのフック](#gateway-event-hooks)** | `~/.hermes/hooks/` の `HOOK.yaml` + `handler.py` | ゲートウェイのみ | 記録、通知、Webhook |
-| **[プラグインのフック](#plugin-hooks)** | [プラグイン](/hermes/docs/user-guide/features/plugins/) の中での `ctx.register_hook()` | CLI + ゲートウェイ | ツールの横取り、計測、防護 |
+| **[プラグインのフック](#plugin-hooks)** | [`@plugin.on(...)`](/hermes/docs/developer-guide/plugins/sdk/hooks/) を [プラグイン](/hermes/docs/user-guide/features/plugins/) の中で使う（以前の書き方: `ctx.register_hook()`） | CLI + ゲートウェイ | ツールの横取り、計測、防護 |
 | **[シェルのフック](#shell-hooks)** | エージェントの `config.yaml` の `hooks:` ブロックからシェルのスクリプトを指す | CLI + ゲートウェイ + デスクトップ / TUI / ダッシュボードのチャット | 置くだけで使えるスクリプトで、遮断、自動整形、文脈の差し込み |
 | **[送信する Webhook](#outbound-webhooks)** | `~/.hermes/config.yaml` の `hooks.outbound:` の一覧 | CLI + ゲートウェイ | 署名付きのライフサイクルのイベントを外部の HTTP の窓口へ押し出す — CI、ダッシュボード、他のエージェント |
 
@@ -370,7 +370,12 @@ hermes logs --follow --level INFO | grep boot-md
 
 ## プラグインのフック {#plugin-hooks}
 
-[プラグイン](/hermes/docs/user-guide/features/plugins/) は、**CLI とゲートウェイの両方**のセッションで発火するフックを登録できます。これはプラグインの `register()` 関数の中で `ctx.register_hook()` を呼んで、プログラムとして登録します。
+:::caution 以前からのネイティブ API
+Python のプラグインでの `ctx.register_hook` は非推奨です。[フックの対象](/hermes/docs/developer-guide/plugins/sdk/hooks/) を指定して `@plugin.on(...)` を使ってください。それぞれの対象の元になっているイベントの名前も、そのページに載っています。まずは [Python SDK の手引き](/hermes/docs/developer-guide/plugins/sdk-guide/) から読んでください。下の例は以前からの API を使っています。
+2027 年 1 月 31 日から、プラグインのカタログの CI は、この API をまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
+[プラグイン](/hermes/docs/user-guide/features/plugins/) は、**CLI とゲートウェイの両方**のセッションで発火するフックを登録できます。以前からの書き方のプラグインは、プラグインの `register()` 関数の中で `ctx.register_hook()` を呼んで登録します。
 
 プラグインの作り方と登録の詳細は、
 [プラグインの手引き](/hermes/docs/user-guide/features/plugins/) を参照してください。
@@ -400,6 +405,11 @@ def register(ctx):
 - 実行時に有効なイベント名は `hermes_cli.plugins.VALID_HOOKS` が決めます。`hermes hooks list` は設定されたシェル / 送信の Webhook のフックを並べるもので、使えるすべてのイベントを並べるものではありません。`hermes hooks test <event>` は、無効なイベントを渡したときにだけ有効な一覧を示します。
 
 ### キャッシュを壊さないシステムプロンプトの節 {#cache-safe-system-prompt-sections}
+
+:::caution 以前からのネイティブ API
+Python のプラグインでの `ctx.register_system_prompt_section` は非推奨です。代わりに [`plugin.system_prompt_section(id, content)`](/hermes/docs/developer-guide/plugins/sdk/plugin/#plugin-system-prompt-section) を使ってください。こちらの描画用の関数は [`PromptSession`](/hermes/docs/developer-guide/plugins/sdk/surface/#prompt-session) を受け取ります。まずは [Python SDK の手引き](/hermes/docs/developer-guide/plugins/sdk-guide/) から読んでください。
+2027 年 1 月 31 日から、プラグインのカタログの CI は、この API をまだ使っている Python のプラグインを受け付けなくなります。[いますぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
 
 常に効いていてほしい案内を持ちたいプラグインは、毎回のやり取りで `pre_llm_call`
 から同じ文章を差し込むのではなく、システムプロンプトの節を
@@ -587,7 +597,7 @@ return {"action": "block", "message": "Reason the tool call was blocked"}
 return {"action": "approve", "message": "Why approval is required", "rule_key": "optional:scope"}
 ```
 
-優先の順は、登録の順にかかわらず `block` > `approve` > 指示なし です。どのプラグインの有効な `block` も、先に返された `approve` より優先されますし、`approve` どうしでは最初の有効なものが勝ちます（Python のプラグインが先に登録され、そのあとシェルのフックです）。`block` には空でない `message` が必要で、その文章をモデルへ返すエラーとしてツールを打ち切ります。`approve` は、その呼び出しを既存の人による承認の関門へ上げます。`message` と `rule_key` は任意で、拒否、時間切れ、関門のエラーは閉じる側へ倒れます。それ以外の戻り値は無視されるので、既存の観測だけのコールバックはそのまま動き続けます。
+優先の順は、登録の順にかかわらず `block` > `approve` > 指示なし です。どのプラグインの有効な `block` も、先に返された `approve` より優先されますし、`approve` どうしでは最初の有効なものが勝ちます（Python のプラグインが先に登録され、そのあとシェルのフックです）。`block` には空でない `message` が必要で、その文章をモデルへ返すエラーとしてツールを打ち切ります。`approve` は、その呼び出しを既存の人による承認の関門へ上げます。`message` と `rule_key` は任意で、拒否、時間切れ、関門のエラーは閉じる側へ倒れます。`pre_tool_call` のフックが引数も変えていた場合、承認の問い合わせには、変わった引数が実際に使われる値で表示されます（秘密の情報は伏せ字になり、長い値は途中で切られます）。`message` は、承認を求めたプラグインが見た時点の引数を説明していることがあるためです。それ以外の戻り値は無視されるので、既存の観測だけのコールバックはそのまま動き続けます。
 
 **戻り値 — ツールの引数を書き換える:**
 
@@ -1207,7 +1217,7 @@ def my_callback(session_id: str, reason: str, profile: str | None, **kwargs):
 
 ---
 
-ツールのスキーマ、処理、進んだフックの型まで含めた全体の説明は、**[プラグインを作る手引き](/hermes/docs/developer-guide/plugins/)** を参照してください。
+ツールと返信のフックを 1 つずつ作りながら進む全体の説明は、**[Python SDK の手引き](/hermes/docs/developer-guide/plugins/sdk-guide/)** を参照してください。
 
 ---
 
@@ -1669,7 +1679,7 @@ Hermes が、人が何かを入力したりクリックしたりするのを待�
 |--------|--------|----------|
 | `"sudo"` | `sudo` のコマンドが走る前の、伏せ字で入力する sudo のパスワードの問い合わせ | 対話型の CLI、Ink の TUI / デスクトップ（`sudo.request` のカード）、`/dev/tty` への切り替え |
 | `"clarify"` | `clarify` ツールの質問 | CLI、Ink の TUI / デスクトップ、ゲートウェイのプラットフォーム |
-| `"approval"` | 危険なコマンド / 書き込みの承認、MCP の elicitation の同意、プラグインの承認の経路 | CLI、Ink の TUI / デスクトップ、ACP、ゲートウェイのプラットフォーム、`ctx.register_approval_transport` のプラグイン |
+| `"approval"` | 危険なコマンド / 書き込みの承認、MCP の elicitation の同意、プラグインの承認の経路 | CLI、Ink の TUI / デスクトップ、ACP、ゲートウェイのプラットフォーム、`plugin.approval_transport` のプラグイン |
 
 補助の LLM が下す `approvals.mode=smart` の判断では、人に尋ねないので発火しません。すでに保留中の同じ問い合わせに合流するゲートウェイの承認でも発火しません（人に見えるのは 1 つの問い合わせで、この 1 組はそれに対して 1 回だけ発火します）。種類はあとから増えることがあるので、扱わない種類は無視してください。
 
@@ -2425,7 +2435,7 @@ printf '{}\n'
 2. `HERMES_ACCEPT_HOOKS=1` の環境変数
 3. `~/.hermes/config.yaml` の `hooks_auto_accept: true`
 
-確認を求めるのは、前面で動く `hermes chat`（または `hermes rl`）だけです。ゲートウェイ、cron、`hermes mcp-serve --tools`（mcp-serve プラグイン）、`hermes acp`、CI は、標準入力が端末に見える場合でも（Windows のログイン項目のランチャーから開く隠れたコンソールがそうです）確認を求めません。そのため、この 3 つのどれかか、許可一覧の項目が要ります。そうでないと、新しく足したフックは登録されないままになり、警告にはそのフックが抜けているエージェントの許可一覧のファイル（既定以外のエージェントなら `profiles/<name>/shell-hooks-allowlist.json`）の名前が出ます。`hermes gateway run --accept-hooks` は（ゲートウェイでの `HERMES_ACCEPT_HOOKS=1` と同じく）、そのゲートウェイが受け持つすべてのエージェントのフックを承認します。起動後に足されたフックも含みます。
+確認を求めるのは、前面で動く `hermes chat`（または `hermes rl`）だけです。ゲートウェイ、cron、`hermes mcp-serve --tools`（mcp-serve プラグイン）、`hermes acp`、CI は、標準入力が端末に見える場合でも（Windows のログイン項目のランチャーから開く隠れたコンソールがそうです）確認を求めません。そのため、この 3 つのどれかか、許可一覧の項目が要ります。そうでないと、新しく足したフックは登録されないままになり、警告にはそのフックが抜けているエージェントの許可一覧のファイル（既定以外のエージェントなら `profiles/<name>/shell-hooks-allowlist.json`）の名前が出ます。`hermes gateway run --accept-hooks` は（ゲートウェイでの `HERMES_ACCEPT_HOOKS=1` と同じく）、そのゲートウェイが受け持つすべてのエージェントのフックを承認します。起動後に足されたフックも含みます。それ以外のプロセスが別のエージェントのやり取りを動かす場合（デスクトップの cron の定期実行や、`hermes serve` が自分で動かすチャット）は、そのエージェント自身の許可一覧と `hooks_auto_accept` だけが使われます。指定と環境変数が効くのは、そのプロセスを起動したときの対象のエージェントに対してです。
 
 **承認が効くのは、承認した時点のスクリプトの中身に対してです。** フックを承認すると、コマンドと並べて、そのフックが実行するファイルの SHA-256 が記録されます。対象はスクリプトか、`tee -a audit.log` のようなコマンドならプログラムそのものです（コマンドが読み書きするだけのファイルは決して対象になりません）。そのあとでファイルが変わると（プラグインや dotfiles の更新、`git pull`、編集など）、もう一度承認するまで、フックは新しい中身を実行しません。前面で動く `hermes` は改めて確認を求め、`--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` / `hooks_auto_accept: true` は自動で承認し直します。それ以外の場所（ゲートウェイ、cron、デスクトップのセッション）では、警告とともにフックが飛ばされます。`fail_closed` のフックなら、対象のツールの呼び出しが遮断されます。Hermes がハッシュを記録するようになる前に保存された承認は、スクリプトの更新時刻が記録された時刻と一致している間はそのまま有効で、次に実行されたときにハッシュが固定されます。承認のあとでスクリプトが変更されていた場合は、変わったものとして扱われます。どのフックが変わったかは、`hermes hooks list` と `hermes hooks doctor` で確かめられます。
 
@@ -2454,6 +2464,8 @@ printf '{}\n'
 | `hermes hooks test <event> [--for-tool X] [--payload-file F]` | 合成した中身に対して、一致するすべてのフックを発火させ、解釈された応答を表示します |
 | `hermes hooks revoke <command>` | `<command>` に一致する許可一覧の項目をすべて消します（動いているゲートウェイは、約 30 秒以内にそのフックを走らせなくなります） |
 | `hermes hooks doctor` | 設定されたすべてのフックについて、実行の権限、許可一覧の状態、承認のあとでスクリプトが変わったかどうか、JSON の出力の正しさ、おおよその実行時間を調べます |
+
+これらのコマンドは、`security.redact_secrets: false` を設定していない限り、フックのコマンド、照合の条件、Webhook の URL、フックの出力に含まれる資格情報を伏せ字にします。`hermes hooks revoke` には正確なコマンドが必要です。`hermes hooks list` で伏せ字になっている場合は、`config.yaml` からコピーしてください。
 
 ### セキュリティ {#security}
 

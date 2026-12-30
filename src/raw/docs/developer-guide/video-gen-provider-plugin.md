@@ -2,7 +2,7 @@
 title: "動画生成プロバイダプラグイン"
 description: "Hermes Agent 向けの動画生成バックエンドプラグインを作る方法"
 upstream_path: developer-guide/video-gen-provider-plugin.md
-upstream_blob: 0c9e20bbef9fabc9eba742308d7ed41b172a111d
+upstream_blob: 4cc40876d640e1675e87fe4d1c87830000a50771
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/video-gen-provider-plugin
 ---
@@ -10,8 +10,8 @@ sources:
 # 動画生成プロバイダプラグインを作る {#building-a-video-generation-provider-plugin}
 
 :::caution 旧来のネイティブ API
-`ctx.register_video_gen_provider` は、新しい Python プラグインでは非推奨です。[`VideoGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#video-gen-provider) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、その API を説明します。
+`ctx.register_video_gen_provider` は、Python プラグインでは非推奨です。[`VideoGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#video-gen-provider) と `plugin.provider(...)` を使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、この API をまだ使っている Python プラグインを拒否します。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 動画生成プロバイダプラグインは、`video_generate` ツールの呼び出しをすべて引き受けるバックエンドを登録します。組み込みのプロバイダ（xAI、FAL、OpenRouter、DeepInfra）もプラグインとして同梱されています。新しいものを足したい場合も、同梱のものを差し替えたい場合も、`plugins/video_gen/<name>/` にディレクトリを 1 つ置くだけです。

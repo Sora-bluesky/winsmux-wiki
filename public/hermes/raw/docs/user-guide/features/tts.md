@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "音声と読み上げ"
 description: "どのプラットフォームでも使える、文章の読み上げと音声メッセージの文字起こし"
 upstream_path: user-guide/features/tts.md
-upstream_blob: 3e122f74bce989d4fb540fcd0ae7efe082d5bff6
+upstream_blob: 0a7a6be5031e20288e2c4d4d9c127858dd10b126
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tts
 ---
@@ -431,7 +431,12 @@ tts:
 
 ### Python プラグイン型の提供元 {#python-plugin-providers}
 
-シェルのコマンド 1 本では表せない読み上げエンジン（CLI のない Python の SDK、ストリーミング型のエンジン、声の一覧を返す API、OAuth で更新する認証など）は、`ctx.register_tts_provider()` で Python のプラグインとして登録します。プラグインは[コマンド型の提供元](#custom-command-providers)の仕組みを置き換えるものではなく、**並んで存在します**。自分のエンジンに合うほうを選んでください。
+:::caution 従来のネイティブ API
+Python のプラグインで `ctx.register_tts_provider` を使う方法は非推奨です。[`TTSProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#ttsprovider) と `plugin.speech(...)` を使ってください。まずは[音声の提供元をプロファイルに結び付ける](/hermes/docs/developer-guide/plugins/sdk-guide/#bind-speech-providers-to-a-profile)から読んでください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python のプラグインを拒否します。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
+シェルのコマンド 1 本では表せない読み上げエンジン（CLI のない Python の SDK、ストリーミング型のエンジン、声の一覧を返す API、OAuth で更新する認証など）には、Python のプラグインを書きます。プラグインは[コマンド型の提供元](#custom-command-providers)の仕組みを置き換えるものではなく、**並んで存在します**。自分のエンジンに合うほうを選んでください。
 
 #### どちらを選ぶか {#when-to-pick-which}
 
@@ -698,7 +703,12 @@ stt:
 
 ### Python プラグイン型の提供元（文字起こし） {#python-plugin-providers-stt}
 
-最初から対応しておらず、しかもシェルのコマンドでは表せない文字起こしのエンジン（Python の SDK が要る、OAuth で更新する認証、少しずつ届くデータなど）は、`ctx.register_transcription_provider()` で Python のプラグインとして登録します。プラグインは、最初からある 8 つの提供元（`local`、`local_command`、`groq`、`openai`、`mistral`、`xai`、`elevenlabs`、`deepinfra`）や `stt.providers.<name>: type: command` の仕組みと**並んで存在します**。最初からあるものは自前の実装を保ち、名前がぶつかれば必ず勝ちます。コマンド型は同じ名前のプラグインより優先されます（設定のほうが、プラグインを入れることより手元に近いからです）。
+:::caution 従来のネイティブ API
+Python のプラグインで `ctx.register_transcription_provider` を使う方法は非推奨です。[`TranscriptionProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#transcription-provider) と `plugin.speech(...)` を使ってください。まずは[音声の提供元をプロファイルに結び付ける](/hermes/docs/developer-guide/plugins/sdk-guide/#bind-speech-providers-to-a-profile)から読んでください。
+2027 年 1 月 31 日以降、プラグインカタログの CI は、これをまだ使っている Python のプラグインを拒否します。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
+:::
+
+最初から対応しておらず、しかもシェルのコマンドでは表せない文字起こしのエンジン（Python の SDK が要る、OAuth で更新する認証、少しずつ届くデータなど）には、Python のプラグインを書きます。プラグインは、最初からある 8 つの提供元（`local`、`local_command`、`groq`、`openai`、`mistral`、`xai`、`elevenlabs`、`deepinfra`）や `stt.providers.<name>: type: command` の仕組みと**並んで存在します**。最初からあるものは自前の実装を保ち、名前がぶつかれば必ず勝ちます。コマンド型は同じ名前のプラグインより優先されます（設定のほうが、プラグインを入れることより手元に近いからです）。
 
 #### どちらを選ぶか（文字起こし） {#when-to-pick-which-stt}
 

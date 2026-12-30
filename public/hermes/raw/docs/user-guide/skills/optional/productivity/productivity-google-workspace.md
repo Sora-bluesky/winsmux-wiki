@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 description: "gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う"
 upstream_path: user-guide/skills/optional/productivity/productivity-google-workspace.md
-upstream_blob: a4e36957414bc187a011ee4ef25dc7169533a20d
+upstream_blob: e3ee0937170922f95090532161b7553e5b7aeddf
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace
 ---
@@ -170,13 +170,14 @@ $GSETUP --auth-code "THE_URL_OR_CODE_THE_USER_PASTED" --format json
 ### Step 5: 確認する {#step-5-verify}
 
 ```bash
-$GSETUP --check
+$GSETUP --check --services email,calendar   # the set chosen in Step 1
 ```
 
-`AUTHENTICATED` と出るはずです。これで設定は完了で、以降はトークンが自動で更新されます。
+`AUTHENTICATED` と出るはずです。`NOT_GRANTED` には、利用者がチェックを入れなかったものが並びます。その場合は Step 3〜5 を繰り返してください。これで設定は完了で、以降はトークンが自動で更新されます。
 
 ### 補足 {#notes}
 
+- あとからサービスを追加するには、そのサービスを `--services` に含めて Step 3〜5 を繰り返します。リンクは許可済みの権限もあわせて求めるので、失われるものはありません。サービスを外すには、先に `$GSETUP --revoke` を実行してください。
 - トークンは `~/.hermes/google_token.json` に保存され、自動で更新されます。
 - 処理中の OAuth セッションの state と verifier は、交換が終わるまで一時的に `~/.hermes/google_oauth_pending.json` に置かれます。
 - `gws` が入っている場合、`google_api.py` は同じ `~/.hermes/google_token.json` の認証情報をそちらに渡します。利用者が別途 `gws auth login` を実行する必要はありません。

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "アーキテクチャ"
 description: "Hermes Agent の内部構造 — 主要なサブシステム、実行経路、データの流れ、次に読むべき場所"
 upstream_path: developer-guide/architecture.md
-upstream_blob: 5ae6732ef01273d91a97e01f6921e768712830dd
+upstream_blob: 2e064d99f11adc5f915a4f6292062055ef1c7646
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
 ---
@@ -74,7 +74,7 @@ hermes-agent/
 │   ├── anthropic_adapter.py  # Anthropic Messages API format conversion
 │   ├── display.py            # KawaiiSpinner, tool preview formatting
 │   ├── skill_commands.py     # Skill slash commands
-│   ├── memory_manager.py    # Memory manager orchestration
+│   ├── memory_manager/      # Memory manager orchestration (manager, prefetch)
 │   ├── memory_provider.py   # Memory provider ABC
 │   └── trajectory.py         # Trajectory saving helpers
 │
@@ -130,14 +130,14 @@ hermes-agent/
 │                             #   msgraph_webhook
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
-│                             #   whatsapp, matrix, mattermost, email, sms,
+│                             #   whatsapp, matrix, mattermost, email,
 │                             #   irc, line, teams, google_chat, a2a,
-│                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
+│                             #   buzz, ntfy, photon, whatsapp_cloud,
 │                             #   signal, bluebubbles
 │                             #   (Catalog plugins, installed separately:
 │                             #    official: feishu, weixin, homeassistant, and
 │                             #    qqbot (installed by default);
-│                             #    Hermes Labs: yuanbao, dingtalk, wecom)
+│                             #    Hermes Labs: sms, simplex, yuanbao, dingtalk, wecom, raft)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
@@ -247,9 +247,9 @@ FTS5 の全文検索を備えた SQLite ベースのセッション保存です�
 
 ### プラグインの仕組み {#plugin-system}
 
-見つけ方は三通りです。`~/.hermes/plugins/`（利用者ごと）、`.hermes/plugins/`（プロジェクトごと）、そして pip のエントリポイントです。プラグインはコンテキスト API を通じてツール・フック・CLI コマンドを登録します。専用の型が二つあり、記憶のプロバイダ（`plugins/memory/`）とコンテキストエンジン（`plugins/context_engine/`）です。どちらも単一選択で、同時に有効にできるのはそれぞれ一つだけです。設定は `hermes plugins` か `config.yaml` で行います。
+見つけ方は三通りです。`~/.hermes/plugins/`（利用者ごと）、`.hermes/plugins/`（プロジェクトごと）、そして pip のエントリポイントです。プラグインは Python SDK（`hermes_sdk`）を通じてツール・フック・CLI コマンドを登録します。専用の型が二つあり、記憶のプロバイダ（`plugins/memory/`）とコンテキストエンジン（`plugins/context_engine/`）です。どちらも単一選択で、同時に有効にできるのはそれぞれ一つだけです。設定は `hermes plugins` か `config.yaml` で行います。
 
-→ [プラグインの手引き](/hermes/docs/developer-guide/plugins/), [記憶プロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)
+→ [Python SDK の手引き](/hermes/docs/developer-guide/plugins/sdk-guide/), [記憶プロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)
 
 ### cron {#cron}
 

@@ -2,7 +2,7 @@
 title: "Python プラグイン SDK 一覧"
 description: "Hermes プラグイン向けに公開されている Python の宣言です。"
 upstream_path: developer-guide/plugins/sdk/index.md
-upstream_blob: 7e0ad0be4b976d24668ea3a8f6249b30f43e5e7b
+upstream_blob: 011f54d2c28ccba3f36fcc76375c3c198d1c6895
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk
 ---
@@ -50,7 +50,7 @@ Hermes Agent v1.1.0 以降が必要です。ベータ版のあいだは、API �
 [`SessionService`](/hermes/docs/developer-guide/plugins/sdk/services/#session-service), [`SessionUsage`](/hermes/docs/developer-guide/plugins/sdk/services/#session-usage),
 [`SettingsService`](/hermes/docs/developer-guide/plugins/sdk/services/#settings-service), [`SetupContext`](/hermes/docs/developer-guide/plugins/sdk/services/#setup-context),
 [`SkillInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#skill-info), [`StateService`](/hermes/docs/developer-guide/plugins/sdk/services/#state-service),
-[`ToolsService`](/hermes/docs/developer-guide/plugins/sdk/services/#tools-service),
+[`TaskChoice`](/hermes/docs/developer-guide/plugins/sdk/services/#task-choice), [`ToolsService`](/hermes/docs/developer-guide/plugins/sdk/services/#tools-service),
 [`CURATED_MEMORY_DELIMITER`](/hermes/docs/developer-guide/plugins/sdk/services/#curated-memory-delimiter),
 [`BlueprintSlot`](/hermes/docs/developer-guide/plugins/sdk/services/#blueprint-slot), [`ClientInfo`](/hermes/docs/developer-guide/plugins/sdk/services/#client-info),
 [`ClientPresence`](/hermes/docs/developer-guide/plugins/sdk/services/#client-presence),

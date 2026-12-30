@@ -2,7 +2,7 @@
 title: "ブラウザプロバイダプラグイン"
 description: "Hermes Agent 向けのクラウドブラウザバックエンドプラグインを作る方法"
 upstream_path: developer-guide/browser-provider-plugin.md
-upstream_blob: 09cc206bb8fa3e657fbf34bda8798d50739b64da
+upstream_blob: d2cebfc478ddd96f862aa0d8a728856fcf6758fa
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/browser-provider-plugin
 ---
@@ -10,14 +10,14 @@ sources:
 # ブラウザプロバイダプラグインを作る {#building-a-browser-provider-plugin}
 
 :::caution 旧来のネイティブ API
-`ctx.register_browser_provider` は、新しい Python プラグインでは非推奨です。[`BrowserProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#browser-provider) を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれ、このページではその API を説明しています。
+`ctx.register_browser_provider` は、Python プラグインでは非推奨です。[`BrowserProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#browser-provider) を使って `plugin.provider(...)` で登録してください。まずは [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027 年 1 月 31 日以降、この API をまだ使っている Python プラグインは、プラグインカタログの CI で却下されます。[今すぐ移行する](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 ブラウザプロバイダプラグインは、**クラウドブラウザのバックエンド**を登録します。`browser.cloud_provider` でそれが選ばれていると、`browser_exec`（と CDP 系のツール `browser_cdp`、`browser_dialog`、`browser_vault`）は、ローカルの Chromium の代わりに、そのプラグインが作った遠隔のブラウザセッションを操作します。組み込みのプロバイダ（Browserbase、Browser Use、Firecrawl）は、いずれも `plugins/browser/<name>/` にプラグインとして同梱されています。新しいものを足したい場合も、同梱のものを差し替えたい場合も、その隣にディレクトリを 1 つ置くだけです。
 
 :::tip
-ブラウザのバックエンドは、Hermes が扱う**バックエンドプラグイン**のうちの 1 つです。ほかにもそれぞれ専用の抽象基底クラスを持つものとして、[ウェブ検索プロバイダプラグイン](/hermes/docs/developer-guide/web-search-provider-plugin/)（この抽象基底クラスは、あえてそれに合わせた形にしています）、[画像生成](/hermes/docs/developer-guide/image-gen-provider-plugin/)、[動画生成](/hermes/docs/developer-guide/video-gen-provider-plugin/)、[メモリプロバイダ](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジン](/hermes/docs/developer-guide/context-engine-plugin/)、[シークレットソース](/hermes/docs/developer-guide/secret-source-plugin/)、[モデルプロバイダ](/hermes/docs/developer-guide/model-provider-plugin/) があります。一般のツール・フック・CLI のプラグインについては [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) を参照してください。
+ブラウザのバックエンドは、Hermes が扱う**バックエンドプラグイン**のうちの 1 つです。ほかにもそれぞれ専用の抽象基底クラスを持つものとして、[ウェブ検索プロバイダプラグイン](/hermes/docs/developer-guide/web-search-provider-plugin/)（この抽象基底クラスは、あえてそれに合わせた形にしています）、[画像生成](/hermes/docs/developer-guide/image-gen-provider-plugin/)、[動画生成](/hermes/docs/developer-guide/video-gen-provider-plugin/)、[メモリプロバイダ](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジン](/hermes/docs/developer-guide/context-engine-plugin/)、[シークレットソース](/hermes/docs/developer-guide/secret-source-plugin/)、[モデルプロバイダ](/hermes/docs/developer-guide/model-provider-plugin/) があります。一般のツール・フック・CLI のプラグインを作る場合は、まず [Python SDK のガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
 :::
 
 ## どうつながっているか {#how-it-fits-together}

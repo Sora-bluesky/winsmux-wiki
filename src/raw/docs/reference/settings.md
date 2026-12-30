@@ -2,7 +2,7 @@
 title: "すべての設定"
 description: "Hermes のすべての設定と、その既定値、値を上書きできる場所の一覧です"
 upstream_path: reference/settings.md
-upstream_blob: 6aa824a7aa010213badbd9a004b4ebe0f9acf9ef
+upstream_blob: 8d45e96d5878e7968ccb31bacc86555fbbb03ba4
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/settings
 ---
@@ -37,7 +37,7 @@ checkpoints:
 
 ## セクション {#sections}
 
-1023 個の設定が 102 のセクションに分かれています。このほかに、[既定値のない設定が 78 個](#settings-without-a-default)あります。
+1026 個の設定が 102 のセクションに分かれています。このほかに、[既定値のない設定が 78 個](#settings-without-a-default)あります。
 
 [agent](#agent) · [approvals](#approvals) · [attachments](#attachments) · [auth](#auth) · [auxiliary](#auxiliary) · [bedrock](#bedrock) · [bot_desktop](#bot_desktop) · [bot_mode](#bot_mode) · [browser](#browser) · [checkpoints](#checkpoints) · [code_execution](#code_execution) · [command_allowlist](#command_allowlist) · [compression](#compression) · [computer_use](#computer_use) · [context](#context) · [context_file_max_chars](#context_file_max_chars) · [context_file_read_timeout](#context_file_read_timeout) · [credential_pool_strategies](#credential_pool_strategies) · [cron](#cron) · [curator](#curator) · [dashboard](#dashboard) · [database](#database) · [delegation](#delegation) · [desktop](#desktop) · [discord](#discord) · [display](#display) · [doctor](#doctor) · [fallback](#fallback) · [fallback_providers](#fallback_providers) · [file_read_max_chars](#file_read_max_chars) · [gateway](#gateway) · [goals](#goals) · [hooks](#hooks) · [hooks_auto_accept](#hooks_auto_accept) · [hosted_rooms](#hosted_rooms) · [human_delay](#human_delay) · [kanban](#kanban) · [local_runtime](#local_runtime) · [logging](#logging) · [loops](#loops) · [lsp](#lsp) · [matrix](#matrix) · [mattermost](#mattermost) · [max_concurrent_sessions](#max_concurrent_sessions) · [max_live_sessions](#max_live_sessions) · [mcp](#mcp) · [mcp_discovery_timeout](#mcp_discovery_timeout) · [mcp_single_query_discovery_timeout](#mcp_single_query_discovery_timeout) · [memory](#memory) · [moa](#moa) · [model](#model) · [model_catalog](#model_catalog) · [model_overrides](#model_overrides) · [models_dev](#models_dev) · [monitoring](#monitoring) · [network](#network) · [nous](#nous) · [onboarding](#onboarding) · [openrouter](#openrouter) · [paste_collapse_char_threshold](#paste_collapse_char_threshold) · [paste_collapse_threshold](#paste_collapse_threshold) · [paste_collapse_threshold_fallback](#paste_collapse_threshold_fallback) · [personalities](#personalities) · [platform_hints](#platform_hints) · [plugins](#plugins) · [prefill_messages_file](#prefill_messages_file) · [privacy](#privacy) · [prompt_caching](#prompt_caching) · [providers](#providers) · [proxy](#proxy) · [quick_commands](#quick_commands) · [runtime](#runtime) · [secrets](#secrets) · [security](#security) · [session](#session) · [session_search](#session_search) · [sessions](#sessions) · [skills](#skills) · [slack](#slack) · [streaming](#streaming) · [stt](#stt) · [telegram](#telegram) · [telemetry](#telemetry) · [terminal](#terminal) · [timezone](#timezone) · [tool_loop_guardrails](#tool_loop_guardrails) · [tool_output](#tool_output) · [tools](#tools) · [toolsets](#toolsets) · [tts](#tts) · [updates](#updates) · [vault](#vault) · [vertex](#vertex) · [vision](#vision) · [voice](#voice) · [wake_word](#wake_word) · [web](#web) · [webapp](#webapp) · [whatsapp](#whatsapp) · [worktree_min_free_gb](#worktree_min_free_gb) · [worktrees](#worktrees) · [x_search](#x_search)
 
@@ -110,6 +110,8 @@ checkpoints:
 |---|---|---|---|---|
 | `approvals.approvers` | `["*"]` |  |  | [メッセージングゲートウェイ](/hermes/docs/user-guide/messaging/) |
 | `approvals.approvers_only` | `false` |  |  | [セキュリティ](/hermes/docs/user-guide/security/) |
+| `approvals.ask_in_local_turns.browser_exec` | `false` |  |  | [セキュリティ](/hermes/docs/user-guide/security/) |
+| `approvals.ask_in_local_turns.execute_code` | `false` |  |  | [コードの実行](/hermes/docs/user-guide/features/code-execution/) |
 | `approvals.cron_mode` | `"deny"` |  |  | [コンピュータ操作](/hermes/docs/user-guide/features/computer-use/) |
 | `approvals.denial_breaker_threshold` | `3` |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
 | `approvals.deny` | 空 |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
@@ -319,7 +321,8 @@ checkpoints:
 | `browser.auto_local_for_private_urls` | `true` |  |  | [セキュリティ](/hermes/docs/user-guide/security/) |
 | `browser.camofox` | 空 |  |  | [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) |
 | `browser.cdp_url` | 空 |  |  | [API サーバー](/hermes/docs/user-guide/features/api-server/) |
-| `browser.chromium_args` | 空 |  |  | [環境変数](/hermes/docs/reference/environment-variables/) |
+| `browser.chromium_args` | 空 |  |  | [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) |
+| `browser.chromium_sandbox` | `"auto"` |  |  | [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) |
 | `browser.command_timeout` | `30` |  |  | [Windows（ネイティブ）ガイド](/hermes/docs/user-guide/windows-native/) |
 | `browser.dialog_policy` | `"must_respond"` |  |  | [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) |
 | `browser.dialog_timeout_s` | `300` |  |  | [ブラウザの自動操作](/hermes/docs/user-guide/features/browser/) |
@@ -492,6 +495,7 @@ checkpoints:
 | `dashboard.compute_host_respawn_max` | `3` |  |  | [詳細設定](/hermes/docs/reference/advanced-settings/) |
 | `dashboard.drain_auth.min_secret_chars` | `43` |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
 | `dashboard.drain_auth.scope` | `"drain"` |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
+| `dashboard.hsts` | `false` |  |  | [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) |
 | `dashboard.oauth.client_id` | 空 |  |  | [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) |
 | `dashboard.oauth.portal_url` | 空 |  |  | [Webapp の認証](/hermes/docs/user-guide/features/webapp-auth/) |
 | `dashboard.public_url` | 空 |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
@@ -573,6 +577,7 @@ checkpoints:
 
 | 設定 | 既定値 | 環境変数 | フラグ | 説明ページ |
 |---|---|---|---|---|
+| `discord.allow_all_mentions_in_direct_sends` | `false` |  |  | [Discord](/hermes/docs/user-guide/messaging/discord/) |
 | `discord.allow_any_attachment` | `false` |  |  | [Discord](/hermes/docs/user-guide/messaging/discord/) |
 | `discord.allowed_channels` | 空 |  |  | [Discord](/hermes/docs/user-guide/messaging/discord/) |
 | `discord.approval_mentions` | `false` |  |  | [詳細設定](/hermes/docs/reference/advanced-settings/) |
@@ -1132,7 +1137,7 @@ checkpoints:
 | `security.allow_data_training_tiers_noninteractive` | `false` |  |  | [モデルの設定](/hermes/docs/user-guide/configuring-models/) |
 | `security.allow_lazy_installs` | `true` |  |  | [Hermes の Docker 設定](/hermes/docs/user-guide/docker/) |
 | `security.allow_private_urls` | `false` |  |  | [Hermes Agent の設定](/hermes/docs/user-guide/configuration/) |
-| `security.approval.transport` | `"builtin"` |  |  | [Hermes プラグインを作る](/hermes/docs/developer-guide/plugins/) |
+| `security.approval.transport` | `"builtin"` |  |  | [プラグイン](/hermes/docs/user-guide/features/plugins/) |
 | `security.approval.transport_fallback` | `"deny"` |  |  | [プラグイン](/hermes/docs/user-guide/features/plugins/) |
 | `security.fake_ip_ranges` | 空 |  |  | [セキュリティ](/hermes/docs/user-guide/security/) |
 | `security.protected_instruction_extra_patterns` | 空 |  |  | [詳細設定](/hermes/docs/reference/advanced-settings/) |

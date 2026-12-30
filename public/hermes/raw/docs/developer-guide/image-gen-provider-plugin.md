@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "画像生成プロバイダのプラグイン"
 description: "Hermes Agent 向けに画像生成のバックエンドのプラグインを作る方法"
 upstream_path: developer-guide/image-gen-provider-plugin.md
-upstream_blob: 0317cf6873246c73586fd49733bf53469a2df263
+upstream_blob: c0f5b5d6ad29ddb5723acf20190178cb903de2bc
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/image-gen-provider-plugin
 ---
@@ -11,14 +11,14 @@ sources:
 # 画像生成プロバイダのプラグインを作る {#building-an-image-generation-provider-plugin}
 
 :::caution 旧来のネイティブ API
-新しい Python プラグインでは、`ctx.register_image_gen_provider` は非推奨です。`plugin.provider(...)` を [`ImageGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#image-gen-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
-既存のプラグインは引き続き読み込まれます。このページでは、そのための API を説明します。
+Python プラグインでは、`ctx.register_image_gen_provider` は非推奨です。`plugin.provider(...)` を [`ImageGenProvider`](/hermes/docs/developer-guide/plugins/sdk/providers/#image-gen-provider) と組み合わせて使ってください。まずは [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
+2027年1月31日以降、この API をまだ使っている Python プラグインは、プラグインカタログの CI で却下されます。[今すぐ移行してください](/hermes/docs/developer-guide/plugins/sdk-guide/#migrate-a-native-plugin)。
 :::
 
 画像生成プロバイダのプラグインは、`image_generate` ツールの呼び出しをすべて受け持つバックエンドを登録します。DALL·E、gpt-image、Grok、Flux、Imagen、Stable Diffusion、fal、Replicate、手元の ComfyUI の構成など、何でもかまいません。組み込みのプロバイダ（OpenAI、OpenAI-Codex、xAI、FAL、Krea、DeepInfra、OpenRouter、Meta Model API）もすべてプラグインの形で入っています。新しく足すのも、同梱のものを差し替えるのも、`plugins/image_gen/<name>/` にディレクトリを置くだけです。
 
 :::tip
-画像生成は、Hermes が対応している**バックエンドのプラグイン**の1つです。ほかには（より専用の基底クラスを持つものとして）[メモリプロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/)、[モデルプロバイダのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/) があります。ツールやフック、CLI を足す一般的なプラグインについては [Hermes のプラグインを作る](/hermes/docs/developer-guide/plugins/) にあります。
+画像生成は、Hermes が対応している**バックエンドのプラグイン**の1つです。ほかには（より専用の基底クラスを持つものとして）[メモリプロバイダのプラグイン](/hermes/docs/developer-guide/memory-provider-plugin/)、[コンテキストエンジンのプラグイン](/hermes/docs/developer-guide/context-engine-plugin/)、[モデルプロバイダのプラグイン](/hermes/docs/developer-guide/model-provider-plugin/) があります。ツールやフック、CLI を足す一般的なプラグインを作る場合は、まず [Python SDK ガイド](/hermes/docs/developer-guide/plugins/sdk-guide/)をご覧ください。
 :::
 
 ## 見つけ方の仕組み {#how-discovery-works}
@@ -324,4 +324,4 @@ my-backend-imggen = "my_backend_imggen_package"
 
 - [画像生成](/hermes/docs/user-guide/features/image-generation/) — 利用者向けの機能の説明
 - [プラグインの概要](/hermes/docs/user-guide/features/plugins/) — プラグインの種類がひと目で分かります
-- [Hermes のプラグインを作る](/hermes/docs/developer-guide/plugins/) — ツール、フック、スラッシュコマンドの一般的な案内
+- [Python プラグインを書く](/hermes/docs/developer-guide/plugins/sdk-guide/) — Python SDK を使ったツール、フック、スラッシュコマンドの作り方
