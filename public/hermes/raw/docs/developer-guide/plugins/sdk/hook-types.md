@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "フックのイベントと結果"
 description: "Python プラグイン SDK のフックのイベントと結果です。"
 upstream_path: developer-guide/plugins/sdk/hook-types.md
-upstream_blob: 72aef7ee281c1e8d443ad56b469e72d3ec6f26a5
+upstream_blob: c4db89dbed37e34ecbd242074d1124eef8101a89
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/hook-types
 ---
@@ -728,6 +728,7 @@ class FailoverReason(StrEnum):
     payload_too_large = 'payload_too_large'
     image_too_large = 'image_too_large'
     image_corrupt = 'image_corrupt'
+    too_many_images = 'too_many_images'
     model_not_found = 'model_not_found'
     provider_policy_blocked = 'provider_policy_blocked'
     data_policy_denied = 'data_policy_denied'

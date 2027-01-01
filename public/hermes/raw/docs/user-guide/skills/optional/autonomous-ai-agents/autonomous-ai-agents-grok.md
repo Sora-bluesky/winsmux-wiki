@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Grok — xAI の Grok Build CLI にコーディングを任せる（機能追加、PR）"
 description: "xAI の Grok Build CLI にコーディングを任せる（機能追加、PR）"
 upstream_path: user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok.md
-upstream_blob: ec82fbc82675ef2ab1c12d0bdad00d458eecdd10
+upstream_blob: 0d199a788dad69db5c2fe653e2f8cb1c8a3e8621
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok
 ---
@@ -282,7 +282,7 @@ auto_update = false          # skip background update checks persistently
 permission_mode = "ask"      # or "always-approve" to skip tool prompts by default
 
 [models]
-default = "grok-build-0.1"
+default = "grok-build"
 ```
 
 全体に効かせたい設定は、プロジェクトごとの `.grok/config.toml` ではなく

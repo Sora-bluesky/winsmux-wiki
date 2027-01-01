@@ -2,7 +2,7 @@
 title: "Web 検索と本文抽出"
 description: "複数のバックエンドプロバイダで Web を検索し、ページ本文を抽出します。無料で自前運用できる SearXNG にも対応しています。"
 upstream_path: user-guide/features/web-search.md
-upstream_blob: 1288ee9e391d6030261ecdaa456021ed935d01af
+upstream_blob: fa84b7c275fff5f936d5df3489bc9b8314f18b00
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search
 ---
@@ -368,7 +368,7 @@ web:
 web:
   backend: "xai"
   xai:
-    model: grok-build-0.1        # reasoning model required by web_search (default)
+    model: grok-4.7              # reasoning model required by web_search (default)
     allowed_domains:             # optional, max 5 — mutex with excluded_domains
       - arxiv.org
     excluded_domains:            # optional, max 5

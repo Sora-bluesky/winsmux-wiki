@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WeCom コールバック（自社開発アプリ）"
 description: "WeCom のコールバックモードは Hermes 本体から wecom Hermes Labs プラグインへ移りました"
 upstream_path: user-guide/messaging/wecom-callback.md
-upstream_blob: 90998a18568814f008f87221569e7ba3df8e1a7a
+upstream_blob: d70099fdb5937110a08a15189d69f31657624d55
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/wecom-callback
 ---
@@ -31,5 +31,7 @@ hermes plugins install wecom
 
 アップグレード後に WeCom を設定したエージェント（認証情報を設定した場合や、`enabled: true` だけを設定した場合）には、何もインストールされません。Hermes Labs のコードは利用者が求めたときにだけインストールされるため、エージェントとゲートウェイは `hermes plugins install wecom` を案内する 1 行のメッセージを表示します。このコマンドを実行し、プラグインを有効にするか聞かれたら「はい」と答えてください（既定は「いいえ」です。あとから `hermes plugins enable wecom` で有効にすることもできます）。ダッシュボードと Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは表示されません。ただし、プラグインを有効にして読み込まれると WeCom が表示され、ほかのチャンネルと同じように設定できます。
 
-「移行前」とは、エージェントの `config.yaml` に 55 未満のスキーマ番号（`_config_version`）が記録されている場合、または 55 に上がった時点で WeCom の利用が記録されていた場合を指します。WeCom の設定が `.env` にしかなく、番号の記録された `config.yaml` がないエージェントは、新規セットアップとまったく区別がつきません。そのため、自動インストールではなくコマンドが案内されます。アップグレード前にこの方法で WeCom を使っていた場合は、`hermes plugins install wecom` を 1 回実行してください。
+「移行前」とは、エージェントの `config.yaml` に 55 未満のスキーマ番号（`_config_version`）が記録されている場合、または 55 に上がった時点で WeCom の利用が記録されていた場合を指します。WeCom の設定が `.env` にしかなく、番号の記録された `config.yaml` がないエージェントは、新規セットアップのように見えます。この場合、アップグレード前にそのエージェントのゲートウェイで WeCom が動いていたことがゲートウェイ自身の記録からわかれば、プラグインがインストールされます。その記録がなければ、自動インストールの代わりにコマンドが案内されるので、`hermes plugins install wecom` を実行すればインストールできます。
+
+例外が 1 つあります。`plugins.isolation: host` を設定しているエージェントは、カタログのプラグインをプラグインホストに読み込みますが、そこではプラットフォームアダプターが動作しません。プラグイン自体はインストールされますが、そのエージェントがプラグインを同じプロセス内で読み込むようになるまで、WeCom は無効のままです。変更が必要な設定の名前は、アップグレード時の通知に表示されます。
 :::

@@ -2,7 +2,7 @@
 title: "ウェイクワード"
 description: "手を使わずに済む Hey Hermes のウェイクワード — 話しかけるだけで音声対話が始まる、Hey Siri と同じ感覚で"
 upstream_path: user-guide/features/wake-word.md
-upstream_blob: 18d994f24a0ceb7ba03acf172933a91f700d4316
+upstream_blob: 63df1a474bc51bfbb031ad1c0bc8d7d703367be1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/wake-word
 ---
@@ -335,7 +335,7 @@ PORCUPINE_ACCESS_KEY=your-key-here
 ## 必要なもの {#requirements}
 
 - 使えるマイクと、`sounddevice` ＋ `numpy` の音声まわり一式（声の機能と共通です）。
-- 話した用件を文字に起こす提供元。手元で動く `faster-whisper` ならそのまま使えます。
+- 話した用件を文字に起こす提供元。手元で動く既定のエンジンなら、そのまま使えます。
   提供元の全一覧は [声で話す](/hermes/docs/user-guide/features/voice-mode/) を見てください。
 - 返事を読み上げる提供元（既定の `edge-tts` はキーなしで動きます）。ウェイクワードの流れは
   最初から最後まで手ぶらなので、文字起こしと読み上げの両方が整うまで切り替えは構えるのを断ります。`hermes tools` の Voice の節で設定できます。

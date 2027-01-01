@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "プラットフォームアダプターを追加する"
 description: ""
 upstream_path: developer-guide/adding-platform-adapters.md
-upstream_blob: a429eff579cd30999e3c110d63ae8017db8fe114
+upstream_blob: ec3b3d3d3e9035400d4c2f10081b2e6da94c72fc
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/adding-platform-adapters
 ---
@@ -677,7 +677,7 @@ ctx.register_platform(
 
 このフックが要る理由を説明します。動いているアダプターには `_gateway_runner_ref()` を通してしか届かず、これはゲートウェイのプロセスの外では `None` を返します。そのため `standalone_sender_fn` がないと、cron 側の送信は `No live adapter for platform '<name>'` で失敗します。同梱のプラットフォームも、これと同じフックを使っています。Telegram のプロセス外の送信役（`hermes send`、`send_message` ツール、単独で走る cron の配信）は `plugins/platforms/telegram/standalone.py::standalone_send` で、Signal のものは `plugins/platforms/signal/standalone.py` です。本体がこれらに届くのは、プラットフォームの登録簿を通してだけです。
 
-この関数には、動いているアダプターが受け取るのと同じ `pconfig` と `chat_id` に加えて、任意のキーワード引数 `thread_id`、`media_files`、`force_document` が渡ります。あとから追加された任意のキーワード引数は、それを（名前で、または `**kwargs` を通して）宣言している送信役にだけ渡されます。そのため、上のシグネチャのとおりに書いた送信役はそのまま動き続けます。`notify=True`（cron の `cron.delivery.notify`。通知を控えめにするモードのもとでも、この配信では通知を鳴らすべきだという意味です）がその一例で、Telegram の送信役はこれを受け取ります。`{"success": True, "message_id": ...}` を返せば配信できたものとして扱われ、`{"error": "..."}` を返すとその文言が cron の `delivery_errors` に出ます。関数の中で起きた例外は振り分け役が受け止め、`Plugin standalone send failed: <reason>` として報告されます。参考になる実装は `plugins/platforms/{irc,teams,google_chat}/adapter.py` にあります。
+この関数には、動いているアダプターが受け取るのと同じ `pconfig` と `chat_id` に加えて、任意のキーワード引数 `thread_id`、`media_files`、`force_document` が渡ります。あとから追加された任意のキーワード引数は、それを（名前で、または `**kwargs` を通して）宣言している送信役にだけ渡されます。そのため、上のシグネチャのとおりに書いた送信役はそのまま動き続けます。`notify=True`（cron の `cron.delivery.notify`。通知を控えめにするモードのもとでも、この配信では通知を鳴らすべきだという意味です）がその一例で、Telegram の送信役はこれを受け取ります。`{"success": True, "message_id": ...}` を返せば配信できたものとして扱われ、`{"error": "..."}` を返すとその文言が cron の `delivery_errors` に出ます。関数の中で起きた例外は振り分け役が受け止め、`Plugin standalone send failed: <reason>` として報告されます。参考になる実装は `plugins/platforms/{ntfy,teams,google_chat}/adapter.py` にあります。
 
 ## 環境変数を `hermes config` に出す {#surfacing-env-vars-in-hermes-config}
 
@@ -808,7 +808,7 @@ LINE のポストバックの実装は `plugins/platforms/line/adapter.py` に�
 
 ### 参考になる実装（プラグインの経路） {#reference-implementations-plugin-path}
 
-まるごと動く例としては、リポジトリの `plugins/platforms/irc/` を見てください。外部の依存が一切ない、非同期の IRC アダプター一式です。`plugins/platforms/teams/` は Bot Framework と Adaptive Cards、`plugins/platforms/google_chat/` は OAuth を使う REST の API、`plugins/platforms/line/` は Webhook で動く Messaging API と、そのプラットフォームらしい応答が遅いときの見せ方を扱っています。
+小さくまとまった完全なアダプターの例としては、リポジトリの `plugins/platforms/ntfy/` を見てください。[Hermes Labs の `irc` プラグイン](https://github.com/NousResearch/hermes-labs-plugins/tree/main/irc)は、標準ライブラリだけで作られた、本格的な非同期のアダプターです。`plugins/platforms/teams/` は Bot Framework と Adaptive Cards、`plugins/platforms/google_chat/` は OAuth を使う REST の API、`plugins/platforms/line/` は Webhook で動く Messaging API と、そのプラットフォームらしい応答が遅いときの見せ方を扱っています。
 
 ---
 
@@ -1076,4 +1076,4 @@ async def disconnect(self) -> None:
 | `plugins/platforms/bluebubbles/adapter.py` | REST + Webhook | 中 | 単純な REST API との連携 |
 | [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) の `weixin/adapter.py` | 長めのポーリング + CDN | 高 | メディアの扱い、暗号化 |
 | [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom) の `wecom/callback_adapter.py` | コールバック / Webhook | 中 | HTTP サーバー、AES の暗号、複数アプリ |
-| `plugins/platforms/irc/adapter.py` | 長めのポーリング + IRC の規約 | 高 | 範囲を区切ったトークンの錠を持つ、機能の揃ったプラグインのアダプター |
+| [Hermes Labs の `irc` プラグイン](https://github.com/NousResearch/hermes-labs-plugins/tree/main/irc) | ソケット + IRC の規約 | 高 | 範囲を区切ったトークンの錠を持つ、機能の揃ったプラグインのアダプター |

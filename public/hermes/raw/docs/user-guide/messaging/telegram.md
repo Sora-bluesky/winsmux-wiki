@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Telegram"
 description: "Hermes Agent を Telegram のボットとして設定する"
 upstream_path: user-guide/messaging/telegram.md
-upstream_blob: af7fae3931a597d2aa438daf5356ad4addb7c994
+upstream_blob: 997add9dc5a6644d9b98e27620f306b0fee9e293
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
 ---
@@ -513,7 +513,7 @@ TELEGRAM_CRON_THREAD_ID=<topic_thread_id>
 
 Telegram で送ったボイスメッセージは、Hermes に設定された音声認識のプロバイダーが自動で文字起こしし、テキストとして会話に差し込まれます。
 
-- `local` は Hermes が動いている機械の `faster-whisper` を使います — API キーは要りません
+- `local` は Hermes が動いている機械の上で文字起こしします — API キーは要りません
 - `groq` は Groq Whisper を使い、`GROQ_API_KEY` が必要です
 - `openai` は OpenAI Whisper を使い、`VOICE_TOOLS_OPENAI_KEY` が必要です
 
@@ -1581,7 +1581,7 @@ YAML の数値のキーは、自動で文字列に直されます。
 | ボットがまったく応答しない | `TELEGRAM_BOT_TOKEN` が正しいか確かめてください。`hermes gateway` のログにエラーがないか見てください。 |
 | ボットが「unauthorized」と返す | 自分のユーザー ID が `TELEGRAM_ALLOWED_USERS` に入っていません。@userinfobot で確かめ直してください。 |
 | ボットがグループのメッセージを無視する | プライバシーモードが有効なはずです。無効にする（手順 3）か、ボットをグループの管理者にしてください。**プライバシーを変えたら、ボットを外して入れ直すのを忘れずに。** |
-| ボイスメッセージが文字起こしされない | 音声認識が使える状態か確かめてください。手元で文字起こしするなら `faster-whisper` を導入し、あるいは `~/.hermes/.env` に `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` を設定します。 |
+| ボイスメッセージが文字起こしされない | 音声認識が使える状態か確かめてください。`hermes tools` を実行し、Speech-to-Text を選んで手元での文字起こしを設定するか、`~/.hermes/.env` に `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` を設定します。 |
 | 音声の返信が吹き出しでなくファイルになる | `ffmpeg` を導入してください（Edge TTS の Opus への変換に必要です）。 |
 | ログに `Telegram polling conflict`（409）が出る | ボットの `getUpdates` のセッションを、別のポーリング役が握っています。たいていはゲートウェイ自身の前回のロングポーリングで、これは Telegram が自分で期限切れにします。アダプターは約 200 秒再試行し、そのあとゲートウェイが約 2 分後、5 分後、10 分後にもう一度つなぎ直します（多重化したゲートウェイでは、すべてのエージェントがこうします）。それでもトークンが使われたままなら、`hermes status` はそのプラットフォームを `token_in_use_elsewhere` 付きの `fatal`、要対応として表示し、ゲートウェイは再試行をやめます。もう一方のポーリング役（別のマシン、残っているプロセス、このトークンを使う別のボットのフレームワーク）を止めてから、`hermes gateway restart` を実行してください。同じトークンで設定した自分のエージェント 2 つがここまで進むことはありません。2 つ目は起動時に `duplicate_credential`（もう一方が別のローカルのゲートウェイなら `telegram-bot-token_lock`）で拒まれます。 |
 | ボットのトークンが失効 / 無効 | BotFather で `/revoke` のあと `/newbot`、または `/token` で新しいトークンを作ってください。`.env` を更新します。 |

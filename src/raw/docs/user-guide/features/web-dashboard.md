@@ -2,7 +2,7 @@
 title: "Hermes の管理画面"
 description: "非推奨になった、ブラウザから管理する画面です。ゲートウェイの Webapp（hermes webapp）と Hermes Desktop に置き換えられました"
 upstream_path: user-guide/features/web-dashboard.md
-upstream_blob: 1364560c5116b948f37a8ab3261d2f735da2948a
+upstream_blob: 220e8ea1b56cf5b00144b93bd4530aef02bd62af
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard
 ---
@@ -908,7 +908,9 @@ Drain and stop the gateway, then retry.` を返し、何も変えません。ゲ
 
 ### GET /api/cron/jobs {#get-apicronjobs}
 
-設定されている定時実行の仕事を、状態・時刻・実行の履歴とともにすべて返します。
+設定されている定時実行の仕事を、状態・時刻・実行の履歴とともにすべて返します。2つのエージェントが同じ ID の仕事を持っている場合、一覧に出るのは1回だけです。`include_errors=true` を付けると、答えは `{"jobs": [...], "errors": [...]}` の形になり、その仕事はエージェントごとに1回ずつ並び、読み取れなかったエージェントの名前も示されます。
+
+下に挙げる呼び出しのうち、1つの仕事を変えるものは `profile` を受け取りますが、これは手がかりとして扱われます。仕事が別のエージェントでしか見つからなければ、そちらにある仕事が変更されます。そうせずに 404 を返してほしいときは、`exact_profile=true` を付けます。
 
 ### POST /api/cron/jobs {#post-apicronjobs}
 

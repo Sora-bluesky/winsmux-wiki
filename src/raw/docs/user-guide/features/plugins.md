@@ -2,7 +2,7 @@
 title: "プラグイン"
 description: "プラグインの仕組みで、独自のツール・フック・連携を Hermes に足す"
 upstream_path: user-guide/features/plugins.md
-upstream_blob: b1224e200df0cc3f46c10444d849749cb20912bb
+upstream_blob: 10f83d5ff2d91d7073c1bb1bb3fb129576af404d
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins
 ---
@@ -295,7 +295,7 @@ git の URL から取得するエージェントの配布にも当てはまり�
 
 | プラグインの種類 | 代わりに有効になる方法 |
 |---|---|
-| **同梱のプラットフォームのプラグイン**（`plugins/platforms/` 以下の IRC、Teams など） | 同梱のゲートウェイのチャンネルをすべて使えるよう、自動で読み込まれます。実際のチャンネルは `config.yaml` の `gateway.platforms.<name>.enabled` で有効にします。 |
+| **同梱のプラットフォームのプラグイン**（`plugins/platforms/` 以下の LINE、Teams など） | 同梱のゲートウェイのチャンネルをすべて使えるよう、自動で読み込まれます。実際のチャンネルは `config.yaml` の `gateway.platforms.<name>.enabled` で有効にします。 |
 | **同梱のバックエンド**（`plugins/image_gen/` 以下の画像生成プロバイダーなど） | 既定のバックエンドがそのまま動くよう、自動で読み込まれます。選択は `config.yaml` の `<category>.provider` で行います（例: `image_gen.provider: openai`）。 |
 | **メモリのプロバイダー**（`plugins/memory/`） | すべて見つけられますが、有効になるのはちょうど1つで、`config.yaml` の `memory.provider` で選びます。 |
 | **コンテキストエンジン**（`plugins/context_engine/`） | すべて見つけられますが、有効になるのは1つで、`config.yaml` の `context.engine` で選びます。 |
@@ -532,6 +532,10 @@ Git の更新で新しく必要になった Python の依存も、人の手を�
 自動更新はゲートウェイの保守用のスレッドで動くので、セッションの開始を遅らせることはなく、オフラインのときの確認も警告が 1 つ出るだけです。
 定期的な確認で更新されたコードは、新しいセッションで読み込まれます。動いているセッションは、すでに import したコードを
 使い続けます。この設定はエージェントごとです。
+
+**開いている Desktop アプリの再起動は要りません。** 同じコンピューターでプラグインが更新されると（端末からでも、
+自動更新でも）、開いているすべてのウィンドウで、そのプラグインのページが 10 秒ほどのうちに切り替わります。ほかのプラグインやチャットには
+影響しません。入力したまままだ送っていない文章があるウィンドウでは、その文章を送るか、消すか、閉じるまで、ページは元のまま残ります。
 
 **別のコンピューターの Hermes につないだ Desktop。** プラグインのページはアプリの中で動くので、Desktop は
 自分用のコピーを持っています。つないだ先のコンピューターでプラグインが更新されると（そのコンピューターの端末から、自動更新で、
@@ -1070,8 +1074,11 @@ CLI は次の状態を表示します。
 | `invalid manifest` | 有効になっていますが、`plugin.yaml` を解釈できません。`list --enabled` でもこの行は残ります。`--plain` と `--json` では、理由が標準エラー出力に出ます。 | はい | いいえ |
 | `disabled` | はっきりオフ — `enabled` にも書いてあっても読み込まれない | （関係なし） | はい |
 | `not enabled` | 見つかってはいるが、有効にされていない | いいえ | いいえ |
+| `missing` | 有効になっているが、`~/.hermes/plugins/` の下のフォルダーが削除されたため、何も読み込まれない | はい | いいえ |
 
 入れたばかりのプラグインや同梱のプラグインの既定は `not enabled` です。`hermes plugins list` はこれらの状態を表示するので、はっきりオフにしたものと、有効にされるのを待っているだけのものを見分けられます。
+
+`missing` のプラグインについては、`hermes plugins list` と `hermes doctor` が、入れ直すためのコマンドを表示します。入れ直さずに登録を消したいときは、`hermes plugins remove <name>` を実行してください。そのプラグインの設定、サインイン、`plugins.enabled` の項目も一緒に取り除かれます。
 
 動いているセッションでは、`/plugins` がいま読み込まれているプラグインを表示します。
 

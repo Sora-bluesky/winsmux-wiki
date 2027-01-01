@@ -2,7 +2,7 @@
 title: "プラグインカタログへの登録申請"
 description: "Hermes プラグインカタログの登録ガイドライン全文です。申請前に確かめること、すべての掲載項目が従うルール、レビュアーが見る点をまとめています"
 upstream_path: developer-guide/plugins/catalog-submission.md
-upstream_blob: de39109b30fedbf4966de0d1521da183dbd51bba
+upstream_blob: c57fa3a7d0625f045a70221bf3a71e65f5e6920f
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/catalog-submission
 ---
@@ -153,6 +153,9 @@ Hermes プラグインの一覧です。掲載されていること自体が信�
    `window.hermesDesktop` のブリッジを直接呼び出している箇所や、それ以外の方法でアプリのマークアップを選択している箇所
    （CSS テキスト内や `closest()` での `[data-slot]`、`[data-tree-*]`）については、レビュアー向けに警告を出します。
    SDK に無い機能が必要なプラグインは、回避策で書き換えるのではなく SDK のフックを依頼してください。
+   また、アプリが決して読み込めないエントリーも拒否します。具体的には、構文解析できない JavaScript
+   （`desktop syntax`。該当する行と理由も示します）と、上記以外のモジュールの import です。エントリーの隣に置いたファイルの import も
+   これに含まれます（`desktop imports`）。
 9. **Hermes のコアを実行時に上書きしないこと。** 掲載されるプラグインが Hermes を拡張できるのは、
    公開されている接続面だけです。具体的には、Python SDK（`hermes_sdk`）、まだ
    `register(ctx)` を使っているプラグインの場合はフック、ミドルウェア、プロバイダープロファイル、その他の

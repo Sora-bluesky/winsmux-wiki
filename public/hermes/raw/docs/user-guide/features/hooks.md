@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "イベントフック"
 description: "節目となるタイミングで独自のコードを走らせる — 活動の記録、通知の送信、Webhook への送信"
 upstream_path: user-guide/features/hooks.md
-upstream_blob: adaa19090f1858e2dafa7fb383bb790198d6e30f
+upstream_blob: ee3a33b869429eb992d5c3f5d6a7d9d86bcdce13
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
 ---
@@ -845,14 +845,14 @@ def my_callback(session_id: str, user_message: str, assistant_response: str,
 | キー | 型 | 意味 |
 |-----|------|---------|
 | `tool_iterations_since_skill_review` | `int` | 前回のスキルの見直し、または `skill_manage` の呼び出しからの、エージェントのループの回数（きっかけの判定が比べた値です。`skill_review_due` のときは、フックのあとでリセットされます）。チャットを離れてから再開しても、回数は引き継がれます |
-| `user_turns_since_memory_review` | `int` | 前回の記憶の見直し、または `memory` の呼び出しからの、利用者のやり取りの回数（`memory_review_due` のやり取りでは、すでに `0` に戻っています） |
-| `skill_review_due` | `bool` | このやり取りでスキルのきっかけが発火したかどうか（`skills.creation_nudge_interval` に達していて、`skill_manage` が使える） |
-| `memory_review_due` | `bool` | このやり取りで記憶のきっかけが発火したかどうか（`memory.nudge_interval` に達していて、組み込みの記憶が使える） |
+| `user_turns_since_memory_review` | `int` | 前回の記憶の見直し、または `memory` の呼び出しからの、利用者のやり取りの回数（間隔に達したやり取りでは、すでに `0` に戻っています） |
+| `skill_review_due` | `bool` | このやり取りのあとにスキルの見直しの期限が来ているかどうか。学ぶ価値のあることがやり取りに現れたか、十分な回数のループを重ねていて（[バックグラウンドの見直しが動くタイミング](/hermes/docs/user-guide/features/skills/#when-the-background-review-runs) を参照）、かつ `skill_manage` が使えることが条件です |
+| `memory_review_due` | `bool` | このやり取りで記憶のきっかけが発火したかどうか（`memory.nudge_interval` に達したか、それより前の短いチャットでスキルの見直しの期限が来ていて、組み込みの記憶が使える） |
 | `background_review_enabled` | `bool` | 期限の来たきっかけが、実際に見直しを分岐させて動かすかどうか。条件は `auxiliary.background_review.enabled` が有効で、cron の実行でもサブエージェントでもないことです |
 | `skill_nudge_interval` | `int` | `skills.creation_nudge_interval`（0 = 無効） |
 | `memory_nudge_interval` | `int` | `memory.nudge_interval`（0 = 無効） |
 
-Hermes は `background_review_enabled and (skill_review_due or memory_review_due)` のときに、見直しを分岐させて動かします。このマッピングはすべてのコールバックで共有され、変更できません。
+Hermes は `background_review_enabled and (skill_review_due or memory_review_due)` のときに、見直しを開始します。ただし短いチャットでは、そのあとの小さなモデル呼び出しで [残すべきことがない](/hermes/docs/user-guide/features/skills/#when-the-background-review-runs) と分かり、見直しを飛ばすことがあります。このマッピングはすべてのコールバックで共有され、変更できません。
 
 ```python
 def on_post_llm_call(review_signals=None, side_question_token=None, **kwargs):
@@ -1249,7 +1249,7 @@ def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 
 ### `pre_background_review` {#pre_background_review}
 
-**自動の**バックグラウンドレビュー（ターンのあとに走る、メモリやスキルの見直し）1 回につき 1 度発火します。タイミングは、レビュー用のフォークが組み立てられたあと、リクエストを送る前です。利用者が自分で頼んだ `/refine` では発火しません。スキルを書かせるには信頼が足りないモデルに、スキルを編集させたくないときに使います。
+**自動の**バックグラウンドレビュー（ターンのあとに走る、メモリやスキルの見直し）1 回につき 1 度発火します。タイミングは、レビュー用のフォークが組み立てられたあと、リクエストを送る前です。短いチャットで、[利用者のメッセージについての問い合わせ](/hermes/docs/user-guide/features/skills/#when-the-background-review-runs) によってすでにレビューが飛ばされている場合は発火しません。この問い合わせは、フォークが組み立てられる前に行われるからです。利用者が自分で頼んだ `/refine` では発火しません。スキルを書かせるには信頼が足りないモデルに、スキルを編集させたくないときに使います。
 
 **コールバックの形:**
 
@@ -1876,7 +1876,7 @@ def register(ctx):
     ctx.register_hook("pre_transcription", add_vocab)
 ```
 
-すべてのバックエンドがプロンプトを受け付けるわけではありません。`local` は faster-whisper の `initial_prompt` に対応付けます。`openai`、`groq`、`mistral`、`deepinfra` は `prompt` として送ります。`xai`、`elevenlabs`、`local_command`、`type: command` のプロバイダーは DEBUG に記録して、それなしで文字起こしします。対応の全体とプライバシーの境界は [プロバイダーの対応の表](/hermes/docs/user-guide/configuration/#transcription-prompt-vocabulary-hints) を参照してください。フックの受け渡しのエラーは開く側へ倒れます。変えられていない要求のまま振り分けが続きます。
+すべてのバックエンドがプロンプトを受け付けるわけではありません。`local` は、音声に出てきそうな名前や用語として使います（Whisper の `initial_prompt`）。`openai`、`groq`、`deepinfra` は `prompt` として送ります。`mistral`、`xai`、`elevenlabs`、`local_command`、`type: command` のプロバイダーは DEBUG に記録して、それなしで文字起こしします。対応の全体とプライバシーの境界は [プロバイダーの対応の表](/hermes/docs/user-guide/configuration/#transcription-prompt-vocabulary-hints) を参照してください。フックの受け渡しのエラーは開く側へ倒れます。変えられていない要求のまま振り分けが続きます。
 
 ---
 
@@ -2161,11 +2161,18 @@ Windows では、`command` が実在するスクリプトのファイルで始�
   "tool_name":       "terminal",
   "tool_input":      {"command": "rm -rf /"},
   "session_id":      "sess_abc123",
-  "cwd":             "/home/user/project",
+  "cwd":             "/home/user",
   "profile":         "default",
-  "extra":           {"task_id": "...", "tool_call_id": "..."}
+  "extra":           {"task_id": "...", "tool_call_id": "...", "terminal_cwd": "/home/user/project"}
 }
 ```
+
+`cwd` は、フック自身が動くフォルダーです。Hermes のプロセスが起動されたフォルダーであり、1 つのゲートウェイの
+どのチャットでも同じです。`extra.terminal_cwd` はセッションのフォルダーです。そのターミナルが最後に `cd` した場所、なければ
+設定された作業場所になり、どちらも分からない間は `null` です。プロジェクトを見つけるにはこちらを使い（`git -C`）、
+`terminal` の呼び出し自身の `workdir` は `tool_input` から読み取ってください。コンテナ、SSH、遠隔の端末のターミナルでは、
+その接続先の機械でのパスになります。Hermes がそのフォルダーでフックを起動することは決してありません。そこが、
+中のファイルをあなたがまだ承認していないリポジトリかもしれないからです。
 
 `profile` は、そのフックを発火させた Hermes のエージェントの名前です（名前付きのエージェントの外では `"default"`）。1 つの
 スクリプトで、多重化されたゲートウェイの背後のすべてのエージェントに対応できます。子のプロセスは、その
@@ -2270,6 +2277,14 @@ hooks:
 ```
 
 項目ごとの `fail_closed`（どちらの綴りでも）は、この既定値より優先されます。値が書かれていても真偽値でない場合は、対象から外す意思表示ではなく打ち間違いとみなされ、その項目は警告を出したうえで全体の方針に従います。`fail_closed_default: true` によって、遮断できないイベントが遮断するようになることは決してありません。他のイベントの項目もこの値を引き継ぎますが、そこでは無視されるという警告がやはり出て、そのイベントに項目ごとの `fail_closed: true` を書いた場合とまったく同じように開く側へ倒れます。
+
+### バックグラウンドの補助プロセス {#background-helpers}
+
+フックは、**そのフック自身のプロセス**が終了した時点で完了します。フックがバックグラウンドで動かしたままにした補助プロセス（`some-daemon &`）は、フックの標準出力や標準エラー出力をまだ掴んでいても、動き続けます。フックの判断は、終了する前に出力した内容から読み取られます。フックのプロセスツリー全体が強制終了されるのは、時間切れと Ctrl+C の場合だけです。補助プロセスがあとから書き出す内容をフックのパイプに混ぜたくないとき、またその出力を待ってイベントが最長 2 秒止まるのを避けたいときは、補助プロセスの出力をリダイレクトしてください（`> /dev/null 2>&1`）。
+
+### 大量に出力するフック {#hooks-that-print-a-lot}
+
+フックはいくらでも出力できます。自分で終わるか、時間切れになるまで動きます。Hermes は標準出力と標準エラー出力のそれぞれについて先頭の **16 MiB** を保持し、残りは捨てるので、暴走したフックがメモリを埋め尽くすことはありません。`pre_tool_call` や `pre_llm_call` のフックが返す JSON の答えそのものがこれより大きい場合、Hermes はそれを読み取れないため遮断します。その答えが拒否だったかもしれないからです。`async_rewake` のフックでは、最も新しい出力だけが保持されます。
 
 ### async rewake: 待機中のセッションを起こす {#async-rewake}
 
@@ -2464,7 +2479,7 @@ printf '{}\n'
 | `hermes hooks list` | 設定されたフックを、照合の条件、時間の上限、同意の状態とともに出します |
 | `hermes hooks test <event> [--for-tool X] [--payload-file F]` | 合成した中身に対して、一致するすべてのフックを発火させ、解釈された応答を表示します |
 | `hermes hooks revoke <command>` | `<command>` に一致する許可一覧の項目をすべて消します（動いているゲートウェイは、約 30 秒以内にそのフックを走らせなくなります） |
-| `hermes hooks doctor` | 設定されたすべてのフックについて、実行の権限、許可一覧の状態、承認のあとでスクリプトが変わったかどうか、JSON の出力の正しさ、おおよその実行時間を調べます |
+| `hermes hooks doctor` | Hermes が読み取れなかった項目（知らないイベント、コマンドの欠落、誤った照合の条件）を名前を挙げて示し、そのあと設定されたすべてのフックについて、実行の権限、許可一覧の状態、承認のあとでスクリプトが変わったかどうか、JSON の出力の正しさ、おおよその実行時間を調べます |
 
 これらのコマンドは、`security.redact_secrets: false` を設定していない限り、フックのコマンド、照合の条件、Webhook の URL、フックの出力に含まれる資格情報を伏せ字にします。`hermes hooks revoke` には正確なコマンドが必要です。`hermes hooks list` で伏せ字になっている場合は、`config.yaml` からコピーしてください。
 
@@ -2517,7 +2532,7 @@ hooks:
 
 ### 送られる形 {#wire-format}
 
-発火のたびに、シェルのフックの標準入力と同じトップレベルの形に配信の情報を足した JSON の本文が POST されます。`profile` は、そのイベントを出した Hermes のエージェントの名前です（名前付きのエージェントの外では `"default"`）。多重化されたゲートウェイの背後にいる受け手が、エージェントを見分けられます。
+発火のたびに、シェルのフックの標準入力と同じトップレベルの形（`extra.terminal_cwd` は除く）に配信の情報を足した JSON の本文が POST されます。`profile` は、そのイベントを出した Hermes のエージェントの名前です（名前付きのエージェントの外では `"default"`）。多重化されたゲートウェイの背後にいる受け手が、エージェントを見分けられます。
 
 ```json
 {
@@ -2567,5 +2582,6 @@ def verify(body: bytes, header: str, secret: str) -> bool:
 - **転送先は決してたどりません。** 3xx の応答は設定の誤りとして扱われ、記録されます。転送された POST をたどると、署名された中身が黙って失われるからです。`url` は最後の窓口に向けてください。
 - **上限のある待ち行列。** 待ち行列が詰まった場合（死んだ窓口、イベントの嵐）、際限なくメモリを使うのではなく、新しいイベントを警告とともに捨てます。
 - **同意の確認はありません。** 送信先はあなたの機械でコードを実行しません。あなたが設定した URL でデータを受け取るだけです。`HERMES_SAFE_MODE=1` では、プラグインやシェルのフックと同じく登録が飛ばされます。中身にはツールの入力やイベントの情報が含まれるので、信頼できる窓口にだけ向け、`https://` を選んでください。
+- **資格情報は伏せ字になります。** `tool_input` と `extra` に含まれる API キー、トークン、`KEY=value` の形の秘密の情報、URL の中の資格情報は、本文に署名する前に伏せ字にされます。`security.redact_secrets: false` を設定していても同じです。見分けられる形を持たない秘密の情報は検出されないので、信頼できる窓口にだけ向けるという注意は引き続き当てはまります。`on_stream_delta` のイベントは断片ごとに伏せ字にされます。複数の断片に分かれた秘密の情報は受け手の側でつなぎ直せてしまうので、全文があれば足りる場合は、代わりに `post_llm_call` を購読してください。
 
 `hermes hooks list` は、設定された送信先を、それぞれ署名されているかどうかも含めてシェルのフックと並べて表示します。

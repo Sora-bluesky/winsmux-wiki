@@ -2,7 +2,7 @@
 title: "Hermes プラグインを作る"
 description: "ツール、フック、データファイル、スキルを備えた完全な Hermes プラグインをステップごとに構築するガイド"
 upstream_path: developer-guide/plugins/index.md
-upstream_blob: 7bf4c5ae1ccf26f149a6334e8efa381b8c0e3d46
+upstream_blob: 427100643f838d51cda95e7403edef557e9296ae
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/plugins
 ---
@@ -1027,11 +1027,18 @@ def repeat_recording(ctx, path: str) -> tuple[str, ...]:
 - `settings()` は、文字起こしのプロバイダーと言語、音声合成のプロバイダーと声、
   ウェイクフレーズとその対象になる画面や接続先を返します。マイクを開くことはありません。
 - `transcribe(path, model=...)` は、設定済みの音声認識を使います。`transcribe_local(path)` は、
-  インストール済みのローカルの音声認識だけを試します。どちらも、文字起こしが無効になっている設定を覆すことはありません。
+  インストール済みのローカルの音声認識だけを試します。`model` に Whisper のサイズを渡すと、Whisper が
+  インストールされている環境ではそれが動き、ない場合は既定のエンジンである TinyASR が答えます。どちらも、文字起こしが無効になっている設定を覆すことはありません。
+  結果の `language` は `en` のような言語コードで、`language_probability` はプロバイダーの判定がどのくらい確かかを示します。
+  プロバイダーが報告しない場合、その項目は `None` になります。どのプロバイダーが報告するかは、
+  [`transcribe` の早見表](/hermes/docs/developer-guide/plugins/sdk/services/#media-service-transcribe)に載っています。確率を出すには言語の検出が必要なので、`stt.language` に言語を設定すると
+  確率は得られなくなります。ただし TinyASR は、既定値の `en` を未設定として扱います。
 - `synthesize(text)` は、プロバイダー、すべての出力パス、そのファイルをボイスメッセージとして
   送れるかどうかを返します。`stream_pcm(text, receive)` は、モノラルの符号付き16ビット・リトルエンディアンの音声を渡して
   `receive(chunk, sample_rate)` を呼び出します。止めるには `False` を返します。メソッド自体が `False` を返した場合、
-  音声は届けられていません。代わりにファイルへの合成を頼むかどうかは、プラグインが決めます。
+  音声は届けられていません。代わりにファイルへの合成を頼むかどうかは、プラグインが決めます。どちらのメソッドにも
+  `previous_text=...` で直前に読み上げたテキストを渡せます。文が変わっても声の調子をそろえるためのもので、
+  このテキスト自体が読み上げられることはありません。使うのは ElevenLabs だけで、その Eleven v3 モデルでは使われません。
 - `cache("image", url)` と `cache("video", url)` は、生成されたメディアをプロファイルの
   キャッシュに保存します。URL、リダイレクト、サイズのチェックは、ネイティブのプロバイダーと同じです。
 - `accepts_images()` は、現在のモデルの経路を確認します。`await ctx.media.native_image(source, question)` は、
@@ -2315,7 +2322,8 @@ def canvas_tool(args, *, session_id=None, **_):
 
 - ハンドラーが返した JSON の値を返すか、`PluginClientRequestError` を送出します。
   `reason == "unanswered"` は、答えたウィンドウがなかった場合です（接続中のウィンドウがない、接続中のすべてが断ったか
-  デスクトップ側を無効にしている、ターンが停止された、`timeout` が過ぎた、のいずれか。表示中のすべてのウィンドウが断った時点で、
+  デスクトップ側を無効にしている、依頼を引き受けたウィンドウが別のエージェントに移った、ターンが停止された、
+  `timeout` が過ぎた、のいずれか。表示中のすべてのウィンドウが断った時点で、
   すぐに送出します）。`reason == "failed"` は、ハンドラーが例外を投げた場合です（メッセージはそのエラーです）。
   代わりの値が返ることはありません。`plugins.isolation: host` でも、同じクラスと `reason` がコードに届きます。
 - 呼び出したスレッドをブロックします。ツールのハンドラーかワーカースレッドから呼び出し、ゲートウェイのループからは
@@ -2853,7 +2861,7 @@ optional_env:
     password: false
 ```
 
-**完全なガイド:** [Adding Platform Adapters](/hermes/docs/developer-guide/adding-platform-adapters/) — `BasePlatformAdapter` の完全な契約、メッセージのルーティング、認証のゲート、セットアップウィザードとの統合。実際に動く stdlib のみの例は `plugins/platforms/irc/` を見てください。
+**完全なガイド:** [Adding Platform Adapters](/hermes/docs/developer-guide/adding-platform-adapters/) — `BasePlatformAdapter` の完全な契約、メッセージのルーティング、認証のゲート、セットアップウィザードとの統合。実際に動く小さな例は `plugins/platforms/ntfy/` を見てください。
 
 ### メモリプロバイダープラグイン — セッションをまたぐ知識バックエンドを追加する {#memory-provider-plugins--add-a-cross-session-knowledge-backend}
 

@@ -2,7 +2,7 @@
 title: "画像生成"
 description: "FAL.ai 経由で画像を生成します。FLUX 2、GPT Image 2、Nano Banana Pro、Nano Banana 3、Ideogram、Recraft V4 Pro、Krea 2 などのモデルに対応し、`hermes tools` で選べます。"
 upstream_path: user-guide/features/image-generation.md
-upstream_blob: d52b05f12af2d1bedfeacd5aba66393d79d41659
+upstream_blob: cfa951d8661da8f699edee5bf77503de4b040cb9
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/image-generation
 ---
@@ -321,7 +321,7 @@ Blend these two product shots into one hero image → <image1> <image2>
 |---|---|---|---|
 | **FAL.ai**（下に挙げた編集対応モデル） | ✓ | 最大 16 枚（モデルによる） | そのモデルの `/edit` の窓口に振り分けます。Nous Tool Gateway（有料プラン）では、手元のファイルは元の大きさのまま FAL の CDN にアップロードされます（下の注記を参照）。それ以外では、リクエストに埋め込まれ、合計 3.5 MB に収まるよう縮小されます |
 | **OpenAI**（GPT Image 2 / 2.5 & 2.6 Flare / Sunburst） | ✓ | 最大 16 枚 | `images.edit()` |
-| **xAI**（Grok Imagine） | ✓ | 1 枚 | `/v1/images/edits`（`grok-imagine-image-quality`） |
+| **xAI**（Grok Imagine） | ✓ | 最大 4 枚（元画像は合計 5 枚まで） | `/v1/images/edits`（`grok-imagine-image-quality`） |
 | **Krea**（`Krea 3`） | ✓ | 最大 4 枚 | 渡した画像を指示どおりに編集（`image_urls`）。手元のファイルはリクエストに埋め込まれ、合計 3 MB まで |
 | **Krea**（`Krea 2`） | ✓ | 最大 10 枚 | 参考画像にならった生成（`image_style_references`）。手元のファイルはリクエストに埋め込まれ、合計 3 MB まで |
 | **OpenAI (Codex auth)** | ✓ | 最大 16 枚 | `POST /backend-api/codex/images/edits` に、`images[]` の data URL を直接埋め込んで送ります（リモートの URL は手元で取得してから渡します） |

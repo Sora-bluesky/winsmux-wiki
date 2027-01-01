@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "アーキテクチャ"
 description: "Hermes Agent の内部構造 — 主要なサブシステム、実行経路、データの流れ、次に読むべき場所"
 upstream_path: developer-guide/architecture.md
-upstream_blob: 2e064d99f11adc5f915a4f6292062055ef1c7646
+upstream_blob: ea640018fefe3b0d2c62ea5aedeca94e0500bc63
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
 ---
@@ -131,13 +131,13 @@ hermes-agent/
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
 │                             #   whatsapp, matrix, mattermost, email,
-│                             #   irc, line, teams, google_chat, a2a,
+│                             #   line, teams, google_chat, a2a,
 │                             #   buzz, ntfy, photon, whatsapp_cloud,
 │                             #   signal, bluebubbles
 │                             #   (Catalog plugins, installed separately:
 │                             #    official: feishu, weixin, homeassistant, and
 │                             #    qqbot (installed by default);
-│                             #    Hermes Labs: sms, simplex, yuanbao, dingtalk, wecom, raft)
+│                             #    Hermes Labs: sms, irc, simplex, yuanbao, dingtalk, wecom, raft)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)

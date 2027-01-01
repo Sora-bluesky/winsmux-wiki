@@ -1,6 +1,503 @@
 {
-  "generatedAt": "2026-12-31",
+  "generatedAt": "2027-01-01",
   "entries": [
+    {
+      "date": "2026-12-31",
+      "sha": "d5e5cd9",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/adding-platform-adapters",
+          "title": "プラットフォームアダプターを追加する",
+          "url": "/hermes/docs/developer-guide/adding-platform-adapters/"
+        },
+        {
+          "id": "developer-guide/adding-tools",
+          "title": "ツールを追加する",
+          "url": "/hermes/docs/developer-guide/adding-tools/"
+        },
+        {
+          "id": "developer-guide/architecture",
+          "title": "アーキテクチャ",
+          "url": "/hermes/docs/developer-guide/architecture/"
+        },
+        {
+          "id": "developer-guide/browser-provider-plugin",
+          "title": "ブラウザプロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/browser-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/browser-vault-plugin",
+          "title": "ブラウザ保管庫プラグイン",
+          "url": "/hermes/docs/developer-guide/browser-vault-plugin/"
+        },
+        {
+          "id": "developer-guide/codebase-ownership",
+          "title": "コードベース所有マップ",
+          "url": "/hermes/docs/developer-guide/codebase-ownership/"
+        },
+        {
+          "id": "developer-guide/context-engine-plugin",
+          "title": "コンテキストエンジンのプラグイン",
+          "url": "/hermes/docs/developer-guide/context-engine-plugin/"
+        },
+        {
+          "id": "developer-guide/contributing",
+          "title": "コントリビュート",
+          "url": "/hermes/docs/developer-guide/contributing/"
+        },
+        {
+          "id": "developer-guide/creating-skills",
+          "title": "スキルを作る",
+          "url": "/hermes/docs/developer-guide/creating-skills/"
+        },
+        {
+          "id": "developer-guide/delegation-provider-plugin",
+          "title": "委任プロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/delegation-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/desktop-plugin-sdk",
+          "title": "デスクトップのプラグイン SDK（@hermes/plugin-sdk）",
+          "url": "/hermes/docs/developer-guide/desktop-plugin-sdk/"
+        },
+        {
+          "id": "developer-guide/gateway-internals",
+          "title": "ゲートウェイの内部",
+          "url": "/hermes/docs/developer-guide/gateway-internals/"
+        },
+        {
+          "id": "developer-guide/image-gen-provider-plugin",
+          "title": "画像生成プロバイダのプラグイン",
+          "url": "/hermes/docs/developer-guide/image-gen-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/memory-provider-plugin",
+          "title": "メモリープロバイダープラグイン",
+          "url": "/hermes/docs/developer-guide/memory-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/middleware",
+          "title": "ミドルウェア",
+          "url": "/hermes/docs/developer-guide/middleware/"
+        },
+        {
+          "id": "developer-guide/model-provider-plugin",
+          "title": "モデルプロバイダーのプラグイン",
+          "url": "/hermes/docs/developer-guide/model-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/observer-hooks",
+          "title": "オブザーバーフック",
+          "url": "/hermes/docs/developer-guide/observer-hooks/"
+        },
+        {
+          "id": "developer-guide/plugin-llm-access",
+          "title": "プラグインからの LLM 呼び出し",
+          "url": "/hermes/docs/developer-guide/plugin-llm-access/"
+        },
+        {
+          "id": "developer-guide/plugins/catalog-submission",
+          "title": "プラグインカタログへの登録申請",
+          "url": "/hermes/docs/developer-guide/plugins/catalog-submission/"
+        },
+        {
+          "id": "developer-guide/plugins",
+          "title": "Hermes プラグインを作る",
+          "url": "/hermes/docs/developer-guide/plugins/"
+        },
+        {
+          "id": "developer-guide/plugins/public-api",
+          "title": "プラグインの公開 API",
+          "url": "/hermes/docs/developer-guide/plugins/public-api/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk-guide",
+          "title": "Python プラグインを書く",
+          "url": "/hermes/docs/developer-guide/plugins/sdk-guide/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk",
+          "title": "Python プラグイン SDK 一覧",
+          "url": "/hermes/docs/developer-guide/plugins/sdk/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk/providers",
+          "title": "プロバイダーのインターフェース",
+          "url": "/hermes/docs/developer-guide/plugins/sdk/providers/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk/services",
+          "title": "プロファイルのサービスとメディア",
+          "url": "/hermes/docs/developer-guide/plugins/sdk/services/"
+        },
+        {
+          "id": "developer-guide/programmatic-integration",
+          "title": "外部プログラムからの連携",
+          "url": "/hermes/docs/developer-guide/programmatic-integration/"
+        },
+        {
+          "id": "developer-guide/secret-source-plugin",
+          "title": "シークレットソースプラグイン",
+          "url": "/hermes/docs/developer-guide/secret-source-plugin/"
+        },
+        {
+          "id": "developer-guide/skill-catalog-provider",
+          "title": "プラグインが提供する skill カタログ",
+          "url": "/hermes/docs/developer-guide/skill-catalog-provider/"
+        },
+        {
+          "id": "developer-guide/stable-releases",
+          "title": "安定版リリースの受け入れと昇格",
+          "url": "/hermes/docs/developer-guide/stable-releases/"
+        },
+        {
+          "id": "developer-guide/streaming-tts",
+          "title": "ストリーミング TTS の内部",
+          "url": "/hermes/docs/developer-guide/streaming-tts/"
+        },
+        {
+          "id": "developer-guide/subagent-lifecycle-api",
+          "title": "公開されたサブエージェントのライフサイクル API",
+          "url": "/hermes/docs/developer-guide/subagent-lifecycle-api/"
+        },
+        {
+          "id": "developer-guide/terminal-environment-plugin",
+          "title": "ターミナル環境プロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/terminal-environment-plugin/"
+        },
+        {
+          "id": "developer-guide/tools-runtime",
+          "title": "ツールの実行基盤",
+          "url": "/hermes/docs/developer-guide/tools-runtime/"
+        },
+        {
+          "id": "developer-guide/video-gen-provider-plugin",
+          "title": "動画生成プロバイダプラグイン",
+          "url": "/hermes/docs/developer-guide/video-gen-provider-plugin/"
+        },
+        {
+          "id": "developer-guide/web-search-provider-plugin",
+          "title": "ウェブ検索プロバイダのプラグイン",
+          "url": "/hermes/docs/developer-guide/web-search-provider-plugin/"
+        },
+        {
+          "id": "getting-started/learning-path",
+          "title": "学習パス",
+          "url": "/hermes/docs/getting-started/learning-path/"
+        },
+        {
+          "id": "guides/azure-foundry",
+          "title": "Microsoft Foundry",
+          "url": "/hermes/docs/guides/azure-foundry/"
+        },
+        {
+          "id": "guides/github-pr-review-agent",
+          "title": "チュートリアル: GitHub の PR をレビューするエージェント",
+          "url": "/hermes/docs/guides/github-pr-review-agent/"
+        },
+        {
+          "id": "guides/secure-hermes-on-a-work-machine",
+          "title": "個人の端末や仕事用の端末で Hermes を動かす",
+          "url": "/hermes/docs/guides/secure-hermes-on-a-work-machine/"
+        },
+        {
+          "id": "guides/use-mcp-with-hermes",
+          "title": "Hermes で MCP を使う",
+          "url": "/hermes/docs/guides/use-mcp-with-hermes/"
+        },
+        {
+          "id": "guides/webhook-github-pr-review",
+          "title": "Webhook で GitHub の PR に自動でコメントする",
+          "url": "/hermes/docs/guides/webhook-github-pr-review/"
+        },
+        {
+          "id": "guides/work-with-skills",
+          "title": "スキルを使いこなす",
+          "url": "/hermes/docs/guides/work-with-skills/"
+        },
+        {
+          "id": "integrations",
+          "title": "外部サービス連携",
+          "url": "/hermes/docs/integrations/"
+        },
+        {
+          "id": "reference/cli-commands",
+          "title": "CLIコマンド一覧",
+          "url": "/hermes/docs/reference/cli-commands/"
+        },
+        {
+          "id": "reference/environment-variables",
+          "title": "環境変数",
+          "url": "/hermes/docs/reference/environment-variables/"
+        },
+        {
+          "id": "reference/mcp-config-reference",
+          "title": "MCP 設定の早見表",
+          "url": "/hermes/docs/reference/mcp-config-reference/"
+        },
+        {
+          "id": "reference/package-management",
+          "title": "パッケージ管理",
+          "url": "/hermes/docs/reference/package-management/"
+        },
+        {
+          "id": "reference/settings",
+          "title": "すべての設定",
+          "url": "/hermes/docs/reference/settings/"
+        },
+        {
+          "id": "reference/skills-catalog",
+          "title": "同梱 skill カタログ",
+          "url": "/hermes/docs/reference/skills-catalog/"
+        },
+        {
+          "id": "reference/slash-commands",
+          "title": "スラッシュコマンド一覧",
+          "url": "/hermes/docs/reference/slash-commands/"
+        },
+        {
+          "id": "reference/tools-reference",
+          "title": "組み込みツール一覧",
+          "url": "/hermes/docs/reference/tools-reference/"
+        },
+        {
+          "id": "reference/toolsets-reference",
+          "title": "ツールセット一覧",
+          "url": "/hermes/docs/reference/toolsets-reference/"
+        },
+        {
+          "id": "user-guide/checkpoints-and-rollback",
+          "title": "チェックポイントと /rollback",
+          "url": "/hermes/docs/user-guide/checkpoints-and-rollback/"
+        },
+        {
+          "id": "user-guide/configuration",
+          "title": "Hermes Agent の設定",
+          "url": "/hermes/docs/user-guide/configuration/"
+        },
+        {
+          "id": "user-guide/desktop",
+          "title": "Hermes Desktop",
+          "url": "/hermes/docs/user-guide/desktop/"
+        },
+        {
+          "id": "user-guide/features/acp",
+          "title": "ACP ホスト連携",
+          "url": "/hermes/docs/user-guide/features/acp/"
+        },
+        {
+          "id": "user-guide/features/api-server",
+          "title": "API サーバー",
+          "url": "/hermes/docs/user-guide/features/api-server/"
+        },
+        {
+          "id": "user-guide/features/browser",
+          "title": "ブラウザの自動操作",
+          "url": "/hermes/docs/user-guide/features/browser/"
+        },
+        {
+          "id": "user-guide/features/built-in-plugins",
+          "title": "同梱のプラグイン",
+          "url": "/hermes/docs/user-guide/features/built-in-plugins/"
+        },
+        {
+          "id": "user-guide/features/code-execution",
+          "title": "コードの実行",
+          "url": "/hermes/docs/user-guide/features/code-execution/"
+        },
+        {
+          "id": "user-guide/features/computer-use",
+          "title": "コンピュータ操作",
+          "url": "/hermes/docs/user-guide/features/computer-use/"
+        },
+        {
+          "id": "user-guide/features/context-references",
+          "title": "コンテキスト参照",
+          "url": "/hermes/docs/user-guide/features/context-references/"
+        },
+        {
+          "id": "user-guide/features/cron",
+          "title": "定期実行タスク（cron）",
+          "url": "/hermes/docs/user-guide/features/cron/"
+        },
+        {
+          "id": "user-guide/features/execution-on-this-computer",
+          "title": "このコンピューターでの実行",
+          "url": "/hermes/docs/user-guide/features/execution-on-this-computer/"
+        },
+        {
+          "id": "user-guide/features/extending-the-dashboard",
+          "title": "ダッシュボードを広げる",
+          "url": "/hermes/docs/user-guide/features/extending-the-dashboard/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/kanban",
+          "title": "カンバン（マルチエージェント盤）",
+          "url": "/hermes/docs/user-guide/features/kanban/"
+        },
+        {
+          "id": "user-guide/features/language-packs",
+          "title": "言語パック",
+          "url": "/hermes/docs/user-guide/features/language-packs/"
+        },
+        {
+          "id": "user-guide/features/loops",
+          "title": "繰り返しのループ",
+          "url": "/hermes/docs/user-guide/features/loops/"
+        },
+        {
+          "id": "user-guide/features/mcp",
+          "title": "MCP（Model Context Protocol）",
+          "url": "/hermes/docs/user-guide/features/mcp/"
+        },
+        {
+          "id": "user-guide/features/memory-providers",
+          "title": "記憶プロバイダー",
+          "url": "/hermes/docs/user-guide/features/memory-providers/"
+        },
+        {
+          "id": "user-guide/features/memory",
+          "title": "ずっと残る記憶",
+          "url": "/hermes/docs/user-guide/features/memory/"
+        },
+        {
+          "id": "user-guide/features/personality",
+          "title": "人格と SOUL.md",
+          "url": "/hermes/docs/user-guide/features/personality/"
+        },
+        {
+          "id": "user-guide/features/plugin-catalog",
+          "title": "プラグインカタログ",
+          "url": "/hermes/docs/user-guide/features/plugin-catalog/"
+        },
+        {
+          "id": "user-guide/features/plugins",
+          "title": "プラグイン",
+          "url": "/hermes/docs/user-guide/features/plugins/"
+        },
+        {
+          "id": "user-guide/features/tts",
+          "title": "音声と読み上げ",
+          "url": "/hermes/docs/user-guide/features/tts/"
+        },
+        {
+          "id": "user-guide/features/wake-word",
+          "title": "ウェイクワード",
+          "url": "/hermes/docs/user-guide/features/wake-word/"
+        },
+        {
+          "id": "user-guide/features/web-dashboard",
+          "title": "Hermes の管理画面",
+          "url": "/hermes/docs/user-guide/features/web-dashboard/"
+        },
+        {
+          "id": "user-guide/features/webapp-auth",
+          "title": "Webapp の認証",
+          "url": "/hermes/docs/user-guide/features/webapp-auth/"
+        },
+        {
+          "id": "user-guide/managed-scope",
+          "title": "管理者による適用範囲",
+          "url": "/hermes/docs/user-guide/managed-scope/"
+        },
+        {
+          "id": "user-guide/messaging/a2a",
+          "title": "A2A（エージェント間連携）",
+          "url": "/hermes/docs/user-guide/messaging/a2a/"
+        },
+        {
+          "id": "user-guide/messaging/discord",
+          "title": "Discord",
+          "url": "/hermes/docs/user-guide/messaging/discord/"
+        },
+        {
+          "id": "user-guide/messaging",
+          "title": "メッセージングゲートウェイ",
+          "url": "/hermes/docs/user-guide/messaging/"
+        },
+        {
+          "id": "user-guide/messaging/matrix",
+          "title": "Matrix",
+          "url": "/hermes/docs/user-guide/messaging/matrix/"
+        },
+        {
+          "id": "user-guide/messaging/msgraph-webhook",
+          "title": "Microsoft Graph webhook リスナー",
+          "url": "/hermes/docs/user-guide/messaging/msgraph-webhook/"
+        },
+        {
+          "id": "user-guide/messaging/raft",
+          "title": "Raft",
+          "url": "/hermes/docs/user-guide/messaging/raft/"
+        },
+        {
+          "id": "user-guide/messaging/simplex",
+          "title": "SimpleX Chat",
+          "url": "/hermes/docs/user-guide/messaging/simplex/"
+        },
+        {
+          "id": "user-guide/messaging/sms",
+          "title": "SMS（Twilio）",
+          "url": "/hermes/docs/user-guide/messaging/sms/"
+        },
+        {
+          "id": "user-guide/messaging/webhooks",
+          "title": "Webhook",
+          "url": "/hermes/docs/user-guide/messaging/webhooks/"
+        },
+        {
+          "id": "user-guide/remote-config",
+          "title": "リモート設定",
+          "url": "/hermes/docs/user-guide/remote-config/"
+        },
+        {
+          "id": "user-guide/secrets",
+          "title": "シークレット",
+          "url": "/hermes/docs/user-guide/secrets/"
+        },
+        {
+          "id": "user-guide/security",
+          "title": "セキュリティ",
+          "url": "/hermes/docs/user-guide/security/"
+        },
+        {
+          "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
+          "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
+        },
+        {
+          "id": "user-guide/skills/bundled/creative/creative-p5js",
+          "title": "P5Js — p5.js のスケッチ。ジェネラティブアート、シェーダー、インタラクティブ、3D",
+          "url": "/hermes/docs/user-guide/skills/bundled/creative/creative-p5js/"
+        },
+        {
+          "id": "user-guide/skills/bundled/software-development/software-development-requesting-code-review",
+          "title": "Requesting Code Review — コミット前のレビュー: セキュリティ検査、品質の関門、自動修正",
+          "url": "/hermes/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review/"
+        },
+        {
+          "id": "user-guide/skills/optional/productivity/productivity-google-workspace",
+          "title": "Google Workspace — gws CLI か Python で Gmail・Calendar・Drive・Docs・Sheets を扱う",
+          "url": "/hermes/docs/user-guide/skills/optional/productivity/productivity-google-workspace/"
+        },
+        {
+          "id": "user-guide/skills/optional/software-development/software-development-subagent-driven-development",
+          "title": "Subagent Driven Development — delegate_task のサブエージェントで計画を実行する（2 段階レビュー）",
+          "url": "/hermes/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development/"
+        },
+        {
+          "id": "user-guide/windows-native",
+          "title": "Windows（ネイティブ）ガイド",
+          "url": "/hermes/docs/user-guide/windows-native/"
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "sha": "cefdb2c",
@@ -2329,7 +2826,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -3231,7 +3728,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -3505,7 +4002,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         }
       ]
@@ -3594,7 +4091,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -7054,7 +7551,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         }
       ]
@@ -7215,7 +7712,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -7394,7 +7891,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -12156,7 +12653,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -13384,7 +13881,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -15218,7 +15715,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -18946,7 +19443,7 @@
         },
         {
           "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent",
-          "title": "Hermes Agent — Hermes Agent を使う、設定する、見た目を変える、拡張する、束ねる",
+          "title": "Hermes Agent — エージェントやアプリのふるまいを変える、Hermes を設定する、拡張する",
           "url": "/hermes/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent/"
         },
         {
@@ -20558,6 +21055,8 @@
     "2026-W47": "プラグインまわりが大きく見直され、Hermes プラグインの作り方や公開 API、デスクトップのプラグイン SDK、プラグインカタログとその登録申請、同梱のプラグインのほか、モデル・画像生成・動画生成・メモリー・コンテキストエンジン・ターミナル環境の各プロバイダプラグインに手が入りました。スキルでは、スキルの仕組みと作り方に加えて、Manim による数学動画、Pinggy トンネル、RSS や GitHub の定期チェック、Minecraft の MOD 入りサーバー、リモート MCP サーバーの OAuth、バイオインフォマティクス、OSINT 調査、ML 論文の執筆、ast-grep、Code Wiki、debugpy によるデバッグ、サイト公開などのページが更新されています。ほかに、アーキテクチャやエージェントループ・ACP・ゲートウェイの内部、セッションの保存領域と state.db の復旧、設定・環境変数・CLIコマンド一覧・スラッシュコマンド早見表、フォールバックプロバイダー、バックアップと移行、チェックポイントと /rollback、セキュリティ、Hermes Desktop、API サーバーのページが新しい内容になりました。",
     "2026-W48": "プラグインまわりでは、モデルプロバイダーやメモリープロバイダーのプラグイン、プラグインの公開 API、デスクトップのプラグイン SDK、Hermes プラグインの作り方のページが更新されています。ゲートウェイについては、内部の仕組みやローカルセッション、監視、いくつも同時に動かす方法、プラットフォームアダプターの追加、メッセージングゲートウェイのページに手が入りました。ほかに、インストールと更新・アンインストール、Windows（ネイティブ）ガイド、macOS バンドルの更新、設定、CLIコマンド一覧と環境変数、カンバン、定期実行タスク（cron）、管理画面とダッシュボードの拡張、イベントフックとオブザーバーフックのページが新しい内容になりました。",
     "2026-W49": "開発者向けには、エージェントループや ACP、ストリーミング TTS、送信プロキシの内部構造、実行時のプロバイダー解決、設定バックエンドの境界層といった内部の仕組みのページと、ブラウザやウェブ検索、ターミナル環境、委任プロバイダーのプラグイン、オブザーバーフックやイベントフックのページが更新されています。MCP まわりでは、Hermes で MCP を使う方法や設定の早見表、画面のないゲートウェイでリモート MCP サーバーの OAuth を手作業で通す方法、MCP で Hermes Cloud を管理するページに手が入りました。ほかに、よくある質問とトラブル対処、エージェントが前より賢くなくなった気がするときの対処、CLI の記号集、スキルの仕組み、WhatsApp Business（Cloud API）のページが新しい内容になりました。",
-    "2026-W50": "公式ドキュメント全体で「プロファイル」や「ボット」の呼び名が「エージェント」に、デスクトップ版のゲートウェイが「マシン」に変わったため、インストールやクイックスタートからメッセージングの各プラットフォーム、開発者向けの内部構造、同梱 skill のページまで、広く訳を合わせました。新しく、Hermes をこのコンピューターで直接動かす方法と、Webapp の認証のページを加えています。12 月 10 日に公式ドキュメントのサイトが作り直されて原文の置き場所が変わったため、それ以降の公式の更新はまだこの日本語版に反映できていません。"
+    "2026-W50": "公式ドキュメント全体で「プロファイル」や「ボット」の呼び名が「エージェント」に、デスクトップ版のゲートウェイが「マシン」に変わったため、インストールやクイックスタートからメッセージングの各プラットフォーム、開発者向けの内部構造、同梱 skill のページまで、広く訳を合わせました。新しく、Hermes をこのコンピューターで直接動かす方法と、Webapp の認証のページを加えています。12 月 10 日に公式ドキュメントのサイトが作り直されて原文の置き場所が変わったため、それ以降の公式の更新はまだこの日本語版に反映できていません。",
+    "2026-W52": "公式ドキュメントのサイトが作り直されたことで止まっていた日本語版の更新を再開し、それまでにたまっていた公式の変更をまとめて反映しました。新しく、Python プラグイン SDK の解説一式（コマンドと RPC、フックのイベント、プロバイダー、ミドルウェア、オフラインでのテストなど）と、変更前後を実機で確かめるデスクトップ検証環境（Desktop Rig）、やさしいメモリの説明、詳細設定、Hermes Mobile のページを加えています。ほかに、プラグイン SDK のページは未リリースの扱いからベータに変わり、サブエージェントへの委任、ブラウザの自動操作、画像の視覚認識、コンテキストの圧縮などのページが新しい内容になりました。",
+    "2026-W53": "公式で細かい圧縮（micro-compaction）の仕組みが廃止されたため、そのページを外し、コンテキストの圧縮とキャッシュのページも合わせて直しました。新しく、設定項目をまとめて引ける「すべての設定」のページを加えています。ほかに、エージェント、Matrix、セキュリティ、Webhook、画像生成、カンバン、API サーバーなどのページが新しい内容になり、メモリープロバイダープラグインのページでは、Python プラグインでの登録方法が非推奨になった旧 API から新しい形へ移りました。"
   }
 }

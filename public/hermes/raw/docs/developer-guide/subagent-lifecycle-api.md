@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "公開されたサブエージェントのライフサイクル API"
 description: ""
 upstream_path: developer-guide/subagent-lifecycle-api.md
-upstream_blob: bd1b76319f124475c02882b3e4ce5d541c67312a
+upstream_blob: 5edd236ce984c4f43fd4e69abaeb41eb1932c34b
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/subagent-lifecycle-api
 ---
@@ -82,6 +82,19 @@ def launch_review(ctx):
 Hermes が支えられるようになるまで、はっきり拒みます。子の範囲を狭めたいときは
 `allowed_toolsets` を使ってください。Hermes にもとからある、危険なツールを
 遮断する仕組みは、そのまま効いています。
+
+`allowed_toolsets` の一覧に誤りがあると、子が作られる前に `SubagentLifecycleError` が
+発生するので、モデルの呼び出しは一度も発生しません。誤りとして扱われるのは次の場合です。
+
+- 知らない名前が含まれているとき。実在するいちばん近い名前も示します
+  (`Unknown toolsets: fiel (did you mean 'file'?)`)。
+- 親セッションで有効になっていないツールセットが含まれているとき。そのツールセットの名前を示します。
+- 一覧のツールセットが、このセッションではすべて無効か利用できない状態で、
+  子がツールを一つも持たずに始まってしまうとき。
+
+既定の `delegation.inherit_mcp_toolsets: true` では、範囲を狭めた `delegate_task` の子と同じように、
+子は親の MCP ツールセットも受け取ります。受け取るツールがそれだけの場合でも、
+子はそのまま起動し、Hermes が警告をログに記録します。
 
 ## 振り分け {#routing}
 

@@ -2,7 +2,7 @@
 title: "Hermes で音声モードを使う"
 description: "CLI・Telegram・Discord・Discord のボイスチャンネルで Hermes の音声モードを設定して使うための実践ガイド"
 upstream_path: guides/use-voice-mode-with-hermes.md
-upstream_blob: b0da1a6a7b72107c10e43d194ee3f68b5025d59d
+upstream_blob: 84780fc026c26606fac69aa010104487d379e941
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/use-voice-mode-with-hermes
 ---
@@ -191,7 +191,7 @@ voice:
 stt:
   provider: "local"
   local:
-    model: "base"
+    model: "tinyasr"
 
 tts:
   provider: "edge"

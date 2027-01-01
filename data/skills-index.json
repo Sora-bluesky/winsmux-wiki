@@ -1,6 +1,6 @@
 {
-  "sha": "7022285",
-  "date": "2026-12-30",
+  "sha": "6e15a08",
+  "date": "2026-12-31",
   "skills": [
     {
       "slug": "apple-apple-notes",
@@ -391,7 +391,7 @@
       "name": "Grok",
       "description": "Delegate coding to xAI Grok Build CLI (features, PRs)",
       "url": "/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok/",
-      "date": "2026-09-20",
+      "date": "2026-12-31",
       "source": "optional"
     },
     {

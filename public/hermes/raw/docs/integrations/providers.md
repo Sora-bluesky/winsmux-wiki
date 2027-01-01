@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "LLM とモデルプロバイダ"
 description: ""
 upstream_path: integrations/providers.md
-upstream_blob: fa3ed079b4eba3e2ed6fa3f012b843c9ff35fb2b
+upstream_blob: f2d1cd7d85e654ddf2b33df852104865ccd3db65
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations/providers
 ---
@@ -833,7 +833,7 @@ echo -e "FROM qwen2.5-coder:32b\nPARAMETER num_ctx 64000" > Modelfile
 ollama create qwen2.5-coder-64k -f Modelfile
 ```
 
-**コンテキスト長は OpenAI 互換 API（`/v1/chat/completions`）からは設定できません。** サーバー側か Modelfile で設定する必要があります。Hermes のようなツールと Ollama をつなぐときに、いちばん混乱の元になる点です。
+**コンテキスト長は OpenAI 互換 API（`/v1/chat/completions`）からは設定できません。** サーバー側か Modelfile で設定する必要があります。Hermes のようなツールと Ollama をつなぐときに、いちばん混乱の元になる点です。Hermes は毎回のリクエストでモデルのコンテキストウィンドウ全体を使うよう求めますが、Ollama の `/v1` の経路はその項目を捨ててしまいます。そのためモデルはサーバーの既定値で読み込まれ、長いプロンプトは何の知らせもなく切り詰められます。モデルが最初の応答を返したあと、Hermes は Ollama が実際に読み込んだウィンドウの大きさを `/api/ps` から読み取り、求めた大きさより小さければ 1 回だけ警告します。それ以外は何も変更しません。
 :::
 
 **コンテキストが正しく設定されたか確認する:**

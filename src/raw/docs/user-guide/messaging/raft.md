@@ -2,7 +2,7 @@
 title: "Raft"
 description: "Raft は Hermes 本体から切り離され、Hermes Labs プラグイン raft に移りました"
 upstream_path: user-guide/messaging/raft.md
-upstream_blob: 5f7d55893ea5c010f24d27fd4492bac95e24d6fe
+upstream_blob: 12b714af3e2c4845032b7ef600526a8bf5f3f86f
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/raft
 ---
@@ -30,5 +30,7 @@ hermes plugins install raft
 
 アップグレード後に Raft を設定したエージェントには、何もインストールされません。Hermes Labs のコードは、利用者が求めたときにだけインストールされるためです。代わりに、エージェントとゲートウェイが `hermes plugins install raft` を案内する1行を表示します。ダッシュボードと Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは出てきません。ただし、プラグインが有効になって読み込まれると、Raft もそこに表示され、ほかのチャンネルと同じように設定できます。
 
-「移行前のもの」とは、エージェントの `config.yaml` に記録されたスキーマ番号（`_config_version`）が 66 未満であるか、66 になった時点で Raft の使用が記録されていたことを指します。Raft の設定が `.env` にしかなく、番号の記録された `config.yaml` もないエージェントは、新規の設定とまったく見分けがつかないため、自動インストールではなくコマンドの案内が表示されます。アップグレード前にそのような形で Raft を動かしていた場合は、`hermes plugins install raft` を一度実行してください。
+「移行前のもの」とは、エージェントの `config.yaml` に記録されたスキーマ番号（`_config_version`）が 66 未満であるか、66 になった時点で Raft の使用が記録されていたことを指します。Raft の設定が `.env` にしかなく、番号の記録された `config.yaml` もないエージェントは、新規の設定のように見えます。この場合、アップグレード前にそのゲートウェイが Raft を動かしていたことがゲートウェイ自身の記録からわかれば、プラグインがインストールされます。記録がなければ、代わりにコマンドの案内が表示されるので、`hermes plugins install raft` を実行すればインストールできます。
+
+例外が1つあります。`plugins.isolation: host` を設定しているエージェントは、カタログのプラグインをプラグインホストに読み込みますが、そこではプラットフォームアダプターを実行できません。プラグイン自体はインストールされますが、そのエージェントがプラグインを同じプロセス内で読み込むようになるまで、Raft は無効のままです。どの設定を変更すればよいかは、アップグレード時の通知に示されます。
 :::

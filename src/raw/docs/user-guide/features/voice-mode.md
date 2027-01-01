@@ -2,7 +2,7 @@
 title: "音声モード"
 description: "Hermes Agent とリアルタイムで音声のやりとりをする — CLI、Telegram、Discord（DM、テキストチャンネル、ボイスチャンネル）"
 upstream_path: user-guide/features/voice-mode.md
-upstream_blob: 354a450093d49b4d972505b518f24e54c179d23a
+upstream_blob: 9d43180ac30698418f20efc26fa7ba1cfb4cda14
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/voice-mode
 ---
@@ -54,14 +54,14 @@ Hermes Agent は、CLI とメッセージ系のサービスの両方で音声の
 
 | 追加指定 | パッケージ | 必要になる場面 |
 |-------|----------|-------------|
-| `voice` | `sounddevice`, `numpy`、対応環境では Faster-Whisper | CLI の音声入出力と、任意の手元での音声認識 |
+| `voice` | `sounddevice`, `numpy` | CLI のマイク入力と再生 |
+| `whisper` | `faster-whisper` | 任意で使う Whisper のモデル |
 | `messaging` | `discord.py[voice]`, `python-telegram-bot`, `aiohttp` | Discord と Telegram のボット |
 | `tts-premium` | `elevenlabs` | ElevenLabs の TTS 提供元 |
 
-手元で動かす Faster-Whisper は、ネイティブの Windows ARM64 と Intel 版 macOS では使えません。
-これらの環境では、クラウドかコマンド型の音声認識の提供元を使ってください。`audio-io` には、
-手元の音声認識を含まない、マイクと再生のための依存パッケージが入っています。`all` の追加指定は、
-すべての音声エンジンや呼びかけ検出エンジンを含むという意味ではありません。
+手元での音声認識に追加指定は要りません。そのためのエンジンである TinyASR が、どの環境の Hermes にも付属しています。
+任意で使う Whisper のモデルは、Intel 版 macOS では使えず、Windows ARM64 では `base` だけが使えます。
+`all` の追加指定は、すべての音声エンジンや呼びかけ検出エンジンを含むという意味ではありません。
 
 NeuTTS は別の任意のランタイムで、最初に使うときにモデルを取得します。
 その依存パッケージを署名済みのアプリやシステムの Python に入れないでください。
@@ -95,7 +95,7 @@ sudo apt install espeak-ng   # for NeuTTS
 
 ```bash
 # Speech-to-Text — local provider needs NO key at all
-# PM prepares local Faster-Whisper on supported targets; no STT API key is needed.
+# The local engine comes with Hermes; no STT API key is needed.
 GROQ_API_KEY=your-key                 # Groq Whisper — fast, free tier (cloud)
 VOICE_TOOLS_OPENAI_KEY=your-key       # OpenAI Whisper — paid (cloud)
 
@@ -105,7 +105,7 @@ ELEVENLABS_API_KEY=***           # ElevenLabs — premium quality
 ```
 
 :::tip
-`faster-whisper` を入れてあれば、音声認識について **API キーなし**で音声モードが動きます。モデル（`base` でおよそ 150 MB）は最初に使うときに自動で取得されます。
+音声モードは、音声認識について **API キーなし**で動きます。お使いの言語に合った手元用のモデル（およそ 35 MB）は、最初に使うときに自動で取得されます。
 :::
 
 最初の取得は、ふつう `huggingface.co` から行われます。お使いのネットワークからこのホストにつながらない場合は、Hermes を起動するシェルやサービスで、つながるミラーを環境変数として設定してください。
@@ -168,7 +168,7 @@ voice:
   output_device: 3                 # used for beeps, the thinking sound and spoken replies
 ```
 
-この設定は、従来の CLI と TUI で、押しながら話す録音、読み上げ中の割り込みの聞き取り、全二重の聞き取りに効きます。どれも装置本来のサンプルレートで録音するので、16 kHz を受け付けないマイクでも動きます。設定した名前に合う装置がなければ、`/voice status` に `NOT FOUND` と理由が表示されます。ウェイクワードには、専用の `wake_word.input_device` があります。macOS では、Hermes は `afplay` で音を鳴らします（PortAudio で出力すると、メディアライブラリの許可を求める画面が出るためです）。そのため `output_device` は録音にしか効きません。それ以外の環境では、MP3/OGG の返事を ffmpeg でデコードするので、選んだスピーカーから再生されます。
+この設定は、従来の CLI、TUI、デスクトップの音声の取り込み（音声入力と Voice Chat）で、押しながら話す録音、読み上げ中の割り込みの聞き取り、全二重の聞き取りに効きます。デスクトップでは、`input_device` は、ブラウザが一覧に出す装置と、ID の完全一致か名前の一部で照合されます。`/voice status` に出る数字の装置 ID が使えるのは、CLI と TUI だけです。つながっていないマイクを指定している場合は、知らせを出したうえで、システムの標準の装置に戻ります。Linux でシステムの標準が仮想の装置になっている場合は、この設定をしてください。アプリは仮想の出力先のモニターからは録音できず、無音しか聞き取れないためです。どれも装置本来のサンプルレートで録音するので、16 kHz を受け付けないマイクでも動きます。設定した名前に合う装置がなければ、`/voice status` に `NOT FOUND` と理由が表示されます。ウェイクワードには、専用の `wake_word.input_device` があります。macOS では、Hermes は `afplay` で音を鳴らします（PortAudio で出力すると、メディアライブラリの許可を求める画面が出るためです）。そのため `output_device` は録音にしか効きません。それ以外の環境では、MP3/OGG の返事を ffmpeg でデコードするので、選んだスピーカーから再生されます。
 
 ### CLI で使う Grok Voice {#grok-voice-in-the-cli}
 
@@ -201,7 +201,7 @@ voice:
 
 音声認識、言語のヒント、編集できる文字起こし、TTS、ツールの利用、`auxiliary.voice_chat` のモデルの経路、会話の履歴は、これによって変わりません。
 
-デスクトップの音声会話で、モデルが何も言わないうちに黙ってしまうと（ツールが動き出したとき、またはおよそ 0.7 秒たったとき）、Hermes 自身が短い一言（"Checking that now."、"Working on it."、"One moment."）を話すので、聞こえていることが分かります。この一言は、会話の開始時に（TTS の提供元や声を変えたあとにも）設定中の TTS の声で作っておくので、合成を待たずにすぐ再生されます。話すのは 1 ターンに 1 回までで、モデルが話し出したあとには決して入りません。その一言のあと、返事がないままツールが 4 秒を超えて動き続けると、何をしているかを伝える短い途中経過（"Searching the web."、"Reading that page."、"Running a command."、"Still working on it."）が、最大で 10 秒に 1 回入ります。話しかければ、ほかの返事と同じように止まります。長い答えは全部は読み上げられません。Voice Chat は最初のおよそ 60 語（箇条書きなら前置きと最初の項目、表やコードなら前置き）を話し、そのあと "The full answer is in the chat." と言います。ライブエンジンも同じように区切り、最後は音声側が 1〜2 文で締めくくります（「あと 3 つあります。比較の全体はチャットにあります」）。ターンの実行中に話しかけても、その作業は無駄になりません。ついでの質問（「12 の 2 乗は?」）や「調子はどう?」は、実行中のターンに注記として渡され、エージェントは短い 1 文で答えて作業を続けます。ターンを中断するのは、取り消しの言葉（"stop"、"cancel that"、"never mind"）だけです。エージェントの実行基盤が出す状態の行（"Operation interrupted: …"）が読み上げられることはありません。読み上げに失敗したとき（たとえば TTS の提供元がキーを拒否したとき）は、音声の表示欄にその旨（"Can't speak replies: ElevenLabs rejected the key."）が出て、返事はテキストとしてチャットに残ります。
+デスクトップの音声会話で、モデルが何も言わないうちに黙ってしまうと（ツールが動き出したとき、またはおよそ 0.7 秒たったとき）、Hermes 自身が短い一言（"Checking that now."、"Working on it."、"One moment."）を話すので、聞こえていることが分かります。この一言は、会話の開始時に（TTS の提供元や声を変えたあとにも）設定中の TTS の声で作っておくので、合成を待たずにすぐ再生されます。一言の言語は、アプリの表示言語にかかわらず、あなたが話している言語に合わせます（アプリの対応言語とイタリア語が対象です）。話すのは 1 ターンに 1 回までで、モデルが話し出したあとには決して入りません。その一言のあと、返事がないままツールが 4 秒を超えて動き続けると、何をしているかを伝える短い途中経過（"Searching the web."、"Reading that page."、"Running a command."、"Still working on it."）が、最大で 10 秒に 1 回入ります。話しかければ、ほかの返事と同じように止まります。長い答えは全部は読み上げられません。Voice Chat は最初のおよそ 60 語（箇条書きなら前置きと最初の項目、表やコードなら前置き）を話し、そのあと "The full answer is in the chat." と言います。ライブエンジンも同じように区切り、最後は音声側が 1〜2 文で締めくくります（「あと 3 つあります。比較の全体はチャットにあります」）。ターンの実行中に話しかけても、その作業は無駄になりません。ついでの質問（「12 の 2 乗は?」）や「調子はどう?」は、実行中のターンに注記として渡され、エージェントは短い 1 文で答えて作業を続けます。ターンを中断するのは、取り消しの言葉（"stop"、"cancel that"、"never mind"）だけです。エージェントの実行基盤が出す状態の行（"Operation interrupted: …"）が読み上げられることはありません。読み上げに失敗したとき（たとえば TTS の提供元がキーを拒否したとき）は、音声の表示欄にその旨（"Can't speak replies: ElevenLabs rejected the key."）が出て、返事はテキストとしてチャットに残ります。
 
 ### 音声での話し方の指示 {#voice-instructions}
 
@@ -231,6 +231,14 @@ voice:
 
 音声チャット中に終了の言葉だけを**入力した**場合も、どの画面（CLI、TUI、デスクトップ）でも同じ扱いになります。そのメッセージはエージェントへ送られず、音声チャットを終わらせます。音声チャットの外で入力した「stop」は、ふつうのメッセージです。
 
+### 部屋の雑音はターンになりません {#room-noise-is-not-a-turn}
+
+Whisper やクラウドの音声認識エンジンは、誰も話していない録音に対しても、文章を書き出してしまうことがよくあります。手を使わずに話せるようマイクが開いているとき（デスクトップの Voice Chat、CLI と TUI の音声モード、Discord のボイスチャンネル）、Hermes はまず、手元用のエンジンに付属する発話の検出器で録音を確かめます。これは、どのエンジンが文字起こしをする場合でも同じです。話し声の入っていない録音は破棄され、Hermes はそのまま聞き取りを続けます。設定は何も要りません。検出器（およそ 6 MB）と、マシンに入っていなければ `ffmpeg` も、最初に必要になったときに裏側で取得されます。ただし、話し相手のエージェントで `security.allow_lazy_installs` がオフになっている場合は取得されません。
+
+- 録音が破棄されるのは、「誰も話していない」とはっきり判定されたときだけです。検出器がない場合や、2 秒以内に判定できない場合は、いつもどおり文字起こしされます。
+- 自分で終わらせたターン（録音キー、Voice Chat のボタン、ミュート）は、必ず文字起こしされます。音声入力、ボイスメモ、音声ファイルも同じです。
+- テレビの音声やほかの人の話し声も話し声なので、ターンになることがあります。部屋を離れるときは、マイクをミュートにするか、通話を終えてください。
+
 ### その場で文字起こし（逐次の音声認識） {#live-transcription-streaming-stt}
 
 `stt.streaming: true` にすると、話し終えてからではなく、話しているあいだに文字起こしが進みます。話している途中の文字が見えるようになり（従来の CLI と TUI では入力欄のプレースホルダーに、Desktop では音声入力の小さな表示に出ます）、ファイルを丸ごと送り終えるのを待たずに、話し終えた時点で文字起こしができあがります。
@@ -250,7 +258,7 @@ stt:
 | `elevenlabs` | Scribe v2 realtime | `ELEVENLABS_API_KEY` |
 | プラグイン | `TranscriptionProvider.streaming_capable` | プラグインは `open_stream_session()` で対応を表明します |
 
-その場での文字起こしが使えるのは、CLI と TUI の音声モード、Desktop の音声入力です。ローカルの whisper、Groq、Mistral、DeepInfra、Gemini は、これまでどおりファイルを送る方法を使います。逐次のセッションを開けなかったり、録音の途中で失敗したりした場合は、Hermes がいつもどおり録音を文字起こしします。そのため、この設定を有効にしても、録った音声が失われることはありません。
+その場での文字起こしが使えるのは、CLI と TUI の音声モード、Desktop の音声入力です。ローカルの文字起こし、Groq、Mistral、DeepInfra、Gemini は、これまでどおりファイルを送る方法を使います。逐次のセッションを開けなかったり、録音の途中で失敗したりした場合は、Hermes がいつもどおり録音を文字起こしします。そのため、この設定を有効にしても、録った音声が失われることはありません。
 
 **デスクトップの Voice Chat** は、`stt.streaming` がなくても独自に逐次処理を行います。`voice.streaming_stt`（既定は `auto`）は、上の STT の提供元に逐次の接続と認証情報があれば、声で話した各ターンを逐次送ります。そのため、話し終わるころには文字起こしができています。`on` にすると音声入力も逐次になり、`off` にすると Voice Chat は録音した音声を送る方法に戻ります。逐次処理のあいだ、話し終わりとみなすまでの待ち時間は、その場の文字起こしに合わせて変わります。話した内容が言い終わったように読めるとき（文末の句読点、質問、命令）は `voice.endpoint_ms`（既定は `600`）、言いよどんでいるとき（"and"、"um"、"the"、または単独の "stop"）は最長で `voice.endpoint_max_ms`（既定は `1400`）です。`voice.silence_duration` を変更してある場合は、これまでどおりその固定の待ち時間になります。止めるための言葉でチャットが終わるのは、そのあとに何も続かないときだけです。"Stop. Actually, what time is it in Tokyo?" と言えば、返事を中断して新しい質問をします。
 
@@ -270,12 +278,12 @@ TTS が有効なとき、エージェントは文章を生成しながら**一�
 
 Hermes Desktop が**離れた場所のマシン**につながっているとき、音声をマシン経由で中継する必要はまったくありません。音声セッションの開始時に、デスクトップは認証済みの REST の窓口（`GET /api/audio/voice-config`）を通じて、いま使っているエージェントの STT/TTS 設定（提供元、モデル、言語や声、資格情報）をマシンから受け取り、そのうえで提供元を**直接**呼びます。
 
-- **口述筆記・音声入力:** マイクの録音はデスクトップからエージェントの STT 提供元へ直接届きます。マシンへ送られるのは、出来上がった*文字*だけです。
-- **読み上げの返事:** 返事の文章はチャット用の接続を通じてすでにデスクトップへ流れているので、デスクトップはエージェントの TTS 提供元で手元で合成して鳴らします。マシンとの接続に音声が乗ることはありません。
+- **口述筆記・音声入力:** マイクの録音はデスクトップからエージェントの STT 提供元へ直接届きます。出来上がった*文字*は、プロンプトとしてマシンへ送られます。Voice Chat の録音はマシンにも送られますが、[誰かが話したかどうか](#room-noise-is-not-a-turn)を確かめるためだけに使われます。接続が遅くても、話した言葉がそれを待つことはありません。
+- **読み上げの返事:** 返事の文章はチャット用の接続を通じてすでにデスクトップへ流れているので、デスクトップはエージェントの TTS 提供元で手元で合成して鳴らします。マシンとの接続に、読み上げの返事の音声が乗ることはありません。
 
 クライアント側で設定するものはありません。提供元とキーについては、話し相手になっているエージェントが唯一の正本で、マシンが自分で処理した場合とまったく同じです。キーはセッションのあいだだけデスクトップのメモリに置かれ、クライアントのディスクへ書かれることはありません。
 
-マシン上でしか動けない提供元（手元の whisper、`edge` の TTS、コマンド型の提供元、プラグイン）は、自動的に中継の道（`/api/audio/transcribe` と読み上げ用の WebSocket）に戻ります。この窓口を持たない古い基盤も同様です。Webapp（デスクトップの画面をブラウザで開いたもの）は、常に中継を使います。ブラウザのタブからは、オリジンをまたぐリクエストを受け付けない提供元（Nous が管理する音声など）を呼べないうえ、キーもホスト側に置いたままになるからです。すべての提供元で中継を使わせたい場合は、**Settings → Voice → Conversation → Call Voice Providers Directly** をオフにするか、次のように設定します。
+マシン上でしか動けない提供元（ローカルの文字起こし、`edge` の TTS、コマンド型の提供元、プラグイン）は、自動的に中継の道（`/api/audio/transcribe` と読み上げ用の WebSocket）に戻ります。この窓口を持たない古い基盤も同様です。Webapp（デスクトップの画面をブラウザで開いたもの）は、常に中継を使います。ブラウザのタブからは、オリジンをまたぐリクエストを受け付けない提供元（Nous が管理する音声など）を呼べないうえ、キーもホスト側に置いたままになるからです。すべての提供元で中継を使わせたい場合は、**Settings → Voice → Conversation → Call Voice Providers Directly** をオフにするか、次のように設定します。
 
 ```yaml
 voice:
@@ -539,7 +547,7 @@ sudo apt install libopus0
 DISCORD_BOT_TOKEN=your-bot-token
 DISCORD_ALLOWED_USERS=your-user-id
 
-# PM prepares local Faster-Whisper on supported targets; no STT API key is needed.
+# The local engine comes with Hermes; no STT API key is needed.
 # GROQ_API_KEY=your-key            # Alternative: cloud-based, fast, free tier
 
 # TTS — optional. Edge TTS and NeuTTS need no key.
@@ -656,8 +664,8 @@ stt:
   provider: "local"                  # "local" (free) | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra" | "gemini"; unset = autodetect
   language: "en"                     # global hint for every provider; set "" to auto-detect
   local:
-    model: "base"                    # tiny, base, small, medium, large-v3, turbo
-    language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
+    model: "tinyasr"                 # tinyasr, or a Whisper size: tiny, base, small, medium, large-v3, turbo
+    language: ""                     # optional ISO-639-1 hint; blank = detected per clip (Whisper: stt.language)
   groq:
     language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
   elevenlabs:
@@ -701,7 +709,7 @@ tts:
 
 ```bash
 # Speech-to-Text providers (local needs no key)
-# PM prepares local Faster-Whisper on supported targets; no STT API key is needed.
+# The local engine comes with Hermes; no STT API key is needed.
 GROQ_API_KEY=...                    # Groq Whisper (fast, free tier)
 VOICE_TOOLS_OPENAI_KEY=...         # OpenAI Whisper (paid)
 
@@ -789,7 +797,7 @@ Linux のデスクトップで Docker の中の Hermes を動かしている場�
 
 ### 声は届いているのに返事がない {#bot-hears-me-but-doesnt-respond}
 
-- 音声認識が使えるか確かめます。`faster-whisper` を入れる（キー不要）か、`GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` を設定します
+- 音声認識が使えるか確かめます。`hermes tools` を実行して Speech-to-Text を選ぶ（ローカルならキー不要）か、`GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` を設定します
 - LLM のモデルが設定され、つながる状態か確認します
 - ゲートウェイの記録を見ます: `tail -f ~/.hermes/logs/gateway.log`
 

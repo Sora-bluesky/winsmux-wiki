@@ -2,7 +2,7 @@
 title: "ゲートウェイの内部"
 description: "メッセージングのゲートウェイが起動し、利用者を認可し、セッションを振り分け、メッセージを届けるまで"
 upstream_path: developer-guide/gateway-internals.md
-upstream_blob: 7c933a24a52230dacdc289758ed7f90d372567f5
+upstream_blob: a3b2da1d7f758031d82ce0ef7cd27fe856c34108
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals
 ---
@@ -487,6 +487,23 @@ linger を有効にせず、権限を昇格させず、更新の囲いも外し�
 たとえば Microsoft Store で更新した後がこれにあたります。タスクとスタートアップの項目そのものは
 変えません。持ち主があいまいなときや確かめられないときは、安全側に失敗します。
 
+エージェント自身のホームで古い Hermes のゲートウェイが動いているときは、`hermes gateway stop` と同じやり方で
+それを止め、現在のバージョンのゲートウェイを起動します。作業中のゲートウェイには手を付けません。`ensure` はその理由を添えて
+`incompatible` を返し、後の呼び出しで置き換えます。v0.23.0 より前のリリースには作業中かどうかを
+問い合わせられないため、`ensure` は `gateway_state.json` にあるチャットのターンの数、
+`cron/executions.db` の終わっていない行、ゲートウェイ自身のポートに接続しているクライアントを調べます。
+
+v2026.8.19 までのリリースのゲートウェイには、制御ソケットがありません。`ensure` は、ロックの隣にある
+記録からそれを見分け、決して止めません。非同期の `/v1/runs` の実行や `/background` のタスクは、
+そのプロセスの外からはまったく見えないからです。`ensure` は `incompatible` を返し、作業が終わった後に実行する
+コマンドを `detail` で示します。通常は `hermes gateway stop`、ログイン時のサービスが動かしている場合は `hermes gateway uninstall`、
+名前付きのエージェント1つだけを受け持っている場合は `hermes gateway migrate --multiplex` です。
+
+macOS では、`ensure` はゲートウェイを起動または置き換える前に、v2026.8.31 より前のインストーラーが書き込んだ
+LaunchAgent のジョブ (`gateway run --replace`) の読み込みも解除します。そのままでは、launchd が古いゲートウェイを
+再び立ち上げてしまうからです。plist は残ります。現在のバージョンの `hermes gateway install --no-start-now` を実行すると、
+plist が新しくなります。
+
 サービスの起動を求める前に、`ensure` はユニットやタスクの名前だけでなく、正式なエージェントのディレクトリと
 実行するアカウントを確かめます。Linux ではサービス管理の仕組みが読み込んだ
 コマンドと環境 (有効な drop-in を含む) を使い、macOS ではディスク上の plist が最新だと決めつけずに
@@ -857,13 +874,12 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── matrix/adapter.py       # Matrix via mautrix (optional E2EE)
 ├── mattermost/adapter.py   # Mattermost WebSocket API
 ├── email/adapter.py        # Email via IMAP/SMTP
-├── line/adapter.py         # LINE Messaging API
+├── line/adapter.py         # LINE Messaging API (canonical scoped-lock example)
 ├── teams/adapter.py        # Microsoft Teams
 ├── signal/adapter.py       # Signal via signal-cli HTTP daemon (SSE + JSON-RPC)
-├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
 └── …                       # google_chat, ntfy, photon, a2a, …
-                            # (feishu, sms, weixin, qqbot, homeassistant, dingtalk, simplex,
+                            # (feishu, sms, irc, weixin, qqbot, homeassistant, dingtalk, simplex,
                             #  wecom, yuanbao, raft ship as catalog plugins)
 
 gateway/platforms/                  # core base + HTTP ingress adapters

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "WhatsApp"
 description: "内蔵の Baileys ブリッジを使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp.md
-upstream_blob: a9d853a7acdc915b16fb54689291d3a3dd8dd9ed
+upstream_blob: 821dadc406d130f2e1e7049d0fd7dc0df8f17a16
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp
 ---
@@ -354,7 +354,7 @@ whatsapp:
 
 Hermes は WhatsApp の音声にも対応しています。
 
-- **受け取る側:** 音声メッセージ（`.ogg` の opus）は、設定した音声認識の提供元で自動的に文字に起こされます。手元で動く `faster-whisper`、Groq の Whisper（`GROQ_API_KEY`）、OpenAI の Whisper（`VOICE_TOOLS_OPENAI_KEY`）のいずれかです
+- **受け取る側:** 音声メッセージ（`.ogg` の opus）は、設定した音声認識の提供元で自動的に文字に起こされます。手元のマシンでの文字起こし（初期設定。キーは要りません）、Groq の Whisper（`GROQ_API_KEY`）、OpenAI の Whisper（`VOICE_TOOLS_OPENAI_KEY`）のいずれかです
 - **送る側:** 音声合成の返事は MP3 の音声ファイルとして添付されます
 - エージェントの返事には初期状態で「☤ **Hermes Agent**」が先頭に付きます。これは `config.yaml` で変えたり、なくしたりできます。
 

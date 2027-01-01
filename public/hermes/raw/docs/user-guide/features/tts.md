@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "音声と読み上げ"
 description: "どのプラットフォームでも使える、文章の読み上げと音声メッセージの文字起こし"
 upstream_path: user-guide/features/tts.md
-upstream_blob: 0a7a6be5031e20288e2c4d4d9c127858dd10b126
+upstream_blob: 22c7873d4b677fafb11a2a3439cd276cbfdec7d3
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/tts
 ---
@@ -174,7 +174,9 @@ tts:
 - `speed` の上限は 1.5 です。
 - 文章を声に出して読むよう指示された会話用のモデルなので、まれに、読み上げた言葉がもとの文章と違うことがあります。
 
-`tts.openai.base_url` を独自のものにしている場合、モデルが切り替わることはありません。Nous Subscription の経路には専用のモデル一覧があり、この切り替えの対象にはなりません。
+`tts.openai.base_url` を独自のものにしている場合、モデルが切り替わることはありません。
+
+**Nous Subscription** の読み上げを使っている場合も、何も変える必要はありません。ゲートウェイが OpenAI のモデルを提供しなくなると、Hermes は同じ Nous のプランのまま Microsoft の MAI-Voice-2.1 Flash で読み上げ（音声は FAL を通して生成されます）、警告を 1 回だけログに残します。声は、そこにあるいちばん近いものに変わります。`speed` と `instructions` は効かなくなり、音声が届くまでに毎回数秒かかります。読み上げる文は 1 文ごとに FAL のジョブ 1 件と数えられ、終わったジョブも数分のあいだは、プランで決められた同時ジョブ数の枠を使い続けます。この上限が低いプランでは、1 文ずつ読み上げる音声での会話が途切れることがあります。音声メッセージなら、返信 1 件につきジョブ 1 件で済みます。
 
 **言語（OpenAI 互換のエンドポイント）**: `tts.openai.language` は `lang_code` というリクエストのパラメータとしてエンドポイントに渡されます。これは `lang_code` に対応した OpenAI 互換の読み上げサーバー向けの指定です。たとえば [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) では、`language: "es"` にすると既定の英語ではなくスペイン語の音素変換が選ばれます。公式の OpenAI API はこのパラメータを受け付けないので、そちらを使うときは未設定のままにしてください。未設定なら、余計なものは何も送られません。
 
@@ -312,7 +314,7 @@ tts:
 
 手元で動くエンジン（Piper、KittenTTS）はモデルを必要になってから読み込みます。そのままだと、音声を有効にしてから*最初の*返信でモデルの読み込みを丸ごと引き受けることになり、入れたばかりなら声のダウンロードまで待つことになって、最初のひと言までが無音になります。Hermes は音声出力の切り替えを「これから読み上げが要る」という合図として扱います。
 
-- **デスクトップ** — **返信を読み上げる**（入力欄のボタン、または設定 → 音声にある **このアプリで返信を読み上げる**）はデスクトップの設定で、開いているデスクトップのウィンドウすべてがこれに従います。切ると、読み上げている途中の返信も止まります。設定 → 音声にある **応答を読み上げる** は、編集しているエージェントのメッセージングと CLI に効く `voice.auto_tts` です。この値は最初に一度だけデスクトップの切り替えに引き継がれ、そのあと変更しても、デスクトップの切り替えが上書きされることはありません。手元の保存領域がいっぱいだったり使えなかったりしても、選んだ状態はそのウィンドウのあいだは保たれます（読み込み直したあとまで残るかどうかは、できる範囲での対応です）。**返信を読み上げる**を有効にしたり、**音声での会話**を始めたりすると、その場で設定済みのエンジンを裏で先に読み込みます。両方とも切ると、常駐していたモデルを解放します（Piper の声は数十 MB、KittenTTS は最大 80MB ほどあるので、無駄にメモリに置いたままにしません）。
+- **デスクトップ** — **返信を読み上げる**（入力欄のボタン、または設定 → 音声にある **このアプリで返信を読み上げる**）はデスクトップの設定で、開いているデスクトップのウィンドウすべてがこれに従います。切ると、読み上げている途中の返信も止まります。Web アプリでは、ページに一度触れるまでブラウザーが音を出させないことがあります。そのときは入力欄の上のバーに「タップして返信を聞く」と表示され、次にタップすると再生されます。設定 → 音声にある **応答を読み上げる** は、編集しているエージェントのメッセージングと CLI に効く `voice.auto_tts` です。この値は最初に一度だけデスクトップの切り替えに引き継がれ、そのあと変更しても、デスクトップの切り替えが上書きされることはありません。手元の保存領域がいっぱいだったり使えなかったりしても、選んだ状態はそのウィンドウのあいだは保たれます（読み込み直したあとまで残るかどうかは、できる範囲での対応です）。**返信を読み上げる**を有効にしたり、**音声での会話**を始めたりすると、その場で設定済みのエンジンを裏で先に読み込みます。両方とも切ると、常駐していたモデルを解放します（Piper の声は数十 MB、KittenTTS は最大 80MB ほどあるので、無駄にメモリに置いたままにしません）。
 - **CLI / TUI** — `/voice tts`（および `voice.auto_tts` を設定してあるときの `/voice on`）が同じことをします。`/voice off` で解放されます。共有のゲートウェイにつながった TUI では、音声の出力はその TUI だけでオンになります。返事が完成するたびに、同じマシンにあるゲートウェイのスピーカーから読み上げます。事前準備のための確保は行いません。
 
 切り替えのそれぞれがエンジンの*使用権*を持ちます。モデルが解放されるのは、あらゆる画面にまたがる最後の使用権が手放されたときだけです。だから、あるデスクトップの窓で読み上げを切っても、別の窓で進んでいる会話から声を取り上げてしまうことはありません。解放は、最後の使用権が手放されてから `tts.keep_warm_seconds`（既定は `60`）秒待ってから行われます。その間にどこかの切り替えで音声出力がふたたび有効になれば、読み込んだモデルはそのまま残ります。そのため、ウェイクワードの待ち受けを繰り返すときや、音声での会話をすぐにやり直すときに、毎回声を読み込み直さずに済みます。`0` にするとすぐに解放されます。クラウドの提供元には抱えておくモデルがないので、切り替えは必要になってから入る SDK（edge-tts、ElevenLabs、Mistral）があるかを確かめるだけです。先読みはできる範囲での話で、エンジンが読み込めなくても切り替え自体は成功し、最初の返信はこれまでどおりその場での読み込みに落ちます。
@@ -522,13 +524,13 @@ Telegram、Discord、WhatsApp、Slack、Signal に届いた音声メッセージ
 
 | 提供元 | 品質 | 費用 | API キー |
 |----------|---------|------|---------| 
-| **手元の Whisper**（既定） | 良い | 無料 | 不要 |
-| **Nous Subscription**（サインインしているときの既定） | 良い〜最高 | Nous Portal のプランに含まれます | Nous Portal へのサインイン |
+| **手元での文字起こし**（既定） | 良い | 無料 | 不要 |
+| **Nous Subscription** | 良い〜最高 | Nous Portal のプランに含まれます | Nous Portal へのサインイン |
 | **Groq Whisper API** | 良い〜最良 | 無料枠あり | `GROQ_API_KEY` |
 | **OpenAI Whisper API** | 良い〜最良 | 有料 | `VOICE_TOOLS_OPENAI_KEY` または `OPENAI_API_KEY` |
 
 :::info 設定なしで動きます
-手元での文字起こしに準備は要りません。`faster-whisper` がなければ、最初の文字起こしのときに Hermes が自分の環境へ導入します（モデルのダウンロードも 1 回だけ行います）。導入できないときは、よくある置き場所（`/opt/homebrew/bin` など）にある手元の `whisper` コマンドや、`HERMES_LOCAL_STT_COMMAND` で指定した自前のコマンドも使えます。
+手元での文字起こしに準備は要りません。エンジンは Hermes に付属していて、話す言語に合ったモデル（約 35 MB）は、最初の音声メッセージのときにダウンロードされます。エンジンを導入できないときは、よくある置き場所（`/opt/homebrew/bin` など）にある手元の `whisper` コマンドや、`HERMES_LOCAL_STT_COMMAND` で指定した自前のコマンドも使えます。
 :::
 
 ### 設定 {#configuration}
@@ -539,8 +541,8 @@ stt:
   provider: "local"           # "local" | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra"
   language: "en"              # Global hint; blank falls back to HERMES_LOCAL_STT_LANGUAGE, then auto-detect
   local:
-    model: "base"             # tiny, base, small, medium, large-v3, turbo
-    language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
+    model: "tinyasr"          # tinyasr, or a Whisper size: tiny, base, small, medium, large-v3, turbo
+    language: ""              # blank: detected per clip (Whisper inherits stt.language)
   groq:
     language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
   openai:
@@ -552,16 +554,18 @@ stt:
     language: ""              # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
 ```
 
-この例で提供元ごとの言語を空にしている箇所は、全体の `"en"` を引き継ぎます。空にしても自動判別にはなりません。優先順位、自動判別にする設定の例、コマンド型のバックエンドでの制限については、[文字起こしの言語の決まり方](/hermes/docs/user-guide/configuration/#speech-to-text-stt)を見てください。
+この例で提供元ごとの言語を空にしている箇所は、全体の `"en"` を引き継ぎます。空にしても自動判別にはなりません。ただし TinyASR は例外で、`"en"` 以外の言語を設定しないかぎり、言語を自動で判別します。優先順位、自動判別にする設定の例、コマンド型のバックエンドでの制限については、[文字起こしの言語の決まり方](/hermes/docs/user-guide/configuration/#speech-to-text-stt)を見てください。
 
 ### 提供元ごとの詳しい話 {#provider-details}
 
-**手元（faster-whisper）** — [faster-whisper](https://github.com/SYSTRAN/faster-whisper) を使って、Whisper を手元で動かします。NVIDIA の CUDA ランタイム（cuBLAS/cuDNN）を読み込めれば GPU を、読み込めなければ CPU を使います。CUDA のライブラリ（たとえば Windows の `cublas64_12.dll`）が見つからず、読み込みや最初の文字起こしに失敗したときは、そのプロセスが終わるまで CPU（`int8`）に切り替え、そのことを 1 回だけログに残します。使う装置を固定するには `stt.local.device` / `stt.local.compute_type` を設定します。モデルの大きさは次のとおりです。
+**手元（TinyASR、既定）** — Windows、macOS、Linux、Android（Termux）の手元の端末で、CPU を使って動きます。音声メッセージなら、たいてい 1 秒もかからずに終わります。75 言語に対応し、どの言語で話したかを判別するので、メッセージごとに言語を変えてもかまいません。1〜2 語だけのごく短い音声は、英語、画面表示やシステムの言語、最近話した言語のなかから判定します。いつも同じ言語を使うなら、`stt.local.language` を設定してください。ダウンロードするのは、エンジンが約 1 MB、そのあと使う言語グループごとに約 35 MB です。`~/.hermes/models/speech` に保存され、すべてのプロファイルで共有されます。
+
+**手元（Whisper、任意）** — `stt.local.model` に Whisper のモデルの大きさを設定すると（たとえば `hermes config set stt.local.model small`）、[faster-whisper](https://github.com/SYSTRAN/faster-whisper) を通して Whisper を動かします。faster-whisper は初めて使うときに導入されます。NVIDIA の CUDA ランタイム（cuBLAS/cuDNN）を読み込めれば GPU を、読み込めなければ CPU を使います。CUDA のライブラリ（たとえば Windows の `cublas64_12.dll`）が見つからず、読み込みや最初の文字起こしに失敗したときは、そのプロセスが終わるまで CPU（`int8`）に切り替え、そのことを 1 回だけログに残します。使う装置を固定するには `stt.local.device` / `stt.local.compute_type` を設定します。モデルの大きさは次のとおりです。
 
 | モデル | 大きさ | 速さ | 品質 |
 |-------|------|-------|---------|
 | `tiny` | 約 75 MB | 最速 | ほどほど |
-| `base` | 約 150 MB | 速い | 良い（既定） |
+| `base` | 約 150 MB | 速い | 良い |
 | `small` | 約 500 MB | ふつう | より良い |
 | `medium` | 約 1.5 GB | やや遅い | かなり良い |
 | `large-v3` | 約 3 GB | 最も遅い | 最良 |
@@ -619,9 +623,9 @@ Hermes は届いた音声メッセージを `{input_path}` に書き、コマン
 `stt.provider` を**はっきり選んである**とき（`hermes tools` などで `config.yaml` に書かれているとき）は、その選択が厳密に守られます。その提供元が動かせなければ、黙ってほかのエンジンに乗り換えるのではなく、はっきりしたエラー（`stt is configured to use <provider> (set via hermes tools), but <failure>. Run 'hermes tools' to change it.`）で文字起こしが失敗します。設定に書かれた `stt.provider: local` も、はっきりした選択として数えられます。
 
 **一度も選んだことがない**ときは、Hermes が追加の費用のかからない既定を使います。
-- **Nous Portal にサインインしている**（文字起こしを含むプラン） → Nous Subscription の経路を使い、プランに請求されます
-- **それ以外** → 手元の Whisper（faster-whisper。初めて使うときに導入されます）、次に手元の `whisper` コマンドか `HERMES_LOCAL_STT_COMMAND` を使います
-- **API キーがあるだけで有料の API が選ばれることはありません。** チャットや読み上げのために設定した `GROQ_API_KEY`、`OPENAI_API_KEY`、`MISTRAL_API_KEY`、`XAI_API_KEY`、`ELEVENLABS_API_KEY`、`DEEPINFRA_API_KEY`、`GEMINI_API_KEY` は、その提供元を自分で選ぶまで文字起こしには使われません（`hermes tools` → Speech-to-Text、デスクトップの Voice の設定、または `hermes config set stt.provider groq`）。このリリースより前の Hermes は、手元の Whisper がないときにこれらのキーへ切り替えていました。その動きを残したい場合は `stt.provider` を設定してください。
+- 自分の端末での**手元の文字起こし**（`HERMES_LOCAL_STT_COMMAND` を設定してあれば、そのコマンド）を使います。Nous Portal にサインインしているかどうかは関係ありません
+- **手元のエンジンを動かせない環境** → 手元の `whisper` コマンドか、プランに文字起こしが含まれていれば Nous Subscription の経路を使います
+- **API キーがあるだけで有料の API が選ばれることはありません。** チャットや読み上げのために設定した `GROQ_API_KEY`、`OPENAI_API_KEY`、`MISTRAL_API_KEY`、`XAI_API_KEY`、`ELEVENLABS_API_KEY`、`DEEPINFRA_API_KEY`、`GEMINI_API_KEY` は、その提供元を自分で選ぶまで文字起こしには使われません（`hermes tools` → Speech-to-Text、デスクトップの Voice の設定、または `hermes config set stt.provider groq`）。
 - **何も使えない** → 音声メッセージはそのまま素通りし、その旨が正確に伝えられます
 
 ### 文字起こしのコマンド型の提供元を自作する {#stt-custom-command-providers}
@@ -781,6 +785,8 @@ class MySTTProvider(TranscriptionProvider):
     def transcribe(self, file_path, *, model=None, language=None, **extra):
         # Return the standard transcribe envelope:
         #   {"success": bool, "transcript": str, "provider": str, "error": str}
+        # Optional: "language" (a code such as "en") and "language_probability"
+        # (0 to 1, only when your backend detected the language itself).
         # Do NOT raise — convert exceptions to the error envelope so the
         # gateway/CLI caller sees a consistent shape on failure.
         try:

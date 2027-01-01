@@ -2,7 +2,7 @@
 title: "Webapp の認証"
 description: "Hermes gateway の Webapp とリモート Desktop 接続のリモートサインインを設定します — Nous Portal OAuth、ユーザー名とパスワード、デプロイ用セッショントークン、セルフホスト OIDC"
 upstream_path: user-guide/features/webapp-auth.md
-upstream_blob: e4b8dd11f42893ed01ef7f7c04810f3fd83f5dcd
+upstream_blob: 2c70aeb533a56a011c5e880444c86076f2697447
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth
 ---
@@ -95,7 +95,7 @@ hermes webapp --host 0.0.0.0
 サインインは 1 つのアドレスに対して登録されます。あとからルーターがこのマシンに別のアドレスを割り当てると、ほかの機器からサインインしたときに Nous Portal が `redirect_uri_mismatch` を返します。その場合は、`hermes webapp`、`hermes webapp --status`、gateway のログ、Desktop の **Web Access** ペインに古いアドレスが示されるので、`hermes webapp register --lan` をもう一度実行して（またはペインで **Stop**、続けて **Start** を選んで）新しいアドレスを登録してください。ルーターで DHCP の予約を設定しておくと、アドレスは変わらなくなります。コンテナーの中では、ほかの機器が使うアドレスが Hermes から見えないため、この警告は出ません。
 
 :::caution 別ホストへの素の HTTP 接続で使えなくなるもの
-ブラウザーは、`localhost` / `127.0.0.1` 以外の素の `http://` オリジンでは、セキュアコンテキスト専用の API を無効にします。そのため `http://<lan-ip>:9120` 経由では、Agent Screen ビューアー、マイク（音声入力、ライブ音声、リモートのウェイクワード）、クリップボードの読み取り（ターミナルへの貼り付け、画像の貼り付け）、システム通知が動作しません。すべての機能を使えるようにし、通信中のデータも守るには、[Tailscale Serve](#example-tailscale-serve)、[Cloudflare Tunnel](#example-cloudflare-tunnel)、TLS リバースプロキシ（`webapp.public_url`）のいずれかで Webapp を HTTPS 配信するか、SSH トンネル経由で `127.0.0.1` に接続してください。
+ブラウザーは、`localhost` / `127.0.0.1` 以外の素の `http://` オリジンでは、セキュアコンテキスト専用の API を無効にします。そのため `http://<lan-ip>:9120` 経由では、Agent Screen ビューアー、マイク（音声入力、ライブ音声、リモートのウェイクワード）、クリップボードの読み取り（ターミナルの右クリックメニューの **Paste**、画像の貼り付け。ターミナルでの **Ctrl+Shift+V** は引き続き使えます）、システム通知が動作しません。すべての機能を使えるようにし、通信中のデータも守るには、[Tailscale Serve](#example-tailscale-serve)、[Cloudflare Tunnel](#example-cloudflare-tunnel)、TLS リバースプロキシ（`webapp.public_url`）のいずれかで Webapp を HTTPS 配信するか、SSH トンネル経由で `127.0.0.1` に接続してください。
 :::
 
 ## Hermes 1 つにつき持ち主は 1 人 {#one-owner-per-hermes}

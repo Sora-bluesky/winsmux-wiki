@@ -2,7 +2,7 @@
 title: "Hermes の Docker 設定"
 description: "Hermes Agent を Docker で動かす方法と、Docker をターミナルのバックエンドとして使う方法"
 upstream_path: user-guide/docker.md
-upstream_blob: 79eca86e6ed74bea1c31cc292f6050aaeb5a186d
+upstream_blob: efbbdaeaa79c1898927e2962e2a286621b52f2c1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/docker
 ---
@@ -1069,6 +1069,24 @@ docker run -d \
 新しい `PUID` で最初に起動したときは、UID 10000 がデータのディレクトリに残したファイルの持ち主を一度だけ付け替え、そのことを `/opt/data/.hermes-uid-remap` に記録します。同じ `PUID` で起動する次回以降はこのたどり直しを飛ばすので、大きなボリュームでも再起動は速いままです。そのあとでホストから UID 10000 の持ち物のファイルをこのディレクトリへコピーした場合（バックアップから戻したときなど）は、その記録のファイルを消して再起動すると、持ち主が付け替えられます。
 
 `docker exec hermes <cmd>` も自動で UID 10000 へ落ちます。詳しいことと、実行ごとに外す方法は [`docker exec` は自動で `hermes` ユーザーへ落ちます](#docker-exec-automatically-drops-to-the-hermes-user)を参照してください。
+
+### コンテナを root 以外で起動する（`--user`、Kubernetes の `runAsNonRoot`） {#starting-the-container-non-root---user-kubernetes-runasnonroot}
+
+既定では root で起動します。起動時のフックが `hermes` ユーザーの UID と GID を付け替え（`PUID`/`PGID`）、データのボリュームの持ち主を直せるようにするためです。コンテナは `hermes` ユーザーである **UID 10000** としても起動でき、その場合も同じ起動時の手順（設定の移行、依存の更新、既定のプラグイン、スキルの同期）を root なしで実行します。
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10000
+  runAsGroup: 10000
+  fsGroup: 10000
+```
+
+Docker では、まず `chown -R 10000:10000 ./data` を一度だけ実行し（Hermes のデータだけが入ったフォルダーを使ってください）、そのあと `docker run --user 10000:10000 -v ./data:/opt/data …` を実行します。
+
+- データのボリュームは、あらかじめ UID 10000 から書き込める状態でなければなりません。コンテナの中からは持ち主を変えられないからです。それ以外の UID は起動時に拒まれます。
+- Bot Screen には、専用の実行時ディレクトリも必要です。この起動方法では、イメージに入っているものは root の持ち物なので、`XDG_RUNTIME_DIR=/opt/data/run` を設定してください。ディレクトリは Hermes が作ります。
+- ケーパビリティをすべて外すか、`allowPrivilegeEscalation: false` を設定すると、Hermes が始まる前にコンテナが止まります。ただし、`/run` も UID 10000 が書き込めるボリュームにしてあれば止まりません。
 
 ### 共有したデータディレクトリが何度も `0700` に戻る {#shared-data-directory-keeps-resetting-to-0700}
 

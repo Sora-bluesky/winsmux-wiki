@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "続く目標（Goal）"
 description: "目標をひとつ立てておくと、Hermes が終わるまで応答をまたいで作業を続けます。Ralph ループの Hermes 版です。"
 upstream_path: user-guide/features/goals.md
-upstream_blob: a0cfff369b117c37cff2ac6a4d5423e0371df66d
+upstream_blob: b91d60a983b00b95bdb2317ab184107009796fef
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/goals
 ---
@@ -227,6 +227,16 @@ Hermes が続けるかどうかを確かめるのは応答が終わったあと�
 ```
 
 8/12 で一時停止した場合、`/goal resume` で再開しても 8/12 のままで、残りは 4 回です。12/12 で再開すると、さらに 12 回分が加わります。`/goal resume 5` は、新しい 5 回分の区切りを明示して始めます。
+
+### モデルが何も返さなかったとき {#when-the-model-gives-no-reply}
+
+目標の応答の中でやり直しをしても、モデルが何も返さないまま応答を終えることがあります。判定する材料がないので、同じような応答にさらに費用をかけることはせず、目標はその 1 回で一時停止し、次のように伝えます。
+
+```
+⏸ Goal paused — the model ended this turn without a reply. Use /goal resume to try again, /model to switch model, or /goal clear to stop.
+```
+
+失敗した応答や、あなたが止めた応答は、これまでどおりそれぞれの扱いになります。また、バックグラウンドの通知に対してモデルが付け加えることがなかっただけなら、目標は一時停止しません。
 
 ### ユーザーの発言がいつでも優先 {#user-messages-always-preempt}
 

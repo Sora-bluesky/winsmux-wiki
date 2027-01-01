@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "画像の貼り付けと視覚認識"
 description: "クリップボードの画像を Hermes CLI に貼り付けて、マルチモーダルな画像解析を行います。"
 upstream_path: user-guide/features/vision.md
-upstream_blob: 263879d2a3ca874a3fa4f7d971b24a2755b8b162
+upstream_blob: bf8f313420084f6de1bfad1f11bedb7b906ddbbe
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/vision
 ---
@@ -254,6 +254,12 @@ CLI のクリップボード、ゲートウェイ（Telegram や Discord の写�
 ### Responses 系バックエンドでの SVG など非ラスター画像 {#svg-and-other-non-raster-images-on-responses-backends}
 
 Responses 形式のバックエンド（たとえば `openai-codex`）は、埋め込みの JPEG、PNG、GIF、WebP しか受け付けません。それ以外の `data:image/*` が混ざると**リクエスト全体**が拒否され、しかもその部分は履歴に残るので、以降のターンも同じように失敗し続けます。Hermes は送信の段階でこれを処理します。埋め込みの **SVG** は、変換ツールが入っていれば PNG に描き起こされるので（`cairosvg`、`svglib`+`reportlab`、`rsvg-convert`、`inkscape` のいずれか。`vision_analyze` が使うものと同じ任意の依存関係です）、モデルは絵をそのまま見られます。変換ツールがない場合、SVG や BMP・TIFF といった対応外の埋め込み形式は、短い文章（`[image omitted: image/svg+xml is not a supported image format]`）に置き換えられ、同じメッセージ内の有効な画像はそのまま送られます。
+
+### 1 リクエストあたりの画像枚数の上限 {#per-request-image-count-limits}
+
+エンドポイントによっては、1 つのリクエストに載せられる画像の枚数に上限があります。vLLM の `--limit-mm-per-prompt`、SGLang、画像を 1 枚しか受け取らない Ollama のモデル、DeepInfra、Fireworks（60 枚）、DashScope（データ URI で 250 個）、そして多くの OpenAI 互換ゲートウェイがこれにあたります。会話全体がターンのたびに送り直されるため、何も対処しなければ、上限を超えたセッションでは、それ以降のメッセージがテキストだけのものも含めてすべて失敗してしまいます。
+
+画像が多すぎるという理由でプロバイダーがリクエストを拒否すると、Hermes はエラーから上限の枚数を読み取ります（エラーに枚数が書かれていなければ、拒否された枚数を半分にし、必要ならさらに半分にします）。そのうえで、**いちばん古い**画像から順にそのリクエストから外し、送り直します。上限はそのプロバイダーとモデルの組み合わせについてセッションが終わるまで記憶されるので、以降のターンでは送信前に枚数が減らされ、同じ理由で拒否されることはありません。いちばん新しいメッセージの画像は必ず残ります。外された画像はリクエストの中で短い注記に置き換えられ、保存されたセッションの履歴にはすべての画像が残ります。いちばん新しいメッセージだけでプロバイダーが受け付ける枚数を超えている場合は、送り直さずに、すぐエラーを表示します。
 
 ### 埋め込んだ画像はセッションに残り続ける: `vision.embed_target_bytes` と `vision.max_calls_per_image` {#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "xAI Grok OAuth（SuperGrok / X Premium+）"
 description: "SuperGrok または X Premium+ のサブスクリプションでサインインして、Hermes Agent から Grok モデルを使う — API キーは不要"
 upstream_path: guides/xai-grok-oauth.md
-upstream_blob: 190ffa027b27f16e481aadb7cae14032d636997a
+upstream_blob: 715f8ce2e6a1aef3d2943e8a8705d200debdbadd
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/xai-grok-oauth
 ---
@@ -163,14 +163,13 @@ OAuth のトークンがすでに保存されていれば、ピッカーがそ�
 | ツール | モデル | 備考 |
 |------|-------|-------|
 | チャット | `grok-4.6` | 既定。OAuth のピッカーで先頭に固定されます |
-| チャット | `grok-build-0.1` | コーディング向けの Grok Build モデル |
 | チャット | `grok-4.3` | 前の世代 |
 | チャット | `grok-4.20-0309-reasoning` | 推論あり版 |
 | チャット | `grok-4.20-0309-non-reasoning` | 推論なし版 |
 | チャット | `grok-4.20-multi-agent-0309` | マルチエージェント版 |
 | 画像 | `grok-imagine-image` | 既定。およそ 5〜10 秒 |
 | 画像 | `grok-imagine-image-2.0` | 文字組みやレイアウトに強い。品質は最も高い。およそ 10〜20 秒 |
-| 画像 | `grok-imagine-image-quality` | より忠実。およそ 10〜20 秒 |
+| 画像 | `grok-imagine-image-quality` | 2026 年 11 月 2 日に提供終了。xAI は 2.0 の低品質設定として処理します。`hermes migrate xai` を実行すると設定が書き換わります |
 | 動画 | `grok-imagine-video` | テキストから動画 |
 | 動画 | `grok-imagine-video-1.5-preview` | 画像から動画。日付入りの別名は `grok-imagine-video-1.5-2026-05-30` |
 | 読み上げ | （既定の声） | xAI の `/v1/tts` エンドポイント |

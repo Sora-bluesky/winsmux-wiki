@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Microsoft Teams"
 description: "Hermes Agent を Microsoft Teams のボットとして設定する"
 upstream_path: user-guide/messaging/teams.md
-upstream_blob: 5ac813581a4cf9e25c4e603b9ecd5f29ef7d261c
+upstream_blob: 00ec57a095165c3c2d8b518e0af8e4f18c760faa
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams
 ---
@@ -172,6 +172,9 @@ teams app get <teamsAppId> --install-link
 | `TEAMS_CLIENT_ID` | Azure AD アプリの（クライアント）ID |
 | `TEAMS_CLIENT_SECRET` | Azure AD のクライアントシークレット |
 | `TEAMS_TENANT_ID` | Azure AD のテナント ID |
+| `TEAMS_CLIENT_CERTIFICATE_PATH` | 証明書とその秘密鍵が入った PEM または PFX ファイル。ファイルのダウンロードにだけ使います（[ファイルのダウンロード](#file-downloads)を参照） |
+| `TEAMS_CLIENT_CERTIFICATE_PASSWORD` | 上の証明書ファイルのパスワード（設定されている場合） |
+| `TEAMS_MANAGED_IDENTITY_CLIENT_ID` | 証明書の代わりに、ファイルのダウンロードに使うマネージド ID |
 | `TEAMS_ALLOWED_USERS` | ボットの利用を許可する AAD オブジェクト ID（カンマ区切り） |
 | `TEAMS_ALLOW_ALL_USERS` | `true` にすると許可リストを飛ばして誰でも使えるようになります |
 | `TEAMS_HOME_CHANNEL` | 定期実行やプロアクティブなメッセージの届け先となる会話 ID |
@@ -194,6 +197,44 @@ platforms:
       port: 3978
     require_mention: false   # true once the app has RSC message-read consent
 ```
+
+---
+
+## ファイルのダウンロード {#file-downloads}
+
+現在、ボットに送られたファイルには、それだけでダウンロードできるリンクが付いて届きます。**2027 年 3 月 1 日**から、Microsoft はこのリンクの発行をやめます。それ以降、ボットがファイルを受け取れるのは、証明書またはマネージド ID でサインインし、**かつ**アプリのマニフェストで権限を要求している場合だけです。ファイルの取得にクライアントシークレットは使えません。テキストメッセージ、カード、貼り付けた画像には影響がなく、これらには引き続きクライアントシークレットを使います。
+
+すでにファイルを受け取れているボットは、3 月 1 日までは何も変えなくてもそのまま受け取れます。それ以降、設定が済んでいないボットにはファイルを除いたメッセージだけが届き、どの設定が足りないかがエージェントに伝えられます。
+
+**3 月 1 日より前ならいつでもできる作業:**
+
+1. RSA 鍵を使う証明書を作り、鍵と証明書を 1 つのファイルにまとめます。
+
+   ```bash
+   openssl req -x509 -newkey rsa:2048 -nodes -days 730 -subj "/CN=hermes-teams" \
+     -keyout key.pem -out cert.pem
+   cat key.pem cert.pem > ~/.hermes/teams-bot.pem && chmod 600 ~/.hermes/teams-bot.pem
+   ```
+
+2. Azure ポータルでボットのアプリ登録（`TEAMS_CLIENT_ID` が指すもの）を開き、**Certificates & secrets** → **Certificates** と進んで `cert.pem` をアップロードします。終わったら `key.pem` と `cert.pem` を削除してください。上の証明書の有効期間は 2 年です。期限が切れる前に取り替えてください。
+3. `TEAMS_CLIENT_CERTIFICATE_PATH=/home/you/.hermes/teams-bot.pem`（フルパス）を `~/.hermes/.env` に追記し、`TEAMS_CLIENT_SECRET` は残したまま、ゲートウェイを再起動します。
+4. アプリのマニフェストで、ボットの項目に `"supportsFiles": true` があることを確認します。`teams app create` はこれを設定しません。この指定がないと、ボットとのチャットでファイルを添付できません。
+
+**2027 年 1 月 15 日以降に行い、3 月 1 日より前に公開を済ませる作業:**
+
+5. アプリのマニフェストに `File.ReadSelected.User` 権限を追加し、マニフェストのバージョンを上げて公開します。ユーザーや管理者に承認が求められることがあります。これより早く追加しないでください。1 月 15 日までは、この権限を含むマニフェストは Teams に拒否されます。
+
+   ```json
+   "authorization": {
+     "permissions": {
+       "resourceSpecific": [{ "name": "File.ReadSelected.User", "type": "Application" }]
+     }
+   }
+   ```
+
+**証明書の代わりにマネージド ID を使う場合（Azure 上のホスト）。** ボットのアプリ登録で **Certificates & secrets** → **Federated credentials** を開き、ホストのマネージド ID を追加します（[Microsoft の手順](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-config-app-trust-managed-identity)）。この信頼関係がないと、マネージド ID はボットとして動作できません。続いて `TEAMS_MANAGED_IDENTITY_CLIENT_ID` にそのマネージド ID のクライアント ID を設定し（システム割り当ての場合は `system`）、手順 1 から 3 は飛ばします。証明書とマネージド ID の両方を設定した場合は、マネージド ID が使われます。
+
+Microsoft がボットにファイルを届けるのは 1 対 1 のチャットだけで、GCC High、DoD、21Vianet のテナントでは届きません。Microsoft の[ファイル認証ガイド](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/bots-filesv4)を参照してください。
 
 ---
 

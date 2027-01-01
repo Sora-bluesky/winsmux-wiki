@@ -2,7 +2,7 @@
 title: "Windows（ネイティブ）ガイド"
 description: "Windows 10 / 11 で Hermes Agent をそのまま動かすためのガイド。インストール、機能の対応表、UTF-8 コンソール、Git Bash、タスクスケジューラでのゲートウェイ常駐、エディタの扱い、PATH、アンインストール、よくあるつまずきをまとめます"
 upstream_path: user-guide/windows-native.md
-upstream_blob: a686ffffc32db591e3b082d7e7509051181f043a
+upstream_blob: 5000d8053218f006878f2850f2bfeb9a92609811
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/windows-native
 ---
@@ -144,8 +144,8 @@ WSL は代わりの手段の 1 つであって、現在の設計で必須とい�
 - Windows ネイティブの ARM64 では、`google-chat` の SDK の追加機能と
   openWakeWord のエンジンが除外されます。Sherpa は Windows ネイティブの ARM64 に対応しており、
   その環境では呼びかけ語の検出に自動で使われる既定のエンジンです。
-- 手元で動かす Faster-Whisper の音声認識は、Windows ネイティブの ARM64 では除外されます。
-  クラウドかコマンド方式の音声認識のプロバイダを使ってください。呼びかけ語のエンジンとしては Porcupine も引き続き選べます。
+- 手元で動かす音声認識（TinyASR）は、Windows の ARM64 でもネイティブに動きます。任意で使える Whisper の
+  モデルのうち、この環境で使えるのは `base` だけです。呼びかけ語のエンジンとしては Porcupine も引き続き選べます。
 
 `pyproject.toml` のプラットフォーム指定が、パッケージに含まれる依存関係の組み合わせを決めます。
 ゲートウェイや音声機能についての一般的な説明が、その指定より優先されることはありません。
@@ -324,13 +324,20 @@ move "<shortcut>.lnk" "<home>\backend_migration\<shortcut>.lnk"
 ## ブラウザツール {#browser-tool}
 
 ブラウザツール（`browser_exec`）は、Hermes の Python 実行環境の一部です。また、
-自己完結型の MSIX には、その操作役となるドライバ（`browser-harness`）と、版を固定した
-Chromium が中身に含まれています。MSIX はこの Chromium にアプリの証明書で
-署名しているので、スマート アプリ コントロールで許可されます。MSIX を使わない場合、Hermes は
-PM がインストールする、版を固定した Chromium（`hermes pm install chromium`）を起動します。こちらは
-署名されていないため、スマート アプリ コントロールにブロックされることがあります。別の Chromium 系の
-バイナリを使うには `browser.executable_path` を設定します。クラウドのブラウザは
-`hermes tools` で選びます。
+自己完結型の MSIX には、その操作役となるドライバ（`browser-harness`）が中身に含まれています。
+手元のブラウザを使う場合、Hermes は、PM が `%LOCALAPPDATA%\hermes\tools` にインストールする、
+版を固定した Chromium を起動します。ソースのインストーラは、これをあらかじめダウンロードします。
+MSIX では、ブラウザを初めて使うときにダウンロードされます（`security.allow_lazy_installs` で
+許可されている場合に限ります）。`hermes pm install chromium` で前もってインストールしておくこともできます。
+この Chromium はアプリの証明書で署名されているので、
+スマート アプリ コントロールで許可されます。
+
+リリースで使う Chromium の版に、署名付きのダウンロードがまだ用意されていない場合は、代わりに MSIX の
+中身に、アプリとともに署名された Chromium が含まれます。この場合に MSIX を使わないと、PM は署名のない
+ビルドをインストールするため、スマート アプリ コントロールにブロックされることがあります。
+
+別の Chromium 系のバイナリを使うには `browser.executable_path` を設定します。クラウドの
+ブラウザは `hermes tools` で選びます。
 
 Windows の ARM64 では、版を固定した Chromium は x64 ビルドで、Windows の
 x64 エミュレーションで動きます。これは ARM64 ネイティブの Python の実行環境とは異なります。

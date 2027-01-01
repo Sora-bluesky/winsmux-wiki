@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "エージェントの画面"
 description: ""
 upstream_path: user-guide/features/bot-screen.md
-upstream_blob: 16d6f09c5df8221d7a36252c9f12f38607ab8014
+upstream_blob: d0e5ad78b533430d2e5731394a4ec9f67107b31b
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen
 ---
@@ -160,7 +160,9 @@ slim でも `-desktop` でも、どのイメージにも PM が固定したフ�
    ノート PC のふたを閉じたり Wi-Fi が切れたりしても、操作権はあなたに残ります。ログインの途中かもしれない
    画面からエージェントを締め出したまま、再接続して返すまで待ちます。再読み込み後に戻ってきて、
    ペインがまだ人が操作中だと表示している場合は、それを解除する **Hand back (force)**
-   ボタンが出ます。
+   ボタンが出ます。操作権は、引き継いだときの画面とともに終わります。マシンが再起動したり
+   画面が停止されたりしたあとは、次の画面はエージェントが操作権を持つ状態で始まります。
+   前の画面がなくなったことを Hermes が確認できない場合は、操作権はその人に残ります。
 
 あなたが操作している間、エージェントの `computer_use` とブラウザ系ツールは、画面の取り込みも含めて
 `human_has_control` で拒否されます。これはツール側の柵であって、OS の仕組みではありません。
@@ -374,6 +376,8 @@ Xauthority、ランチャーのログ、エージェントごとの xfconf）。
 - **「Screen packages missing」** — ペインの **Install on host** をクリックするか、
   表示されたインストール行をエージェントのマシンで実行してください（Hermes Desktop を動かしている
   コンピューターではありません）。インストールの実行中に、ペインが 2 回目のインストールを受け付けることはありません。
+- **「The screen did not connect in time」** — ペインは 30 秒たつと接続をあきらめます。
+  **Reconnect** をクリックしてください。繰り返し起きる場合は、ウィンドウまたはブラウザのタブを再読み込みしてください。
 - **画面が起動してすぐ止まる** — `<HERMES_HOME>/bot-desktop/launcher.log` を確認してください。
 - **引き継ぎ中に入力すると違う文字が出る** — RFB のキーシムと cua-driver の解釈をそろえるため、
   画面は US キーマップで動いています。さらに noVNC は、Xvnc が対応を示すと生のキーコード

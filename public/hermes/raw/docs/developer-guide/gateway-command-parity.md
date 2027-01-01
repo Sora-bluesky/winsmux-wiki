@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ゲートウェイのコマンド対応状況"
 description: "共有ゲートウェイ上の各スラッシュコマンドを、ローカルクライアントごとにどう扱うか"
 upstream_path: developer-guide/gateway-command-parity.md
-upstream_blob: ca58f2d779844f53aabf1d580c4b1c1f7d4aa1ef
+upstream_blob: fdc6a319c3d36de4d7f68acb0d25531f5a41ead4
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-command-parity
 ---
@@ -124,4 +124,4 @@ sources:
 | `/wake` | refused | HermesCLI._handle_wake_command | ローカル | action: wake | slash.exec: refused | client-local (cli_only) |
 | `/whoami` | read | HermesCLI._handle_whoami_command | slash.exec | slash.exec | slash.exec |  |
 | `/worktree` | refused | HermesCLI._handle_worktree_command | slash.exec: refused | 利用不可: terminal | slash.exec: refused | client-local (cli_only) |
-| `/yolo` | control | HermesCLI._toggle_yolo | config.set | action: yolo | slash.exec | per-session setting (gateway handler) |
+| `/yolo` | control | HermesCLI._cmd_yolo | config.set | action: yolo | slash.exec | per-session setting (gateway handler) |

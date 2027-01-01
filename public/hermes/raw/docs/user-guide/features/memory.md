@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "ずっと残る記憶"
 description: "Hermes Agent がセッションをまたいで覚えておく仕組み — MEMORY.md、USER.md、そしてセッションの検索"
 upstream_path: user-guide/features/memory.md
-upstream_blob: a374ca0073c8d19cf569cb7a9f4b2db83dab4499
+upstream_blob: f58285dd2eae2ffa7418784a15e47fc889362b71
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/memory
 ---
@@ -466,7 +466,7 @@ auxiliary:
 
 このキーを設定していない場合、予算は見直し用モデルの実際のコンテキストウィンドウから決まります。ウィンドウの 75%、上限は 600,000 トークンです。こうしておくと、手元の小さなモデルにもきちんと効きます（65,536 トークンのモデルなら 49,152 になります）。クラウド規模の固定値を既定にしていたら、こうした場面ではまったく効きません。ウィンドウが判明しない場合は、控えめな 120,000 トークンが代わりに使われます。なお、このキーは `auxiliary:` の下に置きます。最上位に書いた `background_review:` のブロックは読まれません。
 
-分身の使用量は `session_model_usage` に `task='background_review'` として残り、完了の行が `agent.log` に書かれます（`Background review complete: thread=bg-review calls=… in=… out=… result=…`）。
+分身の使用量と、[その前に挟まることがある](/hermes/docs/user-guide/features/skills/#when-the-background-review-runs)小さな問い合わせの使用量は、`session_model_usage` に `task='background_review'` として残り、完了の行が `agent.log` に書かれます（`Background review complete: thread=bg-review calls=… in=… out=… result=…`）。
 
 ### 見直しに追加の道具を狭く許す（`extra_tools`） {#allowing-a-narrowly-scoped-extra-review-tool-extra_tools}
 

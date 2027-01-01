@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "CLIコマンド一覧"
 description: "Hermes ターミナルコマンドとコマンドファミリーの正式な一覧"
 upstream_path: reference/cli-commands.md
-upstream_blob: b0428e3eb45cd36ab7c741478da4954c6c5956e4
+upstream_blob: 764bd1380baba8327c5119aa94d4210b209cde39
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/cli-commands
 ---
@@ -364,7 +364,7 @@ JSON には `message`（`gateway <state>: <reason>` の行と、対処法があ�
 
 `hermes gateway tickets (--probe | --serve) [--json]` は、SSH 経由でゲートウェイに接続し、転送したポートを通してその HTTP API を呼び出すクライアントのためのコマンドです。
 `--probe` は JSON の行を 1 つ出力するだけで（`protocol`、発行できるチケットの `purposes`、`windows_service_session`）、ゲートウェイには一切触れません。
-`--serve` は、動いているゲートウェイのエンドポイントを含む最初のあいさつの行（hello 行）を出力したあと、stdin が閉じられるまで、stdin から届く `{"id": ..., "purpose": "native-http"}` の各行に対して、1回だけ使えるチケットを含む行を stdout に 1 行ずつ返します。
+`--serve` は、動いているゲートウェイのエンドポイントを含む最初のあいさつの行（hello 行）を出力したあと、stdin が閉じられるか、リクエストが 10 分間届かない状態になるまで、stdin から届く `{"id": ..., "purpose": "native-http"}` の各行に対して、1回だけ使えるチケットを含む行を stdout に 1 行ずつ返します。
 同じゲートウェイが受け持つ別のエージェント用のチケットが必要なら、行に `"profile": "<name>"` を加えられます。`{"id": ..., "purpose": "interactive"}` を送ると、ゲートウェイが受け持つすべてのエージェントにつながるソケット用の、WebSocket のチケットを受け取れます。
 このコマンドがゲートウェイを起動することはありません。チケットは stdout にだけ出力され、ログには一切記録されません。行単位のプロトコルとクライアント側のルールは
 [SSH 経由のゲートウェイ: クライアントの取り決め](/hermes/docs/developer-guide/gateway-ssh-clients/)にあります。

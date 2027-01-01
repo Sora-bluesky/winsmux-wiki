@@ -2,7 +2,7 @@
 title: "SMS（Twilio）"
 description: "SMS（Twilio）は Hermes 本体から切り離され、Hermes Labs の sms プラグインになりました"
 upstream_path: user-guide/messaging/sms.md
-upstream_blob: d2a547c809aac618d858a32fa99f83e88658e4a0
+upstream_blob: a640228d497935ebb7257644f729d67172cab58a
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/sms
 ---
@@ -30,5 +30,7 @@ hermes plugins install sms
 
 アップグレード後に SMS（Twilio）を設定したエージェントには、何も自動ではインストールされません。Hermes Labs のコードは利用者が求めたときにだけインストールされるため、エージェントとゲートウェイは `hermes plugins install sms` を案内する 1 行を表示します。ダッシュボードとデスクトップ版の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のものは出てきません。ただし、プラグインを有効にして読み込まれたあとは SMS（Twilio）もそこに表示され、ほかのチャンネルと同じように設定できます。
 
-「切り離し前のもの」とは、エージェントの `config.yaml` に記録されたスキーマ番号（`_config_version`）が 66 より小さいか、66 になった時点で SMS（Twilio）の利用が記録されていたことを指します。SMS（Twilio）の設定が `.env` にしかなく、`config.yaml` にスキーマ番号の記録がないエージェントは、新規の設定とまったく見分けがつきません。そのため、自動インストールの代わりにコマンドが案内されます。アップグレード前にその形で SMS（Twilio）を動かしていた場合は、`hermes plugins install sms` を 1 回実行してください。
+「切り離し前のもの」とは、エージェントの `config.yaml` に記録されたスキーマ番号（`_config_version`）が 66 より小さいか、66 になった時点で SMS（Twilio）の利用が記録されていたことを指します。SMS（Twilio）の設定が `.env` にしかなく、`config.yaml` にスキーマ番号の記録がないエージェントは、新規の設定のように見えます。この場合、アップグレード前にそのゲートウェイで SMS（Twilio）が動いていたことがゲートウェイ自身の記録からわかれば、プラグインがインストールされます。その記録がなければ、代わりにコマンドが案内されるので、`hermes plugins install sms` を実行すればインストールできます。
+
+例外が 1 つあります。`plugins.isolation: host` を設定しているエージェントは、カタログのプラグインをプラグインホストで読み込みますが、そこではプラットフォームアダプターが動作しません。プラグインはインストールされますが、そのエージェントがプラグインを同じプロセス内で読み込むようになるまで、SMS（Twilio）は無効のままです。変更が必要な設定の名前は、アップグレード時の通知に表示されます。
 :::

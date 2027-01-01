@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップ検証環境（Desktop Rig）: 変更前後のスクリーンショットと実機テスト"
 description: "コマンド 1 つで、任意の git ref の画面なしデスクトップアプリ、任意のバージョンの模擬リモートマシン、費用のかからないモデルを起動し、CDP 経由でシナリオのスクリプトを動かして、撮った画面を公開します"
 upstream_path: developer-guide/desktop-rig.md
-upstream_blob: 450363623242c13f46caf18b95ec31ff3ce43020
+upstream_blob: 12b24aa8b165a81cb672a51f184c8bb18f8a76be
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-rig
 ---
@@ -47,12 +47,17 @@ just desktop-rig shoot scripts/desktop_rig/scenarios/about_updates.py \
 # older attempt left behind
 just desktop-rig publish --legs main,head
 
-just desktop-rig down          # stop the newest run (or --run <id>)
+just desktop-rig down --run "$run"  # stop your run (always pass the id `up` printed)
 just desktop-rig status        # live runs; --all includes stopped ones
 just desktop-rig gc --days 7   # drop cached trees and run dirs unused for 7 days
 ```
 
 `up` は自分が失敗したときに `down` を実行するため、途中まで起動した環境が残ることはありません。
+
+1台のホストでは、並行する複数の作業が検証環境を共有します。そのため `down` は、止める対象を推測しません。`--run` を付けない場合に実行を止めるのは、
+動作中の実行が1つだけで、しかもそれをこのチェックアウトから起動したときに限られます（`up` がまだ構築している途中の実行も、
+動作中として数えます）。それ以外の場合は、動作中の各実行の ID、経過時間、起動元のチェックアウト、レグを一覧表示し、
+`--run <id>` の指定を求めます。
 
 ## シナリオ {#scenarios}
 

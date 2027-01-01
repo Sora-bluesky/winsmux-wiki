@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nous Portal で Hermes Agent を動かす"
 description: "契約から設定、モデルの切り替え、ゲートウェイのツール有効化、経路の確認まで一通りの手順"
 upstream_path: guides/run-hermes-with-nous-portal.md
-upstream_blob: e5207527a029cdcd39b79d11ca5731fab9a3b60f
+upstream_blob: 3ef7811b0234b1b1cfce6cb8b3d0e3f596f90ea9
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/run-hermes-with-nous-portal
 ---
@@ -157,7 +157,7 @@ Tool Gateway には OpenAI の音声合成が含まれているので、[音声�
 ```bash
 hermes setup tts
 # → pick "Nous Subscription" for TTS
-# → pick a speech-to-text backend (local faster-whisper is free, no setup)
+# → pick a speech-to-text backend (local transcription is free, no setup)
 ```
 
 あとはメッセージングのセッション（Telegram、Discord、Signal など）で音声メッセージを送れば、Hermes がそれを書き起こし、答えを返し、合成した音声で返事をします。すべて Portal の契約の中で動きます。

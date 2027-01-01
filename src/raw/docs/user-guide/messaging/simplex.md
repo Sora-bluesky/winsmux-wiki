@@ -2,7 +2,7 @@
 title: "SimpleX Chat"
 description: "SimpleX Chat は Hermes 本体から離れ、Hermes Labs の simplex プラグインに移りました"
 upstream_path: user-guide/messaging/simplex.md
-upstream_blob: 6fd280e5c0987b513de4af9fa5937732dfe3a9ff
+upstream_blob: 35cc05e6c6a2bc95be15bbe2bb2b79b2ae194338
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex
 ---
@@ -30,5 +30,7 @@ hermes plugins install simplex
 
 アップグレード後に SimpleX Chat を設定したエージェントには、何も自動ではインストールされません。Hermes Labs のコードは、利用者が求めたときにだけインストールされるためです。代わりに、エージェントとゲートウェイが `hermes plugins install simplex` を案内する 1 行を表示します。ダッシュボードとデスクトップ版の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のものは出てきません。ただし、プラグインが有効になって読み込まれると SimpleX Chat もそこに表示され、ほかのチャンネルと同じように設定できます。
 
-「移行前のもの」とは、エージェントの `config.yaml` に記録されたスキーマの番号（`_config_version`）が 66 より小さいか、66 になった時点で SimpleX Chat の使用が記録されていたことを指します。SimpleX Chat の設定が `.env` にしかなく、番号の記録された `config.yaml` がないエージェントは、新しく設定したものとまったく見分けがつきません。そのため、自動インストールの代わりにコマンドが案内されます。アップグレード前にそのような形で SimpleX Chat を動かしていた場合は、`hermes plugins install simplex` を一度実行してください。
+「移行前のもの」とは、エージェントの `config.yaml` に記録されたスキーマの番号（`_config_version`）が 66 より小さいか、66 になった時点で SimpleX Chat の使用が記録されていたことを指します。SimpleX Chat の設定が `.env` にしかなく、番号の記録された `config.yaml` がないエージェントは、新しく設定したもののように見えます。この場合は、アップグレード前にそのゲートウェイが SimpleX Chat を動かしていたことがゲートウェイ自身の記録からわかれば、プラグインがインストールされます。その記録がなければ、代わりにコマンドが案内されるので、`hermes plugins install simplex` を実行すればインストールできます。
+
+例外が 1 つあります。`plugins.isolation: host` を設定しているエージェントは、カタログのプラグインをプラグインホストに読み込みますが、そこではプラットフォームのアダプターが動きません。プラグイン自体はインストールされますが、そのエージェントがプラグインを自身のプロセス内で読み込むようになるまで、SimpleX Chat は無効のままです。変更すべき設定の名前は、アップグレード時のお知らせに表示されます。
 :::

@@ -2,7 +2,7 @@
 title: "WhatsApp Business（Cloud API）"
 description: "Meta 公式の Business Cloud API を使って Hermes Agent を WhatsApp のボットとして設定する"
 upstream_path: user-guide/messaging/whatsapp-cloud.md
-upstream_blob: f16cdbf3ea9d584cafb4b2f050a1e294998b3119
+upstream_blob: 3905f8ab2a7b75ed212371f39e444ff92b00aca1
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp-cloud
 ---
@@ -248,7 +248,7 @@ Baileys（`whatsapp`）と Cloud（`whatsapp_cloud`）のアダプターは、�
 
 - **文章のメッセージ** — そのままエージェントに渡されます。
 - **画像** — 自動で取り込まれ、エージェントへの入力に添えられます。画像を直接読めるモデル（Claude、GPT-4o、Gemini など）はそのまま見ます。読めないモデルには自動で作った説明文が渡ります。
-- **ボイスメッセージ** — `.ogg` として取り込み、設定した音声認識の提供元（手元の faster-whisper、OpenAI/Nous、Groq など）で文字に起こしてからエージェントに渡します。
+- **ボイスメッセージ** — `.ogg` として取り込み、設定した音声認識の提供元（手元での処理、OpenAI/Nous、Groq など）で文字に起こしてからエージェントに渡します。
 - **書類** — 自動で取り込みます。文字として読める小さなファイル（`.txt`、`.md`、`.json`、`.py`、`.csv` など）は 100KB までならエージェントへの入力に直接埋め込まれ、ツールを呼ばずに読めます。大きなファイルは手元に保存され、エージェントのほかのツールから使えます。
 - **ボタンのタップ** — ボットが先に送ったボタン（選択肢の質問、コマンドの承認、スラッシュコマンドの確認）を利用者がタップすると、そのまま対応する処理へ渡されます。古くなったタップは、ふつうの文章の入力として扱われます。
 - **返信の文脈** — 利用者が以前のメッセージに返信すると、エージェントはもとの文面も文脈として受け取ります。画像、ボイスメモ、動画、文書を引用すると（自分が送ったものでも、cron で届いたグラフのようにボットが送ったものでも）、そのファイルもそのターンに添えられるので、引用した画像の下に「これは何？」と書けば通じます。Meta の webhook が運ぶのは引用されたメッセージの ID だけなので、最近送受信したメッセージを記録した手元の索引（ゲートウェイごとに直近 1000 件）から引き当てます。それより古い引用には、ファイルが添えられません。
@@ -372,7 +372,7 @@ Meta の初期値では、business の電話番号 1 件あたり **毎秒 80 �
 
 ### 音声の文字起こしが空になる、"could not transcribe" と出る {#stt-voice-note-transcription-returns-empty--could-not-transcribe}
 
-Nous Portal にサインインしていない場合の初期値は Local Whisper で、最初の文字起こしのときに faster-whisper がインストールされます。このインストールが止められている場合（`security.allow_lazy_installs: false`）は、`python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"` で入れてください。 Nous の購読者なら、サインインすると管理されたゲートウェイが初期値になります。自分で明示して選ぶこともできます。`hermes tools` の音声認識で **Nous Subscription** を選ぶか、次のように直接設定します。
+初期値は手元での文字起こしです。そのためのエンジンが入っておらず、必要になったときの自動インストールも止められている場合（`security.allow_lazy_installs: false`）は、`hermes pm install hermes-asr` で入れてください。 Nous の購読者なら、代わりに管理された経路も使えます。`hermes tools` の音声認識で **Nous Subscription** を選ぶか、次のように直接設定します。
 
 ```bash
 hermes config set stt.provider nous

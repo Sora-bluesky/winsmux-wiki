@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "セキュリティ"
 description: "セキュリティモデル、危険なコマンドの承認、利用者の認可、コンテナによる隔離、本番運用のベストプラクティス"
 upstream_path: user-guide/security.md
-upstream_blob: 8689494b7c0be61557b157cce8c177e2b0471608
+upstream_blob: b23adadcb076c32b0e28ea272ed8cf2749186071
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/security
 ---
@@ -109,7 +109,7 @@ YOLO が有効なあいだ、確認が飛ばされていることを忘れにく
 - ステータスバーに出る `⚠ YOLO` の表示です。どの幅でも表示され、YOLO を切り替えるとその場で変わります（リッチテキストの描画でも、プレーンテキストの代替でも同じです）。
 
 :::danger
-YOLO モードは、そのセッションで危険なコマンドの安全確認を **すべて** 止めます。ただし後述の絶対禁止リストだけは **例外** です。生成されるコマンドを完全に信頼できるときだけ使ってください（たとえば、使い捨ての環境で走らせる、十分に試した自動化スクリプトなど）。
+YOLO モードは、そのセッションで危険なコマンドの安全確認を **すべて** 止めます。ただし、絶対禁止リストと、[ディスクを消去する](#erasing-a-disk)前の確認だけは **例外** です（どちらも後述します）。生成されるコマンドを完全に信頼できるときだけ使ってください（たとえば、使い捨ての環境で走らせる、十分に試した自動化スクリプトなど）。
 :::
 
 YOLO と `approvals.mode: off` は、MCP の [`trust: untrusted`](/hermes/docs/reference/mcp-config-reference/) の確認も飛ばします。信頼していないサーバーにある書き込みのできるツールが、それぞれの経路のふだんの届く範囲で、確認なしに実行されます。`/yolo` が効くのは、それを打ち込んだチャットだけです（別のチャットでは引き続き確認されます）。`--yolo` と `HERMES_YOLO_MODE` は、それを渡された Hermes のプロセスのセッションに効きます。`approvals.mode: off` は、そのエージェントのすべてのチャットと cron ジョブに効きます。次のものは飛ばし**ません**。
@@ -162,7 +162,7 @@ macOS では、実行される `launchctl submit` と `launchctl bootstrap` の�
 
 ### 絶対禁止リスト（つねに効く床） {#hardline-blocklist-always-on-floor}
 
-取り返しのつかないファイルシステムの消去、フォーク爆弾、ブロックデバイスへの直接書き込みなど、あまりに壊滅的なコマンドについては、Hermes は次のいずれであっても実行を **拒否** します。
+取り返しのつかないファイルシステムの消去、フォーク爆弾、マシンのシャットダウンなど、あまりに壊滅的なコマンドについては、Hermes は次のいずれであっても実行を **拒否** します。
 
 - `--yolo` / `/yolo` が入っている
 - `approvals.mode: off` になっている
@@ -177,17 +177,45 @@ macOS では、実行される `launchctl submit` と `launchctl bootstrap` の�
 | `rm -rf /` と、その明らかな変種 | ファイルシステムの根元を消し去ります |
 | `rm -rf --no-preserve-root /` | 「本当に根元でいい」と明示した変種です |
 | `:(){ :\|:& };:`（bash のフォーク爆弾） | 再起動するまでホストを占拠します |
-| マウント済みのルートデバイスへの `mkfs.*` | 動いているシステムを初期化します |
-| `dd if=/dev/zero of=/dev/sd*` | 物理ディスクをゼロで埋めます |
 | `format C:`、`Format-Volume`、`Clear-Disk`、`rd /s /q C:\`、`Remove-Item -Recurse C:\`（文字どおりの `-Include *.tmp` による絞り込みと、素の `Clear-Disk -WhatIf` による下見は絶対禁止にならず、承認すれば実行できます） | Windows での同じ種類の操作です。ボリュームを初期化・消去したり、ドライブのルートを再帰的に削除したりします |
 | `Restart-Computer` / `Stop-Computer`（素の `-WhatIf` による下見は絶対禁止にならず、承認すれば実行できます） | Windows で `shutdown`/`reboot` にあたる操作です |
 | 信頼できない URL をルートファイルシステムの最上位で `sh` に流し込む | 遠隔からのコード実行の入口として、承認するには広すぎます |
 
-禁止リストに当たると、ツール呼び出しは理由を説明するエラーをエージェントに返し、何も実行されません。まっとうな作業でこうしたコマンドが必要な場合（消去して入れ直す仕組みを運用している、など）は、エージェントの外で実行してください。
+禁止リストに当たると、ツール呼び出しは理由を説明するエラーをエージェントに返し、何も実行されません。まっとうな作業でこうしたコマンドが必要な場合は、エージェントの外で実行してください。ディスクの消去や初期化（`mkfs`、`dd of=/dev/sda`、`wipefs -a`）は、このリストには入っていません。人が承認すれば実行できます。[ディスクの消去](#erasing-a-disk)を参照してください。
 
 この床は、シェルの引用符が解釈できないコマンド（`grep 'unterminated`）でも閉じる側に倒れます。エラーには `malformed executable payload` と出ます。引用符の判定は書かれたとおりのコマンドに対して行うので、引用符で囲まれたパターンの中にあるシェルとして正しいエスケープ（`grep -o "[^\"]*" file`）は壊れているとは見なされませんし、区切りの前にエスケープされた引用符があっても（`echo "a\"b"; reboot`）、その後ろのコマンドが隠れることはありません。
 
 危険なコマンドの検査が働いている場所（下の **コンテナでの省略** にある、隔離されたコンテナのバックエンドは除きます。そこでは拒否ルールだけが効きます）では、変数をプロンプト文字列として展開するかもしれないコマンド（`${name@P}` の形ならどれも。引用符の中でもコメントの中でも同じです）と、どこかに `PS4` という文字を含むコマンドは、複雑すぎて全体を検査できないコマンドと同じ扱いになります。後者は `set -x` のトレースの行ごとにプロンプト文字列として展開され、`printf -vPS4` のようにオプションにくっついた名前でも設定されるからです。どちらも、`$'…'` のエスケープを解いたあとの形でも探します（`bash -c $'${a@\x50}'`）。こうしたコマンドを承認できるのは人だけで、1 回かぎりです（スマート承認は判断しません）。YOLO、`approvals.mode: off`、無人実行時の承認モードでは拒まれます。Bash の `promptvars` オプション（既定で有効）が入っていると、プロンプトの展開は、そうした値に入っているコマンド置換を実行しますが、検査からはただのデータに見えます。ここでは引用符の効き方を確実には判断できないため、引用符で囲んだ引数の中に文字どおりの `@P}` や `PS4` がある場合（`grep` のパターンや `echo` の文章）にも、同じ確認が出ます。ほかの `${name@…}` の変換（`@Q`、`@E`、`@A`、`@U` など）はプロンプトの展開をしないので、影響を受けません。
+
+### ディスクの消去 {#erasing-a-disk}
+
+ディスクの消去、初期化、上書きは、禁止リストには入っていません。予備のディスクを消すのは、ふつうの作業だからです。ただし
+Hermes は、そのたびに必ず人に確認します。
+
+| コマンド | 対象 |
+|---|---|
+| `wipefs -a`、`sgdisk --zap-all`/`--clear`、`blkdiscard`、`shred`、`mke2fs`、`mkswap`、`newfs_*`、`diskutil eraseDisk`/`zeroDisk`/`partitionDisk` | ディスク全体、パーティション、LVM/RAID のボリューム（`/dev/sda1`、`/dev/disk0`、`/dev/mapper/*`） |
+| `mkfs`、`mkfs.ext4` と、そのほかの `mkfs.*` | 対象を問いません。ディスクイメージも含みます |
+| `dd of=` と `>`（`cat x > /dev/sda`） | `/dev/sd*`、`/dev/nvme*`、`/dev/hd*`、`/dev/vd*`、`/dev/xvd*`、`/dev/mmcblk*` という名前のディスクやパーティション |
+
+- **人がいるとき**（CLI、TUI、Desktop、メッセージングアプリ）は、`--yolo`、`/yolo`、`approvals.mode: off` のもとでも、
+  コマンドの全体と対象のディスクを示すカードが出ます。答えは **once** か **deny** で、そのコマンド 1 回だけに効きます。
+  答えを保存することはできず、`command_allowlist` の項目があっても確認は飛ばされず、スマート承認が判断することもありません。
+- **誰もいないとき**（cron、`-q`、`hermes -z`、答えられるクライアントのない webhook や API のセッション、Hermes が
+  自分から始めたターン、あらかじめ確認済みの内部コマンド）は拒否されます。`cron_mode`、`single_query_mode`、
+  `unattended_mode` を `approve` にしていても同じです。メッセージには、対話できるチャットから実行するよう書かれます。直接実行する `!command` の経路にも
+  確認を出すしくみがないので、そこでも拒否されます。エージェントに実行を頼んでください。
+
+Hermes は、これらのコマンドを文字列で見分けます。パスが実際に何を指しているかまでは調べないので、相対パス
+（`../dev/sda`）、ディスクへのシンボリックリンク、変数に入れたデバイス名は、確認をすり抜けることがあります。これは
+うっかりの事故を防ぐためのもので、セキュリティの境界ではありません。エージェントからディスクを守るには、そのディスクに
+書き込めない利用者として、または書き込めないコンテナの中で Hermes を動かしてください。
+
+予行演習（`wipefs -n`、`mke2fs -n`、`sgdisk --pretend`）、ディスクイメージとループデバイス（`mkfs` の場合を除きます）、
+別のマシンに送るコマンド（`ssh host '...'`、`adb shell ...`、`fastboot ...`）は影響を受けません。隔離された
+コンテナのバックエンドも同じです。SD カードへの書き込みのように、それ以外のディスクのパス（`/dev/rdisk4`、`/dev/disk/by-id/*`）へ `dd` や `>` で書き込む場合は、
+ふつうの確認になります。YOLO なら飛ばされ、保存済みの承認も効きます。上の禁止リストにあるコマンドも含む行
+（`mkfs.ext4 /dev/sdb1 && reboot`）は拒否されます。
 
 ### 利用者が定義する拒否ルール（`approvals.deny`） {#user-defined-deny-rules-approvalsdeny}
 
@@ -210,7 +238,7 @@ approvals:
 - 追加で拾う実行候補では、語と語の **あいだ** の空白はまとめられますが、引用符の中身と引数のパスはそのまま残ります。そのため `git status` という厳密なルールは、`env git\tstatus; echo done` にも当たります（`\t` はタブを表します）。`echo 'sudo -n id'` のように引用符の中で言及しただけのものは、コマンドには格上げされません。`*sudo*` のような入力全体に対する従来のグロブは、これまでどおりどこに出てきても当たります。
 - **YAML の引用符について:** パターンは必ず引用符で囲んでください。先頭が裸の `*` だと YAML のエイリアスと解釈されて読み込みに失敗します。`{`、`!`、`: ` にも YAML 上の意味があります。シェル寄りの中身には、シングルクォートがいちばん安全です。
 - 利用者が定義した拒否ルールは、隔離されたコンテナも含めてすべてのターミナルのバックエンドに、バックエンド固有の承認の近道より前に適用されます。
-- あらかじめ確認済みの内部コマンド（`terminal(force=True)`）は承認の層（確認、smart の承認、許可リスト、`cron_mode` / `single_query_mode` / `unattended_mode` による拒否）を飛ばしますが、床は飛ばしません。拒否ルール、絶対禁止リスト、`sudo -S` の防護は引き続き効きます。また、絶対禁止の走査で最後まで読み切れないほど長い、または複雑なコマンドは、YOLO や `approvals.mode: off` のときと同じく拒否されます。隔離されたコンテナの中では、そこで動く他のコマンドと同じく、拒否ルールだけが効きます。
+- あらかじめ確認済みの内部コマンド（`terminal(force=True)`）は承認の層（確認、smart の承認、許可リスト、`cron_mode` / `single_query_mode` / `unattended_mode` による拒否）を飛ばしますが、床は飛ばしません。拒否ルール、絶対禁止リスト、`sudo -S` の防護は引き続き効きます。[ディスクを消去する](#erasing-a-disk)コマンドも拒否されます。また、絶対禁止の走査で最後まで読み切れないほど長い、または複雑なコマンドは、YOLO や `approvals.mode: off` のときと同じく拒否されます。隔離されたコンテナの中では、そこで動く他のコマンドと同じく、拒否ルールだけが効きます。
 - 拒否されたコマンドは、やり直したり言い換えたりしないようにという BLOCKED エラーをエージェントに返します。何も実行されません。
 - `config.yaml` が読めない、または解析できない場合でも、最後に正しく読み込めた写しによってルールは保たれます。その写しがなく（たいていは、このマシンで一度も読み込めたことのないファイルです）、ファイルに `deny` キーか `tools` キーが書かれているかもしれない場合や、ファイルがまったく読めない場合は、ファイルを直すまで（`hermes config check`）**すべての** ターミナルのコマンドが止められます。読めなかったルールを、空の一覧として扱うことはありません。UTF-8 のテキストでないファイル（たとえば Windows PowerShell 5.1 の `>` が書き出す UTF-16）は、読めないファイルとして扱われます。`deny` にも `tools` にもまったく触れていない壊れたファイルなら、これまでどおり動きます。
 
@@ -271,9 +299,9 @@ approvals:
 | `chmod 777/666` / `o+w` / `a+w` | 誰でも書き込める権限 |
 | 危険な権限を伴う `chmod --recursive` | 誰でも書き込める権限を再帰的に付与（長い形式のフラグ） |
 | `chown -R root` / `chown --recursive root` | root への再帰的な所有者変更 |
-| `mkfs` | ファイルシステムの初期化 |
+| `mkfs` | 生のブロックデバイスの初期化（毎回確認します。[ディスクの消去](#erasing-a-disk)を参照） |
 | `dd if=` | ディスクの複製 |
-| `> /dev/sd` | ブロックデバイスへの書き込み |
+| ディスクへの `tee`、`cp`、`mv`、`install` と、`/dev/rdisk4`、`/dev/disk/by-id/*`、`/dev/mapper/*` のようなディスク、パーティション、RAID のボリュームへの `dd of=` や `>`（`/dev/sda` などについては[ディスクの消去](#erasing-a-disk)を参照） | ブロックデバイスへの書き込み |
 | `DROP TABLE/DATABASE` | SQL の DROP |
 | `DELETE FROM`（WHERE なし） | WHERE を付けない SQL の DELETE |
 | `TRUNCATE TABLE` | SQL の TRUNCATE |
@@ -288,8 +316,10 @@ approvals:
 | `bash <(curl ...)` / `sh <(wget ...)` | プロセス置換による遠隔スクリプトの実行 |
 | `/etc/`、`~/.ssh/`、`~/.hermes/.env` への `tee` | tee による重要なファイルの上書き |
 | `/etc/`、`~/.ssh/`、`~/.hermes/.env` への `>` / `>>` | リダイレクトによる重要なファイルの上書き |
+| `git checkout --force`、`git switch --discard-changes` / `--force` | コミットしていない変更の破棄 |
+| `git push --mirror` / `--prune`（`--dry-run` を付けた場合を除きます） | ローカルに無いリモートのブランチの削除 |
 | `xargs rm` | xargs と rm の組み合わせ |
-| `find -exec rm` / `find -delete` | find に破壊的な動作を組み合わせたもの |
+| `find -exec rm` / `find -delete` | find に破壊的な動作を組み合わせたもの。どの `-exec` にあっても、ほかのコマンドを介していても（`-exec sudo rm`）対象になります |
 | `/etc/` への `cp`/`mv`/`install` | システム設定へのファイルの複製・移動 |
 | `/etc/` に対する `sed -i` / `sed --in-place` | システム設定のその場での書き換え |
 | hermes / gateway に対する `pkill`/`killall` | 自分自身を終了させないための防止 |
@@ -304,6 +334,20 @@ approvals:
 :::info
 **コンテナでの省略**: `docker`、`modal`、`daytona`、`vercel_sandbox` のバックエンド（または `singularity` や `sprites` のようなコンテナ型のプラグインのバックエンド）で動いているときは、コンテナそのものがセキュリティの境界になるため、危険なコマンドの検査は **飛ばされます**。コンテナの中の破壊的なコマンドは、ホストを傷つけられません。Docker Desktop と OrbStack では、ネットワークにつながったコンテナから、ホストのループバックアドレスで動くサービスに届いてしまいます。これを断つには `terminal.docker_network: false` を設定してください。
 :::
+
+答える人がいない cron ジョブや `-q` の実行では、これらのコマンドは拒否されます。ジョブに強制のチェックアウトが必要な場合（たとえば
+`git fetch origin main && git checkout -f FETCH_HEAD`）は、`cron_mode: approve` にする代わりに、それだけを許可してください。
+
+```yaml
+command_allowlist:
+  - "git checkout --force (discards uncommitted changes)"
+```
+
+この項目は、`cd repo && git checkout -f main` のように、チェックアウトがほかの無害なコマンドのあとに続く場合にも効きます。
+
+mirror や prune のプッシュでは、拒否のメッセージに、足すべき項目の名前が出ます。`git push --all/--mirror (includes the default branch)` は
+`git push --mirror` を許可します。`--prune` には `git push --mirror/--prune (deletes remote branches missing locally)` が
+必要です。**アップグレードする場合:** 1 つ目の項目ですでに許可してあるミラーのジョブは、これまでどおり動き続けます。
 
 ### 誰もいないときのリモートリポジトリへの書き込み {#remote-repository-writes-with-nobody-present}
 
@@ -341,6 +385,9 @@ approvals:
 断られません。これらのサブコマンドのルールは、オプションまでは読まないためです。
 人のいないジョブに、断られるコマンドを実行させたい場合は、そのルールキー（断られたときに表示されます。たとえば
 `git push to main/master (default branch)`）を `command_allowlist` に足すか、その文脈のモードを `approve` にしてください。
+
+ここまでの内容はすべて、上で説明した危険なコマンドのルールに加えて働くものです。危険なコマンドのルールは、自分で打った `-q` の実行も含めて、
+すべてのプッシュに引き続き当てはまります。強制、mirror、prune のプッシュは先に確認を出し、答えられる人がいない場面では拒否されます。
 
 ### 連携したアプリの操作で何が起きるか {#what-a-connected-app-action-will-do}
 
@@ -1029,7 +1076,20 @@ MCP（Model Context Protocol）サーバーのサブプロセスは、うっか�
 PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 ```
 
-これに加えて `XDG_*` の変数が渡ります。ほかの環境変数（API キー、トークン、秘密情報）はすべて **取り除かれます**。
+これに加えて、`XDG_*` の変数と `NODE_EXTRA_CA_CERTS` が渡ります。後者は、Node のサーバーがもともと信頼している CA に、会社の CA を追加するものです。ほかの環境変数（API キー、トークン、秘密情報）はすべて **取り除かれます**。
+
+プロキシの設定は渡されません。プロキシのアドレスにはパスワードが含まれることがあり、`NO_PROXY` には内部のホストが並ぶためです。`SSL_CERT_FILE`、`REQUESTS_CA_BUNDLE`、`CURL_CA_BUNDLE` も渡されません。これらは、サーバーが信頼する CA に追加するのではなく、CA を丸ごと置き換えてしまうためです。サーバーがこれらのどれかを必要とする場合は、そのサーバーの `env` に名前を挙げてください。
+
+```yaml
+mcp_servers:
+  github:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-github"]
+    env:
+      HTTPS_PROXY: "${HTTPS_PROXY}"
+      NO_PROXY: "${NO_PROXY}"   # left out when it is not set
+      SSL_CERT_FILE: "${SSL_CERT_FILE}"
+```
 
 [外部の秘密情報の取得元](/hermes/docs/user-guide/secrets/)（Bitwarden、1Password、コマンドのヘルパー）から渡された変数も、MCP のサブプロセスに渡されます。ただし、Hermes が管理する資格情報は除きます。モデルのプロバイダーのキー、Hermes 自身が使うツールのキー、それにボット、ゲートウェイ、リレーのトークンです。この除外は、Hermes がそうした資格情報を読み取るときのどの名前にも及びます。番号付きのローテーション用のキー（`DEEPSEEK_API_KEY_2`）、[資格情報プール](/hermes/docs/user-guide/features/credential-pools/)の項目が指している変数（`source: env:MY_KEY`）、エージェントの `config.yaml` がプロバイダーのキーとして名指ししている変数（`model`、`custom_providers`、`providers`、`auxiliary`、フォールバックの各項目にある `key_env` / `api_key_env`、または `api_key` のような資格情報の欄に `${VAR}` / `${env:VAR}` と書いたもの）、リモートの MCP サーバーの `headers` が `${VAR}` か `${env:VAR}` として参照している変数、そして有効なエージェントが使う、エージェント名を末尾に付けた形（`TELEGRAM_BOT_TOKEN_<PROFILE>`）です。これらは、どこに保存されていても取り除かれます。サーバーがそのどれかを必要とする場合は、そのサーバーの `env` で宣言してください（たとえば `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
 

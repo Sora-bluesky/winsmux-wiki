@@ -2,7 +2,7 @@
 title: "共有バンドルビルド"
 description: ""
 upstream_path: developer-guide/shared-bundle-builds.md
-upstream_blob: 3645978288f0db21c923c53d1bebc020423989ea
+upstream_blob: ac0388d36793e1a14f3a75f3691a03ed677fc952
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/shared-bundle-builds
 ---
@@ -257,14 +257,16 @@ TUI のアセットのディレクトリには、`entry.js` と、モジュー�
   （Windows x64 で約 1.04 GiB、Windows ARM64 で約 498 MiB、Linux x64 で約 996 MiB、
   Linux ARM64 で約 799 MiB）。Local Models は、そのホストに合うエンジンだけを、
   必要になったときに書き込み可能なストアへダウンロードします。CLI やソースからのインストールと同じ動きです。
-- **macOS と Linux の Chromium:** これらのデスクトップのバンドルには含めず、
+- **Chromium:** デスクトップのバンドルには含めず、
   ブラウザーツールが初回の使用時に書き込み可能なストアへインストールします（アーキテクチャーごとに
   約 200 MiB。macOS の更新用 ZIP を、Electron 44.7 より前の Squirrel.Mac の上限である
-  1 GiB 未満に抑えられます）。Windows のバンドルには Chromium を残します。Smart App Control は、
+  1 GiB 未満に抑えられます）。Windows では、Smart App Control が、
   Microsoft のクラウドがそのハッシュそのものをすでに信頼していない限り、署名のない実行ファイルをブロックします。
-  新しく固定した Chrome for Testing の版は、まだ信頼されていないことがあります。ペイロードの中では、
-  バンドルの署名処理（`batch-sign-binaries.mjs`）が、すべての `.exe` と
-  `.dll` にアプリの証明書で署名します。
+  そのため、`sign-pm-inputs.yml` が固定された版のアーカイブに署名し、PM はその署名済みのコピーをダウンロードします。
+  `pm/signed-artifacts.json` に現在の固定内容の対応付けが入る前にビルドされた Windows のバンドルでは、
+  Chromium をペイロードに残します。その場合は、バンドルの署名処理（`batch-sign-binaries.mjs`）が、すべての `.exe` と
+  `.dll` にアプリの証明書で署名します。準備処理は、その固定内容の対応付けがビルダー側と異なる `--ref` を拒否します。
+  `pm/lock.json` が異なる場合に拒否するのと同じです。
 
 Docker は、既存の TUI のプロダクトを `/opt/hermes/ui-tui` に、Web の出力を
 `/opt/hermes/hermes_cli/web_dist` に置いたままにします。アセンブラーは、共有の TUI の
@@ -335,8 +337,14 @@ PM のバイナリのダウンロードアーカイブと、ネイティブの u
   キャッシュされた sdist の `src/` ツリー（Rust の `target/` の出力を含む）はコピーの前に除外します。
   macOS と Linux では、uv の wheel のエントリーは `archive-v0/` を指す相対シンボリックリンクのままなので、
   展開済みの各 wheel は1回だけ同梱されます。Windows では、uv はシンボリックリンクの代わりにポインターファイルを書き出します。
-  Windows 以外では、そのあと、ペイロードの venv がバイト単位で同じ内容を持っている `archive-v0/` の各ファイルを、
-  venv 側のコピーを指す相対リンクに置き換えます。これで macOS の更新用 ZIP が小さくなります。Electron 44.7 より前の
+  ペイロードの venv がバイト単位で同じ内容を持っている `archive-v0/` の各ファイルも、1回だけ同梱されます。
+  Windows 以外では、そのファイルは venv 側のコピーを指す相対リンクになります。MSIX にはリンクを入れられないので、
+  `uv-cache.hpkg` はそのファイルを含めず、venv 内のパスと SHA-256 を `.venv-files.json` に記録します。
+  シード処理は、そのファイルを venv から読み戻します（`pm/uv_cache_archive.py`）。
+  あとで行う署名は venv の実行ファイルを書き換えるため、この記録には、署名で置き換えられるヘッダーのフィールドと
+  元の証明書も残します。署名のあとに実行される `payload.py rehash` は、キャッシュ全体を読み戻し、
+  一致しないものがあればビルドを失敗させます。
+  各ファイルを1回だけ同梱することで、macOS の更新用 ZIP が小さくなります。Electron 44.7 より前の
   Squirrel.Mac は、1 GiB 以上の ZIP をダウンロードできないためです。初回の使用時に行うシード処理で、これらのリンクが指す
   バイト列がマシンのキャッシュにコピーされます。
   プロバイダーのキャッシュは変わりません。ネイティブの署名は、ビルド専用の成果物を

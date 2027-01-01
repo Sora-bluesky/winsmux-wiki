@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Slack"
 description: "ソケットモードを使って Hermes Agent を Slack のボットとして設定する"
 upstream_path: user-guide/messaging/slack.md
-upstream_blob: b1290466059fc4e8898f6247498ae98fd0ad3eaf
+upstream_blob: 5935b1133e326fd709a4898b49ed72218ad50151
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack
 ---
@@ -283,6 +283,12 @@ Agent 表示から Assistant 表示へ戻すことはできません。切り替
 `message.im`、`app_home_opened`、`app_context_changed` を受け取るので、Hermes は
 メッセージタブでの DM を見分けられ、そのときに利用者が Slack で開いている場所も一巡ごとに受け取れます。
 Hermes はそれを目印として渡すだけで、開いているチャンネルの履歴までは読みません。
+
+Agent 版のマニフェストは `agent_session_stopped` も受け取るので、Hermes が作業している間、
+Slack 本来の **Stop** ボタンが表示されます。押すと `/stop` と打ったときと同じように働きますが、
+効くのはそのスレッドだけです。そこで動いているターンが中断され、スレッドの作業中の状態表示も消えます。
+古いマニフェストのままのアプリでは、**Event Subscriptions** でボットのイベント
+`agent_session_stopped` を手作業で足せます。
 
 ### 更新後にスラッシュコマンドを入れ直す {#refreshing-slash-commands-after-updates}
 
@@ -1032,7 +1038,7 @@ platforms:
 
 Hermes は Slack でも音声を扱えます。
 
-- **受け取り:** 音声のメッセージは、設定済みの文字起こしの提供元で自動的に文字になります。手元で動く `faster-whisper`、Groq の Whisper（`GROQ_API_KEY`）、OpenAI の Whisper（`VOICE_TOOLS_OPENAI_KEY`）のいずれかです
+- **受け取り:** 音声のメッセージは、設定済みの文字起こしの提供元で自動的に文字になります。手元での文字起こし（既定。キーは要りません）、Groq の Whisper（`GROQ_API_KEY`）、OpenAI の Whisper（`VOICE_TOOLS_OPENAI_KEY`）のいずれかです
 - **送り出し:** 読み上げの返答は、音声ファイルの添付として送られます
 
 ---

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "環境変数"
 description: "Hermes Agent が使うすべての環境変数をまとめた一覧"
 upstream_path: reference/environment-variables.md
-upstream_blob: e990fdf7406b194308c2785bc3c9abf987ae373c
+upstream_blob: bdb5b37867b190f6a84cdfd3a2455949a1b327c5
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/environment-variables
 ---
@@ -680,17 +680,19 @@ Graph のイベント（Teams の会議、カレンダー、チャットなど�
 
 ### IRC {#irc}
 
-Hermes を IRC のサーバーにつなぎます。外部の依存はありません。[IRC のメッセージングのガイド](/hermes/docs/user-guide/messaging/irc/) をご覧ください。
+Hermes を IRC のサーバーにつなぎます。`irc` の Hermes Labs プラグインが読み取ります。[IRC](/hermes/docs/user-guide/messaging/irc/) をご覧ください。
 
 | 変数 | 説明 |
 |----------|-------------|
-| `IRC_SERVER` | IRC サーバーのホスト名（たとえば `irc.libera.chat`）。必須です。 |
+| `IRC_SERVER` | IRC サーバーのホスト名（たとえば `irc.example.org`）。必須です。 |
 | `IRC_CHANNEL` | 参加するチャンネル（たとえば `#hermes`）。複数ならカンマ区切りです。必須です。 |
 | `IRC_NICKNAME` | ボットのニックネーム（既定: `hermes-bot`）。必須です。 |
 | `IRC_PORT` | サーバーのポート（既定: TLS ありで `6697`、なしで `6667`）。 |
 | `IRC_USE_TLS` | TLS を使います（`true`/`false`。ポート 6697 では既定で `true`）。 |
 | `IRC_SERVER_PASSWORD` | `PASS` コマンドで使うサーバーのパスワード（任意）。 |
 | `IRC_NICKSERV_PASSWORD` | 接続時に自動で IDENTIFY するための NickServ のパスワード（任意）。 |
+| `IRC_SASL_USERNAME` | SASL PLAIN でのログインに使うアカウント（既定: ニックネーム）。 |
+| `IRC_SASL_PASSWORD` | 接続の登録が済む前に行う、SASL PLAIN でのログインに使うパスワード（任意）。 |
 | `IRC_ALLOWED_USERS` | ボットと話せるニックネームをカンマ区切りで。 |
 | `IRC_ALLOW_ALL_USERS` | チャンネルにいる人なら誰でもボットと話せるようにします（開発時のみ）。 |
 | `IRC_HOME_CHANNEL` | 定時実行や通知の配信先になるチャンネル（既定は `IRC_CHANNEL`）。 |
@@ -757,6 +759,9 @@ Microsoft Teams のプラットフォーム用アダプター（Bot Framework / 
 | `TEAMS_CLIENT_ID` | Azure AD のアプリケーション（Bot Framework）のクライアント ID。 |
 | `TEAMS_CLIENT_SECRET` | Azure AD のアプリケーションのクライアントシークレット。 |
 | `TEAMS_TENANT_ID` | そのボットのアプリを置く Azure AD のテナント ID。 |
+| `TEAMS_CLIENT_CERTIFICATE_PATH` | ファイルのダウンロードに使う PEM か PFX の証明書ファイル。2027 年 3 月 1 日以降、ファイルのダウンロードには必須になります。 |
+| `TEAMS_CLIENT_CERTIFICATE_PASSWORD` | その証明書ファイルのパスワード（設定されている場合）。 |
+| `TEAMS_MANAGED_IDENTITY_CLIENT_ID` | 証明書の代わりに、ファイルのダウンロードに使うマネージド ID。 |
 | `TEAMS_HOST` | webhook が待ち受けるホスト（既定: 未設定 — IPv4 と IPv6 の全インターフェース）。 |
 | `TEAMS_PORT` | webhook が待ち受けるポート（Bot Framework の既定: `3978`）。 |
 | `TEAMS_ALLOWED_USERS` | ボットと話せる Teams のユーザー ID / UPN をカンマ区切りで。 |
@@ -923,6 +928,13 @@ Hermes は、まだ `config.yaml` が存在しない境界や、2つのプロセ
 | `HERMES_SESSION_ID` | **Hermes が起動するすべてのツールの子プロセスへ自動で渡されます**（`terminal`、`execute_code`、持続シェル、Docker / Singularity のバックエンド、委任したサブエージェントの実行）。エージェントがいまのセッション ID を入れるので、ツールから呼ばれた自作のスクリプトはこれを読んで、自分の出力・計測・副作用を元の Hermes のセッションと結び付けられます。**手で設定しないでください** — 親のシェルから上書きしても効くのはエージェントの実行の外だけで、エージェントがセッションを始めた瞬間に上書きされます。 |
 | `AI_AGENT` | **CLI とゲートウェイの入口が `hermes-agent` に設定し**（外側の仕組みがすでに設定している場合を除きます）、ターミナルのツールのシェルすべてへ渡されます。遠隔のバックエンド（Docker、SSH、Modal、Daytona、Singularity、Vercel）も含みます。子プロセスに呼び出し元を伝えるための、エージェントをまたいで広まりつつある決まりで、一般的な道具（たとえば huggingface_hub のエージェント検出）がこれを読んで AI のエージェントの下で動いていることを知ります。値は、公開されているエージェントの仕組みの登録簿での Hermes の id と一致します。手で設定しないでください。 |
 | `HERMES_AGENT` | **CLI とゲートウェイの入口が `true` に設定し**、ターミナルのツールのシェルすべてへ渡されるので、子プロセスは自分が Hermes の中で動いていることを判別できます。手で設定しないでください。 |
+
+エージェントのシェルには文字を入力できる端末がないため、Hermes はそこで `GIT_EDITOR`、`GIT_SEQUENCE_EDITOR`、
+`GIT_TERMINAL_PROMPT=0`、`GCM_INTERACTIVE=Never` も設定します。エディターを開いたり、端末でパスワードを尋ねたりする git のコマンドは、
+止まったままにならず、git 自身のメッセージを出してすぐに失敗します。自分で設定したパスワード入力の補助プログラム（`GIT_ASKPASS`）は
+これまでどおり動き、あなたの入力を待つことがあります。git が参照する場所（`core.editor`、`EDITOR`、`git -c core.editor=true`）の
+どこかで、何もしないエディター（`true` か `:`）を選んでいる場合は、それがそのまま使われます。コマンド自体に指定したエディターも使われます
+（`GIT_SEQUENCE_EDITOR='sed -i ...' git rebase -i HEAD~3`）。PTY 付きで起動した背後のプロセスでは、あなたのエディターがそのまま使われます。
 
 ターミナルのセッションのスナップショットには、注入されたセッションやエージェントの帰属を示す変数は残りません。
 Hermes はコマンドごとに現在の値を渡すので、前のターミナルのコマンドの中で export しても、

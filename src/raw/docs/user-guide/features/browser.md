@@ -2,7 +2,7 @@
 title: "ブラウザの自動操作"
 description: "browser_exec で本物のブラウザを操ります。Hermes が立ち上げる Chromium、クラウドのブラウザ、Lightpanda、CDP でつなぐ自分の Chrome のどれでも使え、ウェブとのやり取り、フォームの入力、情報の取り出しなどができます。"
 upstream_path: user-guide/features/browser.md
-upstream_blob: c51e885e2ba06fed8d3064d54f34a0e5e3d99332
+upstream_blob: a562fad8003292c9c755d17393a9778d339cec68
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/browser
 ---
@@ -133,11 +133,15 @@ Desktop アプリを含むどのインストールにも最初から入ってい
 
 1. `browser.executable_path`。設定されているとき。
 2. Hermes のパッケージマネージャーが入れた Chromium（Chrome for Testing）。
-   ソースからのインストーラーと `hermes update` が既定で入れます。Windows のデスクトップアプリには
-   配布物の中に同梱されていて、スマート アプリ コントロールに許可されるよう、アプリの証明書で署名されています。
-   macOS と Linux のデスクトップアプリの配布物には同梱されていないため、初めてブラウザを使うときに
+   ソースからのインストーラーと `hermes update` が既定で入れます。デスクトップアプリの配布物
+   （macOS、Windows、Linux）には同梱されていないため、初めてブラウザを使うときに
    （約 200 MB。`security.allow_lazy_installs` で許可されている場合）、Hermes が書き込める道具の置き場
-   （`~/.hermes/tools`）へダウンロードされます。
+   （macOS/Linux では `~/.hermes/tools`、Windows では `%LOCALAPPDATA%\hermes\tools`）へ
+   ダウンロードされます。Windows でダウンロードされるものはアプリの証明書で署名されているので、
+   スマート アプリ コントロールに許可されます。リリースが使う Chromium のバージョンに、署名済みの
+   ダウンロードがまだないときは、代わりに Windows のデスクトップアプリが、アプリと同じ署名の付いた
+   Chromium を同梱します。この場合、ソースからのインストールには署名のないビルドが入り、
+   スマート アプリ コントロールに止められることがあります。
 3. 公式の Docker イメージでは `/etc/hermes/chromium-executable-path`。
 4. `PATH` 上にあるシステムの `chromium` / `chromium-browser`（Android/Termux や、
    パッケージマネージャーに Chromium のビルドがない環境）。

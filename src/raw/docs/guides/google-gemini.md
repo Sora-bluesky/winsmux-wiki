@@ -2,7 +2,7 @@
 title: "Hermes Agent と Gemini"
 description: "Google AI Ultra プランか Gemini API キーを使って、Hermes Agent で Google の Gemini モデルを動かす方法。設定、モデル、思考レベル、月ごとの利用枠、リモートでの SSH サインイン、データの扱いに関する規約まで"
 upstream_path: guides/google-gemini.md
-upstream_blob: 6cdf1ca9f3937d193c8dea21f5f8e592f89b8f62
+upstream_blob: 052772cdf1332ef2a69721d596721becc4e597cf
 sources:
   - https://hermes-agent.nousresearch.com/docs/guides/google-gemini
 ---
@@ -353,6 +353,8 @@ Google は Gemma のモデルも Gemini API から公開しています（`Gemin
 | Gemma 4 26B A4B IT | `gemma-4-26b-a4b-it` | 使えるときは、動作パラメータの少ない小さめの派生版 |
 
 これらは Gemini API のキーで試せる評価用の選択肢と考えるのが良いでしょう。Google の Gemma API は無料枠だけの提供で、上限も本番向けの Gemini モデルに比べて低いため、Hermes のエージェントを継続的に動かすなら、有料の Gemini モデル、自前で立てた環境、あるいは十分な割り当てのある別のプロバイダへ移るのが普通です。
+
+Gemma 4 は既定で思考し、受け付ける思考レベルは 2 つだけです。Hermes は `/reasoning none`、`minimal`、`low`、`medium` を、思考のトークンを使わない `minimal` に割り当て、`high` 以上を `high` に割り当てます。
 
 選択画面に出てこない Gemma を使いたいときは、直接指定します。
 

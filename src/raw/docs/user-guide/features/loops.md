@@ -2,7 +2,7 @@
 title: "繰り返しのループ"
 description: "セッションの中で、決まった間隔ごとにプロンプトを流し直す — Claude Code の /loop に対する Hermes なりの答え"
 upstream_path: user-guide/features/loops.md
-upstream_blob: df305abc1f1a4f0251e7752b15f202672f4379ab
+upstream_blob: 6a4e82e6ccd70d9f565b086ddf602cef23e0910e
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/loops
 ---
@@ -49,6 +49,12 @@ sources:
 ```
 /loop 10m /recap
 ```
+
+## ファイルを添付する {#attach-files}
+
+画像やファイルを添付して、コマンドと一緒に送れます。たとえばデザインの見本画像を添えて、`/loop 10m compare the staging page with this mockup and fix one difference` と送ります。Hermes はループが動いているあいだも一時停止しているあいだもファイルの写しを保管し、毎回の実行で、それをどこから開けばよいかをエージェントに伝えます。新しく `/loop` を設定すると、前のループのファイルも入れ替わります。この機能は、デスクトップアプリ、TUI、Classic CLI で使えるほか、メッセージ系のサービスでは写真やファイルに付ける説明文としてコマンドを送っても使えます。
+
+スキルを繰り返すループ（`/loop 1h /my-skill`）にも、同じようにファイルを渡せます。ほかのスラッシュコマンドを繰り返すループ（`/loop 10m /recap`）と、操作用のコマンド（`/loop status`）ではファイルの使い道がないため、アプリはファイルを入力欄に残したままにします。
 
 ## 2つのテンポの決め方 {#the-two-cadence-modes}
 

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "外部サービス連携"
 description: ""
 upstream_path: integrations/index.md
-upstream_blob: 04dcd17d6d19fb3c92c7f053aed5b058b3fffcca
+upstream_blob: 78df6b0e8ca08815ae582cb735df17d50e0f5e49
 sources:
   - https://hermes-agent.nousresearch.com/docs/integrations
 ---
@@ -77,7 +77,7 @@ Hermes にはブラウザを操作する機能が一式そろっていて、`bro
 | **xAI TTS** | 良好 | 有料 | `XAI_API_KEY` |
 | **NeuTTS** | 良好 | 無料 | 不要 |
 
-文字起こしは 8 つのプロバイダーに対応しています。手元で動く faster-whisper（無料・端末内で処理）、任意のコマンドを呼び出す方式、Groq、OpenAI Whisper API、Mistral、xAI、ElevenLabs Scribe、DeepInfra です。音声メッセージの文字起こしは Telegram、Discord、WhatsApp などのメッセージングサービスで使えます。詳しくは [音声と読み上げ](/hermes/docs/user-guide/features/tts/) と [音声モード](/hermes/docs/user-guide/features/voice-mode/) を見てください。
+文字起こしは 8 つのプロバイダーに対応しています。TinyASR または Whisper を使う手元での文字起こし（無料・端末内で処理）、手元のコマンドを呼び出す方式、Groq、OpenAI Whisper API、Mistral、xAI、ElevenLabs Scribe、DeepInfra です。音声メッセージの文字起こしは Telegram、Discord、WhatsApp などのメッセージングサービスで使えます。詳しくは [音声と読み上げ](/hermes/docs/user-guide/features/tts/) と [音声モード](/hermes/docs/user-guide/features/voice-mode/) を見てください。
 
 ## エディタとの連携 {#ide--editor-integration}
 

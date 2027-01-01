@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP 設定の早見表"
 description: "Hermes Agent の MCP 設定キー、絞り込みの動き、ユーティリティツールの方針をまとめた早見表です。"
 upstream_path: reference/mcp-config-reference.md
-upstream_blob: 89864c626fdfeb71e784529bf0aecf55a1ae1c3e
+upstream_blob: 313b0b79db13bfca703048e16630169b49ab887b
 sources:
   - https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
 ---
@@ -400,7 +400,12 @@ Hermes は承認されるまで問い合わせを続け、`authorization_pending
 デバイスでのログインは、動的なクライアント登録の際にデバイス許可と更新用の許可を求めるか、
 設定してある `oauth.client_id`、`oauth.client_secret`、`oauth.token_endpoint_auth_method` を使います。
 登録したクライアントがデバイス認可を許している必要があります。ブラウザー向けの CIMD 文書は使いません。
-`oauth.scope` はデバイス認可の要求に付いて送られ、`oauth.user_agent` はトークンの問い合わせにも効きます。
+`oauth.scope` は、書いたとおりの内容でデバイス認可の要求に付いて送られます。これを書いておらず、
+認可サーバーが `scopes_supported` に `offline_access` を挙げている場合（かつ `refresh_token` の許可を
+対象外にしていない場合）、Hermes は `offline_access` に加えて、サーバーの 401 応答のチャレンジにあるスコープを求めます。
+そこにスコープがなければ、リソースが知らせているスコープを求めます。こうしておくと、最初のアクセストークンの
+期限が切れたあともサインインが有効なまま続きます。サーバーがそれを断った場合は、スコープなしで要求をもう一度だけ送ります。
+自分で `oauth.scope` を書く場合、そのようなサーバーでは `offline_access` も加えてください。`oauth.user_agent` はトークンの問い合わせにも効きます。
 トークン、登録内容、発行元のメタデータは、動いているエージェントの MCP トークン置き場に残り、
 これまでどおりの更新の仕組みが再起動後もそれらを使い回します。
 失敗したデバイス許可が、すでに保存してある認証情報を置き換えることはありません。
@@ -452,9 +457,11 @@ mcp_servers:
 
 `client_metadata_url` は、パスの付いた HTTPS の URL でなければなりません（オリジンだけ、フラグメント付き、ユーザー情報付き、`.` や `..` を含むものは使えません）。そのうえで **リダイレクトなしで** `200` と `Content-Type: application/json` を返す必要があります。認可サーバーは、この文書を取りにいくときにリダイレクトをたどることを禁じられているからです。Hermes はこの場合もコールバックを同じ `27890`〜`27894` の範囲に固定するので、自分で用意する文書には 10 個のループバック URL（各ポートについて `http://127.0.0.1:<port>/callback` と `http://localhost:<port>/callback`）をすべて書き、`client_id` にはその文書自身の URL を書いてください。
 
-`user_agent` は、既定の `User-Agent` を **トークンのエンドポイントへのリクエストに限って**（認可コードの引き換え、更新、デバイスフローでのトークンの問い合わせ）差し替えます。これを書かない場合、Hermes は `Hermes-Agent/<version>` を送ります。ヘッダーなしで送ることはありません。WAF の内側にある認可サーバーは、ヘッダーなしのリクエストに `403` を返すからです。MCP の通信には使われませんし、トークンのリクエストで設定できるヘッダーは他にありません。空の値や null は無視されます。引き換えに失敗したときは、ステータスと、エラー本文を短く伏せ字にした抜粋を一緒に知らせます（WAF の「Request blocked」ページなのか、発行者の `invalid_grant` なのかが分かります）。パケットを取らなくても原因が見えるようにするためです。`hermes mcp login` は、古くなった許可とクライアント登録を消してから認可をやり直しますが、認可サーバーのメタデータのキャッシュは残します。そのため、メタデータの文書を取り直せないときでも、案内される認可の URL は最初に見つけたものが使われます。
+`user_agent` は、既定の `User-Agent` を **トークンのエンドポイントへのリクエストに限って**（認可コードの引き換え、更新、デバイスフローでのトークンの問い合わせ）差し替えます。これを書かない場合、Hermes は `Hermes-Agent/<version>` を送ります。ヘッダーなしで送ることはありません。WAF の内側にある認可サーバーは、ヘッダーなしのリクエストに `403` を返すからです。MCP の通信には使われませんし、OAuth 専用に設定できるヘッダーは他にありません（サーバーの `headers` は、そのサーバー自身のオリジンへの OAuth リクエストにも付きます。下の説明をご覧ください）。空の値や null は無視されます。引き換えに失敗したときは、ステータスと、エラー本文を短く伏せ字にした抜粋を一緒に知らせます（WAF の「Request blocked」ページなのか、発行者の `invalid_grant` なのかが分かります）。パケットを取らなくても原因が見えるようにするためです。`hermes mcp login` は、古くなった許可とクライアント登録を消してから認可をやり直しますが、認可サーバーのメタデータのキャッシュは残します。そのため、メタデータの文書を取り直せないときでも、案内される認可の URL は最初に見つけたものが使われます。
 
 OAuth の探索とクライアントの動的な登録のリクエスト（`/.well-known/...` のメタデータ文書と `registration_endpoint` への POST）には、つねに `User-Agent: Hermes-Agent/<version>` が付きます。MCP の SDK はこれらのリクエストをクライアント既定のヘッダーなしで組み立てるため、WAF の後ろにいる認可サーバーはヘッダーのないリクエストに `403` を返します。するとメタデータ文書が読めないように見え、登録は MCP のホスト上の `/register` を当て推量で叩く方へ落ち、最後は `Registration failed: 404` でログインに失敗します。メタデータの取得がすべて失敗した場合、エラーはまず今回のステータスを先に示すようになりました（`Could not read authorization-server metadata (403 from https://…/.well-known/oauth-authorization-server; …)`）。登録の代替処理そのもののエラーはその後ろに続きます。
+
+サーバーに設定した `headers` は、**MCP サーバー自身のオリジン**（`url` とスキーム、ホスト、ポートが同じ場所）へのすべての OAuth リクエストにも付きます。対象は、メタデータの探索、クライアントの登録、トークンの引き換えと更新、デバイスフローです。これにより、決まったヘッダーのないリクエストを追い返す認証プロキシの内側にあるサーバーにも、`hermes mcp login` でつなげます。たとえば、Cloudflare Access のサービストークン（`CF-Access-Client-Id` / `CF-Access-Client-Secret`）や API ゲートウェイのキーを求めるプロキシです。これらのヘッダーがないと、OAuth のリクエストのたびに、プロキシからログインページへの `302` が返っていました。別のオリジンにある認可サーバーへ送られることは決してなく、OAuth のリクエストがオリジンの外へ出るリダイレクトをたどることもありません。`headers` に `User-Agent` を書くと、そこでは Hermes の既定値の代わりに使われます。ただし、トークンのリクエストでは引き続き `oauth.user_agent` が優先されます。`Accept`、`Authorization`、`Content-Type`、`Host`、`Mcp-Session-Id`、`Mcp-Protocol-Version` が引き写されることはありません。
 
 ## Add to Hermes のリンク {#add-to-hermes-link}
 

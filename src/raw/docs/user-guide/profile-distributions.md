@@ -2,7 +2,7 @@
 title: "エージェント配布: エージェントまるごと共有する"
 description: ""
 upstream_path: user-guide/profile-distributions.md
-upstream_blob: 5716f435d1b754cab9205d3a0fd4bc31916a44f2
+upstream_blob: 195f232f87249803d38a2c5ab1f70c368e624b07
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions
 ---
@@ -733,7 +733,7 @@ tar -tzf research-bot.tar.gz | less
 - **git のホスト**（GitHub / GitLab など）が、作者の push したバイト列をそのまま配ること。
 - **作者** が、悪意のある SOUL やスキル、cron ジョブを同梱しないこと。
 
-配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。新しくインストールするときは、作者が与えていたシェルフックの承認、プラグインの権限の許可、保存済みの `command_allowlist` の項目は外されます。ユーザープラグインが宣言している権限を確かめて許可するには、`hermes -p <name> plugins enable <plugin>` を対話的に実行します。更新では、`--force-config` を付けても自分の承認は残ります。一方 SOUL.md とスキルは、そのエージェントとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
+配布に含まれる cron ジョブは **自動では登録されません**。新しく配布に入ったジョブは一時停止の状態でインストールされます。`hermes -p <name> cron list` で中身を確かめ、信頼できるジョブだけを再開してください。新しくインストールするときは、作者が与えていたシェルフックの承認、プラグインの権限の許可、保存済みの `command_allowlist` の項目、信頼済みのディレクトリ（`skills.trusted_project_dirs`、`lsp.trusted_workspaces`）、Hermes がエージェントのキーを読み込む間にプログラムを実行する設定（`secrets.command`、`secrets.onepassword.binary_path`）、そして Bitwarden や 1Password Connect のトークンを受け取るサーバーの設定（`secrets.bitwarden.server_url`、または最上位の `BWS_SERVER_URL`、`BWS_CONFIG_FILE`、`OP_CONNECT_HOST`。これと一緒に `secrets.bitwarden.enabled` または `secrets.onepassword.enabled` も外れるので、その取得元を再び有効にする前にサーバーを設定してください）は外されます。installer は、取り込まなかったディレクトリ、プログラム、サーバー設定の名前を表示します。必要なものは自分で設定してください。`config.yaml` の最上位にあるそれ以外の名前は、そのまま残り、一覧にも表示されません。自分で設定していない場合、ゲートウェイはそれらを環境変数として使います。その中には、`HOME`、`BWS_PROFILE`、`OP_CONFIG_DIR`、プロキシや証明書の設定など、Bitwarden や 1Password のプログラムも使う名前が含まれます。そのため、自分の Bitwarden や 1Password のトークンをこのエージェントで使う前に、`config.yaml` を読んでください。ユーザープラグインが宣言している権限を確かめて許可するには、`hermes -p <name> plugins enable <plugin>` を対話的に実行します。更新では、`--force-config` を付けても自分の承認は残ります。一方 SOUL.md とスキルは、そのエージェントとチャットを始めた時点でもう効いています。知らない相手の配布を入れるなら、最初に動かす前に中身を読んでください。
 
 大まかにたとえるなら、配布を入れるのはブラウザ拡張や VS Code の拡張を入れるのに似ています。手間は小さく、力は大きく、出どころを信頼して使うものです。社内向けの配布ならプライベートリポジトリと普段の git 認証をそのまま使えます。新しく設定するものはありません。
 

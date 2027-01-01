@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Git ワークツリー"
 description: "git のワークツリーと独立したチェックアウトを使って、同じリポジトリで複数の Hermes エージェントを安全に動かします"
 upstream_path: user-guide/git-worktrees.md
-upstream_blob: 936719b81f6f59bc6c109e869a4e2c6f1925f75a
+upstream_blob: 63bc1f6f3feec8ebb3e3b4800b9ad2c8affd9451
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees
 ---
@@ -283,6 +283,11 @@ hermes worktree restore lane-x --path ../lane-x-review
 復元すると、ブランチが無くなっているか、まだ退避した時点の `HEAD` を指している場合は、
 ブランチも元に戻ります。そうでない場合、ツリーはそのコミットで detached の状態で戻ります。
 `worktrees.archive_retention_days` より古い退避は、掃除処理が削除します。
+
+いずれかのツリーの中（`cd .worktrees/lane-x`）から実行した場合も、`hermes worktree`、
+`/worktree`、`hermes -w` は、リポジトリのルートで実行したときと同じように、本体のチェックアウトの
+`.worktrees/` を対象にします。新しいツリーの起点は、これまでどおり今いるツリーのブランチです。
+また、今いるツリーは必ず残されます。
 
 ```yaml
 worktrees:

@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Google Chat"
 description: "Cloud Pub/Sub を使って Hermes Agent を Google Chat のボットとして設定する"
 upstream_path: user-guide/messaging/google_chat.md
-upstream_blob: 2adf6e8288c3d18158afb1e8852b4145464d1a1d
+upstream_blob: f53c69984e8fd3eff821fd867fe782f084895d85
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/google_chat
 ---
@@ -239,6 +239,10 @@ Google Chat が解釈できるマークダウンは限られています。
 
 1 通あたりの文字数の上限は 4000 文字です。返答がこれより長いときは、
 自動的に複数のメッセージに分けて送られます。
+
+受け取ったメッセージの中のリンクについて。Chat の画面で入力されたハイパーリンクは、
+メッセージのプレーンテキストでは表示名しか残りません。Hermes は Chat の書式付きテキストから
+URL を読み取り、`[label](url)` の形でエージェントに渡すので、エージェントはそのリンクを開けます。
 
 スレッドにも対応しています。利用者がスレッドの中で返信すると、Hermes は
 `thread.name` を見て同じスレッドに返します。スレッドごとに別々の Hermes のセッションになります。

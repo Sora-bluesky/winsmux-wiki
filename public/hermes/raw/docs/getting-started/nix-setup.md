@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "Nix と NixOS のセットアップ"
 description: "Nix で Hermes Agent をインストールして動かす方法。手軽な `nix run` から、コンテナモードまで備えた完全に宣言的な NixOS モジュールまで"
 upstream_path: getting-started/nix-setup.md
-upstream_blob: 7bc5da3e5fbb1679af6762758ab1a33aadfc9328
+upstream_blob: e461c88e490443e316dfc09d787b2ec4f0c70043
 sources:
   - https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup
 ---
@@ -934,7 +934,8 @@ services.hermes-agent.extraDependencyGroups = [ "mistral" ];
 | `messaging` | Discord、Telegram、Slack |
 | `matrix` | Matrix / Element（暗号化に対応した mautrix。Linux のみ） |
 | `feishu` | Feishu / Lark |
-| `voice` | 手元での音声認識（faster-whisper） |
+| `voice` | マイクでの録音と音声の再生 |
+| `whisper` | 手元での音声認識に使う Whisper のモデル（既定のエンジンである TinyASR は常に含まれています） |
 | `edge-tts` | Edge TTS のプロバイダー |
 | `tts-premium` | ElevenLabs の TTS |
 | `anthropic` | Anthropic 純正の SDK（OpenRouter 経由なら不要です） |

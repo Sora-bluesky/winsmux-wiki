@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "MCP（Model Context Protocol）"
 description: "MCP で Hermes Agent を外部の道具サーバーにつなぎ、Hermes が読み込む MCP の道具を細かく選びます"
 upstream_path: user-guide/features/mcp.md
-upstream_blob: 4178c1934a9d9ee15b17f06161e0769d92adbd1b
+upstream_blob: 7abd57de923a995ebfecbc601f9f4a93dc418cc2
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 ---
@@ -709,19 +709,27 @@ plugins:
 持ち時間があり（1 回の検出全体では 300 秒まで）、遅いサーバーが多くても時間切れにはならず、
 終わるのが遅くなるだけです。
 
-検出はバックグラウンドで行われるので、最初のターンがすべてのサーバーを待つことはありません。最上位の 2 つのキーで、
-すでに接続できたサーバーだけで先へ進むまでに、最初のターンがどれだけ待つかを決めます。
+検出はバックグラウンドで行われ、Hermes がすでに道具を把握しているサーバーについては、何も待たされません。
+Hermes は接続に成功するたびに、そのサーバーの道具の一覧を保存します。チャット、1 回かぎりの実行、スケジュールされたジョブは、
+サーバーが動いていても、遅くても、落ちていても、保存した一覧を使ってすぐに始まります。保存した一覧が使われるのは、
+そのサーバーの設定が変わっていない間だけです。
+
+- まだ接続中のサーバーの道具を呼び出すと、チャットでは約 1 秒待ってから、サーバーに届かないことを
+  伝えます。1 回かぎりの実行（`hermes -q` / `hermes -z`）では最長で
+  `mcp_single_query_discovery_timeout` まで、スケジュールされたジョブではサーバーが接続できるか失敗するまで
+  （`connect_timeout`）待ちます。これらには次のターンがないためです。
+- サーバーの道具が保存した一覧と違っていた場合は、新しいチャットを始めるか `/reload mcp` を実行すると、新しい一覧になります。
+  開いているチャットは元の一覧を使い続けるので、プロンプトキャッシュは有効なままです。
+- 一度も接続したことのないサーバーには、保存した一覧がありません。Hermes はそのサーバーを最長 5 秒待ち
+  （`mcp_discovery_timeout` を 5 より大きくした場合は、さらに長く待ちます）、間に合わなければそのサーバーなしで始めて、そのことを知らせます。
+  新しいチャットを始めるか `/reload mcp` を実行すると、そのサーバーが加わります。
 
 ```yaml
 mcp_discovery_timeout: 1.5                # interactive sessions, in seconds
-mcp_single_query_discovery_timeout: 15    # one-shot `hermes -q` / `hermes -z` runs
+mcp_single_query_discovery_timeout: 15    # one-shot `hermes -q` / `hermes -z` runs: their tool calls
 ```
 
-対話のセッションでは、この時間に間に合わなかったサーバーのツールも、あとから登録され、
-ターンの間に取り込まれます。1 回かぎりの実行にはターンが 1 つしかないので、既定で長めに待ちます。ゲートウェイは、
-MCP サーバーへの接続が済む前から応答を受け付け始めます。ゲートウェイの起動後、各プロファイルの最初の数ターンは、これらのキーの値に
-かかわらず、そのプロファイルのサーバーがすべて接続できるか失敗するまで待ちます（待ち時間の上限は、サーバーごとに `connect_timeout` で決まります）。
-メッセージアプリのチャット、TUI、API のストリームでは待機中であることが表示されますが、Desktop ではまだ表示されません。これらのキーが制限するのは、起動時の待ち時間だけです。サーバーごとの接続の制限時間（`connect_timeout`）や、ツール呼び出しの制限時間（`timeout`）ではありません。
+これらのキーが制限するのは、起動時の待ち時間だけです。サーバーごとの接続の制限時間（`connect_timeout`）や、ツール呼び出しの制限時間（`timeout`）ではありません。
 
 ### 遅延起動 {#lazy-start}
 

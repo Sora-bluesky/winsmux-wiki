@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "デスクトップのプラグイン SDK（@hermes/plugin-sdk）"
 description: "ネイティブの Hermes Desktop アプリを拡張します。ペイン、ページ、サイドバーのナビ、ステータスバー、パレットのコマンド、キー割り当て、テーマ、そしてプラグイン専用のバックエンドの名前空間を、import 1 行・ビルド不要で追加できます。"
 upstream_path: developer-guide/desktop-plugin-sdk.md
-upstream_blob: 0e9091a6d9034ba799b4ea1b47cd2e9579cf1f15
+upstream_blob: c68a7531e0a03565af156a29c0121a9e6ca06171
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk
 ---
@@ -1540,6 +1540,7 @@ host.state.busy             // ReadableAtom<boolean>  focused chat is working af
 host.state.busyBySession    // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
 host.state.focusedSessionId // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
 host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — same value as `profile`)
+host.state.focusedSessionOwner // ReadableAtom<{ connectionId, profile } | null>  (machine and agent of the focused chat)
 host.state.focusedStoredSessionId // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
 host.state.focusedUsage     // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
 host.state.cwd              // ReadableAtom<string>
@@ -1552,7 +1553,12 @@ host.state.viewport         // ReadableAtom<{ width, height, narrow }>
 
 `profile` は、プラグインが今どのエージェントのために使われているかを示します。フォーカス中のチャットの
 持ち主か、下書きのエージェントで、どちらも無ければウィンドウ自体のエージェントです。フォーカスに合わせて
-随時変わり、`ctx.rest` / `ctx.socket` も同じエージェントのバックエンドへ向かいます。これはソケットの
+随時変わり、`ctx.rest` / `ctx.socket` は常に同じエージェントのバックエンドへ向かいます。マシンは
+`focusedSessionOwner?.connectionId` で、無ければ `connectionId` です。`ctx.rest` から取得してキャッシュする
+ものには、必ずこの両方（エージェントとマシン）をキーに含めてください。`focusedSessionOwner` は、チャットのマシンを
+1 つに特定できないときは null になります。複数のマシンやエージェントがそのチャットの持ち主として名乗り出ている場合は、
+`profile` も `ctx.rest` もウィンドウ自体のエージェントを指します。一覧が更新されたり、前面のチャットが圧縮されたり
+しても、値は変わりません。`profile` はソケットの
 所属先ではありません。1 つのバックエンドがすべてのエージェントを受け持つので、別のエージェントのチャットを
 開いても、ソケットは元の場所のままです。処理をソケット単位で区切るプラグインは、`connectionId` と
 `gateway` に加えて `gatewayProfile` を読みます。プラグインのデスクトップ側はアプリ単位のものなので、
@@ -1578,9 +1584,10 @@ host.state.viewport         // ReadableAtom<{ width, height, narrow }>
 見てください。`gateway` を使ってはいけませんし、プロセス全体の進行中フラグも使ってはいけません。
 
 ```ts
-host.notify({ kind, message, title?, detail?, action? })  // toast; returns id
+host.notify({ kind, message, title?, detail?, action?, durationMs? })  // toast; returns id. An error or warning without a
+                                          // button closes after a while and is kept in Notifications; durationMs: 0 keeps it up
 host.notifyError(error, fallbackMessage)                   // toast an error
-ctx.os.notify({ title, body?, silent?, icon?, activate?, onActivate?, actions? })
+ctx.os.notify({ title, body?, tag?, silent?, icon?, activate?, onActivate?, actions? })
                                            // native OS notification (attributed to your plugin)
 ctx.os.openExternal(url)                   // OS default handler (browser, mail, spotify:) → Promise<boolean>
 ctx.os.revealPath(path)                    // reveal in Finder / Explorer → Promise<boolean>
@@ -1605,11 +1612,15 @@ host.openWorkspace(id, { render, title?, minWidth?, onClose?, approvalScope?, co
                                            //   the statusbar instead of the active profile's mode.
                                            //   conversation: true makes opening it take over as the
                                            //   conversation being worked in, as opening a chat does
+host.setWorkspaceTitle(paneId, title)      // rename the open pane `plugin-workspace:<id>`: its tab
+                                           //   takes the title where it is, nothing is fronted
 host.publishWorkspaceAgent(paneId, { connectionId, profile })
                                            // the agent New chat starts while pane
                                            //   `plugin-workspace:<id>` is in front; returns the
                                            //   function that withdraws it. Publish only while the
                                            //   view is on screen (see host.paneVisibility)
+host.paneNeedsUser(paneId)                 // a card in this pane now waits for the user: a page
+                                           //   expanded over it gives the layout back
 host.paneVisibility(paneId)                // ReadableAtom<boolean> — is a contributed pane
                                            //   actually on screen (its zone's active tab)?
 host.onEvent(type, fn)                     // gateway event stream ('*' = all); returns disposer.
@@ -2103,6 +2114,7 @@ type DesktopSettingValues = {
   'reasoning.collapsedByDefault': boolean
   sessionListDensity: 'compact' | 'comfortable' | 'detailed'
   tabStripDefault: 'auto' | 'always' | 'never'
+  'turnWorkFold.v1': boolean // Appearance → Fold finished turns into one line
 }
 host.settings.get<K extends DesktopSettingKey>(key: K): DesktopSettingValues[K]
 host.settings.set<K extends DesktopSettingKey>(key: K, value: DesktopSettingValues[K]): void
@@ -2412,11 +2424,13 @@ canvas へ描くときは、
 #### 統合パッケージを開発する {#developing-a-unified-package}
 
 アプリが読み込むのは `desktop-plugins/<id>/` にある**複製**で、パッケージそのものではありません。
-入れたパッケージ（カタログ、Git の URL、`file://` のパス）の複製が更新されるのは、デスクトップ側の
-いずれかのファイルが複製と異なるか、`plugin.yaml` のバージョンが変わっていて、しかも何かが更新を求めたとき
-（**Capabilities → Plugins** の **Rescan**、アプリからの
-インストールや更新、再起動）だけです。そのため `~/.hermes/plugins/<id>/desktop/plugin.js` をその場で
-書き換えても、それまで画面には何も反映されません。代わりに、`plugins/` へリンクしたチェックアウトから開発してください。
+入れたパッケージ（カタログ、Git の URL、`file://` のパス）の複製は、デスクトップ側の
+いずれかのファイルが複製と異なるか、`plugin.yaml` のバージョンが変わっていると置き換えられます。
+アプリがそれを確かめるのは、パッケージの `plugin.js` かマニフェストが置き換えられたとき（開いている
+ウィンドウには 10 秒ほどで反映されますが、未送信の文章があるときはそれが片付くまで待ちます）、接続したとき、
+そして **Capabilities → Plugins** で **Rescan** を実行したときです。プラグインがそのフォルダーに保存した
+ファイルは、複製が置き換えられるまでしか残りません。更新後も残しておきたいデータは、別の場所に
+保存してください。保存のたびにすぐ結果を確かめたいときは、代わりに、`plugins/` へリンクしたチェックアウトから開発してください。
 
 ```bash
 ln -s ~/src/my-plugin ~/.hermes/plugins/my-plugin
@@ -2547,15 +2561,17 @@ register(ctx) {
   ウィンドウが辞退すると、Python 側は期限まで待たされずに、すぐ
   `reason="unanswered"` を受け取ります。要求を受け取った**後**に切断したウィンドウは、まだ処理を
   続けている可能性があります。そのため呼び出しは次へ回されず、`reason="unanswered"` で終わります。
-- `windowServesProfile` は、`ctx.rest` の呼び出し先である（接続、プロファイル）の組にチャットが
-  属しているときに true になります。`windowShowsSession` が true になるのは、それに加えて、
+- `windowServesProfile` は、`ctx.rest` の呼び出し先である（接続、プロファイル）の組、つまり前面の
+  チャットのエージェントに、要求元のチャットが属しているときに true になります。`windowShowsSession` が true になるのは、それに加えて、
   このウィンドウがそのチャットを表示しているときだけです。`windowServesProfile` が false の要求は
   辞退してください。そうすれば、背後にあるプロファイルのチャットが、前面のプロファイルのデータを
   操作することはありません。
 - `signal` は、Python 側が待つのをやめたとき（ターンが止められたか、期限が過ぎたとき）と、
-  このウィンドウが別のプロファイルや gateway に切り替わったとき（その後の `ctx.rest` は新しい方へ
-  届いてしまいます）に中断を知らせます。その答えはもう読まれないので、処理を止め、`ctx.rest` で
-  書き込む前には毎回 `signal.aborted` を確認してください。
+  別のエージェントのチャットが前面に来たとき、またはこのウィンドウが別のプロファイルや gateway に
+  切り替わったとき（その後の `ctx.rest` は新しい方へ届いてしまいます）に中断を知らせます。
+  ハンドラーがこの合図を無視しても、その答えが送られることはありません。Python 側はすぐに
+  `reason="unanswered"` を受け取り、ほかのウィンドウが代わりに処理することもありません。処理を止め、
+  `ctx.rest` で書き込む前には毎回 `signal.aborted` を確認してください。
 - 答えがまったく無い場合（接続中のウィンドウが無い、すべてが辞退した、ターンが止められた、期限が過ぎた）、
   Python 側では `reason="unanswered"` になります。再接続したウィンドウに、要求が
   送り直されることはありません。

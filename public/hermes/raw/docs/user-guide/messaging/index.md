@@ -3,7 +3,7 @@ license: "MIT. Translation of the Hermes Agent documentation, Copyright (c) 2025
 title: "メッセージングゲートウェイ"
 description: "Telegram・Discord・Slack・WhatsApp・Signal・SMS・メール・Home Assistant・Mattermost・Matrix・DingTalk・Yuanbao・Microsoft Teams・LINE・Raft・Webhook から、あるいは API サーバー経由で OpenAI 互換のフロントエンドから Hermes と会話する。構成と設定の全体像"
 upstream_path: user-guide/messaging/index.md
-upstream_blob: 100ae58d1f7bcc6bbc9e43599848fa8c765d7b65
+upstream_blob: 12d1cc2d406d472895655e5921e36afbf9f12601
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging
 ---
@@ -66,7 +66,7 @@ CLI のマイク入力モード、メッセージングでの音声返信、Disc
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
 | ntfy | — | — | — | — | — | — | — |
 | Raft（Labs プラグイン） | — | — | — | — | — | — | — |
-| IRC | — | — | — | — | — | — | — |
+| IRC（Labs プラグイン） | — | — | — | — | — | — | — |
 | Buzz | — | ✅ | — | ✅ | — | — | — |
 | SimpleX（Labs プラグイン） | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | A2A（エージェント間） | — | — | — | — | — | — | — |
@@ -721,7 +721,8 @@ Hermes はすぐに受け取りを返します。
 
 `/bg` のプロンプトごとに、非同期で動く**別のエージェントのインスタンス**が生まれます。
 
-- **独立したセッション** — バックグラウンドのエージェントは自分の会話履歴を持つ自分のセッションを持ちます。いまのチャットの文脈は一切知らず、渡したプロンプトだけを受け取ります。
+- **独立したセッション** — バックグラウンドのエージェントは自分の会話履歴を持つ自分のセッションを持ちます。いまのチャットの文脈は一切知らず、渡したプロンプトと、そのメッセージに添付したものだけを受け取ります。
+- **ボイスメモとファイル** — `/bg` と一緒に送ると、ふつうのメッセージと同じ形でバックグラウンドのエージェントに届きます。ボイスメモは文字に起こされ、画像は内容の説明に変換され、それ以外のファイルは保存先のパスで伝えられます。ボイスメモにキャプションを付けられるプラットフォームでは、キャプションを `/bg` だけにすると、録音そのものがプロンプトになります。Discord と Slack では、`/bg` と一緒に送った音声ファイルも、種類を問わず文字に起こされます。返信先のメッセージにあるファイルも渡され、あなたのものではないという印が付きます。
 - **設定は同じ** — いまのゲートウェイの設定から、モデル、プロバイダー、ツールセット、推論の設定、プロバイダーの振り分けを受け継ぎます。
 - **待たされない** — メインのチャットは完全に応答したままです。作業中もメッセージを送ったり、別のコマンドを実行したり、さらにバックグラウンドの作業を始めたりできます。
 - **結果の受け取り** — 作業が終わると、結果はコマンドを実行した**のと同じチャットやチャンネル**に、「✅ Background task complete」の前置き付きで送られます。失敗したときは「❌ Background task failed」とエラーが出ます。
@@ -1190,7 +1191,7 @@ display:
 - [SimpleX Chat](/hermes/docs/user-guide/messaging/simplex/)（Hermes Labs プラグイン）
 - [Open WebUI と API サーバー](/hermes/docs/user-guide/messaging/open-webui/)
 - [Raft](/hermes/docs/user-guide/messaging/raft/)（Hermes Labs プラグイン）
-- [IRC の設定](/hermes/docs/user-guide/messaging/irc/)
+- [IRC](/hermes/docs/user-guide/messaging/irc/)（Hermes Labs プラグイン）
 - [Buzz の設定](/hermes/docs/user-guide/messaging/buzz/)
 - [A2A（エージェント間の連携）の設定](/hermes/docs/user-guide/messaging/a2a/)
 - [Webhook](/hermes/docs/user-guide/messaging/webhooks/)

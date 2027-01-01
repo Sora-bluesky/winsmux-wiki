@@ -2,7 +2,7 @@
 title: "DingTalk"
 description: "DingTalk は Hermes 本体から Hermes Labs のプラグイン dingtalk に移行しました"
 upstream_path: user-guide/messaging/dingtalk.md
-upstream_blob: dcd9949581627f41d249473f44cbafd72abd9a54
+upstream_blob: ca04f9cee45422397b027557a6d500a5cbb92180
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/dingtalk
 ---
@@ -30,5 +30,7 @@ hermes plugins install dingtalk
 
 アップグレード後に DingTalk を設定したエージェントには、何もインストールされません。Hermes Labs のコードは求められたときだけインストールされるため、エージェントとゲートウェイは `hermes plugins install dingtalk` を案内する一行のメッセージを表示します。このコマンドを実行し、プラグインを有効にするか尋ねられたら yes と答えてください（既定は no です。あとから `hermes plugins enable dingtalk` で有効にすることもできます）。ダッシュボードや Desktop の Channels ページでは、追加できるプラットフォームの一覧に Hermes Labs のプラットフォームは表示されません。ただし、プラグインを有効にして読み込まれると DingTalk がそこに表示され、ほかのチャンネルと同じように設定できます。
 
-「移行前」とは、エージェントの `config.yaml` に記録されたスキーマのバージョン（`_config_version`）が 55 未満であること、またはバージョン 55 になった時点で DingTalk の利用が記録されていたことを指します。DingTalk の設定が `.env` にしかなく、バージョンが記録された `config.yaml` もないエージェントは、新規セットアップと区別できません。そのため、自動インストールはされず、コマンドが案内されます。アップグレード前にこの方法で DingTalk を使っていた場合は、`hermes plugins install dingtalk` を一度実行してください。
+「移行前」とは、エージェントの `config.yaml` に記録されたスキーマのバージョン（`_config_version`）が 55 未満であること、またはバージョン 55 になった時点で DingTalk の利用が記録されていたことを指します。DingTalk の設定が `.env` にしかなく、バージョンが記録された `config.yaml` もないエージェントは、新規セットアップのように見えます。この場合、アップグレード前にそのエージェントのゲートウェイで DingTalk を動かしていたことがゲートウェイ自身の記録から確認できれば、プラグインがインストールされます。記録がなければ、代わりにコマンドが案内されるので、`hermes plugins install dingtalk` を実行すればインストールできます。
+
+例外が一つあります。`plugins.isolation: host` を設定しているエージェントは、カタログのプラグインをプラグインホストに読み込みますが、そこではプラットフォームアダプターが動作しません。プラグイン自体はインストールされますが、そのエージェントがプラグインを自身のプロセス内で読み込むようになるまで、DingTalk はオフのままです。変更すべき設定の名前は、アップグレード時の通知に表示されます。
 :::
