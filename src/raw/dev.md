@@ -4,16 +4,16 @@ description: 公式 developer-guide の索引。Hermes 本体を拡張・貢献�
 sources:
   - https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "1.1.2"
+hermes_version: "1.1.3"
 confidence: high
 raw: /hermes/raw/dev.md
 ---
 
 # developer-guide
 
-Hermes Agent 本体を拡張したり、上流に貢献したりする人向けのページ（84 件・日本語版）です。使うだけなら、ここは読まなくて大丈夫です。[よく使う](/hermes/guide/) に戻れます。
+Hermes Agent 本体を拡張したり、上流に貢献したりする人向けのページ（85 件・日本語版）です。使うだけなら、ここは読まなくて大丈夫です。[よく使う](/hermes/guide/) に戻れます。
 
-## Developer Guide（84）
+## Developer Guide（85）
 
 - [Contributing](/hermes/docs/developer-guide/contributing/)
 - [Architecture](/hermes/docs/developer-guide/architecture/)
@@ -30,6 +30,7 @@ Hermes Agent 本体を拡張したり、上流に貢献したりする人向け�
 - [Creating Skills](/hermes/docs/developer-guide/creating-skills/)
 - [Extending the CLI](/hermes/docs/developer-guide/extending-the-cli/)
 - [ACP Internals](/hermes/docs/developer-guide/acp-internals/)
+- [Submitting an Agent](/hermes/docs/developer-guide/agent-catalog-submission/)
 - [Billing Lifecycle (TUI)](/hermes/docs/developer-guide/billing-lifecycle/)
 - [Browser Provider Plugins](/hermes/docs/developer-guide/browser-provider-plugin/)
 - [Browser CDP Supervisor](/hermes/docs/developer-guide/browser-supervisor/)

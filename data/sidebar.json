@@ -209,6 +209,9 @@
             },
             {
               "id": "user-guide/features/plugin-catalog"
+            },
+            {
+              "id": "user-guide/features/agent-catalog"
             }
           ]
         },
@@ -1540,6 +1543,9 @@
                   "id": "developer-guide/plugins/catalog-submission"
                 },
                 {
+                  "id": "developer-guide/agent-catalog-submission"
+                },
+                {
                   "id": "developer-guide/plugins/public-api"
                 }
               ]
@@ -1743,6 +1749,7 @@
     "user-guide/features/plugins",
     "user-guide/features/built-in-plugins",
     "user-guide/features/plugin-catalog",
+    "user-guide/features/agent-catalog",
     "user-guide/features/cron",
     "reference/automation-blueprints-catalog",
     "user-guide/features/delegation",
@@ -2100,6 +2107,7 @@
     "developer-guide/delegation-provider-plugin",
     "developer-guide/plugins/application-declarations",
     "developer-guide/plugins/catalog-submission",
+    "developer-guide/agent-catalog-submission",
     "developer-guide/plugins/public-api",
     "developer-guide/creating-skills",
     "developer-guide/extending-the-cli",

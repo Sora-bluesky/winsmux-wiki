@@ -1,6 +1,373 @@
 {
-  "generatedAt": "2027-01-01",
+  "generatedAt": "2027-01-02",
   "entries": [
+    {
+      "date": "2027-01-01",
+      "sha": "6fad5a3",
+      "upstream": null,
+      "pages": [
+        {
+          "id": "developer-guide/adding-platform-adapters",
+          "title": "プラットフォームアダプターを追加する",
+          "url": "/hermes/docs/developer-guide/adding-platform-adapters/"
+        },
+        {
+          "id": "developer-guide/architecture",
+          "title": "アーキテクチャ",
+          "url": "/hermes/docs/developer-guide/architecture/"
+        },
+        {
+          "id": "developer-guide/desktop-plugin-sdk",
+          "title": "デスクトップのプラグイン SDK（@hermes/plugin-sdk）",
+          "url": "/hermes/docs/developer-guide/desktop-plugin-sdk/"
+        },
+        {
+          "id": "developer-guide/desktop-rig",
+          "title": "デスクトップ検証環境（Desktop Rig）: 変更前後のスクリーンショットと実機テスト",
+          "url": "/hermes/docs/developer-guide/desktop-rig/"
+        },
+        {
+          "id": "developer-guide/gateway-command-parity",
+          "title": "ゲートウェイのコマンド対応状況",
+          "url": "/hermes/docs/developer-guide/gateway-command-parity/"
+        },
+        {
+          "id": "developer-guide/gateway-internals",
+          "title": "ゲートウェイの内部",
+          "url": "/hermes/docs/developer-guide/gateway-internals/"
+        },
+        {
+          "id": "developer-guide/gateway-ssh-clients",
+          "title": "SSH 経由のゲートウェイ: クライアント向けの取り決め",
+          "url": "/hermes/docs/developer-guide/gateway-ssh-clients/"
+        },
+        {
+          "id": "developer-guide/plugins/catalog-submission",
+          "title": "プラグインカタログへの登録申請",
+          "url": "/hermes/docs/developer-guide/plugins/catalog-submission/"
+        },
+        {
+          "id": "developer-guide/plugins",
+          "title": "Hermes プラグインを作る",
+          "url": "/hermes/docs/developer-guide/plugins/"
+        },
+        {
+          "id": "developer-guide/plugins/sdk/hook-types",
+          "title": "フックのイベントと結果",
+          "url": "/hermes/docs/developer-guide/plugins/sdk/hook-types/"
+        },
+        {
+          "id": "developer-guide/programmatic-integration",
+          "title": "外部プログラムからの連携",
+          "url": "/hermes/docs/developer-guide/programmatic-integration/"
+        },
+        {
+          "id": "developer-guide/shared-bundle-builds",
+          "title": "共有バンドルビルド",
+          "url": "/hermes/docs/developer-guide/shared-bundle-builds/"
+        },
+        {
+          "id": "developer-guide/subagent-lifecycle-api",
+          "title": "公開されたサブエージェントのライフサイクル API",
+          "url": "/hermes/docs/developer-guide/subagent-lifecycle-api/"
+        },
+        {
+          "id": "getting-started/nix-setup",
+          "title": "Nix と NixOS のセットアップ",
+          "url": "/hermes/docs/getting-started/nix-setup/"
+        },
+        {
+          "id": "getting-started/updating",
+          "title": "更新とアンインストール",
+          "url": "/hermes/docs/getting-started/updating/"
+        },
+        {
+          "id": "guides/google-gemini",
+          "title": "Hermes Agent と Gemini",
+          "url": "/hermes/docs/guides/google-gemini/"
+        },
+        {
+          "id": "guides/run-hermes-with-nous-portal",
+          "title": "Nous Portal で Hermes Agent を動かす",
+          "url": "/hermes/docs/guides/run-hermes-with-nous-portal/"
+        },
+        {
+          "id": "guides/secure-hermes-on-a-work-machine",
+          "title": "個人の端末や仕事用の端末で Hermes を動かす",
+          "url": "/hermes/docs/guides/secure-hermes-on-a-work-machine/"
+        },
+        {
+          "id": "guides/use-voice-mode-with-hermes",
+          "title": "Hermes で音声モードを使う",
+          "url": "/hermes/docs/guides/use-voice-mode-with-hermes/"
+        },
+        {
+          "id": "guides/xai-grok-oauth",
+          "title": "xAI Grok OAuth（SuperGrok / X Premium+）",
+          "url": "/hermes/docs/guides/xai-grok-oauth/"
+        },
+        {
+          "id": "integrations",
+          "title": "外部サービス連携",
+          "url": "/hermes/docs/integrations/"
+        },
+        {
+          "id": "integrations/providers",
+          "title": "LLM とモデルプロバイダ",
+          "url": "/hermes/docs/integrations/providers/"
+        },
+        {
+          "id": "reference/cli-commands",
+          "title": "CLIコマンド一覧",
+          "url": "/hermes/docs/reference/cli-commands/"
+        },
+        {
+          "id": "reference/environment-variables",
+          "title": "環境変数",
+          "url": "/hermes/docs/reference/environment-variables/"
+        },
+        {
+          "id": "reference/mcp-config-reference",
+          "title": "MCP 設定の早見表",
+          "url": "/hermes/docs/reference/mcp-config-reference/"
+        },
+        {
+          "id": "reference/slash-commands",
+          "title": "スラッシュコマンド一覧",
+          "url": "/hermes/docs/reference/slash-commands/"
+        },
+        {
+          "id": "user-guide/bot-mode",
+          "title": "エージェント",
+          "url": "/hermes/docs/user-guide/bot-mode/"
+        },
+        {
+          "id": "user-guide/checkpoints-and-rollback",
+          "title": "チェックポイントと /rollback",
+          "url": "/hermes/docs/user-guide/checkpoints-and-rollback/"
+        },
+        {
+          "id": "user-guide/desktop",
+          "title": "Hermes Desktop",
+          "url": "/hermes/docs/user-guide/desktop/"
+        },
+        {
+          "id": "user-guide/docker",
+          "title": "Hermes の Docker 設定",
+          "url": "/hermes/docs/user-guide/docker/"
+        },
+        {
+          "id": "user-guide/features/bot-screen",
+          "title": "エージェントの画面",
+          "url": "/hermes/docs/user-guide/features/bot-screen/"
+        },
+        {
+          "id": "user-guide/features/browser",
+          "title": "ブラウザの自動操作",
+          "url": "/hermes/docs/user-guide/features/browser/"
+        },
+        {
+          "id": "user-guide/features/code-execution",
+          "title": "コードの実行",
+          "url": "/hermes/docs/user-guide/features/code-execution/"
+        },
+        {
+          "id": "user-guide/features/cron",
+          "title": "定期実行タスク（cron）",
+          "url": "/hermes/docs/user-guide/features/cron/"
+        },
+        {
+          "id": "user-guide/features/fallback-providers",
+          "title": "フォールバックプロバイダー",
+          "url": "/hermes/docs/user-guide/features/fallback-providers/"
+        },
+        {
+          "id": "user-guide/features/goals",
+          "title": "続く目標（Goal）",
+          "url": "/hermes/docs/user-guide/features/goals/"
+        },
+        {
+          "id": "user-guide/features/hooks",
+          "title": "イベントフック",
+          "url": "/hermes/docs/user-guide/features/hooks/"
+        },
+        {
+          "id": "user-guide/features/image-generation",
+          "title": "画像生成",
+          "url": "/hermes/docs/user-guide/features/image-generation/"
+        },
+        {
+          "id": "user-guide/features/kanban",
+          "title": "カンバン（マルチエージェント盤）",
+          "url": "/hermes/docs/user-guide/features/kanban/"
+        },
+        {
+          "id": "user-guide/features/loops",
+          "title": "繰り返しのループ",
+          "url": "/hermes/docs/user-guide/features/loops/"
+        },
+        {
+          "id": "user-guide/features/mcp",
+          "title": "MCP（Model Context Protocol）",
+          "url": "/hermes/docs/user-guide/features/mcp/"
+        },
+        {
+          "id": "user-guide/features/memory",
+          "title": "ずっと残る記憶",
+          "url": "/hermes/docs/user-guide/features/memory/"
+        },
+        {
+          "id": "user-guide/features/plugins",
+          "title": "プラグイン",
+          "url": "/hermes/docs/user-guide/features/plugins/"
+        },
+        {
+          "id": "user-guide/features/skills",
+          "title": "スキルの仕組み",
+          "url": "/hermes/docs/user-guide/features/skills/"
+        },
+        {
+          "id": "user-guide/features/tts",
+          "title": "音声と読み上げ",
+          "url": "/hermes/docs/user-guide/features/tts/"
+        },
+        {
+          "id": "user-guide/features/vision",
+          "title": "画像の貼り付けと視覚認識",
+          "url": "/hermes/docs/user-guide/features/vision/"
+        },
+        {
+          "id": "user-guide/features/voice-mode",
+          "title": "音声モード",
+          "url": "/hermes/docs/user-guide/features/voice-mode/"
+        },
+        {
+          "id": "user-guide/features/wake-word",
+          "title": "ウェイクワード",
+          "url": "/hermes/docs/user-guide/features/wake-word/"
+        },
+        {
+          "id": "user-guide/features/web-dashboard",
+          "title": "Hermes の管理画面",
+          "url": "/hermes/docs/user-guide/features/web-dashboard/"
+        },
+        {
+          "id": "user-guide/features/web-search",
+          "title": "Web 検索と本文抽出",
+          "url": "/hermes/docs/user-guide/features/web-search/"
+        },
+        {
+          "id": "user-guide/features/webapp-auth",
+          "title": "Webapp の認証",
+          "url": "/hermes/docs/user-guide/features/webapp-auth/"
+        },
+        {
+          "id": "user-guide/git-worktrees",
+          "title": "Git ワークツリー",
+          "url": "/hermes/docs/user-guide/git-worktrees/"
+        },
+        {
+          "id": "user-guide/messaging/dingtalk",
+          "title": "DingTalk",
+          "url": "/hermes/docs/user-guide/messaging/dingtalk/"
+        },
+        {
+          "id": "user-guide/messaging/discord",
+          "title": "Discord",
+          "url": "/hermes/docs/user-guide/messaging/discord/"
+        },
+        {
+          "id": "user-guide/messaging/google_chat",
+          "title": "Google Chat",
+          "url": "/hermes/docs/user-guide/messaging/google_chat/"
+        },
+        {
+          "id": "user-guide/messaging",
+          "title": "メッセージングゲートウェイ",
+          "url": "/hermes/docs/user-guide/messaging/"
+        },
+        {
+          "id": "user-guide/messaging/irc",
+          "title": "IRC",
+          "url": "/hermes/docs/user-guide/messaging/irc/"
+        },
+        {
+          "id": "user-guide/messaging/raft",
+          "title": "Raft",
+          "url": "/hermes/docs/user-guide/messaging/raft/"
+        },
+        {
+          "id": "user-guide/messaging/simplex",
+          "title": "SimpleX Chat",
+          "url": "/hermes/docs/user-guide/messaging/simplex/"
+        },
+        {
+          "id": "user-guide/messaging/slack",
+          "title": "Slack",
+          "url": "/hermes/docs/user-guide/messaging/slack/"
+        },
+        {
+          "id": "user-guide/messaging/sms",
+          "title": "SMS（Twilio）",
+          "url": "/hermes/docs/user-guide/messaging/sms/"
+        },
+        {
+          "id": "user-guide/messaging/teams",
+          "title": "Microsoft Teams",
+          "url": "/hermes/docs/user-guide/messaging/teams/"
+        },
+        {
+          "id": "user-guide/messaging/telegram",
+          "title": "Telegram",
+          "url": "/hermes/docs/user-guide/messaging/telegram/"
+        },
+        {
+          "id": "user-guide/messaging/wecom-callback",
+          "title": "WeCom コールバック（自社開発アプリ）",
+          "url": "/hermes/docs/user-guide/messaging/wecom-callback/"
+        },
+        {
+          "id": "user-guide/messaging/wecom",
+          "title": "WeCom（企業微信）",
+          "url": "/hermes/docs/user-guide/messaging/wecom/"
+        },
+        {
+          "id": "user-guide/messaging/whatsapp-cloud",
+          "title": "WhatsApp Business（Cloud API）",
+          "url": "/hermes/docs/user-guide/messaging/whatsapp-cloud/"
+        },
+        {
+          "id": "user-guide/messaging/whatsapp",
+          "title": "WhatsApp",
+          "url": "/hermes/docs/user-guide/messaging/whatsapp/"
+        },
+        {
+          "id": "user-guide/profile-distributions",
+          "title": "エージェント配布: エージェントまるごと共有する",
+          "url": "/hermes/docs/user-guide/profile-distributions/"
+        },
+        {
+          "id": "user-guide/profiles",
+          "title": "エージェント: 複数のエージェントを動かす",
+          "url": "/hermes/docs/user-guide/profiles/"
+        },
+        {
+          "id": "user-guide/security",
+          "title": "セキュリティ",
+          "url": "/hermes/docs/user-guide/security/"
+        },
+        {
+          "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok",
+          "title": "Grok — xAI の Grok Build CLI にコーディングを任せる（機能追加、PR）",
+          "url": "/hermes/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok/"
+        },
+        {
+          "id": "user-guide/windows-native",
+          "title": "Windows（ネイティブ）ガイド",
+          "url": "/hermes/docs/user-guide/windows-native/"
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "sha": "d5e5cd9",

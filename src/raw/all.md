@@ -4,14 +4,14 @@ description: 公式 docs の全 URL の索引。正本は公式。
 sources:
   - https://hermes-agent.nousresearch.com/docs/
   - https://hermes-agent.nousresearch.com/docs/llms.txt
-hermes_version: "1.1.2"
+hermes_version: "1.1.3"
 confidence: high
 raw: /hermes/raw/all.md
 ---
 
 # すべて
 
-公式 docs の全ページ（278 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
+公式 docs の全ページ（280 件）の日本語版です。並びと区分は公式の llms.txt のままにしています。個別 skill のページは [skill](/hermes/guide/skills/) の索引にあります。
 
 日本語の導線は [Hermes Agentをインストールする](/hermes/docs/getting-started/quickstart/)、よく使うページは [よく使う](/hermes/guide/) にあります。
 
@@ -65,7 +65,7 @@ raw: /hermes/raw/all.md
 - [Windows (Native) Guide](/hermes/docs/user-guide/windows-native/)
 - [Windows (WSL2) Guide](/hermes/docs/user-guide/windows-wsl-quickstart/)
 
-## Core Features（38）
+## Core Features（39）
 
 - [Features Overview](/hermes/docs/user-guide/features/overview/)
 - [Tools & Toolsets](/hermes/docs/user-guide/features/tools/)
@@ -78,6 +78,7 @@ raw: /hermes/raw/all.md
 - [Personality & SOUL.md](/hermes/docs/user-guide/features/personality/)
 - [Plugins](/hermes/docs/user-guide/features/plugins/)
 - [Built-in Plugins](/hermes/docs/user-guide/features/built-in-plugins/)
+- [Marketplace Agents](/hermes/docs/user-guide/features/agent-catalog/)
 - [Agent Screen](/hermes/docs/user-guide/features/bot-screen/)
 - [Codex App-Server Runtime (optional)](/hermes/docs/user-guide/features/codex-app-server-runtime/)
 - [Computer Use](/hermes/docs/user-guide/features/computer-use/)
@@ -216,7 +217,7 @@ raw: /hermes/raw/all.md
 - [Automated GitHub PR Comments with Webhooks](/hermes/docs/guides/webhook-github-pr-review/)
 - [xAI Grok OAuth (SuperGrok / X Premium+)](/hermes/docs/guides/xai-grok-oauth/)
 
-## Developer Guide（84）
+## Developer Guide（85）
 
 - [Contributing](/hermes/docs/developer-guide/contributing/)
 - [Architecture](/hermes/docs/developer-guide/architecture/)
@@ -233,6 +234,7 @@ raw: /hermes/raw/all.md
 - [Creating Skills](/hermes/docs/developer-guide/creating-skills/)
 - [Extending the CLI](/hermes/docs/developer-guide/extending-the-cli/)
 - [ACP Internals](/hermes/docs/developer-guide/acp-internals/)
+- [Submitting an Agent](/hermes/docs/developer-guide/agent-catalog-submission/)
 - [Billing Lifecycle (TUI)](/hermes/docs/developer-guide/billing-lifecycle/)
 - [Browser Provider Plugins](/hermes/docs/developer-guide/browser-provider-plugin/)
 - [Browser CDP Supervisor](/hermes/docs/developer-guide/browser-supervisor/)

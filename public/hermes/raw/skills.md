@@ -5,7 +5,7 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/reference/skills-catalog
   - https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog
   - https://github.com/NousResearch/hermes-agent/tree/main/apps/docs/content/en/user-guide/skills
-hermes_version: "1.1.2"
+hermes_version: "1.1.3"
 confidence: high
 raw: /hermes/raw/skills.md
 ---
@@ -14,7 +14,7 @@ raw: /hermes/raw/skills.md
 
 公式の skill ページ 186 件の索引です。各行のリンクは日本語版ページへ、正本は各ページの「正本:」リンクから公式へ飛べます。
 
-上流 `6e15a08`（2026-12-31）時点。この一覧は上流の docs から機械生成しています。
+上流 `0e8d3a4`（2027-01-01）時点。この一覧は上流の docs から機械生成しています。
 
 ## 最初から入っている（43）
 
